@@ -3,10 +3,13 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { z } from "zod";
 import { db } from "@/db";
 import { requests, type RequestStatus } from "@/db/schema";
 import { createPublicCode, createRequestId } from "@/lib/codes";
+import {
+  createRequestSchema,
+  type CreateRequestInput,
+} from "@/lib/request-schema";
 import {
   notifyCancelled,
   notifyRequestCreated,
@@ -19,31 +22,15 @@ import {
   setAdminSession,
 } from "@/lib/admin-auth";
 
-const createSchema = z.object({
-  category: z.string().min(1),
-  problems: z.array(z.string()).min(1),
-  description: z.string().max(2000).optional(),
-  urgency: z.enum(["skubu", "siandien", "planuojama"]),
-  address: z.string().min(3).max(300),
-  preferredDate: z.string().optional(),
-  preferredTimeWindow: z.string().optional(),
-  name: z.string().min(2).max(120),
-  phone: z.string().min(6).max(40),
-  email: z.string().email(),
-  note: z.string().max(1000).optional(),
-});
-
-export type CreateRequestInput = z.infer<typeof createSchema>;
-
 export async function createRequestAction(input: CreateRequestInput) {
-  const data = createSchema.parse(input);
-
-  const needsDescription =
-    data.category === "nezinau" || data.problems.includes("nezinau");
-  if (needsDescription && !data.description?.trim()) {
-    return { error: "Prašome aprašyti problemą." };
+  const parsed = createRequestSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Patikrinkite formos laukus.",
+    };
   }
 
+  const data = parsed.data;
   const id = createRequestId();
   const publicCode = createPublicCode();
 

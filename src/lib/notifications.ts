@@ -102,6 +102,7 @@ export async function notifyRequestCreated(request: Request) {
         `Laikas: ${request.preferredDate ?? "—"} ${request.preferredTimeWindow ?? ""}`.trim(),
         `Kontaktas: ${request.name}, ${request.phone}, ${request.email}`,
         request.description ? `Aprašymas: ${request.description}` : null,
+        request.note ? `Pastaba: ${request.note}` : null,
         link,
       ]
         .filter(Boolean)

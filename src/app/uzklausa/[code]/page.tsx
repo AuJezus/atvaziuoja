@@ -158,6 +158,12 @@ export default async function StatusPage({ params }: Props) {
                 <dt className="text-[var(--ink-muted)]">Telefonas</dt>
                 <dd className="font-medium">{request.phone}</dd>
               </div>
+              {request.note && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[var(--ink-muted)]">Pastaba</dt>
+                  <dd className="font-medium">{request.note}</dd>
+                </div>
+              )}
             </dl>
           </div>
 
