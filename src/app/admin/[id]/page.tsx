@@ -1,0 +1,244 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { requests } from "@/db/schema";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {
+  adminConfirmVisitAction,
+  adminUpdateStatusAction,
+} from "@/lib/actions";
+import {
+  getCategory,
+  getProblemLabels,
+  statusLabels,
+} from "@/config/catalog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+
+type Props = {
+  params: Promise<{ id: string }>;
+};
+
+export default async function AdminDetailPage({ params }: Props) {
+  if (!(await isAdminAuthenticated())) redirect("/admin/login");
+
+  const { id } = await params;
+  const [request] = await db
+    .select()
+    .from(requests)
+    .where(eq(requests.id, id))
+    .limit(1);
+
+  if (!request) notFound();
+
+  const category = getCategory(request.category);
+  const problems = getProblemLabels(request.category, request.problems);
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <Link
+        href="/admin"
+        className="text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]"
+      >
+        ← Visos užklausos
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <h1 className="font-heading text-2xl font-semibold">
+          {request.publicCode}
+        </h1>
+        <Badge>{statusLabels[request.status]}</Badge>
+      </div>
+
+      <div className="mt-6 space-y-6">
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <h2 className="font-medium">Užklausa</h2>
+          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-[var(--ink-muted)]">Paslauga</dt>
+              <dd>{category?.label ?? request.category}</dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Skubumas</dt>
+              <dd>{request.urgency}</dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-[var(--ink-muted)]">Problemos</dt>
+              <dd>{problems.join(", ")}</dd>
+            </div>
+            {request.description && (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Aprašymas</dt>
+                <dd>{request.description}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-[var(--ink-muted)]">Adresas</dt>
+              <dd>
+                {request.address}, {request.city}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Laikas</dt>
+              <dd>
+                {[request.preferredDate, request.preferredTimeWindow]
+                  .filter(Boolean)
+                  .join(" · ") || "—"}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Vardas</dt>
+              <dd>{request.name}</dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Telefonas</dt>
+              <dd>
+                <a className="underline" href={`tel:${request.phone}`}>
+                  {request.phone}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">El. paštas</dt>
+              <dd>
+                <a className="underline" href={`mailto:${request.email}`}>
+                  {request.email}
+                </a>
+              </dd>
+            </div>
+            {request.note && (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Pastaba</dt>
+                <dd>{request.note}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="mt-4 text-xs text-[var(--ink-muted)]">
+            Statuso nuoroda:{" "}
+            <Link
+              className="underline"
+              href={`/uzklausa/${request.publicCode}`}
+            >
+              /uzklausa/{request.publicCode}
+            </Link>
+          </p>
+        </section>
+
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <h2 className="font-medium">Patvirtinti vizitą</h2>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Klientas gaus SMS ir el. laišką su meistro ir laiko informacija.
+          </p>
+          <form action={adminConfirmVisitAction} className="mt-4 grid gap-3">
+            <input type="hidden" name="id" value={request.id} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="meistrasName">Meistro vardas *</Label>
+                <Input
+                  id="meistrasName"
+                  name="meistrasName"
+                  required
+                  defaultValue={request.meistrasName ?? ""}
+                  placeholder="Tomas"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="meistrasRole">Rolė</Label>
+                <Input
+                  id="meistrasRole"
+                  name="meistrasRole"
+                  defaultValue={request.meistrasRole ?? category?.label ?? ""}
+                  placeholder="Elektrikas"
+                />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="arrivalWindow">Atvykimo laikas *</Label>
+                <Input
+                  id="arrivalWindow"
+                  name="arrivalWindow"
+                  required
+                  defaultValue={request.arrivalWindow ?? ""}
+                  placeholder="Šiandien 14:00–16:00"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="meistrasPhone">Meistro tel.</Label>
+                <Input
+                  id="meistrasPhone"
+                  name="meistrasPhone"
+                  defaultValue={request.meistrasPhone ?? ""}
+                  placeholder="+370..."
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="meistrasNote">Pastaba klientui</Label>
+              <Textarea
+                id="meistrasNote"
+                name="meistrasNote"
+                rows={2}
+                defaultValue={request.meistrasNote ?? ""}
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="renotify" />
+              Siųsti pranešimą iš naujo (jei jau patvirtinta)
+            </label>
+            <Button type="submit" className="rounded-full">
+              Patvirtinti ir pranešti klientui
+            </Button>
+          </form>
+        </section>
+
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <h2 className="font-medium">Statusas</h2>
+          <form action={adminUpdateStatusAction} className="mt-4 grid gap-3">
+            <input type="hidden" name="id" value={request.id} />
+            <div className="space-y-2">
+              <Label htmlFor="status">Būsena</Label>
+              <select
+                id="status"
+                name="status"
+                defaultValue={request.status}
+                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+              >
+                {Object.entries(statusLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="adminNotes">Admin pastabos</Label>
+              <Textarea
+                id="adminNotes"
+                name="adminNotes"
+                rows={3}
+                defaultValue={request.adminNotes ?? ""}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cancelReason">Atšaukimo priežastis</Label>
+              <Input
+                id="cancelReason"
+                name="cancelReason"
+                defaultValue={request.cancelReason ?? ""}
+                placeholder="Jei atšaukiate"
+              />
+            </div>
+            <Button type="submit" variant="outline" className="rounded-full">
+              Atnaujinti statusą
+            </Button>
+          </form>
+        </section>
+      </div>
+    </div>
+  );
+}

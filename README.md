@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atvažiuoja.lt
 
-## Getting Started
+MVP platforma, jungianti Vilniaus gyventojus su namų ir sodo meistrais. Klientas pateikia užklausą — jūs surandate meistrą ir patvirtinate vizitą.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind + shadcn/ui
+- SQLite (local) / Turso (production) + Drizzle ORM
+- Telegram / Resend / Twilio pranešimai (pasirinktinai)
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+cp .env.example .env
+pnpm install
+pnpm db:push
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Atidarykite [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Admin: [http://localhost:3000/admin](http://localhost:3000/admin) — slaptažodis iš `ADMIN_PASSWORD`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Database
 
-## Learn More
+**Local:** SQLite file via `DATABASE_URL=file:./data/atvaziuoja.db` (default). No Docker needed.
 
-To learn more about Next.js, take a look at the following resources:
+**Production (Vercel + Turso):**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a Turso DB and token (`turso db create`, `turso db tokens create`).
+2. In Vercel project env vars set:
+   - `DATABASE_URL=libsql://...`
+   - `DATABASE_AUTH_TOKEN=...`
+3. Push schema once:
+   ```bash
+   DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... pnpm db:push
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Env
 
-## Deploy on Vercel
+Žr. `.env.example`. Jei Telegram / Resend / Twilio raktai nenustatyti, pranešimai praleidžiami ir log'inami konsolėje.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Flow
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Klientas: `/uzklausa` — paslauga → problema → laikas/adresas → kontaktai
+2. Ops: Telegram + `/admin` — patvirtinti vizitą
+3. Klientas: SMS/email + `/uzklausa/[kodas]` — statusas / atšaukimas

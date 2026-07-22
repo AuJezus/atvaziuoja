@@ -1,0 +1,88 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { cancelReasons } from "@/config/catalog";
+import { cancelRequestAction } from "@/lib/actions";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export function CancelForm({ publicCode }: { publicCode: string }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("persigalvojau");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  if (!open) {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        className="rounded-full"
+        onClick={() => setOpen(true)}
+      >
+        Atšaukti užklausą
+      </Button>
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-[var(--line)] bg-white/80 p-4">
+      <p className="text-sm font-medium text-[var(--ink)]">
+        Kodėl atšaukiate?
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {cancelReasons.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setReason(item.id)}
+            className={cn(
+              "rounded-full border px-3 py-1.5 text-sm",
+              reason === item.id
+                ? "border-[var(--pine)] bg-[var(--pine)] text-white"
+                : "border-[var(--line)]",
+            )}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="mt-3 text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="mt-4 flex gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={pending}
+          onClick={() => setOpen(false)}
+        >
+          Ne
+        </Button>
+        <Button
+          type="button"
+          variant="destructive"
+          className="rounded-full"
+          disabled={pending}
+          onClick={() => {
+            setError(null);
+            startTransition(async () => {
+              const fd = new FormData();
+              fd.set("publicCode", publicCode);
+              fd.set(
+                "reason",
+                cancelReasons.find((r) => r.id === reason)?.label ?? reason,
+              );
+              const result = await cancelRequestAction(fd);
+              if (result?.error) setError(result.error);
+            });
+          }}
+        >
+          {pending ? "Atšaukiama..." : "Patvirtinti atšaukimą"}
+        </Button>
+      </div>
+    </div>
+  );
+}
