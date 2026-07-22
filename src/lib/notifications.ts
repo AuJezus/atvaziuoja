@@ -2,7 +2,7 @@ import { Resend } from "resend";
 import twilio from "twilio";
 import type { Request } from "@/db/schema";
 import { getCategory, getProblemLabels, statusLabels } from "@/config/catalog";
-import { statusUrl } from "@/lib/app-url";
+import { getAppUrl, statusUrl } from "@/lib/app-url";
 
 async function sendTelegram(text: string) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -171,7 +171,7 @@ export async function notifyCancelled(request: Request, by: "customer" | "admin"
        <p>Užklausa <strong>${request.publicCode}</strong> atšaukta${
          request.cancelReason ? ` (${request.cancelReason})` : ""
        }.</p>
-       <p>Jei reikės pagalbos ateityje — kviečiame vėl: ${process.env.NEXT_PUBLIC_APP_URL ?? "https://atvaziuoja.lt"}</p>`,
+       <p>Jei reikės pagalbos ateityje — kviečiame vėl: ${getAppUrl()}</p>`,
     ),
     sendSms(
       request.phone,
