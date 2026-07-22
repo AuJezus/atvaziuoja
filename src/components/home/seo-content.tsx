@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Armchair,
   ArrowUpRight,
@@ -10,6 +9,8 @@ import {
   Trees,
   type LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/catalog";
 
 const serviceIcons: Record<string, LucideIcon> = {
@@ -22,31 +23,12 @@ const serviceIcons: Record<string, LucideIcon> = {
   sodas: Trees,
 };
 
-export const homeFaqs = [
-  {
-    question: "Kaip Atvažiuoja.lt suranda meistrą?",
-    answer:
-      "Pateikite problemą, adresą ir pageidaujamą laiką. Patikrinsime užklausą, surasime tinkamą specialistą Vilniuje ir SMS bei el. paštu pranešime, kas ir kada atvyks.",
-  },
-  {
-    question: "Ką daryti, jei nežinau, kokio specialisto reikia?",
-    answer:
-      "Užklausoje pasirinkite „Nežinau / kita“ ir trumpai aprašykite problemą. Pagal aprašymą nustatysime, kokio meistro reikia.",
-  },
-  {
-    question: "Kokias Vilniaus vietas aptarnaujate?",
-    answer:
-      "MVP etape aptarnaujame Vilniaus miestą. Tikslų adresą ir galimą atvykimo laiką patvirtinsime radę meistrą.",
-  },
-  {
-    question: "Ar galiu atšaukti užklausą?",
-    answer:
-      "Taip. Užklausą galite atšaukti jos būsenos puslapyje, kurio nuorodą gausite SMS ir el. paštu.",
-  },
-] as const;
-
 export function SeoContent() {
+  const t = useTranslations("home");
+  const tCatalog = useTranslations("catalog");
+  const tNames = useTranslations("serviceNames");
   const services = categories.filter((category) => category.id !== "nezinau");
+  const faqKeys = ["1", "2", "3", "4"] as const;
 
   return (
     <>
@@ -54,14 +36,13 @@ export function SeoContent() {
         <div className="mx-auto max-w-5xl">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
-              Pagalba kiekvienam namų kampui
+              {t("services.kicker")}
             </p>
             <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
-              Namų ir sodo meistrai Vilniuje
+              {t("services.title")}
             </h2>
             <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
-              Nuo skubaus vandens nuotėkio iki baldų surinkimo ar sodo
-              priežiūros – pasirinkite paslaugą ir pateikite užklausą internetu.
+              {t("services.lead")}
             </p>
           </div>
           <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,10 +62,10 @@ export function SeoContent() {
                     <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--pine)]" />
                   </div>
                   <h3 className="mt-5 font-semibold text-[var(--ink)]">
-                    {service.label} Vilniuje
+                    {tNames(service.id)}
                   </h3>
                   <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                    {service.description}
+                    {tCatalog(`categories.${service.id}.description`)}
                   </p>
                 </Link>
               );
@@ -96,13 +77,13 @@ export function SeoContent() {
       <section className="border-t border-[var(--line)] bg-[var(--background)] px-4 py-20 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-3xl">
           <h2 className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
-            Dažniausi klausimai
+            {t("faq.title")}
           </h2>
           <div className="mt-7 divide-y divide-[var(--line)]">
-            {homeFaqs.map((faq) => (
-              <details key={faq.question} className="group py-5">
+            {faqKeys.map((n) => (
+              <details key={n} className="group py-5">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[var(--ink)]">
-                  {faq.question}
+                  {t(`faq.q${n}`)}
                   <span
                     aria-hidden
                     className="text-xl text-[var(--pine)] transition group-open:rotate-45"
@@ -111,7 +92,7 @@ export function SeoContent() {
                   </span>
                 </summary>
                 <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
-                  {faq.answer}
+                  {t(`faq.a${n}`)}
                 </p>
               </details>
             ))}

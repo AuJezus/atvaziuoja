@@ -1,0 +1,351 @@
+{
+  "meta": {
+    "siteName": "Atvažiuoja.lt",
+    "defaultTitle": "Meistrai namams Vilniuje | Atvažiuoja.lt",
+    "defaultDescription": "Raskite patikimą santechniką, elektriką, baldininką ar kitą namų meistrą Vilniuje. Pateikite užklausą internetu – pranešime, kas ir kada atvyks.",
+    "home": {
+      "title": "Meistrai namams Vilniuje"
+    },
+    "uzklausa": {
+      "title": "Kviesti meistrą Vilniuje",
+      "description": "Pasirinkite specialistą, aprašykite problemą ir pateikite užklausą namų ar sodo meistrui Vilniuje."
+    },
+    "kaipVeikia": {
+      "title": "Kaip veikia",
+      "description": "Sužinokite, kaip Atvažiuoja.lt priima jūsų užklausą, suranda tinkamą namų meistrą Vilniuje ir patvirtina vizitą."
+    },
+    "kontaktai": {
+      "title": "Kontaktai",
+      "description": "Susisiekite su Atvažiuoja.lt dėl namų ir sodo meistrų užklausų Vilniuje."
+    },
+    "privatumas": {
+      "title": "Privatumo politika",
+      "description": "Kaip Atvažiuoja.lt tvarko užklausoms pateiktus asmens ir kontaktinius duomenis."
+    },
+    "status": {
+      "title": "Užklausos būsena",
+      "description": "Peržiūrėkite savo Atvažiuoja.lt užklausos būseną."
+    },
+    "service": {
+      "description": "{title}: {details}. Pateikite užklausą internetu – surasime tinkamą specialistą ir pranešime, kada atvyks.",
+      "notFoundTitle": "Paslauga nerasta",
+      "notFoundDescription": "Tokia paslauga nerasta."
+    }
+  },
+  "header": {
+    "howItWorks": "Kaip veikia",
+    "cta": "Kviesti meistrą"
+  },
+  "footer": {
+    "tagline": "Namų ir sodo meistrai Vilniuje — greitai, skaidriai, patikimai.",
+    "howItWorks": "Kaip veikia",
+    "contacts": "Kontaktai",
+    "privacy": "Privatumas"
+  },
+  "languageSwitcher": {
+    "label": "Kalba"
+  },
+  "notFound": {
+    "title": "Puslapis nerastas",
+    "text": "Tokios užklausos ar puslapio nėra.",
+    "cta": "Į pradžią"
+  },
+  "home": {
+    "hero": {
+      "badge": "Vilnius · namai ir sodas",
+      "titleLine1": "Kai reikia meistro —",
+      "titleLine2": "atvažiuoja.",
+      "lead": "Aprašykite problemą keliais paspaudimais. Surasime patikimą specialistą Vilniuje ir pranešime, kada atvyks.",
+      "ctaPrimary": "Pateikti užklausą",
+      "ctaSecondary": "Kaip tai veikia",
+      "reassuranceConfirm": "Patvirtinimas SMS ir el. paštu",
+      "reassuranceCancel": "Užklausą galite atšaukti",
+      "popular": "Populiarios paslaugos"
+    },
+    "steps": {
+      "kicker": "Paprasta nuo pradžios iki vizito",
+      "title": "Trys žingsniai iki meistro",
+      "lead": "Jokių katalogų ir ilgų skambučių – pateikite vieną aiškią užklausą.",
+      "step1Title": "Aprašykite",
+      "step1Text": "Pasirinkite paslaugą, problemą, adresą ir jums patogų laiką.",
+      "step2Title": "Mes surasime",
+      "step2Text": "Peržiūrėsime užklausą ir surasime tinkamą specialistą Vilniuje.",
+      "step3Title": "Gausite patvirtinimą",
+      "step3Text": "SMS ir el. paštu pranešime, kuris meistras ir kada atvyks."
+    },
+    "conversion": {
+      "kicker": "Mažiau rūpesčių",
+      "title": "Pagalba namams be skambučių maratono",
+      "lead": "Jūs aprašote situaciją. Mes pasirūpiname paieška ir aiškiai pranešame apie kitą žingsnį.",
+      "benefit1Title": "Nereikia skambinėti",
+      "benefit1Text": "Vienoje užklausoje pateikite problemą, vietą ir pageidaujamą laiką.",
+      "benefit2Title": "Aiški eiga",
+      "benefit2Text": "Būseną matysite savo nuorodoje, o patvirtinimą gausite SMS ir el. paštu.",
+      "benefit3Title": "Jūs valdote užklausą",
+      "benefit3Text": "Jei planai pasikeistų, užklausą galėsite atšaukti būsenos puslapyje.",
+      "ctaKicker": "Reikia meistro Vilniuje?",
+      "ctaTitle": "Aprašykite problemą. Toliau – mūsų darbas.",
+      "ctaButton": "Pateikti užklausą"
+    },
+    "services": {
+      "kicker": "Pagalba kiekvienam namų kampui",
+      "title": "Namų ir sodo meistrai Vilniuje",
+      "lead": "Nuo skubaus vandens nuotėkio iki baldų surinkimo ar sodo priežiūros – pasirinkite paslaugą ir pateikite užklausą internetu."
+    },
+    "faq": {
+      "title": "Dažniausi klausimai",
+      "q1": "Kaip Atvažiuoja.lt suranda meistrą?",
+      "a1": "Pateikite problemą, adresą ir pageidaujamą laiką. Patikrinsime užklausą, surasime tinkamą specialistą Vilniuje ir SMS bei el. paštu pranešime, kas ir kada atvyks.",
+      "q2": "Ką daryti, jei nežinau, kokio specialisto reikia?",
+      "a2": "Užklausoje pasirinkite „Nežinau / kita“ ir trumpai aprašykite problemą. Pagal aprašymą nustatysime, kokio meistro reikia.",
+      "q3": "Kokias Vilniaus vietas aptarnaujate?",
+      "a3": "MVP etape aptarnaujame Vilniaus miestą. Tikslų adresą ir galimą atvykimo laiką patvirtinsime radę meistrą.",
+      "q4": "Ar galiu atšaukti užklausą?",
+      "a4": "Taip. Užklausą galite atšaukti jos būsenos puslapyje, kurio nuorodą gausite SMS ir el. paštu."
+    }
+  },
+  "howItWorks": {
+    "title": "Kaip veikia",
+    "step1Title": "1. Pateikiate užklausą",
+    "step1Text": "Pasirenkate paslaugą, problemą, adresą Vilniuje ir pageidaujamą laiką.",
+    "step2Title": "2. Mes ieškome meistro",
+    "step2Text": "Patikriname užklausą ir surandame tinkamą specialistą. Jums nieko rinktis nereikia.",
+    "step3Title": "3. Gaunate patvirtinimą",
+    "step3Text": "SMS ir el. paštu pranešame, kuris meistras ir kada atvyks. Bet kada galite atšaukti užklausą statuso puslapyje.",
+    "cta": "Kviesti meistrą"
+  },
+  "contacts": {
+    "title": "Kontaktai",
+    "lead": "Klausimams apie užklausą — atsakome darbo metu.",
+    "emailLabel": "El. paštas:",
+    "cityLabel": "Miestas: Vilnius"
+  },
+  "privacy": {
+    "title": "Privatumo politika",
+    "p1": "Atvažiuoja.lt tvarko jūsų pateiktus kontaktus ir užklausos duomenis tik tam, kad galėtume surasti meistrą ir susisiekti dėl vizito.",
+    "p2": "Duomenys: vardas, telefonas, el. paštas, adresas, problemos aprašymas. Saugome tiek, kiek reikia paslaugai suteikti.",
+    "p3": "Dėl duomenų ištrynimo rašykite"
+  },
+  "servicePage": {
+    "breadcrumbHome": "Pradžia",
+    "lead": "Aprašykite problemą ir pageidaujamą laiką. Surasime tinkamą specialistą Vilniuje ir pranešime, kas bei kada atvyks.",
+    "helpTitle": "Kuo galime padėti?",
+    "needHelpTitle": "Reikia pagalbos?",
+    "needHelpText": "Užklausa užtruks vos kelias minutes. Jei nežinote tikslios problemos, galėsite ją tiesiog aprašyti.",
+    "cta": "Kviesti meistrą",
+    "breadcrumbLabel": "Kelias"
+  },
+  "serviceNames": {
+    "santechnikas": "Santechnikas Vilniuje",
+    "elektrikas": "Elektrikas Vilniuje",
+    "baldininkas": "Baldininkas Vilniuje",
+    "dazytojas": "Dažytojas Vilniuje",
+    "meistras": "Namų meistras Vilniuje",
+    "valymas": "Valymo paslaugos Vilniuje",
+    "sodas": "Sodo darbai Vilniuje"
+  },
+  "wizard": {
+    "steps": {
+      "service": "Paslauga",
+      "problem": "Problema",
+      "time": "Laikas",
+      "contacts": "Kontaktai"
+    },
+    "service": {
+      "title": "Kokio meistro reikia?",
+      "lead": "Pasirinkite specialistą — mes surasime, kas atvažiuos."
+    },
+    "problem": {
+      "title": "Kokia problema?",
+      "lead": "{category} — pasirinkite vieną ar daugiau.",
+      "descriptionRequired": "Aprašykite problemą *",
+      "descriptionOptional": "Papildoma informacija (nebūtina)",
+      "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar..."
+    },
+    "schedule": {
+      "title": "Kada ir kur?",
+      "lead": "Kol kas aptarnaujame tik Vilnių.",
+      "addressLabel": "Adresas Vilniuje *",
+      "addressPlaceholder": "Pvz. Gedimino pr. 1",
+      "urgencyLabel": "Skubumas",
+      "dateLabel": "Pageidaujama data *",
+      "timeWindowLabel": "Laiko langas"
+    },
+    "contact": {
+      "title": "Kontaktai",
+      "lead": "Pranešime SMS ir el. paštu, kai rasime meistrą.",
+      "nameLabel": "Vardas *",
+      "namePlaceholder": "Jonas",
+      "phoneLabel": "Telefonas *",
+      "emailLabel": "El. paštas *",
+      "emailPlaceholder": "jonas@email.lt",
+      "noteLabel": "Pastaba (nebūtina)",
+      "notePlaceholder": "Pvz. šunys namuose, skambinti prieš atvykstant..."
+    },
+    "back": "Atgal",
+    "next": "Toliau",
+    "submit": "Pateikti užklausą",
+    "submitting": "Siunčiama...",
+    "errors": {
+      "category": "Pasirinkite specialistą.",
+      "urgency": "Pasirinkite skubumą.",
+      "problems": "Pasirinkite bent vieną problemą.",
+      "phoneRequired": "Įveskite telefono numerį.",
+      "phoneInvalid": "Įveskite galiojantį lietuvišką mobilųjį numerį, pvz. +37061234567 arba 061234567.",
+      "descriptionTooLong": "Aprašymas per ilgas (maks. 2000 simbolių).",
+      "descriptionRequired": "Aprašykite problemą bent keliais žodžiais.",
+      "noteTooLong": "Pastaba per ilga (maks. 1000 simbolių).",
+      "addressRequired": "Įveskite adresą Vilniuje.",
+      "addressTooLong": "Adresas per ilgas.",
+      "nameRequired": "Įveskite vardą (bent 2 simboliai).",
+      "nameTooLong": "Vardas per ilgas.",
+      "emailRequired": "Įveskite el. pašto adresą.",
+      "emailInvalid": "Įveskite galiojantį el. pašto adresą.",
+      "dateRequired": "Pasirinkite pageidaujamą datą.",
+      "timeWindow": "Pasirinkite laiko langą.",
+      "checkForm": "Patikrinkite formos laukus.",
+      "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą."
+    }
+  },
+  "status": {
+    "kicker": "Užklausos statusas",
+    "codeLabel": "Kodas",
+    "visitConfirmed": "Vizitas patvirtintas",
+    "arrives": "Atvyks:",
+    "phoneShort": "Tel.:",
+    "acceptedText": "Užklausa priimta. Ieškome tinkamo meistro Vilniuje ir greitai pranešime SMS bei el. paštu.",
+    "acceptedHint": "Įprastai susisiekiame per 30–60 minučių darbo metu.",
+    "cancelledText": "Ši užklausa atšaukta.",
+    "cancelReason": "Priežastis: {reason}",
+    "addressLabel": "Adresas",
+    "preferredTimeLabel": "Pageidaujamas laikas",
+    "contactLabel": "Kontaktas",
+    "phoneLabel": "Telefonas",
+    "noteLabel": "Pastaba",
+    "cancelWarning": "Jei vizitas jau arti, parašykite mums kuo greičiau — meistras gali būti pakeliui."
+  },
+  "cancelForm": {
+    "button": "Atšaukti užklausą",
+    "why": "Kodėl atšaukiate?",
+    "no": "Ne",
+    "confirm": "Patvirtinti atšaukimą",
+    "cancelling": "Atšaukiama...",
+    "notFound": "Užklausa nerasta.",
+    "cannotCancel": "Šios užklausos atšaukti negalima."
+  },
+  "catalog": {
+    "categories": {
+      "santechnikas": {
+        "label": "Santechnikas",
+        "description": "Čiaupai, kanalizacija, boileris"
+      },
+      "elektrikas": {
+        "label": "Elektrikas",
+        "description": "Lizdai, šviestuvai, saugikliai"
+      },
+      "baldininkas": {
+        "label": "Baldininkas",
+        "description": "Surinkimas, remontas, spintos"
+      },
+      "dazytojas": {
+        "label": "Dažytojas",
+        "description": "Sienos, lubos, apdaila"
+      },
+      "meistras": {
+        "label": "Meistras",
+        "description": "Bendri remonto darbai"
+      },
+      "valymas": {
+        "label": "Valymas",
+        "description": "Namų ir generalinis valymas"
+      },
+      "sodas": {
+        "label": "Sodas / laukas",
+        "description": "Veja, medžiai, lauko darbai"
+      },
+      "nezinau": {
+        "label": "Nežinau / kita",
+        "description": "Padėsime nustatyti, kas reikia"
+      }
+    },
+    "problems": {
+      "santechnikas": {
+        "teka-ciaupas": "Teka čiaupas",
+        "uzsikimses": "Užsikimšusi kanalizacija",
+        "tualetas": "Tualeto problema",
+        "boileris": "Boileris / vandens šildytuvas",
+        "radiatorius": "Radiatorius / šildymas",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "elektrikas": {
+        "nera-sroves": "Nėra srovės",
+        "lizdas": "Kištukinis lizdas",
+        "sviestuvas": "Šviestuvas",
+        "saugikliai": "Saugikliai / skydelis",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "baldininkas": {
+        "surinkimas": "Baldų surinkimas",
+        "remontas": "Baldų remontas",
+        "spintos": "Spintos / lentynos",
+        "virtuve": "Virtuvės baldai",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "dazytojas": {
+        "sienos": "Sienų dažymas",
+        "lubos": "Lubų dažymas",
+        "tapetai": "Tapetai",
+        "apdaila": "Apdailos darbai",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "meistras": {
+        "durys": "Durys / spynos",
+        "langai": "Langai",
+        "lentynos": "Montavimas / lentynos",
+        "smulkus": "Smulkūs remonto darbai",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "valymas": {
+        "regularus": "Įprastas valymas",
+        "generalinis": "Generalinis valymas",
+        "po-remonto": "Po remonto",
+        "langai-valymas": "Langų valymas",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "sodas": {
+        "veja": "Vejos pjovimas",
+        "genejimas": "Genėjimas",
+        "valymas-laukas": "Lauko tvarkymas",
+        "sniego": "Sniego valymas",
+        "nezinau": "Nežinau tikslios problemos"
+      },
+      "nezinau": {
+        "nezinau": "Nežinau tikslios problemos"
+      }
+    },
+    "urgency": {
+      "skubu": { "label": "Skubu", "hint": "Kuo greičiau" },
+      "siandien": { "label": "Šiandien", "hint": "Dar šiandien" },
+      "planuojama": { "label": "Planuojama", "hint": "Pasirinksiu laiką" }
+    },
+    "timeWindows": {
+      "rytas": "Rytas (8–12)",
+      "diena": "Diena (12–17)",
+      "vakaras": "Vakaras (17–21)",
+      "betkada": "Bet kuriuo metu"
+    },
+    "cancelReasons": {
+      "persigalvojau": "Persigalvojau",
+      "radau-pats": "Radau meistrą pats",
+      "netinka-laikas": "Netinka laikas",
+      "kita": "Kita"
+    },
+    "statuses": {
+      "new": "Priimta",
+      "reviewing": "Ieškome meistro",
+      "confirmed": "Patvirtinta",
+      "done": "Atlikta",
+      "cancelled": "Atšaukta"
+    }
+  }
+}

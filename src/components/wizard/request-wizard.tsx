@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useForm, useWatch } from "react-hook-form";
+import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import {
   categories,
   getCategory,
@@ -30,8 +32,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { softSpring } from "@/lib/motion";
 
-const steps = ["Paslauga", "Problema", "Laikas", "Kontaktai"] as const;
-
 type Props = {
   initialCategory?: string;
 };
@@ -39,10 +39,21 @@ type Props = {
 export function RequestWizard({ initialCategory }: Props) {
   const router = useRouter();
   const reduce = useReducedMotion();
+  const locale = useLocale() as Locale;
+  const t = useTranslations("wizard");
+  const tErrors = useTranslations("wizard.errors");
+  const tCatalog = useTranslations("catalog");
   const [step, setStep] = useState(initialCategory ? 1 : 0);
   const [direction, setDirection] = useState(1);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  const steps = [
+    t("steps.service"),
+    t("steps.problem"),
+    t("steps.time"),
+    t("steps.contacts"),
+  ];
 
   const {
     control,
@@ -84,6 +95,10 @@ export function RequestWizard({ initialCategory }: Props) {
   const needsDescription =
     category === "nezinau" || (problems?.includes("nezinau") ?? false);
 
+  function translateIssueMessage(key: string) {
+    return tErrors.has(key) ? tErrors(key) : key;
+  }
+
   function validateStep(currentStep: number): boolean {
     const schema = wizardStepSchemas[currentStep];
     const result = schema.safeParse(getValues());
@@ -98,7 +113,7 @@ export function RequestWizard({ initialCategory }: Props) {
       if (typeof key === "string") {
         setError(key as keyof WizardFormValues, {
           type: "manual",
-          message: issue.message,
+          message: translateIssueMessage(issue.message),
         });
       }
     }
@@ -148,7 +163,7 @@ export function RequestWizard({ initialCategory }: Props) {
         if (typeof key === "string") {
           setError(key as keyof WizardFormValues, {
             type: "manual",
-            message: issue.message,
+            message: translateIssueMessage(issue.message),
           });
         }
       }
@@ -157,18 +172,21 @@ export function RequestWizard({ initialCategory }: Props) {
 
     startTransition(async () => {
       try {
-        const result = await createRequestAction({
-          ...fullResult.data,
-          description: fullResult.data.description?.trim() || undefined,
-          preferredDate: fullResult.data.preferredDate || undefined,
-          note: fullResult.data.note?.trim() || undefined,
-        });
+        const result = await createRequestAction(
+          {
+            ...fullResult.data,
+            description: fullResult.data.description?.trim() || undefined,
+            preferredDate: fullResult.data.preferredDate || undefined,
+            note: fullResult.data.note?.trim() || undefined,
+          },
+          locale,
+        );
         if (result && "error" in result) {
-          setFormError(result.error);
+          setFormError(translateIssueMessage(result.error));
         }
       } catch (err) {
         if (err && typeof err === "object" && "digest" in err) return;
-        setFormError("Nepavyko išsaugoti. Bandykite dar kartą.");
+        setFormError(tErrors("saveFailed"));
       }
     });
   }
@@ -183,7 +201,7 @@ export function RequestWizard({ initialCategory }: Props) {
       if (required && (value ?? "").trim().length < 5) {
         setError("description", {
           type: "manual",
-          message: "Aprašykite problemą bent keliais žodžiais.",
+          message: tErrors("descriptionRequired"),
         });
         return;
       }
@@ -193,7 +211,7 @@ export function RequestWizard({ initialCategory }: Props) {
     if (!result.success) {
       setError(name, {
         type: "manual",
-        message: result.error.issues[0].message,
+        message: translateIssueMessage(result.error.issues[0].message),
       });
     } else {
       clearErrors(name);
@@ -250,10 +268,10 @@ export function RequestWizard({ initialCategory }: Props) {
               {step === 0 && (
                 <section>
                   <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
-                    Kokio meistro reikia?
+                    {t("service.title")}
                   </h1>
                   <p className="mt-2 text-[var(--ink-muted)]">
-                    Pasirinkite specialistą — mes surasime, kas atvažiuos.
+                    {t("service.lead")}
                   </p>
 
                   <Field
@@ -285,10 +303,10 @@ export function RequestWizard({ initialCategory }: Props) {
                           )}
                         >
                           <div className="font-medium text-[var(--ink)]">
-                            {item.label}
+                            {tCatalog(`categories.${item.id}.label`)}
                           </div>
                           <div className="mt-1 text-sm text-[var(--ink-muted)]">
-                            {item.description}
+                            {tCatalog(`categories.${item.id}.description`)}
                           </div>
                         </button>
                       ))}
@@ -301,10 +319,14 @@ export function RequestWizard({ initialCategory }: Props) {
               {step === 1 && selectedCategory && (
                 <section>
                   <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
-                    Kokia problema?
+                    {t("problem.title")}
                   </h1>
                   <p className="mt-2 text-[var(--ink-muted)]">
-                    {selectedCategory.label} — pasirinkite vieną ar daugiau.
+                    {t("problem.lead", {
+                      category: tCatalog(
+                        `categories.${selectedCategory.id}.label`,
+                      ),
+                    })}
                   </p>
 
                   <FieldGroup className="mt-6">
@@ -327,7 +349,9 @@ export function RequestWizard({ initialCategory }: Props) {
                                   "border-destructive/50",
                               )}
                             >
-                              {problem.label}
+                              {tCatalog(
+                                `problems.${selectedCategory.id}.${problem.id}`,
+                              )}
                             </button>
                           );
                         })}
@@ -338,14 +362,14 @@ export function RequestWizard({ initialCategory }: Props) {
                     <Field data-invalid={hasErr("description") || undefined}>
                       <FieldLabel htmlFor="description">
                         {needsDescription
-                          ? "Aprašykite problemą *"
-                          : "Papildoma informacija (nebūtina)"}
+                          ? t("problem.descriptionRequired")
+                          : t("problem.descriptionOptional")}
                       </FieldLabel>
                       <Textarea
                         {...register("description", textFieldOptions("description"))}
                         id="description"
                         aria-invalid={hasErr("description")}
-                        placeholder="Pvz. teka po kriaukle virtuvėje, pastebėjome vakar..."
+                        placeholder={t("problem.descriptionPlaceholder")}
                         rows={4}
                       />
                       <FieldError errors={[err("description")]} />
@@ -357,28 +381,28 @@ export function RequestWizard({ initialCategory }: Props) {
               {step === 2 && (
                 <section>
                   <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
-                    Kada ir kur?
+                    {t("schedule.title")}
                   </h1>
                   <p className="mt-2 text-[var(--ink-muted)]">
-                    Kol kas aptarnaujame tik Vilnių.
+                    {t("schedule.lead")}
                   </p>
 
                   <FieldGroup className="mt-6">
                     <Field data-invalid={hasErr("address") || undefined}>
                       <FieldLabel htmlFor="address">
-                        Adresas Vilniuje *
+                        {t("schedule.addressLabel")}
                       </FieldLabel>
                       <Input
                         {...register("address", textFieldOptions("address"))}
                         id="address"
                         aria-invalid={hasErr("address")}
-                        placeholder="Pvz. Gedimino pr. 1"
+                        placeholder={t("schedule.addressPlaceholder")}
                       />
                       <FieldError errors={[err("address")]} />
                     </Field>
 
                     <Field>
-                      <FieldLabel>Skubumas</FieldLabel>
+                      <FieldLabel>{t("schedule.urgencyLabel")}</FieldLabel>
                       <div className="grid gap-2 sm:grid-cols-3">
                         {urgencyOptions.map((option) => (
                           <button
@@ -399,9 +423,11 @@ export function RequestWizard({ initialCategory }: Props) {
                                 : "border-[var(--line)] bg-white/70",
                             )}
                           >
-                            <div className="font-medium">{option.label}</div>
+                            <div className="font-medium">
+                              {tCatalog(`urgency.${option.id}.label`)}
+                            </div>
                             <div className="text-xs text-[var(--ink-muted)]">
-                              {option.hint}
+                              {tCatalog(`urgency.${option.id}.hint`)}
                             </div>
                           </button>
                         ))}
@@ -413,7 +439,7 @@ export function RequestWizard({ initialCategory }: Props) {
                         data-invalid={hasErr("preferredDate") || undefined}
                       >
                         <FieldLabel htmlFor="date">
-                          Pageidaujama data *
+                          {t("schedule.dateLabel")}
                         </FieldLabel>
                         <Input
                           {...register("preferredDate", {
@@ -430,7 +456,7 @@ export function RequestWizard({ initialCategory }: Props) {
                     )}
 
                     <Field>
-                      <FieldLabel>Laiko langas</FieldLabel>
+                      <FieldLabel>{t("schedule.timeWindowLabel")}</FieldLabel>
                       <div className="flex flex-wrap gap-2">
                         {timeWindows.map((tw) => (
                           <button
@@ -448,7 +474,7 @@ export function RequestWizard({ initialCategory }: Props) {
                                 : "border-[var(--line)] bg-white/80",
                             )}
                           >
-                            {tw.label}
+                            {tCatalog(`timeWindows.${tw.id}`)}
                           </button>
                         ))}
                       </div>
@@ -460,20 +486,22 @@ export function RequestWizard({ initialCategory }: Props) {
               {step === 3 && (
                 <section>
                   <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
-                    Kontaktai
+                    {t("contact.title")}
                   </h1>
                   <p className="mt-2 text-[var(--ink-muted)]">
-                    Pranešime SMS ir el. paštu, kai rasime meistrą.
+                    {t("contact.lead")}
                   </p>
 
                   <FieldGroup className="mt-6">
                     <Field data-invalid={hasErr("name") || undefined}>
-                      <FieldLabel htmlFor="name">Vardas *</FieldLabel>
+                      <FieldLabel htmlFor="name">
+                        {t("contact.nameLabel")}
+                      </FieldLabel>
                       <Input
                         {...register("name", textFieldOptions("name"))}
                         id="name"
                         aria-invalid={hasErr("name")}
-                        placeholder="Jonas"
+                        placeholder={t("contact.namePlaceholder")}
                         autoComplete="name"
                       />
                       <FieldError errors={[err("name")]} />
@@ -481,7 +509,9 @@ export function RequestWizard({ initialCategory }: Props) {
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field data-invalid={hasErr("phone") || undefined}>
-                        <FieldLabel htmlFor="phone">Telefonas *</FieldLabel>
+                        <FieldLabel htmlFor="phone">
+                          {t("contact.phoneLabel")}
+                        </FieldLabel>
                         <Input
                           {...register("phone", textFieldOptions("phone"))}
                           id="phone"
@@ -494,13 +524,15 @@ export function RequestWizard({ initialCategory }: Props) {
                       </Field>
 
                       <Field data-invalid={hasErr("email") || undefined}>
-                        <FieldLabel htmlFor="email">El. paštas *</FieldLabel>
+                        <FieldLabel htmlFor="email">
+                          {t("contact.emailLabel")}
+                        </FieldLabel>
                         <Input
                           {...register("email", textFieldOptions("email"))}
                           id="email"
                           type="email"
                           aria-invalid={hasErr("email")}
-                          placeholder="jonas@email.lt"
+                          placeholder={t("contact.emailPlaceholder")}
                           autoComplete="email"
                         />
                         <FieldError errors={[err("email")]} />
@@ -508,12 +540,14 @@ export function RequestWizard({ initialCategory }: Props) {
                     </div>
 
                     <Field>
-                      <FieldLabel htmlFor="note">Pastaba (nebūtina)</FieldLabel>
+                      <FieldLabel htmlFor="note">
+                        {t("contact.noteLabel")}
+                      </FieldLabel>
                       <Textarea
                         {...register("note", textFieldOptions("note"))}
                         id="note"
                         rows={3}
-                        placeholder="Pvz. šunys namuose, skambinti prieš atvykstant..."
+                        placeholder={t("contact.notePlaceholder")}
                       />
                     </Field>
                   </FieldGroup>
@@ -534,7 +568,7 @@ export function RequestWizard({ initialCategory }: Props) {
             disabled={step === 0 || pending}
             onClick={goBack}
           >
-            Atgal
+            {t("back")}
           </Button>
           {step < 3 ? (
             <Button
@@ -542,7 +576,7 @@ export function RequestWizard({ initialCategory }: Props) {
               onClick={goNext}
               className="rounded-full px-6"
             >
-              Toliau
+              {t("next")}
             </Button>
           ) : (
             <Button
@@ -551,7 +585,7 @@ export function RequestWizard({ initialCategory }: Props) {
               onClick={onSubmit}
               className="rounded-full px-6"
             >
-              {pending ? "Siunčiama..." : "Pateikti užklausą"}
+              {pending ? t("submitting") : t("submit")}
             </Button>
           )}
         </div>

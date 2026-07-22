@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { BellRing, MapPin, ShieldCheck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/catalog";
 import { Button } from "@/components/ui/button";
 import { HeroVisual } from "@/components/home/hero-visual";
@@ -18,6 +19,8 @@ const featured = categories.filter((c) => c.id !== "nezinau");
 
 export function HomeHero() {
   const reduce = useReducedMotion();
+  const t = useTranslations("home.hero");
+  const tCatalog = useTranslations("catalog");
 
   return (
     <div className="relative overflow-hidden">
@@ -66,10 +69,14 @@ export function HomeHero() {
               transition={{ ...softSpring, delay: 0.02 }}
             >
               <MapPin className="size-3.5" strokeWidth={2} />
-              Vilnius · namai ir sodas
+              {t("badge")}
             </motion.div>
 
-            <InteractiveTitle className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl" />
+            <InteractiveTitle
+              line1={t("titleLine1")}
+              line2={t("titleLine2")}
+              className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl"
+            />
 
             <motion.p
               className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl"
@@ -77,8 +84,7 @@ export function HomeHero() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...softSpring, delay: 0.22 }}
             >
-              Aprašykite problemą keliais paspaudimais. Surasime patikimą
-              specialistą Vilniuje ir pranešime, kada atvyks.
+              {t("lead")}
             </motion.p>
 
             <motion.div
@@ -97,7 +103,7 @@ export function HomeHero() {
                   size="lg"
                   className="h-11 rounded-full px-7 text-base shadow-[0_12px_28px_-14px_rgba(92,61,138,0.75)]"
                 >
-                  <Link href="/uzklausa">Pateikti užklausą</Link>
+                  <Link href="/uzklausa">{t("ctaPrimary")}</Link>
                 </Button>
               </motion.div>
               <motion.div
@@ -110,7 +116,7 @@ export function HomeHero() {
                   variant="outline"
                   className="h-11 rounded-full bg-white/55 px-7 text-base backdrop-blur"
                 >
-                  <Link href="/kaip-veikia">Kaip tai veikia</Link>
+                  <Link href="/kaip-veikia">{t("ctaSecondary")}</Link>
                 </Button>
               </motion.div>
             </motion.div>
@@ -123,11 +129,11 @@ export function HomeHero() {
             >
               <span className="inline-flex items-center gap-1.5">
                 <BellRing className="size-4 text-[var(--pine)]" />
-                Patvirtinimas SMS ir el. paštu
+                {t("reassuranceConfirm")}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="size-4 text-[var(--pine)]" />
-                Užklausą galite atšaukti
+                {t("reassuranceCancel")}
               </span>
             </motion.div>
           </div>
@@ -142,7 +148,7 @@ export function HomeHero() {
           transition={{ ...softSpring, delay: 0.38 }}
         >
           <p className="mb-3 text-sm font-medium text-[var(--ink-muted)]">
-            Populiarios paslaugos
+            {t("popular")}
           </p>
           <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <motion.div
@@ -164,7 +170,7 @@ export function HomeHero() {
                     href={`/uzklausa?category=${category.id}`}
                     className="inline-block rounded-full border border-[var(--line)] bg-white/70 px-4 py-2 text-sm font-medium text-[var(--ink)] backdrop-blur transition-colors hover:border-[var(--pine)] hover:bg-[var(--pine-soft)]"
                   >
-                    {category.label}
+                    {tCatalog(`categories.${category.id}.label`)}
                   </Link>
                 </motion.div>
               ))}

@@ -1,43 +1,43 @@
 import type { MetadataRoute } from "next";
+import { routing } from "@/i18n/routing";
 import { categories } from "@/config/catalog";
-import { absoluteUrl } from "@/lib/seo";
+import { absoluteUrl, HREFLANG, localePath } from "@/lib/seo";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: absoluteUrl("/"),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: absoluteUrl("/uzklausa"),
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: absoluteUrl("/kaip-veikia"),
-      changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: absoluteUrl("/kontaktai"),
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: absoluteUrl("/privatumas"),
-      changeFrequency: "yearly",
-      priority: 0.2,
-    },
-  ];
+type PathEntry = {
+  path: string;
+  changeFrequency: "weekly" | "monthly" | "yearly";
+  priority: number;
+};
 
-  const servicePages: MetadataRoute.Sitemap = categories
+const paths: PathEntry[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/uzklausa", changeFrequency: "monthly", priority: 0.9 },
+  { path: "/kaip-veikia", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/kontaktai", changeFrequency: "yearly", priority: 0.4 },
+  { path: "/privatumas", changeFrequency: "yearly", priority: 0.2 },
+  ...categories
     .filter((category) => category.id !== "nezinau")
     .map((category) => ({
-      url: absoluteUrl(`/paslaugos/${category.id}`),
+      path: `/paslaugos/${category.id}`,
       changeFrequency: "monthly" as const,
       priority: 0.8,
-    }));
+    })),
+];
 
-  return [...staticPages, ...servicePages];
+export default function sitemap(): MetadataRoute.Sitemap {
+  return paths.flatMap((entry) => {
+    const languages = Object.fromEntries(
+      routing.locales.map((locale) => [
+        HREFLANG[locale],
+        absoluteUrl(localePath(locale, entry.path)),
+      ]),
+    );
+
+    return routing.locales.map((locale) => ({
+      url: absoluteUrl(localePath(locale, entry.path)),
+      changeFrequency: entry.changeFrequency,
+      priority: locale === routing.defaultLocale ? entry.priority : entry.priority * 0.9,
+      alternates: { languages },
+    }));
+  });
 }

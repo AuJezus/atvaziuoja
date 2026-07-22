@@ -3,6 +3,8 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { routing, type Locale } from "@/i18n/routing";
+import { localePath } from "@/lib/seo";
 import { db } from "@/db";
 import { requests, type RequestStatus } from "@/db/schema";
 import { createPublicCode, createRequestId } from "@/lib/codes";
@@ -22,11 +24,21 @@ import {
   setAdminSession,
 } from "@/lib/admin-auth";
 
-export async function createRequestAction(input: CreateRequestInput) {
+function isLocale(value: unknown): value is Locale {
+  return (
+    typeof value === "string" && routing.locales.includes(value as Locale)
+  );
+}
+
+export async function createRequestAction(
+  input: CreateRequestInput,
+  locale?: string,
+) {
   const parsed = createRequestSchema.safeParse(input);
   if (!parsed.success) {
+    // Error message keys from the schema; translated by the wizard.
     return {
-      error: parsed.error.issues[0]?.message ?? "Patikrinkite formos laukus.",
+      error: parsed.error.issues[0]?.message ?? "checkForm",
     };
   }
 
@@ -58,7 +70,12 @@ export async function createRequestAction(input: CreateRequestInput) {
     .returning();
 
   await notifyRequestCreated(row);
-  redirect(`/uzklausa/${publicCode}`);
+  redirect(
+    localePath(
+      isLocale(locale) ? locale : routing.defaultLocale,
+      `/uzklausa/${publicCode}`,
+    ),
+  );
 }
 
 export async function cancelRequestAction(formData: FormData) {
@@ -71,9 +88,10 @@ export async function cancelRequestAction(formData: FormData) {
     .where(eq(requests.publicCode, publicCode))
     .limit(1);
 
-  if (!existing) return { error: "Užklausa nerasta." };
+  // Error keys, translated by the cancel form.
+  if (!existing) return { error: "notFound" };
   if (existing.status === "cancelled" || existing.status === "done") {
-    return { error: "Šios užklausos atšaukti negalima." };
+    return { error: "cannotCancel" };
   }
 
   const [updated] = await db
@@ -87,7 +105,9 @@ export async function cancelRequestAction(formData: FormData) {
     .returning();
 
   await notifyCancelled(updated, "customer");
-  revalidatePath(`/uzklausa/${publicCode}`);
+  for (const locale of routing.locales) {
+    revalidatePath(localePath(locale, `/uzklausa/${publicCode}`));
+  }
   return { ok: true };
 }
 
@@ -153,7 +173,9 @@ export async function adminUpdateStatusAction(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
-  revalidatePath(`/uzklausa/${updated.publicCode}`);
+  for (const locale of routing.locales) {
+    revalidatePath(localePath(locale, `/uzklausa/${updated.publicCode}`));
+  }
 }
 
 export async function adminConfirmVisitAction(formData: FormData) {
@@ -195,5 +217,7 @@ export async function adminConfirmVisitAction(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
-  revalidatePath(`/uzklausa/${updated.publicCode}`);
+  for (const locale of routing.locales) {
+    revalidatePath(localePath(locale, `/uzklausa/${updated.publicCode}`));
+  }
 }

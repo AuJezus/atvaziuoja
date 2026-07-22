@@ -6,31 +6,18 @@ import {
   SearchCheck,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useTranslations } from "next-intl";
 import { softSpring, staggerContainer } from "@/lib/motion";
 
-const steps = [
-  {
-    n: "01",
-    Icon: FileText,
-    t: "Aprašykite",
-    d: "Pasirinkite paslaugą, problemą, adresą ir jums patogų laiką.",
-  },
-  {
-    n: "02",
-    Icon: SearchCheck,
-    t: "Mes surasime",
-    d: "Peržiūrėsime užklausą ir surasime tinkamą specialistą Vilniuje.",
-  },
-  {
-    n: "03",
-    Icon: MessageSquareCheck,
-    t: "Gausite patvirtinimą",
-    d: "SMS ir el. paštu pranešime, kuris meistras ir kada atvyks.",
-  },
-];
+const stepDefs = [
+  { n: "01", Icon: FileText, key: "step1" },
+  { n: "02", Icon: SearchCheck, key: "step2" },
+  { n: "03", Icon: MessageSquareCheck, key: "step3" },
+] as const;
 
 export function StepsSection() {
   const reduce = useReducedMotion();
+  const t = useTranslations("home.steps");
 
   return (
     <section className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
@@ -44,15 +31,12 @@ export function StepsSection() {
           transition={softSpring}
         >
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
-            Paprasta nuo pradžios iki vizito
+            {t("kicker")}
           </p>
           <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
-            Trys žingsniai iki meistro
+            {t("title")}
           </h2>
-          <p className="mt-3 text-[var(--ink-muted)]">
-            Jokių katalogų ir ilgų skambučių – pateikite vieną aiškią
-            užklausą.
-          </p>
+          <p className="mt-3 text-[var(--ink-muted)]">{t("lead")}</p>
         </motion.div>
         <motion.ol
           className="relative mt-10 grid gap-4 sm:grid-cols-3"
@@ -61,7 +45,7 @@ export function StepsSection() {
           whileInView="show"
           viewport={{ once: true, margin: "-60px" }}
         >
-          {steps.map((item) => (
+          {stepDefs.map((item) => (
             <motion.li
               key={item.n}
               variants={
@@ -89,10 +73,10 @@ export function StepsSection() {
                 </span>
               </div>
               <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">
-                {item.t}
+                {t(`${item.key}Title`)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-                {item.d}
+                {t(`${item.key}Text`)}
               </p>
             </motion.li>
           ))}

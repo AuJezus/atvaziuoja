@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { cancelReasons } from "@/config/catalog";
 import { cancelRequestAction } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function CancelForm({ publicCode }: { publicCode: string }) {
+  const t = useTranslations("cancelForm");
+  const tReasons = useTranslations("catalog.cancelReasons");
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("persigalvojau");
   const [error, setError] = useState<string | null>(null);
@@ -20,16 +23,14 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
         className="rounded-full"
         onClick={() => setOpen(true)}
       >
-        Atšaukti užklausą
+        {t("button")}
       </Button>
     );
   }
 
   return (
     <div className="rounded-2xl border border-[var(--line)] bg-white/80 p-4">
-      <p className="text-sm font-medium text-[var(--ink)]">
-        Kodėl atšaukiate?
-      </p>
+      <p className="text-sm font-medium text-[var(--ink)]">{t("why")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {cancelReasons.map((item) => (
           <button
@@ -43,7 +44,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
                 : "border-[var(--line)]",
             )}
           >
-            {item.label}
+            {tReasons(item.id)}
           </button>
         ))}
       </div>
@@ -59,7 +60,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
           disabled={pending}
           onClick={() => setOpen(false)}
         >
-          Ne
+          {t("no")}
         </Button>
         <Button
           type="button"
@@ -71,16 +72,19 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
             startTransition(async () => {
               const fd = new FormData();
               fd.set("publicCode", publicCode);
+              // Store the Lithuanian label so ops always read one language
               fd.set(
                 "reason",
                 cancelReasons.find((r) => r.id === reason)?.label ?? reason,
               );
               const result = await cancelRequestAction(fd);
-              if (result?.error) setError(result.error);
+              if (result?.error) {
+                setError(t.has(result.error) ? t(result.error) : result.error);
+              }
             });
           }}
         >
-          {pending ? "Atšaukiama..." : "Patvirtinti atšaukimą"}
+          {pending ? t("cancelling") : t("confirm")}
         </Button>
       </div>
     </div>

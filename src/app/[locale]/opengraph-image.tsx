@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import type { Locale } from "@/i18n/routing";
 
 export const alt =
   "Atvažiuoja.lt – patikimi namų ir sodo meistrai Vilniuje";
@@ -8,7 +9,28 @@ export const size = {
 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+const headlines: Record<Locale, { title: string; tagline: string }> = {
+  lt: {
+    title: "Kai reikia meistro – atvažiuoja.",
+    tagline: "Patikimi namų ir sodo specialistai Vilniuje",
+  },
+  en: {
+    title: "Need a professional? On the way.",
+    tagline: "Trusted home and garden specialists in Vilnius",
+  },
+  ru: {
+    title: "Нужен мастер? Уже едет.",
+    tagline: "Надёжные специалисты по дому и саду в Вильнюсе",
+  },
+};
+
+type Props = {
+  params: Promise<{ locale: string }>;
+};
+
+export default async function OpenGraphImage({ params }: Props) {
+  const { locale } = await params;
+  const copy = headlines[locale as Locale] ?? headlines.lt;
   return new ImageResponse(
     (
       <div
@@ -115,10 +137,10 @@ export default function OpenGraphImage() {
                 letterSpacing: -3,
               }}
             >
-              Kai reikia meistro – atvažiuoja.
+              {copy.title}
             </div>
             <div style={{ fontSize: 29, color: "#6b5f7a" }}>
-              Patikimi namų ir sodo specialistai Vilniuje
+              {copy.tagline}
             </div>
           </div>
         </div>

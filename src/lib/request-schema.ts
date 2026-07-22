@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { categories, urgencyOptions } from "@/config/catalog";
 
+// All error messages are keys under the "wizard.errors" namespace and are
+// translated where they get displayed (wizard) or returned (server action).
+
 const categoryIds = categories.map((category) => category.id) as [
   (typeof categories)[number]["id"],
   ...(typeof categories)[number]["id"][],
@@ -11,17 +14,11 @@ const urgencyIds = urgencyOptions.map((option) => option.id) as [
   ...(typeof urgencyOptions)[number]["id"][],
 ];
 
-const categorySchema = z.enum(categoryIds, {
-  message: "Pasirinkite specialistą.",
-});
+const categorySchema = z.enum(categoryIds, { message: "category" });
 
-const urgencySchema = z.enum(urgencyIds, {
-  message: "Pasirinkite skubumą.",
-});
+const urgencySchema = z.enum(urgencyIds, { message: "urgency" });
 
-const problemsSchema = z
-  .array(z.string().min(1))
-  .min(1, "Pasirinkite bent vieną problemą.");
+const problemsSchema = z.array(z.string().min(1)).min(1, "problems");
 
 // Lithuanian mobile: +370 6XX XXXXX. Accepted prefixes: +370 / 370 / 8 / 0,
 // always followed by 6 and exactly 7 more digits.
@@ -30,46 +27,46 @@ const LT_MOBILE_REGEX = /^(?:\+370|370|8|0)6\d{7}$/;
 const phoneSchema = z
   .string()
   .trim()
-  .min(1, "Įveskite telefono numerį.")
+  .min(1, "phoneRequired")
   .refine(
     (value) => LT_MOBILE_REGEX.test(value.replace(/[\s\-()]/g, "")),
-    "Įveskite galiojantį lietuvišką mobilųjį numerį, pvz. +37061234567 arba 061234567.",
+    "phoneInvalid",
   );
 
 const descriptionSchema = z
   .string()
   .trim()
-  .max(2000, "Aprašymas per ilgas (maks. 2000 simbolių).")
+  .max(2000, "descriptionTooLong")
   .optional()
   .or(z.literal(""));
 
 const noteSchema = z
   .string()
   .trim()
-  .max(1000, "Pastaba per ilga (maks. 1000 simbolių).")
+  .max(1000, "noteTooLong")
   .optional()
   .or(z.literal(""));
 
 const addressSchema = z
   .string()
   .trim()
-  .min(3, "Įveskite adresą Vilniuje.")
-  .max(300, "Adresas per ilgas.");
+  .min(3, "addressRequired")
+  .max(300, "addressTooLong");
 
 const nameSchema = z
   .string()
   .trim()
-  .min(2, "Įveskite vardą (bent 2 simboliai).")
-  .max(120, "Vardas per ilgas.");
+  .min(2, "nameRequired")
+  .max(120, "nameTooLong");
 
 const emailSchema = z
   .string()
   .trim()
-  .min(1, "Įveskite el. pašto adresą.")
-  .email("Įveskite galiojantį el. pašto adresą.");
+  .min(1, "emailRequired")
+  .email("emailInvalid");
 
 const preferredDateSchema = z.string().optional().or(z.literal(""));
-const timeWindowSchema = z.string().min(1, "Pasirinkite laiko langą.");
+const timeWindowSchema = z.string().min(1, "timeWindow");
 
 // Keeps every wizard value in resolver output while only the active step
 // replaces relaxed fields with their constrained counterpart.
@@ -102,7 +99,7 @@ const problemStepSchema = wizardBaseSchema
       ctx.addIssue({
         code: "custom",
         path: ["description"],
-        message: "Aprašykite problemą bent keliais žodžiais.",
+        message: "descriptionRequired",
       });
     }
   });
@@ -117,7 +114,7 @@ const scheduleStepSchema = wizardBaseSchema
       ctx.addIssue({
         code: "custom",
         path: ["preferredDate"],
-        message: "Pasirinkite pageidaujamą datą.",
+        message: "dateRequired",
       });
     }
   });
@@ -157,7 +154,7 @@ export const createRequestSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["description"],
-        message: "Aprašykite problemą bent keliais žodžiais.",
+        message: "descriptionRequired",
       });
     }
 
@@ -165,7 +162,7 @@ export const createRequestSchema = z
       ctx.addIssue({
         code: "custom",
         path: ["preferredDate"],
-        message: "Pasirinkite pageidaujamą datą.",
+        message: "dateRequired",
       });
     }
   });

@@ -1,30 +1,54 @@
 import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeHero } from "@/components/home/home-hero";
 import { StepsSection } from "@/components/home/steps-section";
 import { ConversionSection } from "@/components/home/conversion-section";
-import { homeFaqs, SeoContent } from "@/components/home/seo-content";
+import { SeoContent } from "@/components/home/seo-content";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   absoluteUrl,
   createPageMetadata,
-  DEFAULT_DESCRIPTION,
+  HREFLANG,
+  localePath,
   SITE_NAME,
 } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  ...createPageMetadata({
-    title: "Meistrai namams Vilniuje",
-    description: DEFAULT_DESCRIPTION,
-    path: "/",
-  }),
-  title: {
-    absolute: "Meistrai namams Vilniuje | Atvažiuoja.lt",
-  },
+type Props = {
+  params: Promise<{ locale: Locale }>;
 };
 
-export default function HomePage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+
+  return {
+    ...createPageMetadata({
+      locale,
+      title: t("home.title"),
+      description: t("defaultDescription"),
+      path: "/",
+    }),
+    title: {
+      absolute: t("defaultTitle"),
+    },
+  };
+}
+
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+
+  const t = await getTranslations({ locale, namespace: "home.faq" });
+  const tMeta = await getTranslations({ locale, namespace: "meta" });
+
+  const faqs = (["1", "2", "3", "4"] as const).map((n) => ({
+    question: t(`q${n}`),
+    answer: t(`a${n}`),
+  }));
+
   const structuredData = [
     {
       "@context": "https://schema.org",
@@ -45,7 +69,7 @@ export default function HomePage() {
       "@id": absoluteUrl("/#website"),
       name: SITE_NAME,
       url: absoluteUrl("/"),
-      inLanguage: "lt-LT",
+      inLanguage: HREFLANG[locale],
       publisher: {
         "@id": absoluteUrl("/#organization"),
       },
@@ -53,9 +77,9 @@ export default function HomePage() {
     {
       "@context": "https://schema.org",
       "@type": "Service",
-      "@id": absoluteUrl("/#service"),
-      name: "Namų ir sodo meistrų paieška Vilniuje",
-      description: DEFAULT_DESCRIPTION,
+      "@id": absoluteUrl(`${localePath(locale, "/")}#service`),
+      name: tMeta("home.title"),
+      description: tMeta("defaultDescription"),
       provider: {
         "@id": absoluteUrl("/#organization"),
       },
@@ -75,7 +99,7 @@ export default function HomePage() {
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: homeFaqs.map((faq) => ({
+      mainEntity: faqs.map((faq) => ({
         "@type": "Question",
         name: faq.question,
         acceptedAnswer: {

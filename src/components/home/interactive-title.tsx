@@ -11,15 +11,18 @@ import {
 } from "motion/react";
 import { softSpring } from "@/lib/motion";
 
-const LINE_1 = "Kai reikia meistro\u00A0—";
-const LINE_2 = "atvažiuoja.";
-
 type InteractiveTitleProps = {
+  line1: string;
+  line2: string;
   className?: string;
 };
 
 /** Headline with staggered load + magnetic mouse parallax on letters. */
-export function InteractiveTitle({ className }: InteractiveTitleProps) {
+export function InteractiveTitle({
+  line1,
+  line2,
+  className,
+}: InteractiveTitleProps) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLHeadingElement>(null);
 
@@ -53,11 +56,11 @@ export function InteractiveTitle({ className }: InteractiveTitleProps) {
       transition={{ ...softSpring, delay: 0.1 }}
     >
       <span className="block">
-        <LetterRow text={LINE_1} sx={sx} sy={sy} reduce={!!reduce} baseDelay={0.12} />
+        <LetterRow text={line1} sx={sx} sy={sy} reduce={!!reduce} baseDelay={0.12} />
       </span>
       <span className="mt-1 block text-[var(--pine)] sm:mt-2">
         <LetterRow
-          text={LINE_2}
+          text={line2}
           sx={sx}
           sy={sy}
           reduce={!!reduce}

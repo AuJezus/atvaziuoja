@@ -1,64 +1,86 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { routing, type Locale } from "@/i18n/routing";
 import { categories, getCategory } from "@/config/catalog";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PageEnter } from "@/components/layout/page-enter";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
-import { absoluteUrl, createPageMetadata } from "@/lib/seo";
+import { absoluteUrl, createPageMetadata, localePath } from "@/lib/seo";
 
 type Props = {
-  params: Promise<{ category: string }>;
-};
-
-const serviceNames: Record<string, string> = {
-  santechnikas: "Santechnikas Vilniuje",
-  elektrikas: "Elektrikas Vilniuje",
-  baldininkas: "Baldininkas Vilniuje",
-  dazytojas: "Dažytojas Vilniuje",
-  meistras: "Namų meistras Vilniuje",
-  valymas: "Valymo paslaugos Vilniuje",
-  sodas: "Sodo darbai Vilniuje",
+  params: Promise<{ locale: Locale; category: string }>;
 };
 
 export function generateStaticParams() {
-  return categories
-    .filter((category) => category.id !== "nezinau")
-    .map((category) => ({ category: category.id }));
+  return routing.locales.flatMap((locale) =>
+    categories
+      .filter((category) => category.id !== "nezinau")
+      .map((category) => ({ locale, category: category.id })),
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { category: categoryId } = await params;
+  const { locale, category: categoryId } = await params;
   const category = getCategory(categoryId);
-  const title = serviceNames[categoryId];
+  const tMeta = await getTranslations({ locale, namespace: "meta.service" });
 
-  if (!category || !title || category.id === "nezinau") {
+  if (!category || category.id === "nezinau") {
     return createPageMetadata({
-      title: "Paslauga nerasta",
-      description: "Tokia paslauga nerasta.",
+      locale,
+      title: tMeta("notFoundTitle"),
+      description: tMeta("notFoundDescription"),
       path: `/paslaugos/${categoryId}`,
       noIndex: true,
     });
   }
 
+  const tNames = await getTranslations({ locale, namespace: "serviceNames" });
+  const tCatalog = await getTranslations({ locale, namespace: "catalog" });
+  const title = tNames(category.id);
+  const details = tCatalog(`categories.${category.id}.description`);
+
   return createPageMetadata({
+    locale,
     title,
-    description: `${title}: ${category.description.toLowerCase()}. Pateikite užklausą internetu – surasime tinkamą specialistą ir pranešime, kada atvyks.`,
+    description: tMeta("description", {
+      title,
+      details: details.toLowerCase(),
+    }),
     path: `/paslaugos/${category.id}`,
   });
 }
 
 export default async function ServicePage({ params }: Props) {
-  const { category: categoryId } = await params;
+  const { locale, category: categoryId } = await params;
   const category = getCategory(categoryId);
-  const title = serviceNames[categoryId];
 
-  if (!category || !title || category.id === "nezinau") notFound();
+  if (!category || category.id === "nezinau") notFound();
 
+  setRequestLocale(locale);
+
+  const t = await getTranslations({ locale, namespace: "servicePage" });
+  const tMeta = await getTranslations({ locale, namespace: "meta.service" });
+  const tNames = await getTranslations({ locale, namespace: "serviceNames" });
+  const tCatalog = await getTranslations({ locale, namespace: "catalog" });
+
+  const title = tNames(category.id);
+  const details = tCatalog(`categories.${category.id}.description`);
   const path = `/paslaugos/${category.id}`;
-  const description = `${title}: ${category.description.toLowerCase()}. Pateikite užklausą internetu – surasime tinkamą specialistą ir pranešime, kada atvyks.`;
+  const description = tMeta("description", {
+    title,
+    details: details.toLowerCase(),
+  });
+
+  const problems = category.problems
+    .filter((problem) => problem.id !== "nezinau")
+    .map((problem) => ({
+      id: problem.id,
+      label: tCatalog(`problems.${category.id}.${problem.id}`),
+    }));
 
   const structuredData = [
     {
@@ -66,7 +88,7 @@ export default async function ServicePage({ params }: Props) {
       "@type": "Service",
       name: title,
       description,
-      url: absoluteUrl(path),
+      url: absoluteUrl(localePath(locale, path)),
       areaServed: {
         "@type": "City",
         name: "Vilnius",
@@ -77,9 +99,7 @@ export default async function ServicePage({ params }: Props) {
         name: "Atvažiuoja.lt",
         url: absoluteUrl("/"),
       },
-      serviceType: category.problems
-        .filter((problem) => problem.id !== "nezinau")
-        .map((problem) => problem.label),
+      serviceType: problems.map((problem) => problem.label),
     },
     {
       "@context": "https://schema.org",
@@ -88,14 +108,14 @@ export default async function ServicePage({ params }: Props) {
         {
           "@type": "ListItem",
           position: 1,
-          name: "Pradžia",
-          item: absoluteUrl("/"),
+          name: t("breadcrumbHome"),
+          item: absoluteUrl(localePath(locale, "/")),
         },
         {
           "@type": "ListItem",
           position: 2,
           name: title,
-          item: absoluteUrl(path),
+          item: absoluteUrl(localePath(locale, path)),
         },
       ],
     },
@@ -107,9 +127,12 @@ export default async function ServicePage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
-          <nav aria-label="Kelias" className="text-sm text-[var(--ink-muted)]">
+          <nav
+            aria-label={t("breadcrumbLabel")}
+            className="text-sm text-[var(--ink-muted)]"
+          >
             <Link href="/" className="hover:text-[var(--ink)]">
-              Pradžia
+              {t("breadcrumbHome")}
             </Link>
             <span aria-hidden className="mx-2">
               /
@@ -121,40 +144,33 @@ export default async function ServicePage({ params }: Props) {
             {title}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
-            Aprašykite problemą ir pageidaujamą laiką. Surasime tinkamą{" "}
-            {category.label.toLowerCase()} Vilniuje ir pranešime, kas bei kada
-            atvyks.
+            {t("lead")}
           </p>
 
           <section className="mt-10">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
-              Kuo galime padėti?
+              {t("helpTitle")}
             </h2>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-              {category.problems
-                .filter((problem) => problem.id !== "nezinau")
-                .map((problem) => (
-                  <li
-                    key={problem.id}
-                    className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)]"
-                  >
-                    {problem.label}
-                  </li>
-                ))}
+              {problems.map((problem) => (
+                <li
+                  key={problem.id}
+                  className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)]"
+                >
+                  {problem.label}
+                </li>
+              ))}
             </ul>
           </section>
 
           <section className="mt-10 rounded-3xl bg-[var(--pine-soft)] p-6 sm:p-8">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
-              Reikia pagalbos?
+              {t("needHelpTitle")}
             </h2>
-            <p className="mt-2 text-[var(--ink-muted)]">
-              Užklausa užtruks vos kelias minutes. Jei nežinote tikslios
-              problemos, galėsite ją tiesiog aprašyti.
-            </p>
+            <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
             <Button asChild className="mt-6 rounded-full px-6">
               <Link href={`/uzklausa?category=${category.id}`}>
-                Kviesti meistrą
+                {t("cta")}
               </Link>
             </Button>
           </section>
