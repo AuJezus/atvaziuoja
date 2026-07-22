@@ -11,8 +11,6 @@ export default function robots(): MetadataRoute.Robots {
         "/uzklausa/",
         "/en/uzklausa/",
         "/ru/uzklausa/",
-        "/en/admin",
-        "/ru/admin",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

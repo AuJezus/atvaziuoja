@@ -28,7 +28,7 @@ export function AdminLoginForm() {
       }}
     >
       <div className="space-y-2">
-        <Label htmlFor="password">Slaptažodis</Label>
+        <Label htmlFor="password">Password</Label>
         <Input
           id="password"
           name="password"
@@ -43,7 +43,7 @@ export function AdminLoginForm() {
         </p>
       )}
       <Button type="submit" className="w-full rounded-full" disabled={pending}>
-        {pending ? "Jungiamasi..." : "Prisijungti"}
+        {pending ? "Signing in..." : "Sign in"}
       </Button>
     </form>
   );

@@ -5,13 +5,21 @@ import { db } from "@/db";
 import { requests } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { adminLogoutAction } from "@/lib/actions";
-import { getCategory, statusLabels } from "@/config/catalog";
+import { getCategory } from "@/config/catalog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/brand/logo";
 
+const statusLabels: Record<string, string> = {
+  new: "Received",
+  reviewing: "Finding pro",
+  confirmed: "Confirmed",
+  done: "Done",
+  cancelled: "Cancelled",
+};
+
 export const metadata = {
-  title: "Admin | Atvažiuoja",
+  title: "Requests",
 };
 
 export default async function AdminPage() {
@@ -28,22 +36,22 @@ export default async function AdminPage() {
         <div className="flex items-center gap-3">
           <Logo variant="mark" />
           <div>
-            <h1 className="font-heading text-xl font-semibold">Užklausos</h1>
+            <h1 className="font-heading text-xl font-semibold">Requests</h1>
             <p className="text-sm text-[var(--ink-muted)]">
-              {rows.length} iš viso
+              {rows.length} total
             </p>
           </div>
         </div>
         <form action={adminLogoutAction}>
           <Button type="submit" variant="outline" size="sm">
-            Atsijungti
+            Log out
           </Button>
         </form>
       </div>
 
       {rows.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-[var(--line)] p-10 text-center text-[var(--ink-muted)]">
-          Dar nėra užklausų.
+          No requests yet.
         </div>
       ) : (
         <ul className="space-y-3">

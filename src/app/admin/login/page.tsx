@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { AdminLoginForm } from "@/components/admin/login-form";
 
 export const metadata = {
-  title: "Admin prisijungimas | Atvažiuoja",
+  title: "Login",
 };
 
 export default async function AdminLoginPage() {
@@ -16,7 +16,7 @@ export default async function AdminLoginPage() {
         <Logo className="mb-6" />
         <h1 className="font-heading text-xl font-semibold">Admin</h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Įveskite slaptažodį, kad matytumėte užklausas.
+          Enter the password to view requests.
         </p>
         <AdminLoginForm />
       </div>

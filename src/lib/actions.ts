@@ -114,7 +114,7 @@ export async function cancelRequestAction(formData: FormData) {
 export async function adminLoginAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   if (!checkAdminPassword(password)) {
-    return { error: "Neteisingas slaptažodis." };
+    return { error: "Incorrect password." };
   }
   await setAdminSession();
   redirect("/admin");
@@ -161,7 +161,7 @@ export async function adminUpdateStatusAction(formData: FormData) {
       updatedAt: new Date(),
       cancelReason:
         status === "cancelled"
-          ? String(formData.get("cancelReason") ?? "Atšaukta administratoriaus")
+          ? String(formData.get("cancelReason") ?? "Cancelled by admin")
           : existing.cancelReason,
     })
     .where(eq(requests.id, id))

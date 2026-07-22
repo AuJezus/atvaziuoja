@@ -11,13 +11,20 @@ import {
 import {
   getCategory,
   getProblemLabels,
-  statusLabels,
 } from "@/config/catalog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+
+const statusLabels: Record<string, string> = {
+  new: "Received",
+  reviewing: "Finding pro",
+  confirmed: "Confirmed",
+  done: "Done",
+  cancelled: "Cancelled",
+};
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -44,7 +51,7 @@ export default async function AdminDetailPage({ params }: Props) {
         href="/admin"
         className="text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]"
       >
-        ← Visos užklausos
+        ← All requests
       </Link>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -56,34 +63,34 @@ export default async function AdminDetailPage({ params }: Props) {
 
       <div className="mt-6 space-y-6">
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-          <h2 className="font-medium">Užklausa</h2>
+          <h2 className="font-medium">Request</h2>
           <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-[var(--ink-muted)]">Paslauga</dt>
+              <dt className="text-[var(--ink-muted)]">Service</dt>
               <dd>{category?.label ?? request.category}</dd>
             </div>
             <div>
-              <dt className="text-[var(--ink-muted)]">Skubumas</dt>
+              <dt className="text-[var(--ink-muted)]">Urgency</dt>
               <dd>{request.urgency}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-[var(--ink-muted)]">Problemos</dt>
+              <dt className="text-[var(--ink-muted)]">Problems</dt>
               <dd>{problems.join(", ")}</dd>
             </div>
             {request.description && (
               <div className="sm:col-span-2">
-                <dt className="text-[var(--ink-muted)]">Aprašymas</dt>
+                <dt className="text-[var(--ink-muted)]">Description</dt>
                 <dd>{request.description}</dd>
               </div>
             )}
             <div>
-              <dt className="text-[var(--ink-muted)]">Adresas</dt>
+              <dt className="text-[var(--ink-muted)]">Address</dt>
               <dd>
                 {request.address}, {request.city}
               </dd>
             </div>
             <div>
-              <dt className="text-[var(--ink-muted)]">Laikas</dt>
+              <dt className="text-[var(--ink-muted)]">Preferred time</dt>
               <dd>
                 {[request.preferredDate, request.preferredTimeWindow]
                   .filter(Boolean)
@@ -91,11 +98,11 @@ export default async function AdminDetailPage({ params }: Props) {
               </dd>
             </div>
             <div>
-              <dt className="text-[var(--ink-muted)]">Vardas</dt>
+              <dt className="text-[var(--ink-muted)]">Name</dt>
               <dd>{request.name}</dd>
             </div>
             <div>
-              <dt className="text-[var(--ink-muted)]">Telefonas</dt>
+              <dt className="text-[var(--ink-muted)]">Phone</dt>
               <dd>
                 <a className="underline" href={`tel:${request.phone}`}>
                   {request.phone}
@@ -103,7 +110,7 @@ export default async function AdminDetailPage({ params }: Props) {
               </dd>
             </div>
             <div>
-              <dt className="text-[var(--ink-muted)]">El. paštas</dt>
+              <dt className="text-[var(--ink-muted)]">Email</dt>
               <dd>
                 <a className="underline" href={`mailto:${request.email}`}>
                   {request.email}
@@ -112,13 +119,13 @@ export default async function AdminDetailPage({ params }: Props) {
             </div>
             {request.note && (
               <div className="sm:col-span-2">
-                <dt className="text-[var(--ink-muted)]">Pastaba</dt>
+                <dt className="text-[var(--ink-muted)]">Note</dt>
                 <dd>{request.note}</dd>
               </div>
             )}
           </dl>
           <p className="mt-4 text-xs text-[var(--ink-muted)]">
-            Statuso nuoroda:{" "}
+            Status link:{" "}
             <Link
               className="underline"
               href={`/uzklausa/${request.publicCode}`}
@@ -129,15 +136,16 @@ export default async function AdminDetailPage({ params }: Props) {
         </section>
 
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-          <h2 className="font-medium">Patvirtinti vizitą</h2>
+          <h2 className="font-medium">Confirm visit</h2>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
-            Klientas gaus SMS ir el. laišką su meistro ir laiko informacija.
+            The customer will get an SMS and email with the pro and arrival
+            window.
           </p>
           <form action={adminConfirmVisitAction} className="mt-4 grid gap-3">
             <input type="hidden" name="id" value={request.id} />
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="meistrasName">Meistro vardas *</Label>
+                <Label htmlFor="meistrasName">Pro name *</Label>
                 <Input
                   id="meistrasName"
                   name="meistrasName"
@@ -147,28 +155,28 @@ export default async function AdminDetailPage({ params }: Props) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="meistrasRole">Rolė</Label>
+                <Label htmlFor="meistrasRole">Role</Label>
                 <Input
                   id="meistrasRole"
                   name="meistrasRole"
                   defaultValue={request.meistrasRole ?? category?.label ?? ""}
-                  placeholder="Elektrikas"
+                  placeholder="Electrician"
                 />
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="arrivalWindow">Atvykimo laikas *</Label>
+                <Label htmlFor="arrivalWindow">Arrival window *</Label>
                 <Input
                   id="arrivalWindow"
                   name="arrivalWindow"
                   required
                   defaultValue={request.arrivalWindow ?? ""}
-                  placeholder="Šiandien 14:00–16:00"
+                  placeholder="Today 14:00–16:00"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="meistrasPhone">Meistro tel.</Label>
+                <Label htmlFor="meistrasPhone">Pro phone</Label>
                 <Input
                   id="meistrasPhone"
                   name="meistrasPhone"
@@ -178,7 +186,7 @@ export default async function AdminDetailPage({ params }: Props) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="meistrasNote">Pastaba klientui</Label>
+              <Label htmlFor="meistrasNote">Note to customer</Label>
               <Textarea
                 id="meistrasNote"
                 name="meistrasNote"
@@ -188,20 +196,20 @@ export default async function AdminDetailPage({ params }: Props) {
             </div>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="renotify" />
-              Siųsti pranešimą iš naujo (jei jau patvirtinta)
+              Resend notification (if already confirmed)
             </label>
             <Button type="submit" className="rounded-full">
-              Patvirtinti ir pranešti klientui
+              Confirm and notify customer
             </Button>
           </form>
         </section>
 
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-          <h2 className="font-medium">Statusas</h2>
+          <h2 className="font-medium">Status</h2>
           <form action={adminUpdateStatusAction} className="mt-4 grid gap-3">
             <input type="hidden" name="id" value={request.id} />
             <div className="space-y-2">
-              <Label htmlFor="status">Būsena</Label>
+              <Label htmlFor="status">Status</Label>
               <select
                 id="status"
                 name="status"
@@ -216,7 +224,7 @@ export default async function AdminDetailPage({ params }: Props) {
               </select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="adminNotes">Admin pastabos</Label>
+              <Label htmlFor="adminNotes">Admin notes</Label>
               <Textarea
                 id="adminNotes"
                 name="adminNotes"
@@ -225,16 +233,16 @@ export default async function AdminDetailPage({ params }: Props) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cancelReason">Atšaukimo priežastis</Label>
+              <Label htmlFor="cancelReason">Cancel reason</Label>
               <Input
                 id="cancelReason"
                 name="cancelReason"
                 defaultValue={request.cancelReason ?? ""}
-                placeholder="Jei atšaukiate"
+                placeholder="If cancelling"
               />
             </div>
             <Button type="submit" variant="outline" className="rounded-full">
-              Atnaujinti statusą
+              Update status
             </Button>
           </form>
         </section>
