@@ -99,7 +99,7 @@
       "q2": "What if I don't know which specialist I need?",
       "a2": "Choose \"I don't know / other\" in the request and briefly describe the problem. We'll determine which professional you need.",
       "q3": "Which areas of Vilnius do you cover?",
-      "a3": "During the MVP stage we cover the city of Vilnius. We'll confirm the exact address and possible arrival time once we find a professional.",
+      "a3": "We cover the city of Vilnius. We'll confirm the exact address and possible arrival time once we find a professional.",
       "q4": "Can I cancel a request?",
       "a4": "Yes. You can cancel the request on its status page — you'll get the link by SMS and email."
     }

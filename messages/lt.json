@@ -99,7 +99,7 @@
       "q2": "Ką daryti, jei nežinau, kokio specialisto reikia?",
       "a2": "Užklausoje pasirinkite „Nežinau / kita“ ir trumpai aprašykite problemą. Pagal aprašymą nustatysime, kokio meistro reikia.",
       "q3": "Kokias Vilniaus vietas aptarnaujate?",
-      "a3": "MVP etape aptarnaujame Vilniaus miestą. Tikslų adresą ir galimą atvykimo laiką patvirtinsime radę meistrą.",
+      "a3": "Aptarnaujame Vilniaus miestą. Tikslų adresą ir galimą atvykimo laiką patvirtinsime radę meistrą.",
       "q4": "Ar galiu atšaukti užklausą?",
       "a4": "Taip. Užklausą galite atšaukti jos būsenos puslapyje, kurio nuorodą gausite SMS ir el. paštu."
     }
@@ -265,7 +265,7 @@
       },
       "nezinau": {
         "label": "Nežinau / kita",
-        "description": "Padėsime nustatyti, kas reikia"
+        "description": "Aprašykite – padėsime išsiaiškinti"
       }
     },
     "problems": {
