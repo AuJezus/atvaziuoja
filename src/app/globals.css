@@ -50,7 +50,7 @@
 
 :root {
   --ink: #241536;
-  --ink-muted: #6b5f7a;
+  --ink-muted: #594d6a;
   --pine: #5c3d8a;
   --pine-soft: #efe8f7;
   --lime: #d4a8ff;
@@ -72,7 +72,7 @@
   --secondary: #efe8f7;
   --secondary-foreground: #241536;
   --muted: #efeaf5;
-  --muted-foreground: #6b5f7a;
+  --muted-foreground: #594d6a;
   --accent: #f3e9ff;
   --accent-foreground: #241536;
   --destructive: oklch(0.55 0.2 25);

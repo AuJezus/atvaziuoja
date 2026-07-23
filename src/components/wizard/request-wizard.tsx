@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useForm, useWatch } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -257,7 +257,7 @@ export function RequestWizard({ initialCategory }: Props) {
       <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-5 shadow-[0_20px_60px_-40px_rgba(36,21,54,0.45)] backdrop-blur sm:p-8">
         <div className="relative -mx-1 overflow-hidden px-1 py-1">
           <AnimatePresence mode="wait" custom={direction}>
-            <motion.div
+            <m.div
               key={step}
               custom={direction}
               initial={reduce ? false : { opacity: 0, x: direction * 28 }}
@@ -553,7 +553,7 @@ export function RequestWizard({ initialCategory }: Props) {
                   </FieldGroup>
                 </section>
               )}
-            </motion.div>
+            </m.div>
           </AnimatePresence>
         </div>
 

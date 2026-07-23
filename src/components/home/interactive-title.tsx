@@ -2,7 +2,7 @@
 
 import { useRef, type MouseEvent } from "react";
 import {
-  motion,
+  m,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
@@ -46,7 +46,7 @@ export function InteractiveTitle({
   }
 
   return (
-    <motion.h1
+    <m.h1
       ref={ref}
       className={className}
       onMouseMove={onMove}
@@ -68,7 +68,7 @@ export function InteractiveTitle({
           accent
         />
       </span>
-    </motion.h1>
+    </m.h1>
   );
 }
 
@@ -155,7 +155,7 @@ function MagneticLetter({
   }
 
   return (
-    <motion.span
+    <m.span
       className="inline-block will-change-transform"
       style={reduce ? undefined : { transform }}
       initial={reduce ? false : { opacity: 0, y: 16 }}
@@ -163,6 +163,6 @@ function MagneticLetter({
       transition={{ ...softSpring, delay }}
     >
       {char}
-    </motion.span>
+    </m.span>
   );
 }

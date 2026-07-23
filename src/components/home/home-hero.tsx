@@ -1,7 +1,7 @@
 "use client";
 
 import { BellRing, MapPin, ShieldCheck } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/catalog";
@@ -25,7 +25,7 @@ export function HomeHero() {
   return (
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 atmosphere" />
-      <motion.div
+      <m.div
         className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[var(--lime)]/20 blur-3xl"
         animate={
           reduce ? undefined : { x: [0, 18, -6, 0], y: [0, -22, -8, 0] }
@@ -41,7 +41,7 @@ export function HomeHero() {
               }
         }
       />
-      <motion.div
+      <m.div
         className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-[var(--pine)]/15 blur-3xl"
         animate={
           reduce ? undefined : { x: [0, -14, 8, 0], y: [0, 18, 6, 0] }
@@ -62,7 +62,7 @@ export function HomeHero() {
       <section className="relative z-10 mx-auto flex min-h-[calc(100svh-5rem)] max-w-6xl flex-col justify-center px-4 pb-16 pt-8 sm:px-6 lg:px-10">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)] lg:gap-14">
           <div className="max-w-2xl">
-            <motion.div
+            <m.div
               className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/65 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm backdrop-blur"
               initial={reduce ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -70,7 +70,7 @@ export function HomeHero() {
             >
               <MapPin className="size-3.5" strokeWidth={2} />
               {t("badge")}
-            </motion.div>
+            </m.div>
 
             <InteractiveTitle
               line1={t("titleLine1")}
@@ -78,22 +78,22 @@ export function HomeHero() {
               className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl"
             />
 
-            <motion.p
+            <m.p
               className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl"
               initial={reduce ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...softSpring, delay: 0.22 }}
             >
               {t("lead")}
-            </motion.p>
+            </m.p>
 
-            <motion.div
+            <m.div
               className="mt-8 flex flex-wrap items-center gap-3"
               initial={reduce ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ ...softSpring, delay: 0.3 }}
             >
-              <motion.div
+              <m.div
                 whileHover={reduce ? undefined : { scale: 1.04, y: -1 }}
                 whileTap={reduce ? undefined : { scale: 0.97 }}
                 transition={snappySpring}
@@ -105,8 +105,8 @@ export function HomeHero() {
                 >
                   <Link href="/uzklausa">{t("ctaPrimary")}</Link>
                 </Button>
-              </motion.div>
-              <motion.div
+              </m.div>
+              <m.div
                 whileHover={reduce ? undefined : { y: -1 }}
                 transition={snappySpring}
               >
@@ -118,10 +118,10 @@ export function HomeHero() {
                 >
                   <Link href="/kaip-veikia">{t("ctaSecondary")}</Link>
                 </Button>
-              </motion.div>
-            </motion.div>
+              </m.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--ink-muted)] sm:text-sm"
               initial={reduce ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -135,13 +135,13 @@ export function HomeHero() {
                 <ShieldCheck className="size-4 text-[var(--pine)]" />
                 {t("reassuranceCancel")}
               </span>
-            </motion.div>
+            </m.div>
           </div>
 
           <HeroVisual />
         </div>
 
-        <motion.div
+        <m.div
           className="mt-14"
           initial={reduce ? false : { opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -151,14 +151,14 @@ export function HomeHero() {
             {t("popular")}
           </p>
           <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <motion.div
+            <m.div
               className="flex gap-2 px-0.5 py-2"
               variants={reduce ? undefined : chipStagger}
               initial={reduce ? false : "hidden"}
               animate="show"
             >
               {featured.map((category) => (
-                <motion.div
+                <m.div
                   key={category.id}
                   variants={reduce ? undefined : chipItem}
                   whileHover={reduce ? undefined : { y: -2 }}
@@ -172,11 +172,11 @@ export function HomeHero() {
                   >
                     {tCatalog(`categories.${category.id}.label`)}
                   </Link>
-                </motion.div>
+                </m.div>
               ))}
-            </motion.div>
+            </m.div>
           </div>
-        </motion.div>
+        </m.div>
       </section>
     </div>
   );

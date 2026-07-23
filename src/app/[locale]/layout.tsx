@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import { routing, type Locale } from "@/i18n/routing";
+import { MotionProvider } from "@/components/motion-provider";
 import {
   createPageMetadata,
   OG_LOCALES,
@@ -109,7 +110,9 @@ export default async function RootLayout({ children, params }: Props) {
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

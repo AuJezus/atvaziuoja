@@ -8,7 +8,7 @@ import {
   Wrench,
 } from "lucide-react";
 import {
-  motion,
+  m,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -47,7 +47,7 @@ export function HeroVisual() {
   const imageY = useTransform(sy, [-0.5, 0.5], [-5, 5]);
 
   return (
-    <motion.div
+    <m.div
       className="relative mx-auto w-full max-w-xl lg:max-w-none"
       onMouseMove={(event) => {
         if (reduce) return;
@@ -62,7 +62,7 @@ export function HeroVisual() {
     >
       <div className="absolute inset-8 rounded-full bg-[#cba7eb]/30 blur-3xl" />
 
-      <motion.div
+      <m.div
         className="relative aspect-[4/3] overflow-hidden rounded-[32px] border border-white/80 bg-white shadow-[0_30px_80px_-42px_rgba(65,36,92,0.6)]"
         style={reduce ? undefined : { x: imageX, y: imageY }}
       >
@@ -89,10 +89,10 @@ export function HeroVisual() {
             </p>
           </div>
         </div>
-      </motion.div>
+      </m.div>
 
       {floatingTools.map(({ Icon, className, delay, rotate }, index) => (
-        <motion.div
+        <m.div
           key={className}
           className={`absolute grid size-14 place-items-center rounded-2xl border border-white/90 bg-white/95 text-[var(--pine)] shadow-[0_16px_40px_-22px_rgba(65,36,92,0.7)] backdrop-blur ${className}`}
           initial={
@@ -133,8 +133,8 @@ export function HeroVisual() {
           aria-hidden
         >
           <Icon className="size-6" strokeWidth={1.8} />
-        </motion.div>
+        </m.div>
       ))}
-    </motion.div>
+    </m.div>
   );
 }

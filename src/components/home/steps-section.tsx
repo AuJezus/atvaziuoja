@@ -5,7 +5,7 @@ import {
   MessageSquareCheck,
   SearchCheck,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { softSpring, staggerContainer } from "@/lib/motion";
 
@@ -23,7 +23,7 @@ export function StepsSection() {
     <section className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
       <div className="pointer-events-none absolute left-1/2 top-16 size-80 -translate-x-1/2 rounded-full bg-[var(--pine-soft)]/60 blur-3xl" />
       <div className="mx-auto max-w-5xl">
-        <motion.div
+        <m.div
           className="relative mx-auto max-w-2xl text-center"
           initial={reduce ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -37,8 +37,8 @@ export function StepsSection() {
             {t("title")}
           </h2>
           <p className="mt-3 text-[var(--ink-muted)]">{t("lead")}</p>
-        </motion.div>
-        <motion.ol
+        </m.div>
+        <m.ol
           className="relative mt-10 grid gap-4 sm:grid-cols-3"
           variants={reduce ? undefined : staggerContainer}
           initial={reduce ? false : "hidden"}
@@ -46,7 +46,7 @@ export function StepsSection() {
           viewport={{ once: true, margin: "-60px" }}
         >
           {stepDefs.map((item) => (
-            <motion.li
+            <m.li
               key={item.n}
               variants={
                 reduce
@@ -78,9 +78,9 @@ export function StepsSection() {
               <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
                 {t(`${item.key}Text`)}
               </p>
-            </motion.li>
+            </m.li>
           ))}
-        </motion.ol>
+        </m.ol>
       </div>
     </section>
   );
