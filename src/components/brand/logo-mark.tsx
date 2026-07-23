@@ -41,10 +41,10 @@ export function LogoMark({ className, labeled = true }: LogoMarkProps) {
       {/* Side wall — same y=48 baseline as front */}
       <path fill="#C9A0FF" d="M36 26H50V48H36V26Z" />
 
-      {/* Roof (right plane) */}
+      {/* Roof (right plane) — diagonal ridge kept */}
       <path fill="#A87BE8" d="M32 12L50 26H36L32 12Z" />
 
-      {/* Front */}
+      {/* Front — lower center seam is vertical (x=36) */}
       <path fill="#FAF8FC" d="M32 12L18 26V48H36V26L32 12Z" />
 
       {/* Door */}
