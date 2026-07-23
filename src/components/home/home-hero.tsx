@@ -1,76 +1,42 @@
-"use client";
-
+import type { CSSProperties } from "react";
 import { BellRing, MapPin, ShieldCheck } from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/catalog";
 import { Button } from "@/components/ui/button";
 import { HeroVisual } from "@/components/home/hero-visual";
 import { InteractiveTitle } from "@/components/home/interactive-title";
-import {
-  chipItem,
-  chipStagger,
-  snappySpring,
-  softSpring,
-} from "@/lib/motion";
 
 const featured = categories.filter((c) => c.id !== "nezinau");
 
+/** CSS entrance delay — starts with the stylesheet, not with hydration. */
+function riseDelay(seconds: number) {
+  return { "--rise-delay": `${seconds}s` } as CSSProperties;
+}
+
 export function HomeHero() {
-  const reduce = useReducedMotion();
   const t = useTranslations("home.hero");
   const tCatalog = useTranslations("catalog");
 
   return (
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 atmosphere" />
-      <m.div
-        className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-[var(--lime)]/20 blur-3xl"
-        animate={
-          reduce ? undefined : { x: [0, 18, -6, 0], y: [0, -22, -8, 0] }
-        }
-        transition={
-          reduce
-            ? undefined
-            : {
-                duration: 16,
-                repeat: Infinity,
-                ease: "easeInOut",
-                times: [0, 0.4, 0.75, 1],
-              }
-        }
-      />
-      <m.div
-        className="pointer-events-none absolute -left-16 bottom-0 h-64 w-64 rounded-full bg-[var(--pine)]/15 blur-3xl"
-        animate={
-          reduce ? undefined : { x: [0, -14, 8, 0], y: [0, 18, 6, 0] }
-        }
-        transition={
-          reduce
-            ? undefined
-            : {
-                duration: 18,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0.4,
-                times: [0, 0.35, 0.7, 1],
-              }
-        }
-      />
+      {/* Soft glow blobs: radial gradients + CSS drift — same look as
+          blur-3xl but ~free to rasterize (blur filters delayed first paint
+          by over a second on mobile). */}
+      <div className="animate-drift pointer-events-none absolute -right-32 -top-2 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,var(--lime),transparent_72%)] opacity-25" />
+      <div className="animate-drift-slow pointer-events-none absolute -left-28 -bottom-12 h-88 w-88 rounded-full bg-[radial-gradient(closest-side,var(--pine),transparent_72%)] opacity-20" />
 
       <section className="relative z-10 mx-auto flex min-h-[calc(100svh-5rem)] max-w-6xl flex-col justify-center px-4 pb-16 pt-8 sm:px-6 lg:px-10">
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)] lg:gap-14">
           <div className="max-w-2xl">
-            <m.div
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/65 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm backdrop-blur"
-              initial={reduce ? false : { opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...softSpring, delay: 0.02 }}
+            <div
+              className="rise-in mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm"
+              style={riseDelay(0.02)}
             >
               <MapPin className="size-3.5" strokeWidth={2} />
               {t("badge")}
-            </m.div>
+            </div>
 
             <InteractiveTitle
               line1={t("titleLine1")}
@@ -78,54 +44,37 @@ export function HomeHero() {
               className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl"
             />
 
-            <m.p
-              className="mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl"
-              initial={reduce ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...softSpring, delay: 0.22 }}
+            <p
+              className="rise-in mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl"
+              style={riseDelay(0.22)}
             >
               {t("lead")}
-            </m.p>
+            </p>
 
-            <m.div
-              className="mt-8 flex flex-wrap items-center gap-3"
-              initial={reduce ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...softSpring, delay: 0.3 }}
+            <div
+              className="rise-in mt-8 flex flex-wrap items-center gap-3"
+              style={riseDelay(0.3)}
             >
-              <m.div
-                whileHover={reduce ? undefined : { scale: 1.04, y: -1 }}
-                whileTap={reduce ? undefined : { scale: 0.97 }}
-                transition={snappySpring}
+              <Button
+                asChild
+                size="lg"
+                className="h-11 rounded-full px-7 text-base shadow-[0_12px_28px_-14px_rgba(92,61,138,0.75)] transition-transform duration-200 motion-safe:hover:-translate-y-px motion-safe:hover:scale-[1.04] motion-safe:active:scale-[0.97]"
               >
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-11 rounded-full px-7 text-base shadow-[0_12px_28px_-14px_rgba(92,61,138,0.75)]"
-                >
-                  <Link href="/uzklausa">{t("ctaPrimary")}</Link>
-                </Button>
-              </m.div>
-              <m.div
-                whileHover={reduce ? undefined : { y: -1 }}
-                transition={snappySpring}
+                <Link href="/uzklausa">{t("ctaPrimary")}</Link>
+              </Button>
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-11 rounded-full bg-white/70 px-7 text-base transition-transform duration-200 motion-safe:hover:-translate-y-px"
               >
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="h-11 rounded-full bg-white/55 px-7 text-base backdrop-blur"
-                >
-                  <Link href="/kaip-veikia">{t("ctaSecondary")}</Link>
-                </Button>
-              </m.div>
-            </m.div>
+                <Link href="/kaip-veikia">{t("ctaSecondary")}</Link>
+              </Button>
+            </div>
 
-            <m.div
-              className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--ink-muted)] sm:text-sm"
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...softSpring, delay: 0.38 }}
+            <div
+              className="rise-in mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--ink-muted)] sm:text-sm"
+              style={riseDelay(0.38)}
             >
               <span className="inline-flex items-center gap-1.5">
                 <BellRing className="size-4 text-[var(--pine)]" />
@@ -135,48 +84,35 @@ export function HomeHero() {
                 <ShieldCheck className="size-4 text-[var(--pine)]" />
                 {t("reassuranceCancel")}
               </span>
-            </m.div>
+            </div>
           </div>
 
           <HeroVisual />
         </div>
 
-        <m.div
-          className="mt-14"
-          initial={reduce ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ ...softSpring, delay: 0.38 }}
-        >
+        <div className="rise-in mt-14" style={riseDelay(0.38)}>
           <p className="mb-3 text-sm font-medium text-[var(--ink-muted)]">
             {t("popular")}
           </p>
           <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <m.div
-              className="flex gap-2 px-0.5 py-2"
-              variants={reduce ? undefined : chipStagger}
-              initial={reduce ? false : "hidden"}
-              animate="show"
-            >
-              {featured.map((category) => (
-                <m.div
+            <div className="flex gap-2 px-0.5 py-2">
+              {featured.map((category, index) => (
+                <div
                   key={category.id}
-                  variants={reduce ? undefined : chipItem}
-                  whileHover={reduce ? undefined : { y: -2 }}
-                  whileTap={reduce ? undefined : { scale: 0.98 }}
-                  transition={snappySpring}
-                  className="shrink-0"
+                  className="rise-in shrink-0"
+                  style={riseDelay(0.43 + index * 0.055)}
                 >
                   <Link
                     href={`/uzklausa?category=${category.id}`}
-                    className="inline-block rounded-full border border-[var(--line)] bg-white/70 px-4 py-2 text-sm font-medium text-[var(--ink)] backdrop-blur transition-colors hover:border-[var(--pine)] hover:bg-[var(--pine-soft)]"
+                    className="inline-block rounded-full border border-[var(--line)] bg-white/80 px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--pine)] hover:bg-[var(--pine-soft)] motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98]"
                   >
                     {tCatalog(`categories.${category.id}.label`)}
                   </Link>
-                </m.div>
+                </div>
               ))}
-            </m.div>
+            </div>
           </div>
-        </m.div>
+        </div>
       </section>
     </div>
   );

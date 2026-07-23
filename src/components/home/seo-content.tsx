@@ -12,6 +12,7 @@ import {
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/catalog";
+import { Reveal } from "@/components/layout/reveal";
 
 const serviceIcons: Record<string, LucideIcon> = {
   santechnikas: ShowerHead,
@@ -34,7 +35,7 @@ export function SeoContent() {
     <>
       <section className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
         <div className="mx-auto max-w-5xl">
-          <div className="max-w-2xl">
+          <Reveal className="max-w-2xl">
             <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
               {t("services.kicker")}
             </p>
@@ -44,30 +45,35 @@ export function SeoContent() {
             <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
               {t("services.lead")}
             </p>
-          </div>
+          </Reveal>
           <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service) => {
+            {services.map((service, index) => {
               const Icon = serviceIcons[service.id] ?? Hammer;
 
               return (
-                <Link
+                <Reveal
                   key={service.id}
-                  href={`/paslaugos/${service.id}`}
-                  className="group rounded-3xl border border-[var(--line)] bg-white/70 p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--pine)]/35 hover:shadow-[0_20px_50px_-36px_rgba(65,36,92,0.65)]"
+                  delay={(index % 3) * 0.08}
+                  className="h-full"
                 >
-                  <div className="flex items-start justify-between">
-                    <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)] transition group-hover:scale-105">
-                      <Icon className="size-5" strokeWidth={1.9} />
-                    </span>
-                    <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--pine)]" />
-                  </div>
-                  <h3 className="mt-5 font-semibold text-[var(--ink)]">
-                    {tNames(service.id)}
-                  </h3>
-                  <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                    {tCatalog(`categories.${service.id}.description`)}
-                  </p>
-                </Link>
+                  <Link
+                    href={`/paslaugos/${service.id}`}
+                    className="group block h-full rounded-3xl border border-[var(--line)] bg-white/70 p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--pine)]/35 hover:shadow-[0_20px_50px_-36px_rgba(65,36,92,0.65)]"
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)] transition group-hover:scale-105">
+                        <Icon className="size-5" strokeWidth={1.9} />
+                      </span>
+                      <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--pine)]" />
+                    </div>
+                    <h3 className="mt-5 font-semibold text-[var(--ink)]">
+                      {tNames(service.id)}
+                    </h3>
+                    <p className="mt-1 text-sm text-[var(--ink-muted)]">
+                      {tCatalog(`categories.${service.id}.description`)}
+                    </p>
+                  </Link>
+                </Reveal>
               );
             })}
           </div>
@@ -75,7 +81,7 @@ export function SeoContent() {
       </section>
 
       <section className="border-t border-[var(--line)] bg-[var(--background)] px-4 py-20 sm:px-6 lg:px-10">
-        <div className="mx-auto max-w-3xl">
+        <Reveal className="mx-auto max-w-3xl">
           <h2 className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
             {t("faq.title")}
           </h2>
@@ -97,7 +103,7 @@ export function SeoContent() {
               </details>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
     </>
   );

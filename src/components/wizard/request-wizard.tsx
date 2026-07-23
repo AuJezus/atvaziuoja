@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  LazyMotion,
+  domAnimation,
+  m,
+  useReducedMotion,
+} from "motion/react";
 import { useForm, useWatch } from "react-hook-form";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -232,6 +238,7 @@ export function RequestWizard({ initialCategory }: Props) {
   const hasErr = (name: keyof WizardFormValues) => Boolean(errors[name]);
 
   return (
+    <LazyMotion features={domAnimation} strict>
     <div className="mx-auto w-full max-w-2xl">
       <div className="mb-8 flex items-center gap-2">
         {steps.map((label, i) => (
@@ -254,7 +261,7 @@ export function RequestWizard({ initialCategory }: Props) {
         ))}
       </div>
 
-      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)]/90 p-5 shadow-[0_20px_60px_-40px_rgba(36,21,54,0.45)] backdrop-blur sm:p-8">
+      <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_20px_60px_-40px_rgba(36,21,54,0.45)] sm:p-8">
         <div className="relative -mx-1 overflow-hidden px-1 py-1">
           <AnimatePresence mode="wait" custom={direction}>
             <m.div
@@ -591,5 +598,6 @@ export function RequestWizard({ initialCategory }: Props) {
         </div>
       </div>
     </div>
+    </LazyMotion>
   );
 }

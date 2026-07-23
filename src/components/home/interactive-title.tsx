@@ -1,15 +1,11 @@
 "use client";
 
-import { useRef, type MouseEvent } from "react";
 import {
-  m,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "motion/react";
-import { softSpring } from "@/lib/motion";
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type MouseEvent,
+} from "react";
 
 type InteractiveTitleProps = {
   line1: string;
@@ -17,73 +13,99 @@ type InteractiveTitleProps = {
   className?: string;
 };
 
-/** Headline with staggered load + magnetic mouse parallax on letters. */
+/**
+ * Headline with staggered CSS entrance + magnetic mouse parallax on letters.
+ * The parallax is a single rAF loop writing transforms directly — no
+ * animation library, no per-letter component state — so hydration is cheap
+ * and the headline paints before any JS loads (critical for LCP).
+ */
 export function InteractiveTitle({
   line1,
   line2,
   className,
 }: InteractiveTitleProps) {
-  const reduce = useReducedMotion();
   const ref = useRef<HTMLHeadingElement>(null);
+  const target = useRef({ x: 0, y: 0 });
+  const current = useRef({ x: 0, y: 0 });
+  const raf = useRef<number | null>(null);
+  const reduce = useRef(false);
 
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 120, damping: 18 });
-  const sy = useSpring(my, { stiffness: 120, damping: 18 });
+  useEffect(() => {
+    reduce.current = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    return () => {
+      if (raf.current !== null) cancelAnimationFrame(raf.current);
+    };
+  }, []);
+
+  function tick() {
+    raf.current = null;
+    const el = ref.current;
+    if (!el) return;
+
+    // Spring-like easing toward the target.
+    const cur = current.current;
+    const tgt = target.current;
+    cur.x += (tgt.x - cur.x) * 0.14;
+    cur.y += (tgt.y - cur.y) * 0.14;
+
+    const letters = el.querySelectorAll<HTMLElement>("[data-letter]");
+    letters.forEach((letter, index) => {
+      const strength = 10 + (index % 5) * 1.4;
+      const accent = letter.dataset.letter === "accent";
+      const x = cur.x * strength;
+      const y = cur.y * strength * 0.85;
+      const rot = cur.x * (accent ? 8 : 5);
+      letter.style.transform = `translate(${x}px, ${y}px) rotate(${rot}deg)`;
+    });
+
+    const settled =
+      Math.abs(tgt.x - cur.x) < 0.001 && Math.abs(tgt.y - cur.y) < 0.001;
+    if (!settled) raf.current = requestAnimationFrame(tick);
+  }
+
+  function schedule() {
+    if (raf.current === null) raf.current = requestAnimationFrame(tick);
+  }
 
   function onMove(e: MouseEvent<HTMLHeadingElement>) {
-    if (reduce || !ref.current) return;
+    if (reduce.current || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    mx.set(px);
-    my.set(py);
+    target.current.x = (e.clientX - rect.left) / rect.width - 0.5;
+    target.current.y = (e.clientY - rect.top) / rect.height - 0.5;
+    schedule();
   }
 
   function onLeave() {
-    mx.set(0);
-    my.set(0);
+    target.current.x = 0;
+    target.current.y = 0;
+    schedule();
   }
 
   return (
-    <m.h1
+    <h1
       ref={ref}
       className={className}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...softSpring, delay: 0.1 }}
     >
       <span className="block">
-        <LetterRow text={line1} sx={sx} sy={sy} reduce={!!reduce} baseDelay={0.12} />
+        <LetterRow text={line1} baseDelay={0.06} />
       </span>
       <span className="mt-1 block text-[var(--pine)] sm:mt-2">
-        <LetterRow
-          text={line2}
-          sx={sx}
-          sy={sy}
-          reduce={!!reduce}
-          baseDelay={0.28}
-          accent
-        />
+        <LetterRow text={line2} baseDelay={0.22} accent />
       </span>
-    </m.h1>
+    </h1>
   );
 }
 
 function LetterRow({
   text,
-  sx,
-  sy,
-  reduce,
   baseDelay,
   accent = false,
 }: {
   text: string;
-  sx: ReturnType<typeof useSpring>;
-  sy: ReturnType<typeof useSpring>;
-  reduce: boolean;
   baseDelay: number;
   accent?: boolean;
 }) {
@@ -102,19 +124,21 @@ function LetterRow({
             className="inline-flex whitespace-nowrap"
           >
             {word.split("").map((char, letterIndex) => {
-              const index = wordStart + letterIndex;
+              const delay = baseDelay + (wordStart + letterIndex) * 0.018;
 
               return (
-                <MagneticLetter
-                  key={`${char}-${index}`}
-                  char={char}
-                  index={index}
-                  sx={sx}
-                  sy={sy}
-                  reduce={reduce}
-                  delay={baseDelay + index * 0.018}
-                  accent={accent}
-                />
+                <span
+                  key={`${char}-${wordStart + letterIndex}`}
+                  className="rise-in inline-block"
+                  style={{ "--rise-delay": `${delay}s` } as CSSProperties}
+                >
+                  <span
+                    data-letter={accent ? "accent" : "base"}
+                    className="inline-block will-change-transform"
+                  >
+                    {char}
+                  </span>
+                </span>
               );
             })}
             {wordIndex < words.length - 1 ? (
@@ -124,45 +148,5 @@ function LetterRow({
         );
       })}
     </span>
-  );
-}
-
-function MagneticLetter({
-  char,
-  index,
-  sx,
-  sy,
-  reduce,
-  delay,
-  accent,
-}: {
-  char: string;
-  index: number;
-  sx: ReturnType<typeof useSpring>;
-  sy: ReturnType<typeof useSpring>;
-  reduce: boolean;
-  delay: number;
-  accent: boolean;
-}) {
-  const strength = 10 + (index % 5) * 1.4;
-  const x = useTransform(sx, (v) => (reduce ? 0 : v * strength));
-  const y = useTransform(sy, (v) => (reduce ? 0 : v * strength * 0.85));
-  const rotate = useTransform(sx, (v) => (reduce ? 0 : v * (accent ? 8 : 5)));
-  const transform = useMotionTemplate`translateX(${x}px) translateY(${y}px) rotate(${rotate}deg)`;
-
-  if (char === " ") {
-    return <span className="inline-block w-[0.28em]">&nbsp;</span>;
-  }
-
-  return (
-    <m.span
-      className="inline-block will-change-transform"
-      style={reduce ? undefined : { transform }}
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...softSpring, delay }}
-    >
-      {char}
-    </m.span>
   );
 }

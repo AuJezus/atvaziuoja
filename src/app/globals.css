@@ -179,6 +179,22 @@
   animation: rise 0.7s ease-out both;
 }
 
+/*
+ * CSS-driven entrance for above-the-fold content. Unlike JS-driven motion
+ * entrances, these start as soon as styles are parsed — no hydration wait —
+ * which keeps FCP/LCP fast on slow connections.
+ */
+.rise-in {
+  animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0s);
+}
+
+/* Scroll-reveal elements stay hidden until an IntersectionObserver swaps
+   this class for .rise-in. Only used below the fold. */
+.reveal-pending {
+  opacity: 0;
+}
+
 .animate-rise-delay {
   animation: rise 0.8s ease-out 0.12s both;
 }
@@ -212,6 +228,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reveal-pending {
+    opacity: 1;
+  }
+  .rise-in,
   .animate-float,
   .animate-float-delayed,
   .animate-float-slow,
@@ -222,3 +242,4 @@
     animation: none !important;
   }
 }
+

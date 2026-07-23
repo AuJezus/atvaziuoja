@@ -4,7 +4,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import { routing, type Locale } from "@/i18n/routing";
-import { MotionProvider } from "@/components/motion-provider";
 import {
   createPageMetadata,
   OG_LOCALES,
@@ -13,9 +12,12 @@ import {
 } from "@/lib/seo";
 import "../globals.css";
 
+// "subsets" controls preloading only — the cyrillic @font-face stays in the
+// CSS with a unicode-range, so /ru still loads it on demand. Not preloading
+// it keeps the critical request window smaller on lt/en pages.
 const manrope = Manrope({
   variable: "--font-sans",
-  subsets: ["latin", "latin-ext", "cyrillic"],
+  subsets: ["latin", "latin-ext"],
 });
 
 // Bricolage has no cyrillic subset — ru headings fall back to Manrope
@@ -110,9 +112,7 @@ export default async function RootLayout({ children, params }: Props) {
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <NextIntlClientProvider>
-          <MotionProvider>{children}</MotionProvider>
-        </NextIntlClientProvider>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

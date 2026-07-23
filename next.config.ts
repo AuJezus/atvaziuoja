@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   experimental: {
     inlineCss: true,
   },
+  images: {
+    // AVIF roughly halves hero image transfer vs WebP.
+    formats: ["image/avif", "image/webp"],
+  },
 };
 
 export default withNextIntl(nextConfig);

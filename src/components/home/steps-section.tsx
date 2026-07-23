@@ -1,13 +1,10 @@
-"use client";
-
 import {
   FileText,
   MessageSquareCheck,
   SearchCheck,
 } from "lucide-react";
-import { m, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { softSpring, staggerContainer } from "@/lib/motion";
+import { Reveal } from "@/components/layout/reveal";
 
 const stepDefs = [
   { n: "01", Icon: FileText, key: "step1" },
@@ -16,20 +13,13 @@ const stepDefs = [
 ] as const;
 
 export function StepsSection() {
-  const reduce = useReducedMotion();
   const t = useTranslations("home.steps");
 
   return (
     <section className="relative overflow-hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
-      <div className="pointer-events-none absolute left-1/2 top-16 size-80 -translate-x-1/2 rounded-full bg-[var(--pine-soft)]/60 blur-3xl" />
+      <div className="pointer-events-none absolute left-1/2 top-4 size-112 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--pine-soft),transparent_72%)] opacity-70" />
       <div className="mx-auto max-w-5xl">
-        <m.div
-          className="relative mx-auto max-w-2xl text-center"
-          initial={reduce ? false : { opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={softSpring}
-        >
+        <Reveal className="relative mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
             {t("kicker")}
           </p>
@@ -37,50 +27,31 @@ export function StepsSection() {
             {t("title")}
           </h2>
           <p className="mt-3 text-[var(--ink-muted)]">{t("lead")}</p>
-        </m.div>
-        <m.ol
-          className="relative mt-10 grid gap-4 sm:grid-cols-3"
-          variants={reduce ? undefined : staggerContainer}
-          initial={reduce ? false : "hidden"}
-          whileInView="show"
-          viewport={{ once: true, margin: "-60px" }}
-        >
-          {stepDefs.map((item) => (
-            <m.li
-              key={item.n}
-              variants={
-                reduce
-                  ? undefined
-                  : {
-                      hidden: { opacity: 0, y: 20 },
-                      show: {
-                        opacity: 1,
-                        y: 0,
-                        transition: softSpring,
-                      },
-                    }
-              }
-              whileHover={reduce ? undefined : { y: -4 }}
-              transition={softSpring}
-              className="relative rounded-3xl border border-[var(--line)] bg-white/75 p-6 shadow-[0_20px_50px_-36px_rgba(65,36,92,0.55)] backdrop-blur"
-            >
-              <div className="flex items-center justify-between">
-                <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)]">
-                  <item.Icon className="size-5" strokeWidth={1.9} />
-                </span>
-                <span className="font-heading text-sm font-semibold text-[var(--lime-ink)]">
-                  {item.n}
-                </span>
-              </div>
-              <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">
-                {t(`${item.key}Title`)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
-                {t(`${item.key}Text`)}
-              </p>
-            </m.li>
+        </Reveal>
+        <ol className="relative mt-10 grid gap-4 sm:grid-cols-3">
+          {stepDefs.map((item, index) => (
+            <li key={item.n}>
+              <Reveal delay={0.08 + index * 0.09} className="h-full">
+                <div className="relative h-full rounded-3xl border border-[var(--line)] bg-white/85 p-6 shadow-[0_20px_50px_-36px_rgba(65,36,92,0.55)] transition-transform duration-300 motion-safe:hover:-translate-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)]">
+                      <item.Icon className="size-5" strokeWidth={1.9} />
+                    </span>
+                    <span className="font-heading text-sm font-semibold text-[var(--lime-ink)]">
+                      {item.n}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-lg font-semibold text-[var(--ink)]">
+                    {t(`${item.key}Title`)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+                    {t(`${item.key}Text`)}
+                  </p>
+                </div>
+              </Reveal>
+            </li>
           ))}
-        </m.ol>
+        </ol>
       </div>
     </section>
   );

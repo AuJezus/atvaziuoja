@@ -1,8 +1,5 @@
-"use client";
-
-import type { ReactNode } from "react";
-import { m, useReducedMotion } from "motion/react";
-import { softSpring } from "@/lib/motion";
+import type { CSSProperties, ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 type PageEnterProps = {
   children: ReactNode;
@@ -10,18 +7,21 @@ type PageEnterProps = {
   delay?: number;
 };
 
-/** Shared route-enter motion — same language as the landing fade-up. */
+/**
+ * Shared route-enter motion — same language as the landing fade-up.
+ * CSS-driven so content paints (and animates) before JS hydrates.
+ */
 export function PageEnter({ children, className, delay = 0 }: PageEnterProps) {
-  const reduce = useReducedMotion();
-
   return (
-    <m.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...softSpring, delay }}
+    <div
+      className={cn("rise-in", className)}
+      style={
+        delay
+          ? ({ "--rise-delay": `${delay}s` } as CSSProperties)
+          : undefined
+      }
     >
       {children}
-    </m.div>
+    </div>
   );
 }
