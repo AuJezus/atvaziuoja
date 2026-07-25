@@ -45,6 +45,10 @@
   "languageSwitcher": {
     "label": "Language"
   },
+  "themeToggle": {
+    "toLight": "Light mode",
+    "toDark": "Dark mode"
+  },
   "notFound": {
     "title": "Page not found",
     "text": "This request or page does not exist.",

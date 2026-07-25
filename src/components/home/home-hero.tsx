@@ -31,7 +31,7 @@ export function HomeHero() {
         <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)] lg:gap-14">
           <div className="max-w-2xl">
             <div
-              className="rise-in mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm"
+              className="rise-in mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--elevated)]/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm"
               style={riseDelay(0.02)}
             >
               <MapPin className="size-3.5" strokeWidth={2} />
@@ -66,7 +66,7 @@ export function HomeHero() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-11 rounded-full bg-white/70 px-7 text-base transition-transform duration-200 motion-safe:hover:-translate-y-px"
+                className="h-11 rounded-full bg-[var(--elevated)]/70 px-7 text-base transition-transform duration-200 motion-safe:hover:-translate-y-px"
               >
                 <Link href="/kaip-veikia">{t("ctaSecondary")}</Link>
               </Button>
@@ -104,7 +104,7 @@ export function HomeHero() {
                 >
                   <Link
                     href={`/uzklausa?category=${category.id}`}
-                    className="inline-block rounded-full border border-[var(--line)] bg-white/80 px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--pine)] hover:bg-[var(--pine-soft)] motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98]"
+                    className="inline-block rounded-full border border-[var(--line)] bg-[var(--elevated)]/80 px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--pine)] hover:bg-[var(--pine-soft)] motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98]"
                   >
                     {tCatalog(`categories.${category.id}.label`)}
                   </Link>

@@ -55,8 +55,8 @@ export function ConversionSection() {
           </div>
         </div>
 
-        <Reveal className="relative mt-16 overflow-hidden rounded-[32px] bg-[var(--ink)] px-6 py-9 text-white shadow-[0_28px_70px_-40px_rgba(36,21,54,0.8)] sm:px-10 sm:py-11">
-          <div className="pointer-events-none absolute -right-24 -top-32 size-88 rounded-full bg-[radial-gradient(closest-side,var(--pine),transparent_72%)] opacity-65" />
+        <Reveal className="relative mt-16 overflow-hidden rounded-[32px] bg-[var(--brand-deep)] px-6 py-9 text-white shadow-[0_28px_70px_-40px_rgba(36,21,54,0.8)] sm:px-10 sm:py-11">
+          <div className="pointer-events-none absolute -right-24 -top-32 size-88 rounded-full bg-[radial-gradient(closest-side,#5c3d8a,transparent_72%)] opacity-65" />
           <div className="pointer-events-none absolute -bottom-10 right-16 size-56 rounded-full bg-[radial-gradient(closest-side,#d4a8ff,transparent_72%)] opacity-20" />
           <div className="relative flex flex-col gap-7 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-xl">
@@ -70,7 +70,7 @@ export function ConversionSection() {
             <Button
               asChild
               size="lg"
-              className="h-11 shrink-0 rounded-full bg-white px-6 text-[var(--ink)] hover:bg-white/90"
+              className="h-11 shrink-0 rounded-full bg-white px-6 text-[var(--brand-deep)] hover:bg-white/90"
             >
               <Link href="/uzklausa">
                 {t("ctaButton")}

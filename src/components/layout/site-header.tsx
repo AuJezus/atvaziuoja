@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 export function SiteHeader() {
   const t = useTranslations("header");
@@ -19,6 +20,7 @@ export function SiteHeader() {
         >
           {t("howItWorks")}
         </Link>
+        <ThemeToggle />
         <LanguageSwitcher />
         <Button asChild size="sm" className="rounded-full px-4">
           <Link href="/uzklausa">{t("cta")}</Link>

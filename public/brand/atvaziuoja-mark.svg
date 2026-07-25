@@ -8,6 +8,6 @@
   <rect width="64" height="64" rx="16" fill="url(#bg)"/>
   <path fill="#C9A0FF" d="M36 26H50V48H36V26Z"/>
   <path fill="#A87BE8" d="M32 12L50 26H36L32 12Z"/>
-  <path fill="#FAF8FC" d="M32 12L18 26V48H36V26L32 12Z"/>
+  <path fill="#E8DCF5" d="M32 12L18 26V48H36V26L32 12Z"/>
   <rect x="24" y="36" width="6.5" height="12" rx="1" fill="#5C3D8A"/>
 </svg>

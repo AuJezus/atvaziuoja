@@ -58,7 +58,7 @@ export function SeoContent() {
                 >
                   <Link
                     href={`/paslaugos/${service.id}`}
-                    className="group block h-full rounded-3xl border border-[var(--line)] bg-white/70 p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--pine)]/35 hover:shadow-[0_20px_50px_-36px_rgba(65,36,92,0.65)]"
+                    className="group block h-full rounded-3xl border border-[var(--line)] bg-[var(--elevated)]/70 p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--pine)]/35 hover:shadow-[0_20px_50px_-36px_rgba(65,36,92,0.65)]"
                   >
                     <div className="flex items-start justify-between">
                       <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)] transition group-hover:scale-105">

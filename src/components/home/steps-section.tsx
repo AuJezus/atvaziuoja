@@ -32,7 +32,7 @@ export function StepsSection() {
           {stepDefs.map((item, index) => (
             <li key={item.n}>
               <Reveal delay={0.08 + index * 0.09} className="h-full">
-                <div className="relative h-full rounded-3xl border border-[var(--line)] bg-white/85 p-6 shadow-[0_20px_50px_-36px_rgba(65,36,92,0.55)] transition-transform duration-300 motion-safe:hover:-translate-y-1">
+                <div className="relative h-full rounded-3xl border border-[var(--line)] bg-[var(--elevated)]/85 p-6 shadow-[0_20px_50px_-36px_rgba(65,36,92,0.55)] transition-transform duration-300 motion-safe:hover:-translate-y-1">
                   <div className="flex items-center justify-between">
                     <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)]">
                       <item.Icon className="size-5" strokeWidth={1.9} />

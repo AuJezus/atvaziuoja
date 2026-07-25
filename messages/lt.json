@@ -45,6 +45,10 @@
   "languageSwitcher": {
     "label": "Kalba"
   },
+  "themeToggle": {
+    "toLight": "Šviesus režimas",
+    "toDark": "Tamsus režimas"
+  },
   "notFound": {
     "title": "Puslapis nerastas",
     "text": "Tokios užklausos ar puslapio nėra.",

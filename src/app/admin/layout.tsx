@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "../globals.css";
 
 const manrope = Manrope({
@@ -36,8 +37,11 @@ export default function AdminLayout({
     <html
       lang="en"
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

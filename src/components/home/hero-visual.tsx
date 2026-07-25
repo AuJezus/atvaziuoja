@@ -1,13 +1,17 @@
 "use client";
 
-import { useRef, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import Image from "next/image";
+import { useTheme } from "next-themes";
 import {
   CircleCheck,
   PaintRoller,
   PlugZap,
   Wrench,
 } from "lucide-react";
+
+const LIGHT_HERO = "/atvaziuoja-home-services-hero.png";
+const DARK_HERO = "/atvaziuoja-home-services-hero-dark.png";
 
 const floatingTools = [
   {
@@ -35,6 +39,15 @@ const floatingTools = [
 
 export function HeroVisual() {
   const cardRef = useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
+  const heroSrc = isDark ? DARK_HERO : LIGHT_HERO;
 
   function onMouseMove(event: MouseEvent<HTMLDivElement>) {
     const card = cardRef.current;
@@ -57,23 +70,24 @@ export function HeroVisual() {
       onMouseMove={onMouseMove}
       onMouseLeave={onMouseLeave}
     >
-      <div className="absolute -inset-2 rounded-full bg-[radial-gradient(closest-side,#cba7eb,transparent_72%)] opacity-40" />
+      <div className="absolute -inset-2 rounded-full bg-[radial-gradient(closest-side,var(--lime),transparent_72%)] opacity-30 dark:opacity-45" />
 
       <div
         ref={cardRef}
-        className="relative aspect-[4/3] overflow-hidden rounded-[32px] border border-white/80 bg-white shadow-[0_30px_80px_-42px_rgba(65,36,92,0.6)] transition-transform duration-300 ease-out"
+        className="relative aspect-[4/3] overflow-hidden rounded-[32px] border border-[var(--line)] bg-[var(--elevated)] shadow-[0_30px_80px_-42px_rgba(65,36,92,0.6)] transition-transform duration-300 ease-out dark:bg-[var(--brand-deep)]"
       >
         <Image
-          src="/atvaziuoja-home-services-hero.png"
+          key={heroSrc}
+          src={heroSrc}
           alt="Namų ir sodo meistrai atlieka skirtingus darbus šiuolaikiniame name"
           fill
           preload
           fetchPriority="high"
           sizes="(max-width: 639px) 92vw, (max-width: 1023px) 576px, 547px"
-          className="object-cover"
+          className="object-cover object-center"
         />
-        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#241536]/40 to-transparent" />
-        <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl border border-white/50 bg-white/95 px-4 py-3 shadow-lg">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent dark:from-[var(--brand-deep)]/35" />
+        <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/90 px-4 py-3 shadow-lg backdrop-blur-md">
           <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--pine-soft)] text-[var(--pine)]">
             <CircleCheck className="size-5" strokeWidth={2} />
           </span>
@@ -96,7 +110,7 @@ export function HeroVisual() {
           aria-hidden
         >
           <div
-            className={`grid size-14 place-items-center rounded-2xl border border-white/90 bg-white text-[var(--pine)] shadow-[0_16px_40px_-22px_rgba(65,36,92,0.7)] ${floatClass}`}
+            className={`grid size-14 place-items-center rounded-2xl border border-[var(--line)] bg-[var(--elevated)] text-[var(--pine)] shadow-[0_16px_40px_-22px_rgba(65,36,92,0.7)] ${floatClass}`}
             style={{ rotate: `${rotate}deg` }}
           >
             <Icon className="size-6" strokeWidth={1.8} />

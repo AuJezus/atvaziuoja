@@ -45,6 +45,10 @@
   "languageSwitcher": {
     "label": "Язык"
   },
+  "themeToggle": {
+    "toLight": "Светлая тема",
+    "toDark": "Тёмная тема"
+  },
   "notFound": {
     "title": "Страница не найдена",
     "text": "Такой заявки или страницы нет.",

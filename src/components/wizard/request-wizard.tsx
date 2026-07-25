@@ -305,7 +305,7 @@ export function RequestWizard({ initialCategory }: Props) {
                             "rounded-2xl border px-4 py-4 text-left transition",
                             category === item.id
                               ? "border-[var(--pine)] bg-[var(--pine-soft)] shadow-sm"
-                              : "border-[var(--line)] bg-white/70 hover:border-[var(--pine)]/40",
+                              : "border-[var(--line)] bg-[var(--elevated)]/70 hover:border-[var(--pine)]/40",
                             hasErr("category") && "border-destructive/50",
                           )}
                         >
@@ -349,8 +349,8 @@ export function RequestWizard({ initialCategory }: Props) {
                               className={cn(
                                 "rounded-full border px-4 py-2 text-sm font-medium transition",
                                 active
-                                  ? "border-[var(--pine)] bg-[var(--pine)] text-white"
-                                  : "border-[var(--line)] bg-white/80 text-[var(--ink)] hover:border-[var(--pine)]/50",
+                                  ? "border-primary bg-primary text-primary-foreground"
+                                  : "border-[var(--line)] bg-[var(--elevated)]/80 text-[var(--ink)] hover:border-[var(--pine)]/50",
                                 hasErr("problems") &&
                                   !active &&
                                   "border-destructive/50",
@@ -427,7 +427,7 @@ export function RequestWizard({ initialCategory }: Props) {
                               "rounded-2xl border px-3 py-3 text-left transition",
                               urgency === option.id
                                 ? "border-[var(--pine)] bg-[var(--pine-soft)]"
-                                : "border-[var(--line)] bg-white/70",
+                                : "border-[var(--line)] bg-[var(--elevated)]/70",
                             )}
                           >
                             <div className="font-medium">
@@ -477,8 +477,8 @@ export function RequestWizard({ initialCategory }: Props) {
                             className={cn(
                               "rounded-full border px-3 py-1.5 text-sm transition",
                               preferredTimeWindow === tw.id
-                                ? "border-[var(--pine)] bg-[var(--pine)] text-white"
-                                : "border-[var(--line)] bg-white/80",
+                                ? "border-primary bg-primary text-primary-foreground"
+                                : "border-[var(--line)] bg-[var(--elevated)]/80",
                             )}
                           >
                             {tCatalog(`timeWindows.${tw.id}`)}

@@ -10,6 +10,7 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 import "../globals.css";
 
 // "subsets" controls preloading only — the cyrillic @font-face stays in the
@@ -96,8 +97,11 @@ export async function generateMetadata({
 }
 
 export const viewport = {
-  themeColor: "#5c3d8a",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f4fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#120e18" },
+  ],
+  colorScheme: "light dark",
 };
 
 export default async function RootLayout({ children, params }: Props) {
@@ -110,9 +114,12 @@ export default async function RootLayout({ children, params }: Props) {
     <html
       lang={locale}
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-sans">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <ThemeProvider>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -29,7 +29,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-white/80 p-4">
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--elevated)]/80 p-4">
       <p className="text-sm font-medium text-[var(--ink)]">{t("why")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {cancelReasons.map((item) => (
@@ -40,7 +40,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
             className={cn(
               "rounded-full border px-3 py-1.5 text-sm",
               reason === item.id
-                ? "border-[var(--pine)] bg-[var(--pine)] text-white"
+                ? "border-primary bg-primary text-primary-foreground"
                 : "border-[var(--line)]",
             )}
           >
