@@ -7,9 +7,17 @@ export const routing = defineRouting({
   localeDetection: false,
   pathnames: {
     "/": "/",
+    "/paslaugos": {
+      en: "/services",
+      ru: "/услуги",
+    },
     "/paslaugos/[category]": {
       en: "/services/[category]",
       ru: "/услуги/[category]",
+    },
+    "/paslaugos/[category]/[problem]": {
+      en: "/services/[category]/[problem]",
+      ru: "/услуги/[category]/[problem]",
     },
     "/uzklausa": {
       en: "/request",

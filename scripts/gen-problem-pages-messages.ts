@@ -1,0 +1,332 @@
+/**
+ * Builds `problemPages` + thickened category extras for lt/en/ru offline.
+ *
+ *   pnpm exec tsx scripts/gen-problem-pages-messages.ts
+ */
+import { readFileSync, writeFileSync } from "node:fs";
+import {
+  categories,
+  isCatchAllProblem,
+  type CatalogProblem,
+} from "../src/config/catalog";
+import {
+  categoryExtrasLt,
+  problemBlurbsLt,
+} from "./problem-page-blurbs-lt";
+import { en, ru, type LocaleCopy } from "./problem-page-i18n";
+import {
+  categoryWhatWeDoEn,
+  categoryWhatWeDoLt,
+  categoryWhatWeDoRu,
+  faqQ3En,
+  faqQ3Lt,
+  faqQ3Ru,
+} from "./problem-page-uniqueness";
+
+type ProblemPage = {
+  title: string;
+  intro: string;
+  metaDescription: string;
+  whatWeDo: string[];
+  faq: { q1: string; a1: string; q2: string; a2: string; q3: string; a3: string };
+};
+
+const dir = new URL("..", import.meta.url).pathname;
+
+function readMessages(locale: string) {
+  return JSON.parse(
+    readFileSync(`${dir}messages/${locale}.json`, "utf8"),
+  ) as Record<string, unknown>;
+}
+
+function writeMessages(locale: string, data: Record<string, unknown>) {
+  writeFileSync(
+    `${dir}messages/${locale}.json`,
+    `${JSON.stringify(data, null, 2)}\n`,
+  );
+}
+
+function priceText(problem: CatalogProblem, copy: LocaleCopy) {
+  if (problem.priceFrom == null) return null;
+  if (problem.priceTo == null || problem.priceTo === problem.priceFrom) {
+    return copy.fromPrice(problem.priceFrom);
+  }
+  return copy.priceRange(problem.priceFrom, problem.priceTo);
+}
+
+function durationText(problem: CatalogProblem, copy: LocaleCopy) {
+  if (problem.durationFrom == null || !problem.durationUnit) return null;
+  const unit = problem.durationUnit === "days" ? copy.days : copy.hours;
+  if (
+    problem.durationTo == null ||
+    problem.durationTo === problem.durationFrom
+  ) {
+    return copy.durationAbout(`${problem.durationFrom} ${unit}`);
+  }
+  return copy.durationAbout(
+    `${problem.durationFrom}–${problem.durationTo} ${unit}`,
+  );
+}
+
+function buildProblemPage(
+  categoryId: string,
+  key: string,
+  label: string,
+  problem: CatalogProblem,
+  blurb: string,
+  copy: LocaleCopy,
+  whatWeDoByCategory: Record<string, (price: string | null) => string[]>,
+  faqQ3: Record<string, { q: string; a: string }>,
+): ProblemPage {
+  const price = priceText(problem, copy);
+  const duration = durationText(problem, copy);
+  const q3 = faqQ3[key];
+  if (!q3) throw new Error(`Missing FAQ q3 for ${key}`);
+  const whatWeDoFn = whatWeDoByCategory[categoryId];
+  if (!whatWeDoFn) throw new Error(`Missing whatWeDo for ${categoryId}`);
+
+  return {
+    title: `${label}${copy.titleSuffix}`,
+    // Blurb first so unique content dominates; short price/duration/CTA after.
+    intro: `${blurb}${price ? copy.introPrice(price) : ""}${duration ? copy.introDuration(duration) : ""} ${copy.introCta}`,
+    metaDescription: copy.metaDescription(label, price),
+    whatWeDo: whatWeDoFn(price),
+    faq: {
+      q1: copy.faq.q1(label),
+      a1: copy.faq.a1(price),
+      q2: copy.faq.q2,
+      a2: copy.faq.a2(duration),
+      q3: q3.q,
+      a3: q3.a,
+    },
+  };
+}
+
+const ltChrome = {
+  problemPage: {
+    breadcrumbHome: "Pradžia",
+    breadcrumbLabel: "Kelias",
+    priceLabel: "Orientacinė kaina",
+    durationLabel: "Trukmė",
+    priceDisclaimer:
+      "Nurodyta suma — orientacinis Vilniaus rinkos rėžis tik už darbą, be medžiagų. Galutinę kainą meistras patvirtina vietoje.",
+    whatWeDoTitle: "Ką atliekame",
+    faqTitle: "Dažniausi klausimai",
+    needHelpTitle: "Reikia meistro?",
+    needHelpText:
+      "Užklausa užtruks kelias minutes. Problema jau bus pažymėta — beliks laikas ir kontaktai.",
+    cta: "Kviesti meistrą",
+    relatedTitle: "Panašūs darbai",
+  },
+  servicesHub: {
+    title: "Paslaugos Vilniuje",
+    intro:
+      "Pasirinkite sritį — matysite dažniausius darbus, orientacines kainas ir galėsite pateikti užklausą meistrui Vilniuje.",
+    popularTitle: "Populiariausi darbai",
+    breadcrumbHome: "Pradžia",
+    breadcrumbLabel: "Kelias",
+  },
+  metaProblem: {
+    description:
+      "{title}. Pateikite užklausą internetu — surasime meistrą Vilniuje ir pranešime, kada atvyks.",
+    notFoundTitle: "Darbas nerastas",
+    notFoundDescription: "Toks darbas nerastas.",
+  },
+  metaServicesHub: {
+    title: "Paslaugos Vilniuje",
+    description:
+      "Santechnikas, elektrikas, baldininkas, dažytojas, namų meistras, valymas ir sodo darbai Vilniuje — kainos, trukmė ir užklausa internetu.",
+  },
+  headerServices: "Paslaugos",
+  servicePageSections: {
+    calloutTitle: "Iškvietimas Vilniuje",
+    pricingTitle: "Kaip skaičiuojama kaina",
+    prepareTitle: "Ką paruošti prieš atvykstant",
+  },
+};
+
+function buildLtProblemPage(
+  categoryId: string,
+  key: string,
+  problem: CatalogProblem,
+  blurb: string,
+): ProblemPage {
+  const price =
+    problem.priceFrom == null
+      ? null
+      : problem.priceTo == null || problem.priceTo === problem.priceFrom
+        ? `nuo ${problem.priceFrom} €`
+        : `${problem.priceFrom}–${problem.priceTo} €`;
+  const duration =
+    problem.durationFrom == null || !problem.durationUnit
+      ? null
+      : (() => {
+          const unit = problem.durationUnit === "days" ? "d." : "val.";
+          if (
+            problem.durationTo == null ||
+            problem.durationTo === problem.durationFrom
+          ) {
+            return `apie ${problem.durationFrom} ${unit}`;
+          }
+          return `apie ${problem.durationFrom}–${problem.durationTo} ${unit}`;
+        })();
+
+  const q3 = faqQ3Lt[key];
+  if (!q3) throw new Error(`Missing LT FAQ q3 ${key}`);
+  const whatWeDoFn = categoryWhatWeDoLt[categoryId];
+  if (!whatWeDoFn) throw new Error(`Missing LT whatWeDo ${categoryId}`);
+
+  return {
+    title: `${problem.label} Vilniuje`,
+    intro: `${blurb}${price ? ` Orientacinė kaina Vilniuje — ${price} už darbą (be medžiagų).` : ""}${duration ? ` Tipinė trukmė — ${duration}.` : ""} Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.`,
+    metaDescription: price
+      ? `${problem.label} Vilniuje · ${price} už darbą · užklausa internetu, surasime meistrą.`
+      : `${problem.label} Vilniuje · užklausa internetu, surasime meistrą ir pranešime apie atvykimą.`,
+    whatWeDo: whatWeDoFn(price),
+    faq: {
+      q1: `Kiek kainuoja: ${problem.label.toLowerCase()}?`,
+      a1: price
+        ? `Orientacinė kaina Vilniuje — ${price} tik už darbą. Medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.`
+        : "Kaina priklauso nuo apimties. Aprašykite darbą užklausoje — įvertinsime individualiai, o galutinę sumą meistras patvirtins vietoje.",
+      q2: "Per kiek laiko sutvarkoma?",
+      a2: duration
+        ? `Dažniausiai darbas užtrunka ${duration}. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.`
+        : "Trukmė priklauso nuo situacijos. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o meistras vietoje pasakys tikslesnį laiką.",
+      q3: q3.q,
+      a3: q3.a,
+    },
+  };
+}
+
+function applyBundle(
+  locale: "lt" | "en" | "ru",
+  bundle: {
+    problemPages: Record<string, Record<string, ProblemPage>>;
+    servicePagesExtra: Record<
+      string,
+      { callout: string; pricing: string; prepare: string }
+    >;
+    problemPage: Record<string, string>;
+    servicesHub: Record<string, string>;
+    metaProblem: Record<string, string>;
+    metaServicesHub: Record<string, string>;
+    headerServices: string;
+    servicePageSections: Record<string, string>;
+  },
+) {
+  const messages = readMessages(locale);
+  const meta = messages.meta as Record<string, unknown>;
+  meta.problem = bundle.metaProblem;
+  meta.servicesHub = bundle.metaServicesHub;
+
+  const header = messages.header as Record<string, unknown>;
+  header.services = bundle.headerServices;
+
+  messages.problemPage = bundle.problemPage;
+  messages.servicesHub = {
+    ...(messages.servicesHub as Record<string, unknown>),
+    ...bundle.servicesHub,
+  };
+  messages.problemPages = bundle.problemPages;
+
+  const servicePages = messages.servicePages as Record<
+    string,
+    Record<string, unknown>
+  >;
+  for (const [categoryId, extras] of Object.entries(bundle.servicePagesExtra)) {
+    servicePages[categoryId] = {
+      ...servicePages[categoryId],
+      ...extras,
+    };
+  }
+
+  const servicePage = messages.servicePage as Record<string, unknown>;
+  Object.assign(servicePage, bundle.servicePageSections);
+
+  writeMessages(locale, messages);
+}
+
+function buildForLocale(locale: "lt" | "en" | "ru") {
+  const messages = readMessages(locale);
+  const catalog = messages.catalog as {
+    problems: Record<string, Record<string, string>>;
+  };
+
+  if (locale === "lt") {
+    const problemPages: Record<string, Record<string, ProblemPage>> = {};
+    for (const category of categories) {
+      if (category.id === "nezinau") continue;
+      problemPages[category.id] = {};
+      for (const problem of category.problems) {
+        if (isCatchAllProblem(problem.id)) continue;
+        const key = `${category.id}.${problem.id}`;
+        const blurb = problemBlurbsLt[key];
+        if (!blurb) throw new Error(`Missing LT blurb ${key}`);
+        problemPages[category.id][problem.id] = buildLtProblemPage(
+          category.id,
+          key,
+          problem,
+          blurb,
+        );
+      }
+    }
+    return {
+      problemPages,
+      servicePagesExtra: categoryExtrasLt,
+      ...ltChrome,
+    };
+  }
+
+  const copy = locale === "en" ? en : ru;
+  const whatWeDo =
+    locale === "en" ? categoryWhatWeDoEn : categoryWhatWeDoRu;
+  const faqQ3 = locale === "en" ? faqQ3En : faqQ3Ru;
+  const problemPages: Record<string, Record<string, ProblemPage>> = {};
+  for (const category of categories) {
+    if (category.id === "nezinau") continue;
+    problemPages[category.id] = {};
+    for (const problem of category.problems) {
+      if (isCatchAllProblem(problem.id)) continue;
+      const key = `${category.id}.${problem.id}`;
+      const blurb = copy.problemBlurbs[key];
+      if (!blurb) throw new Error(`Missing ${locale} blurb ${key}`);
+      const label =
+        catalog.problems[category.id]?.[problem.id] ?? problem.label;
+      problemPages[category.id][problem.id] = buildProblemPage(
+        category.id,
+        key,
+        label,
+        problem,
+        blurb,
+        copy,
+        whatWeDo,
+        faqQ3,
+      );
+    }
+  }
+
+  return {
+    problemPages,
+    servicePagesExtra: copy.categoryExtras,
+    problemPage: copy.problemPage,
+    servicesHub: {
+      ...copy.servicesHub,
+      popularTitle: locale === "en" ? "Popular jobs" : "Популярные работы",
+    },
+    metaProblem: copy.metaProblem,
+    metaServicesHub: copy.metaServicesHub,
+    headerServices: copy.headerServices,
+    servicePageSections: copy.servicePageSections,
+  };
+}
+
+for (const locale of ["lt", "en", "ru"] as const) {
+  const bundle = buildForLocale(locale);
+  const count = Object.values(bundle.problemPages).reduce(
+    (n, pages) => n + Object.keys(pages).length,
+    0,
+  );
+  if (count !== 49) throw new Error(`${locale}: expected 49 problems, got ${count}`);
+  applyBundle(locale, bundle);
+  console.log(`wrote ${locale} (${count} problem pages)`);
+}

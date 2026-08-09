@@ -8,6 +8,10 @@ import { routing, type Locale } from "@/i18n/routing";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { categorySlug, localeForCategorySlug } from "@/config/category-slugs";
 import {
+  localeForProblemSlug,
+  problemSlug,
+} from "@/config/problem-slugs";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -32,10 +36,25 @@ export function LanguageSwitcher() {
   function onChange(next: string) {
     const target = next as Locale;
     const nextParams = { ...params };
-    // Remap the category slug for the target locale.
+    let categoryId: string | null = null;
+
+    // Remap category + problem slugs for the target locale.
     if (typeof nextParams.category === "string") {
       const match = localeForCategorySlug(nextParams.category);
-      if (match) nextParams.category = categorySlug(match.id, target);
+      if (match) {
+        categoryId = match.id;
+        nextParams.category = categorySlug(match.id, target);
+      }
+    }
+    if (typeof nextParams.problem === "string") {
+      const match = localeForProblemSlug(nextParams.problem, categoryId);
+      if (match) {
+        nextParams.problem = problemSlug(
+          match.categoryId,
+          match.problemId,
+          target,
+        );
+      }
     }
 
     startTransition(() => {

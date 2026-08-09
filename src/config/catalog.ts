@@ -605,6 +605,19 @@ export function getProblem(
   return getCategory(categoryId)?.problems.find((p) => p.id === problemId);
 }
 
+/** SEO-indexable jobs for a category (excludes catch-alls). */
+export function publicProblems(categoryId: string): CatalogProblem[] {
+  return (
+    getCategory(categoryId)?.problems.filter(
+      (problem) => !isCatchAllProblem(problem.id),
+    ) ?? []
+  );
+}
+
+export function isPublicProblem(categoryId: string, problemId: string) {
+  return publicProblems(categoryId).some((problem) => problem.id === problemId);
+}
+
 export function getProblemLabels(categoryId: string, problemIds: string[]) {
   const category = getCategory(categoryId);
   if (!category) return problemIds;

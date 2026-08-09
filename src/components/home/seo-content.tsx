@@ -5,7 +5,9 @@ import type { Locale } from "@/i18n/routing";
 import { categories } from "@/config/catalog";
 import { categorySlug } from "@/config/category-slugs";
 import { categoryIcons } from "@/config/category-icons";
+import { popularJobs } from "@/config/popular-jobs";
 import { Reveal } from "@/components/layout/reveal";
+import { problemHref } from "@/lib/service-hrefs";
 
 export function SeoContent() {
   const t = useTranslations("home");
@@ -68,6 +70,36 @@ export function SeoContent() {
       </section>
 
       <section className="border-t border-[var(--line)] bg-[var(--background)] px-4 py-20 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-5xl">
+          <Reveal className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
+              {t("popularJobs.kicker")}
+            </p>
+            <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+              {t("popularJobs.title")}
+            </h2>
+            <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
+              {t("popularJobs.lead")}
+            </p>
+          </Reveal>
+          <ul className="mt-9 flex flex-wrap gap-3">
+            {popularJobs.map((job, index) => (
+              <Reveal key={`${job.categoryId}.${job.problemId}`} delay={(index % 5) * 0.05}>
+                <li>
+                  <Link
+                    href={problemHref(job.categoryId, job.problemId, locale)}
+                    className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink)] transition hover:border-[var(--pine)]/40 hover:text-[var(--pine)]"
+                  >
+                    {tCatalog(`problems.${job.categoryId}.${job.problemId}`)}
+                  </Link>
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
         <Reveal className="mx-auto max-w-3xl">
           <h2 className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
             {t("faq.title")}

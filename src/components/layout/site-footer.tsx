@@ -26,7 +26,9 @@ export function SiteFooter() {
             id="footer-services"
             className="text-sm font-semibold text-[var(--ink)]"
           >
-            {t("servicesTitle")}
+            <Link href="/paslaugos" className="hover:text-[var(--pine)]">
+              {t("servicesTitle")}
+            </Link>
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-[var(--ink-muted)]">
             {services.map((service) => (

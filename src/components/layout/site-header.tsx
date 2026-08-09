@@ -14,6 +14,12 @@ export function SiteHeader() {
       </Link>
       <nav className="flex items-center gap-2 sm:gap-3">
         <Link
+          href="/paslaugos"
+          className="hidden text-sm font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink)] sm:inline"
+        >
+          {t("services")}
+        </Link>
+        <Link
           href="/kaip-veikia"
           className="hidden text-sm font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink)] sm:inline"
         >

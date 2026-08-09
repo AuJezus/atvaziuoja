@@ -16,6 +16,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { getBandLabels } from "@/lib/band-labels";
 import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
+import { categoryHref, problemHref } from "@/lib/service-hrefs";
 import { absoluteUrl, createPageMetadata, localePath } from "@/lib/seo";
 
 const FAQ_KEYS = ["1", "2", "3", "4"] as const;
@@ -40,13 +41,6 @@ export function generateStaticParams() {
       category: categorySlug(id, locale),
     })),
   );
-}
-
-function categoryHref(id: string, locale: Locale) {
-  return {
-    pathname: "/paslaugos/[category]" as const,
-    params: { category: categorySlug(id, locale) },
-  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -91,6 +85,7 @@ export default async function ServicePage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: "servicePage" });
+  const tHub = await getTranslations({ locale, namespace: "servicesHub" });
   const tMeta = await getTranslations({ locale, namespace: "meta.service" });
   const tNames = await getTranslations({ locale, namespace: "serviceNames" });
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
@@ -103,6 +98,7 @@ export default async function ServicePage({ params }: Props) {
   const title = tNames(category.id);
   const details = tCatalog(`categories.${category.id}.description`);
   const pageUrl = absoluteUrl(localePath(locale, categoryHref(category.id, locale)));
+  const hubUrl = absoluteUrl(localePath(locale, "/paslaugos"));
   const description = tMeta("description", {
     title,
     details: details.toLowerCase(),
@@ -199,6 +195,12 @@ export default async function ServicePage({ params }: Props) {
         {
           "@type": "ListItem",
           position: 2,
+          name: tHub("title"),
+          item: hubUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
           name: title,
           item: pageUrl,
         },
@@ -222,6 +224,12 @@ export default async function ServicePage({ params }: Props) {
             <span aria-hidden className="mx-2">
               /
             </span>
+            <Link href="/paslaugos" className="hover:text-[var(--ink)]">
+              {tHub("title")}
+            </Link>
+            <span aria-hidden className="mx-2">
+              /
+            </span>
             <span>{title}</span>
           </nav>
 
@@ -231,6 +239,15 @@ export default async function ServicePage({ params }: Props) {
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
             {tPage("intro")}
           </p>
+
+          <section className="mt-10">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("calloutTitle")}
+            </h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+              {tPage("callout")}
+            </p>
+          </section>
 
           <section className="mt-10">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
@@ -261,7 +278,12 @@ export default async function ServicePage({ params }: Props) {
                         scope="row"
                         className="px-4 py-3 font-normal text-[var(--ink)]"
                       >
-                        {problem.label}
+                        <Link
+                          href={problemHref(category.id, problem.id, locale)}
+                          className="hover:text-[var(--pine)] hover:underline"
+                        >
+                          {problem.label}
+                        </Link>
                       </th>
                       <td className="px-4 py-3 font-medium text-[var(--ink)]">
                         {problem.price}
@@ -279,6 +301,24 @@ export default async function ServicePage({ params }: Props) {
             </p>
             <p className="mt-2 text-sm text-[var(--ink-muted)]">
               {t("otherJobsNote")}
+            </p>
+          </section>
+
+          <section className="mt-10">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("pricingTitle")}
+            </h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+              {tPage("pricing")}
+            </p>
+          </section>
+
+          <section className="mt-10">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("prepareTitle")}
+            </h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+              {tPage("prepare")}
             </p>
           </section>
 
@@ -313,6 +353,7 @@ export default async function ServicePage({ params }: Props) {
             <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
             <Button asChild className="mt-6 rounded-full px-6">
               <Link
+                prefetch={false}
                 href={{
                   pathname: "/uzklausa",
                   query: { category: category.id },

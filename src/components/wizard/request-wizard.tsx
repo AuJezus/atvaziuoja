@@ -38,12 +38,14 @@ import { ContactsStep } from "@/components/wizard/steps/contacts-step";
 type Props = {
   initialCategory?: string;
   initialEmail?: string;
+  initialProblems?: string[];
   initialDraft?: WizardDraftSnapshot | null;
 };
 
 export function RequestWizard({
   initialCategory,
   initialEmail,
+  initialProblems,
   initialDraft = null,
 }: Props) {
   const router = useRouter();
@@ -93,6 +95,7 @@ export function RequestWizard({
     defaultValues: createWizardDefaults({
       category: initialCategory,
       email: initialEmail,
+      problems: initialProblems,
       draft: initialDraft,
     }),
   });
@@ -106,11 +109,15 @@ export function RequestWizard({
     if (email) setValue("email", email);
     if (category) {
       setValue("category", category);
-      if (category === "nezinau") setValue("problems", ["nezinau"]);
+      if (initialProblems?.length) {
+        setValue("problems", initialProblems);
+      } else if (category === "nezinau") {
+        setValue("problems", ["nezinau"]);
+      }
     }
     const frame = requestAnimationFrame(() => setHydrated(true));
     return () => cancelAnimationFrame(frame);
-  }, [hydrated, initialCategory, initialEmail, setValue]);
+  }, [hydrated, initialCategory, initialEmail, initialProblems, setValue]);
 
   // Keep draft id in the URL so a refresh restores the same session.
   useEffect(() => {

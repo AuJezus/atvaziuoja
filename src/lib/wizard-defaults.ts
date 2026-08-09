@@ -5,6 +5,7 @@ import type { WizardDraftSnapshot } from "@/lib/wizard-draft";
 export function createWizardDefaults(options?: {
   category?: string;
   email?: string;
+  problems?: string[];
   draft?: WizardDraftSnapshot | null;
 }): WizardFormValues {
   const category =
@@ -22,7 +23,11 @@ export function createWizardDefaults(options?: {
     category,
     problems:
       (options?.draft?.values.problems as string[] | undefined) ??
-      (category === "nezinau" ? ["nezinau"] : []),
+      (options?.problems?.length
+        ? options.problems
+        : category === "nezinau"
+          ? ["nezinau"]
+          : []),
     description: "",
     imageUrls: [],
     aiSummary: "",

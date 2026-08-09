@@ -1,0 +1,370 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { routing, type Locale } from "@/i18n/routing";
+import {
+  getCategory,
+  getProblem,
+  isPublicProblem,
+  publicProblems,
+} from "@/config/catalog";
+import {
+  categoryFromSlug,
+  categorySlug,
+  publicCategoryIds,
+} from "@/config/category-slugs";
+import { problemFromSlug, problemSlug } from "@/config/problem-slugs";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { SiteHeader } from "@/components/layout/site-header";
+import { PageEnter } from "@/components/layout/page-enter";
+import { JsonLd } from "@/components/seo/json-ld";
+import { Button } from "@/components/ui/button";
+import { getBandLabels } from "@/lib/band-labels";
+import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
+import { categoryHref, problemHref } from "@/lib/service-hrefs";
+import { absoluteUrl, createPageMetadata, localePath } from "@/lib/seo";
+
+const FAQ_KEYS = ["1", "2", "3"] as const;
+
+type Props = {
+  params: Promise<{ locale: Locale; category: string; problem: string }>;
+};
+
+function resolveProblemId(
+  categoryId: string | null,
+  problemSlugParam: string,
+  locale: Locale,
+) {
+  if (!categoryId) return null;
+  return problemFromSlug(categoryId, problemSlugParam, locale);
+}
+
+export function generateStaticParams() {
+  return routing.locales.flatMap((locale) =>
+    publicCategoryIds.flatMap((categoryId) =>
+      publicProblems(categoryId).map((problem) => ({
+        locale,
+        category: categorySlug(categoryId, locale),
+        problem: problemSlug(categoryId, problem.id, locale),
+      })),
+    ),
+  );
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, category: categorySlugParam, problem: problemSlugParam } =
+    await params;
+  const categoryId = categoryFromSlug(categorySlugParam, locale);
+  const problemId = resolveProblemId(categoryId, problemSlugParam, locale);
+  const tMeta = await getTranslations({ locale, namespace: "meta.problem" });
+
+  if (
+    !categoryId ||
+    !problemId ||
+    !isPublicProblem(categoryId, problemId)
+  ) {
+    return createPageMetadata({
+      locale,
+      title: tMeta("notFoundTitle"),
+      description: tMeta("notFoundDescription"),
+      path: {
+        pathname: "/paslaugos/[category]/[problem]",
+        params: { category: categorySlugParam, problem: problemSlugParam },
+      },
+      noIndex: true,
+    });
+  }
+
+  const tPage = await getTranslations({
+    locale,
+    namespace: `problemPages.${categoryId}.${problemId}`,
+  });
+  const title = tPage("title");
+  // Prefer per-problem meta when present (filled by message generator).
+  const description = tPage.has("metaDescription")
+    ? tPage("metaDescription")
+    : tMeta("description", { title });
+
+  return createPageMetadata({
+    locale,
+    title,
+    description,
+    path: (alternate) => problemHref(categoryId, problemId, alternate),
+  });
+}
+
+export default async function ProblemPage({ params }: Props) {
+  const { locale, category: categorySlugParam, problem: problemSlugParam } =
+    await params;
+  const categoryId = categoryFromSlug(categorySlugParam, locale);
+  const problemId = resolveProblemId(categoryId, problemSlugParam, locale);
+  const category = categoryId ? getCategory(categoryId) : null;
+  const problem =
+    categoryId && problemId && isPublicProblem(categoryId, problemId)
+      ? getProblem(categoryId, problemId)
+      : null;
+
+  if (!category || !problem || !categoryId || !problemId) notFound();
+
+  setRequestLocale(locale);
+
+  const t = await getTranslations({ locale, namespace: "problemPage" });
+  const tHub = await getTranslations({ locale, namespace: "servicesHub" });
+  const tMeta = await getTranslations({ locale, namespace: "meta.problem" });
+  const tNames = await getTranslations({ locale, namespace: "serviceNames" });
+  const tCatalog = await getTranslations({ locale, namespace: "catalog" });
+  const tPage = await getTranslations({
+    locale,
+    namespace: `problemPages.${categoryId}.${problemId}`,
+  });
+  const bands = await getBandLabels(locale);
+
+  const title = tPage("title");
+  const categoryTitle = tNames(categoryId);
+  const problemLabel = tCatalog(`problems.${categoryId}.${problemId}`);
+  const pageUrl = absoluteUrl(
+    localePath(locale, problemHref(categoryId, problemId, locale)),
+  );
+  const categoryUrl = absoluteUrl(
+    localePath(locale, categoryHref(categoryId, locale)),
+  );
+  const hubUrl = absoluteUrl(localePath(locale, "/paslaugos"));
+  const description = tMeta("description", { title });
+
+  const price = formatPriceBand(problem.priceFrom, problem.priceTo, bands);
+  const duration = formatDurationBand(
+    problem.durationFrom,
+    problem.durationTo,
+    problem.durationUnit,
+    bands,
+  );
+
+  const whatWeDo = tPage.raw("whatWeDo") as string[];
+  const faq = FAQ_KEYS.map((n) => ({
+    question: tPage(`faq.q${n}`),
+    answer: tPage(`faq.a${n}`),
+  }));
+
+  const siblings = publicProblems(categoryId)
+    .filter((item) => item.id !== problemId)
+    .slice(0, 4);
+
+  const structuredData = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: title,
+      description,
+      url: pageUrl,
+      areaServed: { "@type": "City", name: "Vilnius" },
+      provider: {
+        "@type": "Organization",
+        "@id": absoluteUrl("/#organization"),
+        name: "Atvažiuoja.lt",
+        url: absoluteUrl("/"),
+      },
+      serviceType: problemLabel,
+      ...(problem.priceFrom != null
+        ? {
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "EUR",
+              priceSpecification: {
+                "@type": "PriceSpecification",
+                priceCurrency: "EUR",
+                minPrice: problem.priceFrom,
+                maxPrice: problem.priceTo ?? problem.priceFrom,
+              },
+            },
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: t("breadcrumbHome"),
+          item: absoluteUrl(localePath(locale, "/")),
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: tHub("title"),
+          item: hubUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: categoryTitle,
+          item: categoryUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 4,
+          name: problemLabel,
+          item: pageUrl,
+        },
+      ],
+    },
+  ];
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <JsonLd data={structuredData} />
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
+        <PageEnter>
+          <nav
+            aria-label={t("breadcrumbLabel")}
+            className="text-sm text-[var(--ink-muted)]"
+          >
+            <Link href="/" className="hover:text-[var(--ink)]">
+              {t("breadcrumbHome")}
+            </Link>
+            <span aria-hidden className="mx-2">
+              /
+            </span>
+            <Link href="/paslaugos" className="hover:text-[var(--ink)]">
+              {tHub("title")}
+            </Link>
+            <span aria-hidden className="mx-2">
+              /
+            </span>
+            <Link
+              href={categoryHref(categoryId, locale)}
+              className="hover:text-[var(--ink)]"
+            >
+              {categoryTitle}
+            </Link>
+            <span aria-hidden className="mx-2">
+              /
+            </span>
+            <span>{problemLabel}</span>
+          </nav>
+
+          <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+            {title}
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
+            {tPage("intro")}
+          </p>
+
+          {(price || duration) && (
+            <dl className="mt-8 grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-2">
+              {price ? (
+                <div>
+                  <dt className="text-sm text-[var(--ink-muted)]">
+                    {t("priceLabel")}
+                  </dt>
+                  <dd className="mt-1 text-xl font-semibold text-[var(--ink)]">
+                    {price}
+                  </dd>
+                </div>
+              ) : null}
+              {duration ? (
+                <div>
+                  <dt className="text-sm text-[var(--ink-muted)]">
+                    {t("durationLabel")}
+                  </dt>
+                  <dd className="mt-1 text-xl font-semibold text-[var(--ink)]">
+                    {duration}
+                  </dd>
+                </div>
+              ) : null}
+              <p className="sm:col-span-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+                {t("priceDisclaimer")}
+              </p>
+            </dl>
+          )}
+
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("whatWeDoTitle")}
+            </h2>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-[var(--ink-muted)]">
+              {whatWeDo.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("faqTitle")}
+            </h2>
+            <div className="mt-4 divide-y divide-[var(--line)]">
+              {faq.map((item, index) => (
+                <details key={FAQ_KEYS[index]} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[var(--ink)]">
+                    {item.question}
+                    <span
+                      aria-hidden
+                      className="text-xl text-[var(--pine)] transition group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+                    {item.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-12 rounded-3xl bg-[var(--pine-soft)] p-6 sm:p-8">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("needHelpTitle")}
+            </h2>
+            <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
+            <Button asChild className="mt-6 rounded-full px-6">
+              <Link
+                prefetch={false}
+                href={{
+                  pathname: "/uzklausa",
+                  query: { category: categoryId, problems: problemId },
+                }}
+              >
+                {t("cta")}
+              </Link>
+            </Button>
+          </section>
+
+          {siblings.length > 0 ? (
+            <section className="mt-12">
+              <h2 className="font-heading text-xl font-semibold text-[var(--ink)]">
+                {t("relatedTitle")}
+              </h2>
+              <ul className="mt-4 flex flex-wrap gap-3">
+                {siblings.map((sibling) => (
+                  <li key={sibling.id}>
+                    <Link
+                      href={problemHref(categoryId, sibling.id, locale)}
+                      className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink)] transition hover:border-[var(--pine)]/40 hover:text-[var(--pine)]"
+                    >
+                      {tCatalog(`problems.${categoryId}.${sibling.id}`)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </PageEnter>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

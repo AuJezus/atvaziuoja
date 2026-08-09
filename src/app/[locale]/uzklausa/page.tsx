@@ -6,6 +6,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { getCategory, isCatchAllProblem } from "@/config/catalog";
 import { RequestWizard } from "@/components/wizard/request-wizard";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -18,9 +19,24 @@ type Props = {
   searchParams: Promise<{
     category?: string;
     email?: string;
+    problems?: string;
     draft?: string;
   }>;
 };
+
+function parseInitialProblems(category?: string, raw?: string) {
+  if (!category || !raw) return undefined;
+  const allowed = new Set(
+    (getCategory(category)?.problems ?? [])
+      .filter((problem) => !isCatchAllProblem(problem.id) || problem.id === "nezinau")
+      .map((problem) => problem.id),
+  );
+  const ids = raw
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => allowed.has(id));
+  return ids.length ? ids : undefined;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -49,6 +65,10 @@ export default async function UzklausaPage({ params, searchParams }: Props) {
             <RequestWizard
               initialCategory={search.category}
               initialEmail={search.email}
+              initialProblems={parseInitialProblems(
+                search.category,
+                search.problems,
+              )}
               initialDraft={initialDraft}
             />
           </NextIntlClientProvider>

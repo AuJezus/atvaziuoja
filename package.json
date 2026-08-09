@@ -14,6 +14,7 @@
     "start": "next start",
     "lint": "eslint",
     "messages:job-facts": "tsx scripts/gen-job-facts-messages.ts && tsx scripts/translate-job-facts-messages.ts",
+    "messages:problem-pages": "tsx scripts/gen-problem-pages-messages.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"

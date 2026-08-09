@@ -7,6 +7,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
+import Script from "next/script";
 import { routing, type Locale } from "@/i18n/routing";
 import {
   createPageMetadata,
@@ -15,6 +16,8 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 import "../globals.css";
+
+const GOOGLE_ADS_ID = "AW-18343191715";
 
 // "subsets" controls preloading only — the cyrillic @font-face stays in the
 // CSS with a unicode-range, so /ru still loads it on demand. Not preloading
@@ -104,10 +107,15 @@ export default async function RootLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
 
-  // Wizard-only namespace — re-added on /uzklausa.
+  // Heavy SEO / wizard namespaces stay server-only; /uzklausa reloads full messages.
+  const clientOnlyExcluded = new Set([
+    "jobFacts",
+    "problemPages",
+    "servicePages",
+  ]);
   const messages = Object.fromEntries(
     Object.entries(await getMessages()).filter(
-      ([namespace]) => namespace !== "jobFacts",
+      ([namespace]) => !clientOnlyExcluded.has(namespace),
     ),
   );
 
@@ -117,6 +125,18 @@ export default async function RootLayout({ children, params }: Props) {
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`}
+          strategy="lazyOnload"
+        />
+        <Script id="google-ads-gtag" strategy="lazyOnload">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '${GOOGLE_ADS_ID}');
+          `}
+        </Script>
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>
