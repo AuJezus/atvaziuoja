@@ -21,6 +21,9 @@ export function SiteFooter() {
           <Link href="/kontaktai" className="hover:text-[var(--ink)]">
             {t("contacts")}
           </Link>
+          <Link href="/salygos" className="hover:text-[var(--ink)]">
+            {t("terms")}
+          </Link>
           <Link href="/privatumas" className="hover:text-[var(--ink)]">
             {t("privacy")}
           </Link>

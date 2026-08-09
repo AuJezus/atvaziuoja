@@ -6,6 +6,10 @@ import type { Locale } from "@/i18n/routing";
 import { db } from "@/db";
 import { requests } from "@/db/schema";
 import { getCategory } from "@/config/catalog";
+import {
+  formatDurationBand,
+  formatPriceBand,
+} from "@/lib/estimates";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
@@ -59,12 +63,29 @@ export default async function StatusPage({ params }: Props) {
       : id,
   );
   const urgency = tCatalog(`urgency.${request.urgency}.label`);
-  const timeWindow = request.preferredTimeWindow
-    ? tCatalog(`timeWindows.${request.preferredTimeWindow}`)
-    : request.preferredTimeWindow;
+  const timeWindow =
+    request.preferredTimeWindow === "custom" &&
+    request.timeFrom &&
+    request.timeTo
+      ? `${request.timeFrom}–${request.timeTo}`
+      : request.preferredTimeWindow
+        ? tCatalog.has(`timeWindows.${request.preferredTimeWindow}`)
+          ? tCatalog(`timeWindows.${request.preferredTimeWindow}`)
+          : request.preferredTimeWindow
+        : null;
   const statusLabel = tCatalog(`statuses.${request.status}`);
   const canCancel =
     request.status !== "cancelled" && request.status !== "done";
+  const estimatePrice = formatPriceBand(
+    request.estimatedPriceFrom ?? undefined,
+    request.estimatedPriceTo ?? undefined,
+  );
+  const estimateDuration = formatDurationBand(
+    request.estimatedDurationFrom ?? undefined,
+    request.estimatedDurationTo ?? undefined,
+    (request.estimatedDurationUnit as "hours" | "days" | undefined) ??
+      undefined,
+  );
 
   return (
     <div className="flex min-h-full flex-col">
@@ -151,6 +172,14 @@ export default async function StatusPage({ params }: Props) {
                   {request.address}, {request.city}
                 </dd>
               </div>
+              {request.entranceCode ? (
+                <div>
+                  <dt className="text-[var(--ink-muted)]">
+                    {t("entranceLabel")}
+                  </dt>
+                  <dd className="font-medium">{request.entranceCode}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="text-[var(--ink-muted)]">
                   {t("preferredTimeLabel")}
@@ -160,6 +189,44 @@ export default async function StatusPage({ params }: Props) {
                     "—"}
                 </dd>
               </div>
+              {(estimatePrice || estimateDuration) && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[var(--ink-muted)]">
+                    {t("estimateLabel")}
+                  </dt>
+                  <dd className="font-medium">
+                    {[estimatePrice, estimateDuration]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </dd>
+                  <dd className="mt-1 text-xs text-[var(--ink-muted)]">
+                    {t("estimateDisclaimer")}
+                  </dd>
+                </div>
+              )}
+              {request.aiSummary ? (
+                <div className="sm:col-span-2">
+                  <dt className="text-[var(--ink-muted)]">
+                    {t("briefLabel")}
+                  </dt>
+                  <dd className="font-medium">{request.aiSummary}</dd>
+                </div>
+              ) : null}
+              {request.aiFacts?.length ? (
+                <div className="sm:col-span-2">
+                  <dt className="text-[var(--ink-muted)]">{t("factsLabel")}</dt>
+                  <dd className="mt-1 grid gap-1">
+                    {request.aiFacts.map((fact) => (
+                      <div key={fact.key} className="flex flex-wrap gap-x-2">
+                        <span className="text-[var(--ink-muted)]">
+                          {fact.label}:
+                        </span>
+                        <span className="font-medium">{fact.value}</span>
+                      </div>
+                    ))}
+                  </dd>
+                </div>
+              ) : null}
               <div>
                 <dt className="text-[var(--ink-muted)]">{t("contactLabel")}</dt>
                 <dd className="font-medium">{request.name}</dd>

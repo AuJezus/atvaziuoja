@@ -20,7 +20,7 @@
     },
     "privatumas": {
       "title": "Privacy policy",
-      "description": "How Atvažiuoja.lt handles the personal and contact data submitted with requests."
+      "description": "How Atvažiuoja.lt handles email, requests, photos, and AI assist data."
     },
     "status": {
       "title": "Request status",
@@ -30,6 +30,10 @@
       "description": "{title}: {details}. Submit a request online – we'll find the right specialist and let you know when they arrive.",
       "notFoundTitle": "Service not found",
       "notFoundDescription": "This service does not exist."
+    },
+    "salygos": {
+      "title": "Terms of use",
+      "description": "Terms for using Atvažiuoja.lt, including estimate disclaimers and liability limits."
     }
   },
   "header": {
@@ -40,7 +44,8 @@
     "tagline": "Home and garden professionals in Vilnius — fast, transparent, reliable.",
     "howItWorks": "How it works",
     "contacts": "Contacts",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "terms": "Terms"
   },
   "languageSwitcher": {
     "label": "Language"
@@ -55,12 +60,21 @@
       "badge": "Vilnius · home and garden",
       "titleLine1": "Need a professional?",
       "titleLine2": "On the way.",
-      "lead": "Describe the problem in a few clicks. We'll find a trusted specialist in Vilnius and tell you when they arrive.",
+      "lead": "Tell us what you need — we’ll find a trusted pro in Vilnius.",
       "ctaPrimary": "Submit a request",
       "ctaSecondary": "How it works",
       "reassuranceConfirm": "Confirmation by SMS and email",
       "reassuranceCancel": "You can cancel anytime",
-      "popular": "Popular services"
+      "popular": "Popular services",
+      "formEmailLabel": "Where should we send the confirmation?",
+      "formEmailPlaceholder": "name@email.com",
+      "formCategoryLabel": "What do you need?",
+      "formCta": "Find a pro",
+      "formSubmitting": "Loading...",
+      "formMicrocopy": "The request is free. You only pay the pro for the work.",
+      "formCategoryPlaceholder": "Choose a specialist",
+      "formEmailHint": "Used only for this request. No spam.",
+      "reassuranceSpeed": "We reply in 30–60 min."
     },
     "steps": {
       "kicker": "Simple from start to visit",
@@ -124,7 +138,19 @@
     "title": "Privacy policy",
     "p1": "Atvažiuoja.lt processes the contacts and request data you submit only to find a professional and get in touch about the visit.",
     "p2": "Data: name, phone, email, address, problem description. We keep it only as long as needed to provide the service.",
-    "p3": "To request data deletion, write to"
+    "p3": "To request data deletion, write to",
+    "updated": "Updated: 2026-07-25",
+    "sections": {
+      "controller": "Controller — Atvažiuoja.lt. For privacy requests, email us via the contacts page.",
+      "what": "We collect email (including early lead capture), name, phone, address, problem description, photos, preferred timing, consents, and technical logs needed to provide the service.",
+      "why": "We use data to match a pro, contact you (email/SMS), show request status, estimate price/duration (including AI assist), improve the service, and — if you opt in — send marketing messages.",
+      "ai": "AI assist may process your description and chat messages to refine the problem and estimate. It is not a final quote.",
+      "sharing": "We may share data with pros fulfilling your request and processors (email, SMS, storage, AI) as needed to deliver the service.",
+      "retention": "We keep request data as long as needed for the service and legitimate interests, unless law requires longer.",
+      "rights": "You may request access, correction, deletion, restriction, and object to marketing. Contact us to exercise rights.",
+      "cookies": "We use necessary technical storage for the request flow. Analytics/marketing cookies, if added later, will be disclosed separately."
+    },
+    "contactLead": "For deletion or privacy questions, write to"
   },
   "servicePage": {
     "breadcrumbHome": "Home",
@@ -147,43 +173,62 @@
   "wizard": {
     "steps": {
       "service": "Service",
-      "problem": "Problem",
+      "problem": "Jobs",
       "time": "Time",
-      "contacts": "Contacts"
+      "contacts": "Contacts",
+      "describe": "Details",
+      "confirm": "Confirm"
     },
     "service": {
       "title": "Which professional do you need?",
       "lead": "Choose a specialist — we'll find who comes to you."
     },
     "problem": {
-      "title": "What's the problem?",
+      "title": "Which jobs do you need?",
       "lead": "{category} — choose one or more.",
       "descriptionRequired": "Describe the problem *",
       "descriptionOptional": "Additional information (optional)",
-      "descriptionPlaceholder": "E.g. leaking under the kitchen sink, noticed yesterday..."
+      "descriptionPlaceholder": "E.g. leaking under the kitchen sink, noticed yesterday...",
+      "leadMulti": "Select multiple jobs for one visit. Price and duration are estimates.",
+      "jobsLabel": "{category} — common jobs"
     },
     "schedule": {
       "title": "When and where?",
-      "lead": "For now we only serve Vilnius.",
-      "addressLabel": "Address in Vilnius *",
-      "addressPlaceholder": "E.g. Gedimino pr. 1",
+      "lead": "We currently serve Vilnius. Arrival windows 7–18.",
+      "addressLabel": "Address *",
+      "addressPlaceholder": "Start typing the street...",
       "urgencyLabel": "Urgency",
       "dateLabel": "Preferred date *",
-      "timeWindowLabel": "Time window"
+      "timeWindowLabel": "Arrival window",
+      "addressHint": "Pick an address from the list to avoid typos.",
+      "addressSearching": "Searching addresses...",
+      "entranceCodeLabel": "Entrance code (optional)",
+      "entranceCodePlaceholder": "e.g. 1234#",
+      "entryInstructionsLabel": "How to enter (optional)",
+      "entryInstructionsPlaceholder": "e.g. second courtyard, ring Petraitis...",
+      "datePlaceholder": "Pick a date",
+      "workingHoursHint": "Available 7:00–18:00.",
+      "timeFromLabel": "From",
+      "timeToLabel": "To",
+      "timeSelect": "Select"
     },
     "contact": {
       "title": "Contacts",
-      "lead": "We'll notify you by SMS and email once we find a professional.",
+      "lead": "We’ll notify you by SMS and email when we find a pro.",
       "nameLabel": "Name *",
       "namePlaceholder": "Jonas",
       "phoneLabel": "Phone *",
       "emailLabel": "Email *",
-      "emailPlaceholder": "jonas@email.lt",
+      "emailPlaceholder": "jonas@email.com",
       "noteLabel": "Note (optional)",
-      "notePlaceholder": "E.g. dogs at home, call before arriving..."
+      "notePlaceholder": "e.g. dogs at home, call before arriving...",
+      "termsAgree": "I agree to the <terms>terms of use</terms> *",
+      "privacyAgree": "I agree to the <privacy>privacy policy</privacy> *",
+      "marketingAgree": "Send me useful tips and offers by email (optional)"
     },
     "back": "Back",
     "next": "Next",
+    "skip": "Skip",
     "submit": "Submit request",
     "submitting": "Sending...",
     "errors": {
@@ -204,7 +249,59 @@
       "dateRequired": "Choose a preferred date.",
       "timeWindow": "Choose a time window.",
       "checkForm": "Please check the form fields.",
-      "saveFailed": "Could not save. Please try again."
+      "tooManyRequests": "Too many requests from this device. Please wait a few minutes and try again.",
+      "saveFailed": "Could not save. Please try again.",
+      "addressSelectRequired": "Select an address from the suggestions.",
+      "customTimeRequired": "Choose a start and end time.",
+      "customTimeInvalid": "End must be after start (7–18).",
+      "timeOutOfHours": "Time must be between 7:00 and 18:00.",
+      "termsRequired": "You must accept the terms of use.",
+      "privacyRequired": "You must accept the privacy policy.",
+      "entranceCodeTooLong": "Entrance code is too long.",
+      "entryInstructionsTooLong": "Instructions are too long."
+    },
+    "interview": {
+      "title": "Tell us about the job",
+      "lead": "A few quick questions so the pro knows what to expect and the estimate is accurate.",
+      "placeholder": "Type your answer...",
+      "send": "Send",
+      "thinking": "Typing...",
+      "addPhoto": "Add a photo",
+      "removePhoto": "Remove photo",
+      "photosLabel": "Photos",
+      "photosHint": "A photo often says more than words. Up to 5 photos.",
+      "photoSent": "I added {count} photo(s).",
+      "maxImages": "You can upload up to {count} photos.",
+      "uploadFailed": "Could not upload the photo. Try another file.",
+      "aiDisabled": "AI assist is not connected — describe the job in your own words.",
+      "aiFailed": "Could not get a reply. Try again.",
+      "aiRateLimited": "Too many messages in a row. Wait a minute and continue the chat.",
+      "resultBadge": "We have enough to go on",
+      "resultTitle": "Preliminary estimate",
+      "priceLabel": "Price",
+      "durationLabel": "Duration",
+      "noEstimate": "To be confirmed",
+      "summaryLabel": "What we pass to the pro",
+      "addMore": "I want to add more",
+      "fallbackTitle": "Describe the situation",
+      "fallbackLead": "More detail means we find the right pro faster.",
+      "descriptionRequired": "Describe the job *",
+      "descriptionOptional": "Description (optional)",
+      "descriptionPlaceholder": "e.g. leak under the kitchen sink since yesterday..."
+    },
+    "confirm": {
+      "title": "Finding the right pro",
+      "lead": "We’ve reviewed your request. Next, leave contacts — we’ll tell you who comes and when.",
+      "categoryLabel": "Specialist",
+      "jobsLabel": "Jobs",
+      "estimateLabel": "Estimate",
+      "addressLabel": "Address",
+      "disclaimer": "Price and duration are estimates. They may change after an on-site assessment."
+    },
+    "estimates": {
+      "selected": "Selected: {count}",
+      "afterDescription": "We’ll estimate after the description",
+      "disclaimer": "This is an estimate based on typical Vilnius jobs. Final price and duration may change after an on-site assessment."
     }
   },
   "status": {
@@ -222,7 +319,12 @@
     "contactLabel": "Contact",
     "phoneLabel": "Phone",
     "noteLabel": "Note",
-    "cancelWarning": "If the visit is close, write to us as soon as possible — the professional may already be on the way."
+    "cancelWarning": "If the visit is close, write to us as soon as possible — the professional may already be on the way.",
+    "estimateLabel": "Estimate",
+    "estimateDisclaimer": "Estimate may change after on-site assessment.",
+    "briefLabel": "What we passed to the pro",
+    "factsLabel": "Details",
+    "entranceLabel": "Entrance code"
   },
   "cancelForm": {
     "button": "Cancel request",
@@ -231,7 +333,8 @@
     "confirm": "Confirm cancellation",
     "cancelling": "Cancelling...",
     "notFound": "Request not found.",
-    "cannotCancel": "This request can no longer be cancelled."
+    "cannotCancel": "This request can no longer be cancelled.",
+    "tooManyRequests": "Too many attempts. Please wait a few minutes and try again."
   },
   "catalog": {
     "categories": {
@@ -270,69 +373,101 @@
     },
     "problems": {
       "santechnikas": {
+        "uzsikimusi-kanalizacija": "Clogged drain",
         "teka-ciaupas": "Leaking tap",
-        "uzsikimses": "Blocked drain",
-        "tualetas": "Toilet problem",
-        "boileris": "Boiler / water heater",
-        "radiatorius": "Radiator / heating",
-        "nezinau": "I don't know the exact problem"
+        "bega-vanduo-tualete": "Toilet running / leaking",
+        "klozeto-keitimas": "Toilet replacement",
+        "boileris": "Boiler / water heater issue",
+        "radiatorius": "Radiator issue",
+        "skalbimo-masinos-pajungimas": "Washing machine hookup",
+        "kiti": "Other plumbing jobs"
       },
       "elektrikas": {
-        "nera-sroves": "No power",
-        "lizdas": "Power socket",
-        "sviestuvas": "Light fixture",
-        "saugikliai": "Fuses / panel",
-        "nezinau": "I don't know the exact problem"
+        "nera-sroves": "No power / fault",
+        "kistukinis-lizdas": "Socket / outlet",
+        "sviestuvas": "Light fixture install",
+        "jungiklis": "Light switch",
+        "saugikliai-skydelis": "Breakers / fuse box",
+        "nuotekio-rele": "RCD / residual-current device",
+        "buitines-technikos-pajungimas": "Appliance electrical hookup",
+        "kiti": "Other electrical jobs"
       },
       "baldininkas": {
-        "surinkimas": "Furniture assembly",
-        "remontas": "Furniture repair",
-        "spintos": "Wardrobes / shelves",
-        "virtuve": "Kitchen furniture",
-        "nezinau": "I don't know the exact problem"
+        "ikea-komoda-stalas": "IKEA / flat-pack assembly",
+        "lova-sofa": "Bed / sofa assembly",
+        "spinta-pax": "Wardrobe assembly (PAX etc.)",
+        "virtuves-montavimas": "Kitchen furniture install",
+        "isardymas-kraustymas": "Furniture dismantling for move",
+        "lentynu-kabinimas": "Shelf / cabinet hanging",
+        "baldu-remontas": "Furniture repair (hinges, fronts)",
+        "kiti": "Other furniture jobs"
       },
       "dazytojas": {
-        "sienos": "Wall painting",
-        "lubos": "Ceiling painting",
-        "tapetai": "Wallpaper",
-        "apdaila": "Finishing work",
-        "nezinau": "I don't know the exact problem"
+        "sienu-perdazymas": "Wall repainting",
+        "glaistymas-dazymas": "Wall plastering and painting",
+        "lubu-dazymas": "Ceiling painting",
+        "sienos-ir-lubos": "Room walls and ceiling paint",
+        "buto-dazymas": "Apartment painting (multiple rooms)",
+        "tapetu-klijavimas": "Wallpaper hanging",
+        "tapetu-nuemimas-dazymas": "Wallpaper removal and painting",
+        "kiti": "Other painting jobs"
       },
       "meistras": {
-        "durys": "Doors / locks",
-        "langai": "Windows",
-        "lentynos": "Mounting / shelves",
-        "smulkus": "Small repair jobs",
-        "nezinau": "I don't know the exact problem"
+        "duru-montavimas": "Door installation",
+        "duru-remontas": "Door repair / adjustment",
+        "langu-reguliavimas": "Window adjustment / repair",
+        "spynu-keitimas": "Lock replacement",
+        "tv-montavimas": "TV wall mounting",
+        "lentynu-kabinimas": "Shelves, rails, mirrors hanging",
+        "buitines-technikos-pajungimas": "Appliance hookup",
+        "kiti": "Other handyman jobs"
       },
       "valymas": {
-        "regularus": "Regular cleaning",
-        "generalinis": "Deep cleaning",
-        "po-remonto": "After renovation",
-        "langai-valymas": "Window cleaning",
-        "nezinau": "I don't know the exact problem"
+        "iprastas-valymas": "Regular / periodic cleaning",
+        "generalinis-valymas": "Deep cleaning",
+        "valymas-po-remonto": "Post-renovation cleaning",
+        "langu-valymas": "Window cleaning",
+        "minkstu-baldu-valymas": "Upholstery cleaning",
+        "kilimu-valymas": "Carpet cleaning",
+        "valymas-po-nuomininku": "Move-out / tenant turnover clean",
+        "kiti": "Other cleaning jobs"
       },
       "sodas": {
-        "veja": "Lawn mowing",
-        "genejimas": "Pruning",
-        "valymas-laukas": "Outdoor tidying",
-        "sniego": "Snow removal",
-        "nezinau": "I don't know the exact problem"
+        "vejos-pjovimas": "Lawn mowing",
+        "medziu-genejimas-pjovimas": "Tree pruning / felling",
+        "apleisto-sklypo-tvarkymas": "Overgrown plot cleanup",
+        "gyvatvoriu-karpymas": "Hedge trimming",
+        "sniego-valymas": "Snow clearing",
+        "vaismedziu-genejimas": "Fruit tree pruning",
+        "kelmu-frezavimas": "Stump grinding",
+        "kiti": "Other garden / outdoor jobs"
       },
       "nezinau": {
-        "nezinau": "I don't know the exact problem"
+        "nezinau": "Not sure of the exact problem"
       }
     },
     "urgency": {
-      "skubu": { "label": "Urgent", "hint": "As soon as possible" },
-      "siandien": { "label": "Today", "hint": "Still today" },
-      "planuojama": { "label": "Planned", "hint": "I'll pick a time" }
+      "skubu": {
+        "label": "Urgent",
+        "hint": "As soon as possible"
+      },
+      "siandien": {
+        "label": "Today",
+        "hint": "Still today"
+      },
+      "planuojama": {
+        "label": "Planned",
+        "hint": "I'll pick a time"
+      }
     },
     "timeWindows": {
-      "rytas": "Morning (8–12)",
+      "rytas": "Morning (7–10)",
       "diena": "Daytime (12–17)",
-      "vakaras": "Evening (17–21)",
-      "betkada": "Anytime"
+      "betkada": "Anytime (7–18)",
+      "priespietis": "Late morning (10–13)",
+      "popiet": "Afternoon (13–16)",
+      "pavakarys": "Late afternoon (16–18)",
+      "custom": "Custom window"
     },
     "cancelReasons": {
       "persigalvojau": "Changed my mind",
@@ -346,6 +481,20 @@
       "confirmed": "Confirmed",
       "done": "Done",
       "cancelled": "Cancelled"
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "updated": "Updated: 2026-07-25",
+    "sections": {
+      "service": "Atvažiuoja.lt is an intermediary: we help find a home/garden pro in Vilnius. The work agreement is between you and the pro.",
+      "estimates": "Prices and durations shown are estimates based on typical jobs. They are not a final quote. They may change after an on-site assessment.",
+      "booking": "Submitting a request is free. You usually pay the pro directly unless stated otherwise.",
+      "obligations": "Provide accurate contact and address details, ensure access at the agreed time, and communicate respectfully with the pro.",
+      "cancel": "You may cancel from the status page while allowed. If a pro is already en route, contact us ASAP.",
+      "liability": "Except where mandatory law says otherwise, Atvažiuoja.lt is not liable for work quality, delays, or on-site damage. We aim to match reliable pros; you make the final decision.",
+      "photos": "By uploading photos you confirm you may share them and that they relate to the request. We use them only to assess and match.",
+      "changes": "We may update these terms. The new version is posted here with a date. Continued use means acceptance."
     }
   }
 }

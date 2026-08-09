@@ -8,14 +8,51 @@ export type CategoryId =
   | "sodas"
   | "nezinau";
 
+export type DurationUnit = "hours" | "days";
+
+export type CatalogProblem = {
+  id: string;
+  label: string;
+  priceFrom?: number;
+  priceTo?: number;
+  durationFrom?: number;
+  durationTo?: number;
+  durationUnit?: DurationUnit;
+};
+
 export type Category = {
   id: CategoryId;
   label: string;
   shortLabel: string;
   description: string;
-  problems: { id: string; label: string }[];
+  problems: CatalogProblem[];
 };
 
+/** Working-hours arrival window (inclusive start, exclusive end conceptually 07–18). */
+export const WORK_HOUR_START = 7;
+export const WORK_HOUR_END = 18;
+
+/** Catch-all problem id used when the job is outside the popular list. */
+export const CATCH_ALL_PROBLEM_ID = "kiti";
+
+export function isCatchAllProblem(id: string) {
+  return id === CATCH_ALL_PROBLEM_ID || id === "nezinau";
+}
+
+export function needsProblemDescription(
+  categoryId: string,
+  problemIds: string[],
+) {
+  return (
+    categoryId === "nezinau" || problemIds.some((id) => isCatchAllProblem(id))
+  );
+}
+
+/**
+ * Popular problems + labor price bands sourced from paslaugos.lt Vilnius
+ * listings / subcategory rates (2026) and typical private-home visit sizes.
+ * Trailing `kiti` is the less-common catch-all (no estimate until described).
+ */
 export const categories: Category[] = [
   {
     id: "santechnikas",
@@ -23,12 +60,70 @@ export const categories: Category[] = [
     shortLabel: "Santechnika",
     description: "Čiaupai, kanalizacija, boileris",
     problems: [
-      { id: "teka-ciaupas", label: "Teka čiaupas" },
-      { id: "uzsikimses", label: "Užsikimšusi kanalizacija" },
-      { id: "tualetas", label: "Tualeto problema" },
-      { id: "boileris", label: "Boileris / vandens šildytuvas" },
-      { id: "radiatorius", label: "Radiatorius / šildymas" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "uzsikimusi-kanalizacija",
+        label: "Užsikimšusi kanalizacija",
+        priceFrom: 40,
+        priceTo: 100,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "teka-ciaupas",
+        label: "Teka / laša čiaupas",
+        priceFrom: 25,
+        priceTo: 45,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "bega-vanduo-tualete",
+        label: "Bėga vanduo tualete",
+        priceFrom: 30,
+        priceTo: 70,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "klozeto-keitimas",
+        label: "Klozeto keitimas",
+        priceFrom: 30,
+        priceTo: 70,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "boileris",
+        label: "Boilerio problema",
+        priceFrom: 30,
+        priceTo: 100,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "radiatorius",
+        label: "Radiatoriaus problema",
+        priceFrom: 30,
+        priceTo: 70,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "skalbimo-masinos-pajungimas",
+        label: "Skalbimo mašinos pajungimas",
+        priceFrom: 20,
+        priceTo: 45,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      { id: "kiti", label: "Kiti santechnikos darbai" },
     ],
   },
   {
@@ -37,11 +132,70 @@ export const categories: Category[] = [
     shortLabel: "Elektra",
     description: "Lizdai, šviestuvai, saugikliai",
     problems: [
-      { id: "nera-sroves", label: "Nėra srovės" },
-      { id: "lizdas", label: "Kištukinis lizdas" },
-      { id: "sviestuvas", label: "Šviestuvas" },
-      { id: "saugikliai", label: "Saugikliai / skydelis" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "nera-sroves",
+        label: "Nėra srovės / gedimas",
+        priceFrom: 45,
+        priceTo: 90,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "kistukinis-lizdas",
+        label: "Kištukinis lizdas",
+        priceFrom: 15,
+        priceTo: 35,
+        durationFrom: 0.5,
+        durationTo: 1.5,
+        durationUnit: "hours",
+      },
+      {
+        id: "sviestuvas",
+        label: "Šviestuvo montavimas",
+        priceFrom: 20,
+        priceTo: 50,
+        durationFrom: 0.5,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "jungiklis",
+        label: "Jungiklis",
+        priceFrom: 15,
+        priceTo: 30,
+        durationFrom: 0.5,
+        durationTo: 1,
+        durationUnit: "hours",
+      },
+      {
+        id: "saugikliai-skydelis",
+        label: "Saugikliai / skydelis",
+        priceFrom: 40,
+        priceTo: 150,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "nuotekio-rele",
+        label: "Nuotėkio relė",
+        priceFrom: 25,
+        priceTo: 55,
+        durationFrom: 0.5,
+        durationTo: 1.5,
+        durationUnit: "hours",
+      },
+      {
+        id: "buitines-technikos-pajungimas",
+        label: "Buitinės technikos pajungimas",
+        priceFrom: 40,
+        priceTo: 100,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      { id: "kiti", label: "Kiti elektros darbai" },
     ],
   },
   {
@@ -50,11 +204,70 @@ export const categories: Category[] = [
     shortLabel: "Baldai",
     description: "Surinkimas, remontas, spintos",
     problems: [
-      { id: "surinkimas", label: "Baldų surinkimas" },
-      { id: "remontas", label: "Baldų remontas" },
-      { id: "spintos", label: "Spintos / lentynos" },
-      { id: "virtuve", label: "Virtuvės baldai" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "ikea-komoda-stalas",
+        label: "IKEA / gamyklinių baldų surinkimas",
+        priceFrom: 25,
+        priceTo: 60,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "lova-sofa",
+        label: "Lovos / sofos surinkimas",
+        priceFrom: 30,
+        priceTo: 80,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "spinta-pax",
+        label: "Spintos surinkimas (PAX ir pan.)",
+        priceFrom: 50,
+        priceTo: 150,
+        durationFrom: 2,
+        durationTo: 5,
+        durationUnit: "hours",
+      },
+      {
+        id: "virtuves-montavimas",
+        label: "Virtuvės baldų montavimas",
+        priceFrom: 150,
+        priceTo: 450,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "days",
+      },
+      {
+        id: "isardymas-kraustymas",
+        label: "Baldų išardymas kraustantis",
+        priceFrom: 25,
+        priceTo: 80,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "lentynu-kabinimas",
+        label: "Lentynų / spintelių kabinimas",
+        priceFrom: 25,
+        priceTo: 60,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "baldu-remontas",
+        label: "Baldų remontas (vyriai, fasadai)",
+        priceFrom: 30,
+        priceTo: 90,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      { id: "kiti", label: "Kiti baldų darbai" },
     ],
   },
   {
@@ -63,11 +276,70 @@ export const categories: Category[] = [
     shortLabel: "Dažymas",
     description: "Sienos, lubos, apdaila",
     problems: [
-      { id: "sienos", label: "Sienų dažymas" },
-      { id: "lubos", label: "Lubų dažymas" },
-      { id: "tapetai", label: "Tapetai" },
-      { id: "apdaila", label: "Apdailos darbai" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "sienu-perdazymas",
+        label: "Sienų perdažymas",
+        priceFrom: 150,
+        priceTo: 500,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "days",
+      },
+      {
+        id: "glaistymas-dazymas",
+        label: "Sienų glaistymas ir dažymas",
+        priceFrom: 400,
+        priceTo: 1400,
+        durationFrom: 2,
+        durationTo: 5,
+        durationUnit: "days",
+      },
+      {
+        id: "lubu-dazymas",
+        label: "Lubų dažymas",
+        priceFrom: 80,
+        priceTo: 350,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "days",
+      },
+      {
+        id: "sienos-ir-lubos",
+        label: "Kambario sienų ir lubų dažymas",
+        priceFrom: 250,
+        priceTo: 700,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "days",
+      },
+      {
+        id: "buto-dazymas",
+        label: "Buto dažymas (keli kambariai)",
+        priceFrom: 700,
+        priceTo: 2200,
+        durationFrom: 3,
+        durationTo: 7,
+        durationUnit: "days",
+      },
+      {
+        id: "tapetu-klijavimas",
+        label: "Tapetų klijavimas",
+        priceFrom: 150,
+        priceTo: 450,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "days",
+      },
+      {
+        id: "tapetu-nuemimas-dazymas",
+        label: "Tapetų nuėmimas ir sienų dažymas",
+        priceFrom: 250,
+        priceTo: 800,
+        durationFrom: 2,
+        durationTo: 4,
+        durationUnit: "days",
+      },
+      { id: "kiti", label: "Kiti dažymo darbai" },
     ],
   },
   {
@@ -76,11 +348,70 @@ export const categories: Category[] = [
     shortLabel: "Meistras",
     description: "Bendri remonto darbai",
     problems: [
-      { id: "durys", label: "Durys / spynos" },
-      { id: "langai", label: "Langai" },
-      { id: "lentynos", label: "Montavimas / lentynos" },
-      { id: "smulkus", label: "Smulkūs remonto darbai" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "duru-montavimas",
+        label: "Durų montavimas",
+        priceFrom: 50,
+        priceTo: 120,
+        durationFrom: 2,
+        durationTo: 4,
+        durationUnit: "hours",
+      },
+      {
+        id: "duru-remontas",
+        label: "Durų remontas / reguliavimas",
+        priceFrom: 30,
+        priceTo: 80,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "langu-reguliavimas",
+        label: "Langų reguliavimas / remontas",
+        priceFrom: 25,
+        priceTo: 70,
+        durationFrom: 0.5,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "spynu-keitimas",
+        label: "Spynų keitimas",
+        priceFrom: 30,
+        priceTo: 80,
+        durationFrom: 0.5,
+        durationTo: 1.5,
+        durationUnit: "hours",
+      },
+      {
+        id: "tv-montavimas",
+        label: "TV montavimas",
+        priceFrom: 30,
+        priceTo: 70,
+        durationFrom: 0.5,
+        durationTo: 1.5,
+        durationUnit: "hours",
+      },
+      {
+        id: "lentynu-kabinimas",
+        label: "Lentynų, karnizų, veidrodžių kabinimas",
+        priceFrom: 25,
+        priceTo: 60,
+        durationFrom: 0.5,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "buitines-technikos-pajungimas",
+        label: "Buitinės technikos pajungimas",
+        priceFrom: 25,
+        priceTo: 50,
+        durationFrom: 0.5,
+        durationTo: 1.5,
+        durationUnit: "hours",
+      },
+      { id: "kiti", label: "Kiti meistro darbai" },
     ],
   },
   {
@@ -89,11 +420,70 @@ export const categories: Category[] = [
     shortLabel: "Valymas",
     description: "Namų ir generalinis valymas",
     problems: [
-      { id: "regularus", label: "Įprastas valymas" },
-      { id: "generalinis", label: "Generalinis valymas" },
-      { id: "po-remonto", label: "Po remonto" },
-      { id: "langai-valymas", label: "Langų valymas" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "iprastas-valymas",
+        label: "Įprastas / periodinis valymas",
+        priceFrom: 45,
+        priceTo: 90,
+        durationFrom: 2,
+        durationTo: 4,
+        durationUnit: "hours",
+      },
+      {
+        id: "generalinis-valymas",
+        label: "Generalinis valymas",
+        priceFrom: 90,
+        priceTo: 220,
+        durationFrom: 4,
+        durationTo: 8,
+        durationUnit: "hours",
+      },
+      {
+        id: "valymas-po-remonto",
+        label: "Valymas po remonto",
+        priceFrom: 120,
+        priceTo: 280,
+        durationFrom: 0.5,
+        durationTo: 1,
+        durationUnit: "days",
+      },
+      {
+        id: "langu-valymas",
+        label: "Langų valymas",
+        priceFrom: 30,
+        priceTo: 80,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "minkstu-baldu-valymas",
+        label: "Minkštų baldų cheminis valymas",
+        priceFrom: 40,
+        priceTo: 120,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "kilimu-valymas",
+        label: "Kilimų / kiliminės dangos valymas",
+        priceFrom: 30,
+        priceTo: 100,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "valymas-po-nuomininku",
+        label: "Valymas po nuomininkų / išsikraustymo",
+        priceFrom: 80,
+        priceTo: 200,
+        durationFrom: 4,
+        durationTo: 8,
+        durationUnit: "hours",
+      },
+      { id: "kiti", label: "Kiti valymo darbai" },
     ],
   },
   {
@@ -102,11 +492,70 @@ export const categories: Category[] = [
     shortLabel: "Sodas",
     description: "Veja, medžiai, lauko darbai",
     problems: [
-      { id: "veja", label: "Vejos pjovimas" },
-      { id: "genejimas", label: "Genėjimas" },
-      { id: "valymas-laukas", label: "Lauko tvarkymas" },
-      { id: "sniego", label: "Sniego valymas" },
-      { id: "nezinau", label: "Nežinau tikslios problemos" },
+      {
+        id: "vejos-pjovimas",
+        label: "Vejos / žolės pjovimas",
+        priceFrom: 40,
+        priceTo: 80,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "medziu-genejimas-pjovimas",
+        label: "Medžių genėjimas / pjovimas",
+        priceFrom: 60,
+        priceTo: 200,
+        durationFrom: 2,
+        durationTo: 6,
+        durationUnit: "hours",
+      },
+      {
+        id: "apleisto-sklypo-tvarkymas",
+        label: "Apleisto sklypo tvarkymas",
+        priceFrom: 100,
+        priceTo: 350,
+        durationFrom: 4,
+        durationTo: 8,
+        durationUnit: "hours",
+      },
+      {
+        id: "gyvatvoriu-karpymas",
+        label: "Gyvatvorių kirpimas",
+        priceFrom: 50,
+        priceTo: 160,
+        durationFrom: 2,
+        durationTo: 5,
+        durationUnit: "hours",
+      },
+      {
+        id: "sniego-valymas",
+        label: "Sniego valymas",
+        priceFrom: 30,
+        priceTo: 80,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "vaismedziu-genejimas",
+        label: "Vaismedžių genėjimas",
+        priceFrom: 40,
+        priceTo: 120,
+        durationFrom: 2,
+        durationTo: 4,
+        durationUnit: "hours",
+      },
+      {
+        id: "kelmu-frezavimas",
+        label: "Kelmų frezavimas",
+        priceFrom: 40,
+        priceTo: 150,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      { id: "kiti", label: "Kiti sodo / lauko darbai" },
     ],
   },
   {
@@ -126,12 +575,17 @@ export const urgencyOptions = [
 
 export type UrgencyId = (typeof urgencyOptions)[number]["id"];
 
+/** Arrival windows within 07:00–18:00 working hours. */
 export const timeWindows = [
-  { id: "rytas", label: "Rytas (8–12)" },
-  { id: "diena", label: "Diena (12–17)" },
-  { id: "vakaras", label: "Vakaras (17–21)" },
-  { id: "betkada", label: "Bet kuriuo metu" },
+  { id: "rytas", label: "Rytas (7–10)", from: "07:00", to: "10:00" },
+  { id: "priespietis", label: "Priešpietis (10–13)", from: "10:00", to: "13:00" },
+  { id: "popiet", label: "Popietė (13–16)", from: "13:00", to: "16:00" },
+  { id: "pavakarys", label: "Pavakarys (16–18)", from: "16:00", to: "18:00" },
+  { id: "betkada", label: "Bet kuriuo metu (7–18)", from: "07:00", to: "18:00" },
+  { id: "custom", label: "Pasirinkti intervalą", from: "", to: "" },
 ] as const;
+
+export type TimeWindowId = (typeof timeWindows)[number]["id"];
 
 export const cancelReasons = [
   { id: "persigalvojau", label: "Persigalvojau" },
@@ -142,6 +596,13 @@ export const cancelReasons = [
 
 export function getCategory(id: string) {
   return categories.find((c) => c.id === id);
+}
+
+export function getProblem(
+  categoryId: string,
+  problemId: string,
+): CatalogProblem | undefined {
+  return getCategory(categoryId)?.problems.find((p) => p.id === problemId);
 }
 
 export function getProblemLabels(categoryId: string, problemIds: string[]) {
@@ -159,3 +620,18 @@ export const statusLabels: Record<string, string> = {
   done: "Atlikta",
   cancelled: "Atšaukta",
 };
+
+/** Half-hour slots from WORK_HOUR_START to WORK_HOUR_END inclusive of start. */
+export function workingHourSlots(stepMinutes = 30): string[] {
+  const slots: string[] = [];
+  for (
+    let minutes = WORK_HOUR_START * 60;
+    minutes <= WORK_HOUR_END * 60;
+    minutes += stepMinutes
+  ) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+  }
+  return slots;
+}

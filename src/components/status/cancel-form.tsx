@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { cancelReasons } from "@/config/catalog";
 import { cancelRequestAction } from "@/lib/actions";
+import { prepareRateLimitBypass } from "@/lib/rate-limit-bypass";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -70,6 +71,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
           onClick={() => {
             setError(null);
             startTransition(async () => {
+              prepareRateLimitBypass();
               const fd = new FormData();
               fd.set("publicCode", publicCode);
               // Store the Lithuanian label so ops always read one language

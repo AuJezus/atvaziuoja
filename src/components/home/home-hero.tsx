@@ -1,13 +1,11 @@
-import type { CSSProperties } from "react";
-import { BellRing, MapPin, ShieldCheck } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { categories } from "@/config/catalog";
-import { Button } from "@/components/ui/button";
-import { HeroVisual } from "@/components/home/hero-visual";
-import { InteractiveTitle } from "@/components/home/interactive-title";
+"use client";
 
-const featured = categories.filter((c) => c.id !== "nezinau");
+import type { CSSProperties } from "react";
+import { BellRing, Clock3, MapPin, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { HeroVisual } from "@/components/home/hero-visual";
+import { HeroRequestForm } from "@/components/home/hero-request-form";
+import { InteractiveTitle } from "@/components/home/interactive-title";
 
 /** CSS entrance delay — starts with the stylesheet, not with hydration. */
 function riseDelay(seconds: number) {
@@ -16,22 +14,24 @@ function riseDelay(seconds: number) {
 
 export function HomeHero() {
   const t = useTranslations("home.hero");
-  const tCatalog = useTranslations("catalog");
+
+  const reassurances = [
+    { icon: Clock3, label: t("reassuranceSpeed") },
+    { icon: BellRing, label: t("reassuranceConfirm") },
+    { icon: ShieldCheck, label: t("reassuranceCancel") },
+  ];
 
   return (
     <div className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 atmosphere" />
-      {/* Soft glow blobs: radial gradients + CSS drift — same look as
-          blur-3xl but ~free to rasterize (blur filters delayed first paint
-          by over a second on mobile). */}
       <div className="animate-drift pointer-events-none absolute -right-32 -top-2 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,var(--lime),transparent_72%)] opacity-25" />
       <div className="animate-drift-slow pointer-events-none absolute -left-28 -bottom-12 h-88 w-88 rounded-full bg-[radial-gradient(closest-side,var(--pine),transparent_72%)] opacity-20" />
 
-      <section className="relative z-10 mx-auto flex min-h-[calc(100svh-5rem)] max-w-6xl flex-col justify-center px-4 pb-16 pt-8 sm:px-6 lg:px-10">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.92fr)_minmax(420px,1.08fr)] lg:gap-14">
-          <div className="max-w-2xl">
+      <section className="relative z-10 mx-auto flex max-w-6xl flex-col justify-center px-4 pb-14 pt-8 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:px-10 lg:pb-16 lg:pt-6">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-14">
+          <div className="max-w-xl">
             <div
-              className="rise-in mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm"
+              className="rise-in mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm"
               style={riseDelay(0.02)}
             >
               <MapPin className="size-3.5" strokeWidth={2} />
@@ -41,76 +41,42 @@ export function HomeHero() {
             <InteractiveTitle
               line1={t("titleLine1")}
               line2={t("titleLine2")}
-              className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-[var(--ink)] sm:text-5xl lg:text-6xl"
+              className="font-heading text-[2.6rem] font-semibold leading-[1.03] tracking-tight text-[var(--ink)] sm:text-6xl lg:text-[3.85rem]"
             />
 
             <p
-              className="rise-in mt-5 max-w-xl text-lg leading-relaxed text-[var(--ink-muted)] sm:text-xl"
-              style={riseDelay(0.22)}
+              className="rise-in mt-5 max-w-md text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg"
+              style={riseDelay(0.2)}
             >
               {t("lead")}
             </p>
 
-            <div
-              className="rise-in mt-8 flex flex-wrap items-center gap-3"
-              style={riseDelay(0.3)}
-            >
-              <Button
-                asChild
-                size="lg"
-                className="h-11 rounded-full px-7 text-base shadow-[0_12px_28px_-14px_rgba(92,61,138,0.75)] transition-transform duration-200 motion-safe:hover:-translate-y-px motion-safe:hover:scale-[1.04] motion-safe:active:scale-[0.97]"
-              >
-                <Link href="/uzklausa">{t("ctaPrimary")}</Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-11 rounded-full bg-white/70 px-7 text-base transition-transform duration-200 motion-safe:hover:-translate-y-px"
-              >
-                <Link href="/kaip-veikia">{t("ctaSecondary")}</Link>
-              </Button>
-            </div>
-
-            <div
-              className="rise-in mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[var(--ink-muted)] sm:text-sm"
-              style={riseDelay(0.38)}
-            >
-              <span className="inline-flex items-center gap-1.5">
-                <BellRing className="size-4 text-[var(--pine)]" />
-                {t("reassuranceConfirm")}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-[var(--pine)]" />
-                {t("reassuranceCancel")}
-              </span>
+            <div className="rise-in mt-7" style={riseDelay(0.28)}>
+              <HeroRequestForm />
             </div>
           </div>
 
-          <HeroVisual />
-        </div>
-
-        <div className="rise-in mt-14" style={riseDelay(0.38)}>
-          <p className="mb-3 text-sm font-medium text-[var(--ink-muted)]">
-            {t("popular")}
-          </p>
-          <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="flex gap-2 px-0.5 py-2">
-              {featured.map((category, index) => (
-                <div
-                  key={category.id}
-                  className="rise-in shrink-0"
-                  style={riseDelay(0.43 + index * 0.055)}
-                >
-                  <Link
-                    href={`/uzklausa?category=${category.id}`}
-                    className="inline-block rounded-full border border-[var(--line)] bg-white/80 px-4 py-2 text-sm font-medium text-[var(--ink)] transition hover:border-[var(--pine)] hover:bg-[var(--pine-soft)] motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-[0.98]"
-                  >
-                    {tCatalog(`categories.${category.id}.label`)}
-                  </Link>
-                </div>
-              ))}
+          <div className="grid gap-5">
+            <div className="rise-in" style={riseDelay(0.16)}>
+              <HeroVisual />
             </div>
+
+            <ul
+              className="rise-in grid grid-cols-3 gap-2 rounded-[26px] border border-white/80 bg-white/70 p-4 ring-1 ring-[var(--line)]/60 backdrop-blur-sm sm:gap-4 sm:p-5"
+              style={riseDelay(0.34)}
+            >
+              {reassurances.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="flex flex-col items-center gap-2 text-balance text-center text-xs leading-snug text-[var(--ink-muted)] sm:text-sm"
+                >
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--pine-soft)]">
+                    <Icon className="size-4.5 text-[var(--pine)]" />
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

@@ -3,15 +3,19 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { nanoid } from "nanoid";
 import { routing, type Locale } from "@/i18n/routing";
 import { localePath } from "@/lib/seo";
 import { db } from "@/db";
-import { requests, type RequestStatus } from "@/db/schema";
+import { leads, requests, wizardDrafts, type RequestStatus } from "@/db/schema";
 import { createPublicCode, createRequestId } from "@/lib/codes";
 import {
   createRequestSchema,
+  leadCaptureSchema,
   type CreateRequestInput,
+  type LeadCaptureInput,
 } from "@/lib/request-schema";
+import { timeWindows } from "@/config/catalog";
 import {
   notifyCancelled,
   notifyRequestCreated,
@@ -23,6 +27,30 @@ import {
   isAdminAuthenticated,
   setAdminSession,
 } from "@/lib/admin-auth";
+import { rateLimitAction } from "@/lib/rate-limit";
+
+/** Hero email capture: cheap, but an open door to the leads table. */
+const LEAD_RULES = [
+  { limit: 5, windowMs: 10 * 60_000 },
+  { limit: 20, windowMs: 24 * 60 * 60_000 },
+];
+
+/** Each submitted request fans out to Telegram, email and SMS — all billable. */
+const REQUEST_RULES = [
+  { limit: 3, windowMs: 10 * 60_000 },
+  { limit: 10, windowMs: 24 * 60 * 60_000 },
+];
+
+const CANCEL_RULES = [
+  { limit: 5, windowMs: 10 * 60_000 },
+  { limit: 20, windowMs: 24 * 60 * 60_000 },
+];
+
+/** Slows password guessing against /admin to a crawl. */
+const ADMIN_LOGIN_RULES = [
+  { limit: 5, windowMs: 5 * 60_000 },
+  { limit: 20, windowMs: 60 * 60_000 },
+];
 
 function isLocale(value: unknown): value is Locale {
   return (
@@ -30,9 +58,49 @@ function isLocale(value: unknown): value is Locale {
   );
 }
 
+function resolveTimeBounds(data: CreateRequestInput) {
+  if (data.preferredTimeWindow === "custom") {
+    return {
+      timeFrom: data.timeFrom || null,
+      timeTo: data.timeTo || null,
+    };
+  }
+  const preset = timeWindows.find((tw) => tw.id === data.preferredTimeWindow);
+  return {
+    timeFrom: preset?.from || null,
+    timeTo: preset?.to || null,
+  };
+}
+
+export async function createLeadAction(input: LeadCaptureInput) {
+  const parsed = leadCaptureSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: parsed.error.issues[0]?.message ?? "emailInvalid" };
+  }
+
+  // Over budget: skip the insert but still report success. The lead is
+  // optional, so a real person retrying the hero form keeps moving into the
+  // wizard while a bot gets no signal that it was blocked.
+  const budget = await rateLimitAction("lead", LEAD_RULES);
+  if (!budget.ok) return { ok: true as const };
+
+  const email = parsed.data.email.trim().toLowerCase();
+  await db.insert(leads).values({
+    id: nanoid(),
+    email,
+    category: parsed.data.category ?? null,
+    source: parsed.data.source ?? "hero",
+    marketingConsent: false,
+    createdAt: new Date(),
+  });
+
+  return { ok: true as const };
+}
+
 export async function createRequestAction(
   input: CreateRequestInput,
   locale?: string,
+  draftId?: string,
 ) {
   const parsed = createRequestSchema.safeParse(input);
   if (!parsed.success) {
@@ -42,9 +110,14 @@ export async function createRequestAction(
     };
   }
 
+  const budget = await rateLimitAction("request", REQUEST_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
+
   const data = parsed.data;
   const id = createRequestId();
   const publicCode = createPublicCode();
+  const { timeFrom, timeTo } = resolveTimeBounds(data);
+  const now = new Date();
 
   const [row] = await db
     .insert(requests)
@@ -56,18 +129,47 @@ export async function createRequestAction(
       description: data.description?.trim() || null,
       urgency: data.urgency,
       address: data.address.trim(),
-      city: "Vilnius",
+      city: data.addressStructured?.city?.trim() || "Vilnius",
+      addressStructured: data.addressStructured ?? null,
+      lat: data.lat ?? null,
+      lon: data.lon ?? null,
+      entranceCode: data.entranceCode?.trim() || null,
+      entryInstructions: data.entryInstructions?.trim() || null,
       preferredDate: data.preferredDate || null,
       preferredTimeWindow: data.preferredTimeWindow || null,
+      timeFrom,
+      timeTo,
+      imageUrls: data.imageUrls?.length ? data.imageUrls : null,
+      aiSummary: data.aiSummary?.trim() || null,
+      aiPriceFrom: data.aiPriceFrom ?? null,
+      aiPriceTo: data.aiPriceTo ?? null,
+      aiDurationFrom: data.aiDurationFrom ?? null,
+      aiDurationTo: data.aiDurationTo ?? null,
+      aiDurationUnit: data.aiDurationUnit ?? null,
+      aiTranscript: data.aiTranscript?.length ? data.aiTranscript : null,
+      aiFacts: data.aiFacts?.length ? data.aiFacts : null,
+      aiDone: data.aiDone ?? false,
+      estimatedPriceFrom: data.estimatedPriceFrom ?? null,
+      estimatedPriceTo: data.estimatedPriceTo ?? null,
+      estimatedDurationFrom: data.estimatedDurationFrom ?? null,
+      estimatedDurationTo: data.estimatedDurationTo ?? null,
+      estimatedDurationUnit: data.estimatedDurationUnit ?? null,
       name: data.name.trim(),
       phone: data.phone.trim(),
       email: data.email.trim().toLowerCase(),
       note: data.note?.trim() || null,
+      acceptedTermsAt: now,
+      acceptedPrivacyAt: now,
+      marketingConsent: data.marketingConsent ?? false,
       status: "new",
-      createdAt: new Date(),
-      updatedAt: new Date(),
+      createdAt: now,
+      updatedAt: now,
     })
     .returning();
+
+  if (draftId) {
+    await db.delete(wizardDrafts).where(eq(wizardDrafts.id, draftId));
+  }
 
   await notifyRequestCreated(row);
   redirect(
@@ -81,6 +183,10 @@ export async function createRequestAction(
 export async function cancelRequestAction(formData: FormData) {
   const publicCode = String(formData.get("publicCode") ?? "");
   const reason = String(formData.get("reason") ?? "");
+
+  // Also stops public codes being enumerated through the cancel form.
+  const budget = await rateLimitAction("cancel", CANCEL_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
 
   const [existing] = await db
     .select()
@@ -113,6 +219,12 @@ export async function cancelRequestAction(formData: FormData) {
 
 export async function adminLoginAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
+
+  const budget = await rateLimitAction("admin-login", ADMIN_LOGIN_RULES);
+  if (!budget.ok) {
+    return { error: "Too many attempts. Try again later." };
+  }
+
   if (!checkAdminPassword(password)) {
     return { error: "Incorrect password." };
   }

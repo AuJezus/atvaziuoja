@@ -15,6 +15,7 @@ const paths: PathEntry[] = [
   { path: "/kaip-veikia", changeFrequency: "monthly", priority: 0.7 },
   { path: "/kontaktai", changeFrequency: "yearly", priority: 0.4 },
   { path: "/privatumas", changeFrequency: "yearly", priority: 0.2 },
+  { path: "/salygos", changeFrequency: "yearly", priority: 0.2 },
   ...categories
     .filter((category) => category.id !== "nezinau")
     .map((category) => ({

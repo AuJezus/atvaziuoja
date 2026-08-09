@@ -89,14 +89,96 @@ export default async function AdminDetailPage({ params }: Props) {
                 {request.address}, {request.city}
               </dd>
             </div>
+            {request.entranceCode ? (
+              <div>
+                <dt className="text-[var(--ink-muted)]">Entrance code</dt>
+                <dd>{request.entranceCode}</dd>
+              </div>
+            ) : null}
+            {request.entryInstructions ? (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Entry instructions</dt>
+                <dd>{request.entryInstructions}</dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-[var(--ink-muted)]">Preferred time</dt>
               <dd>
-                {[request.preferredDate, request.preferredTimeWindow]
+                {[
+                  request.preferredDate,
+                  request.preferredTimeWindow === "custom"
+                    ? `${request.timeFrom ?? ""}–${request.timeTo ?? ""}`
+                    : request.preferredTimeWindow,
+                ]
                   .filter(Boolean)
                   .join(" · ") || "—"}
               </dd>
             </div>
+            {(request.estimatedPriceFrom != null ||
+              request.estimatedDurationFrom != null) && (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Estimate (prediction)</dt>
+                <dd>
+                  {[
+                    request.estimatedPriceFrom != null
+                      ? `€${request.estimatedPriceFrom}${
+                          request.estimatedPriceTo
+                            ? `–${request.estimatedPriceTo}`
+                            : "+"
+                        }`
+                      : null,
+                    request.estimatedDurationFrom != null
+                      ? `~${request.estimatedDurationFrom}${
+                          request.estimatedDurationTo
+                            ? `–${request.estimatedDurationTo}`
+                            : ""
+                        } ${request.estimatedDurationUnit ?? "h"}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </dd>
+                {request.aiSummary ? (
+                  <dd className="mt-1 text-[var(--ink-muted)]">
+                    AI: {request.aiSummary}
+                  </dd>
+                ) : null}
+              </div>
+            )}
+            {request.aiFacts?.length ? (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Interview</dt>
+                <dd className="mt-1 grid gap-1">
+                  {request.aiFacts.map((fact) => (
+                    <div key={fact.key} className="flex flex-wrap gap-x-2">
+                      <span className="text-[var(--ink-muted)]">
+                        {fact.label}:
+                      </span>
+                      <span className="font-medium">{fact.value}</span>
+                    </div>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
+            {request.imageUrls?.length ? (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Photos</dt>
+                <dd className="mt-2 flex flex-wrap gap-2">
+                  {request.imageUrls.map((url) => (
+                    <a
+                      key={url}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block size-16 overflow-hidden rounded-lg border border-[var(--line)]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={url} alt="" className="size-full object-cover" />
+                    </a>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-[var(--ink-muted)]">Name</dt>
               <dd>{request.name}</dd>

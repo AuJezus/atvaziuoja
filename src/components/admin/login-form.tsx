@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { adminLoginAction } from "@/lib/actions";
+import { prepareRateLimitBypass } from "@/lib/rate-limit-bypass";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,7 @@ export function AdminLoginForm() {
         setError(null);
         startTransition(async () => {
           try {
+            prepareRateLimitBypass();
             const result = await adminLoginAction(fd);
             if (result?.error) setError(result.error);
           } catch {

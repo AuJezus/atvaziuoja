@@ -22,6 +22,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
+const SECTION_KEYS = [
+  "controller",
+  "what",
+  "why",
+  "ai",
+  "sharing",
+  "retention",
+  "rights",
+  "cookies",
+] as const;
+
 export default async function PrivatumasPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -35,12 +46,17 @@ export default async function PrivatumasPage({ params }: Props) {
           <h1 className="font-heading text-3xl font-semibold tracking-tight">
             {t("title")}
           </h1>
+          <p className="mt-2 text-sm text-[var(--ink-muted)]">{t("updated")}</p>
           <div className="mt-6 space-y-4 text-sm leading-relaxed text-[var(--ink-muted)]">
-            <p>{t("p1")}</p>
-            <p>{t("p2")}</p>
+            {SECTION_KEYS.map((key) => (
+              <p key={key}>{t(`sections.${key}`)}</p>
+            ))}
             <p>
-              {t("p3")}{" "}
-              <a className="underline" href="mailto:labas@atvaziuoja.lt">
+              {t("contactLead")}{" "}
+              <a
+                className="font-medium text-[var(--pine)] underline-offset-2 hover:underline"
+                href="mailto:labas@atvaziuoja.lt"
+              >
                 labas@atvaziuoja.lt
               </a>
               .

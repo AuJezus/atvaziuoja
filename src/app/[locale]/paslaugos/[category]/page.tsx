@@ -76,7 +76,7 @@ export default async function ServicePage({ params }: Props) {
   });
 
   const problems = category.problems
-    .filter((problem) => problem.id !== "nezinau")
+    .filter((problem) => problem.id !== "nezinau" && problem.id !== "kiti")
     .map((problem) => ({
       id: problem.id,
       label: tCatalog(`problems.${category.id}.${problem.id}`),

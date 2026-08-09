@@ -20,7 +20,7 @@
     },
     "privatumas": {
       "title": "Privatumo politika",
-      "description": "Kaip Atvažiuoja.lt tvarko užklausoms pateiktus asmens ir kontaktinius duomenis."
+      "description": "Kaip Atvažiuoja.lt tvarko el. paštą, užklausas, nuotraukas ir AI pagalbos duomenis."
     },
     "status": {
       "title": "Užklausos būsena",
@@ -30,6 +30,10 @@
       "description": "{title}: {details}. Pateikite užklausą internetu – surasime tinkamą specialistą ir pranešime, kada atvyks.",
       "notFoundTitle": "Paslauga nerasta",
       "notFoundDescription": "Tokia paslauga nerasta."
+    },
+    "salygos": {
+      "title": "Naudojimo sąlygos",
+      "description": "Atvažiuoja.lt paslaugos naudojimo sąlygos, kainų prognozės ir atsakomybės ribos."
     }
   },
   "header": {
@@ -40,7 +44,8 @@
     "tagline": "Namų ir sodo meistrai Vilniuje — greitai, skaidriai, patikimai.",
     "howItWorks": "Kaip veikia",
     "contacts": "Kontaktai",
-    "privacy": "Privatumas"
+    "privacy": "Privatumas",
+    "terms": "Sąlygos"
   },
   "languageSwitcher": {
     "label": "Kalba"
@@ -53,14 +58,23 @@
   "home": {
     "hero": {
       "badge": "Vilnius · namai ir sodas",
-      "titleLine1": "Kai reikia meistro —",
+      "titleLine1": "Kai reikia meistro",
       "titleLine2": "atvažiuoja.",
-      "lead": "Aprašykite problemą keliais paspaudimais. Surasime patikimą specialistą Vilniuje ir pranešime, kada atvyks.",
+      "lead": "Pasakykite, ko reikia — patikimą specialistą Vilniuje surasime mes.",
       "ctaPrimary": "Pateikti užklausą",
       "ctaSecondary": "Kaip tai veikia",
       "reassuranceConfirm": "Patvirtinimas SMS ir el. paštu",
       "reassuranceCancel": "Užklausą galite atšaukti",
-      "popular": "Populiarios paslaugos"
+      "popular": "Populiarios paslaugos",
+      "formEmailLabel": "Kur atsiųsti patvirtinimą?",
+      "formEmailPlaceholder": "vardas@email.lt",
+      "formCategoryLabel": "Ko jums reikia?",
+      "formCta": "Rasti meistrą",
+      "formSubmitting": "Kraunama...",
+      "formMicrocopy": "Užklausa nemokama. Mokate tik meistrui už darbą.",
+      "formCategoryPlaceholder": "Pasirinkite specialistą",
+      "formEmailHint": "Naudosime tik šiai užklausai. Jokio šlamšto.",
+      "reassuranceSpeed": "Atsakome per 30–60 min."
     },
     "steps": {
       "kicker": "Paprasta nuo pradžios iki vizito",
@@ -124,7 +138,19 @@
     "title": "Privatumo politika",
     "p1": "Atvažiuoja.lt tvarko jūsų pateiktus kontaktus ir užklausos duomenis tik tam, kad galėtume surasti meistrą ir susisiekti dėl vizito.",
     "p2": "Duomenys: vardas, telefonas, el. paštas, adresas, problemos aprašymas. Saugome tiek, kiek reikia paslaugai suteikti.",
-    "p3": "Dėl duomenų ištrynimo rašykite"
+    "p3": "Dėl duomenų ištrynimo rašykite",
+    "updated": "Atnaujinta: 2026-07-25",
+    "sections": {
+      "controller": "Duomenų valdytojas — Atvažiuoja.lt. Klausimams dėl duomenų rašykite el. paštu, nurodytu kontaktų puslapyje.",
+      "what": "Renkame el. paštą (įskaitant ankstyvą užklausos pradžią), vardą, telefoną, adresą, problemos aprašymą, nuotraukas, pageidaujamą laiką, sutikimus bei techninius žurnalus, reikalingus paslaugai teikti.",
+      "why": "Duomenis naudojame meistro paieškai, susisiekimui (el. paštas / SMS), užklausos būsenai, kainos ir trukmės prognozėms (įskaitant AI pagalbą), paslaugos tobulinimui ir, jei sutikote, rinkodaros pranešimams.",
+      "ai": "AI pagalba gali apdoroti jūsų aprašymą ir pokalbio žinutes, kad patikslintų problemą bei prognozę. Tai nėra teisinis ar galutinis įvertinimas.",
+      "sharing": "Duomenis galime perduoti meistrams, vykdantiems užklausą, bei paslaugų teikėjams (el. paštas, SMS, talpykla, AI infrastruktūra), tiek, kiek reikia paslaugai.",
+      "retention": "Užklausas ir susijusius duomenis saugome tiek, kiek reikia paslaugai ir teisėtiems interesams (pvz. ginčams), paprastai ne ilgiau nei reikia veiklai vykdyti, nebent teisė reikalauja kitaip.",
+      "rights": "Turite teisę prašyti prieigos, pataisymo, ištrynimo, tvarkymo apribojimo ir nesutikti su rinkodara. Dėl ištrynimo ar klausimų rašykite mums.",
+      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui). Analitiniai ar rinkodaros slapukai, jei būtų naudojami vėliau, bus atskirai paaiškinti."
+    },
+    "contactLead": "Dėl duomenų ištrynimo ar klausimų rašykite"
   },
   "servicePage": {
     "breadcrumbHome": "Pradžia",
@@ -147,29 +173,44 @@
   "wizard": {
     "steps": {
       "service": "Paslauga",
-      "problem": "Problema",
+      "problem": "Darbai",
       "time": "Laikas",
-      "contacts": "Kontaktai"
+      "contacts": "Kontaktai",
+      "describe": "Aprašymas",
+      "confirm": "Patvirtinimas"
     },
     "service": {
       "title": "Kokio meistro reikia?",
       "lead": "Pasirinkite specialistą — mes surasime, kas atvažiuos."
     },
     "problem": {
-      "title": "Kokia problema?",
+      "title": "Kokius darbus atlikti?",
       "lead": "{category} — pasirinkite vieną ar daugiau.",
       "descriptionRequired": "Aprašykite problemą *",
       "descriptionOptional": "Papildoma informacija (nebūtina)",
-      "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar..."
+      "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar...",
+      "leadMulti": "Galite pasirinkti kelis darbus vienam vizitui. Kainos ir trukmė — prognozės.",
+      "jobsLabel": "{category} — dažniausi darbai"
     },
     "schedule": {
       "title": "Kada ir kur?",
-      "lead": "Kol kas aptarnaujame tik Vilnių.",
-      "addressLabel": "Adresas Vilniuje *",
-      "addressPlaceholder": "Pvz. Gedimino pr. 1",
+      "lead": "Kol kas aptarnaujame Vilnių. Atvykimas darbo valandomis 7–18.",
+      "addressLabel": "Adresas *",
+      "addressPlaceholder": "Pradėkite rašyti gatvę...",
       "urgencyLabel": "Skubumas",
       "dateLabel": "Pageidaujama data *",
-      "timeWindowLabel": "Laiko langas"
+      "timeWindowLabel": "Atvykimo langas",
+      "addressHint": "Pasirinkite adresą iš sąrašo — taip išvengsime klaidų.",
+      "addressSearching": "Ieškoma adresų...",
+      "entranceCodeLabel": "Laiptinės kodas (nebūtina)",
+      "entranceCodePlaceholder": "Pvz. 1234#",
+      "entryInstructionsLabel": "Kaip patekti (nebūtina)",
+      "entryInstructionsPlaceholder": "Pvz. antras kiemas, skambinti į domofoną „Petraitis“...",
+      "datePlaceholder": "Pasirinkite datą",
+      "workingHoursHint": "Galimi intervalai 7:00–18:00.",
+      "timeFromLabel": "Nuo",
+      "timeToLabel": "Iki",
+      "timeSelect": "Pasirinkite"
     },
     "contact": {
       "title": "Kontaktai",
@@ -180,10 +221,14 @@
       "emailLabel": "El. paštas *",
       "emailPlaceholder": "jonas@email.lt",
       "noteLabel": "Pastaba (nebūtina)",
-      "notePlaceholder": "Pvz. šunys namuose, skambinti prieš atvykstant..."
+      "notePlaceholder": "Pvz. šunys namuose, skambinti prieš atvykstant...",
+      "termsAgree": "Sutinku su <terms>naudojimo sąlygomis</terms> *",
+      "privacyAgree": "Sutinku su <privacy>privatumo politika</privacy> *",
+      "marketingAgree": "Sutinku gauti naudingus priminimus ir pasiūlymus el. paštu (nebūtina)"
     },
     "back": "Atgal",
     "next": "Toliau",
+    "skip": "Praleisti",
     "submit": "Pateikti užklausą",
     "submitting": "Siunčiama...",
     "errors": {
@@ -204,7 +249,59 @@
       "dateRequired": "Pasirinkite pageidaujamą datą.",
       "timeWindow": "Pasirinkite laiko langą.",
       "checkForm": "Patikrinkite formos laukus.",
-      "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą."
+      "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą.",
+      "tooManyRequests": "Per daug užklausų iš šio įrenginio. Palaukite kelias minutes ir bandykite dar kartą.",
+      "addressSelectRequired": "Pasirinkite adresą iš pasiūlymų sąrašo.",
+      "customTimeRequired": "Pasirinkite laiko intervalo pradžią ir pabaigą.",
+      "customTimeInvalid": "Pabaiga turi būti vėliau nei pradžia (7–18).",
+      "timeOutOfHours": "Laikas turi būti tarp 7:00 ir 18:00.",
+      "termsRequired": "Turite sutikti su naudojimo sąlygomis.",
+      "privacyRequired": "Turite sutikti su privatumo politika.",
+      "entranceCodeTooLong": "Laiptinės kodas per ilgas.",
+      "entryInstructionsTooLong": "Instrukcija per ilga."
+    },
+    "interview": {
+      "title": "Papasakokite apie darbą",
+      "lead": "Keli greiti klausimai — taip meistras žinos, ko tikėtis, o prognozė bus tikslesnė.",
+      "placeholder": "Parašykite atsakymą...",
+      "send": "Siųsti",
+      "thinking": "Rašo...",
+      "addPhoto": "Pridėti nuotrauką",
+      "removePhoto": "Pašalinti nuotrauką",
+      "photosLabel": "Nuotraukos",
+      "photosHint": "Nuotrauka dažnai atsako geriau nei žodžiai. Iki 5 nuotraukų.",
+      "photoSent": "Pridėjau {count} nuotrauką(-as).",
+      "maxImages": "Galima įkelti iki {count} nuotraukų.",
+      "uploadFailed": "Nepavyko įkelti nuotraukos. Bandykite kitą failą.",
+      "aiDisabled": "AI pagalba šiuo metu neprijungta — aprašykite darbą savais žodžiais.",
+      "aiFailed": "Nepavyko gauti atsakymo. Bandykite dar kartą.",
+      "aiRateLimited": "Per daug žinučių iš eilės. Palaukite minutę ir tęskite pokalbį.",
+      "resultBadge": "Turime pakankamai informacijos",
+      "resultTitle": "Preliminari prognozė",
+      "priceLabel": "Kaina",
+      "durationLabel": "Trukmė",
+      "noEstimate": "Patikslinsime",
+      "summaryLabel": "Ką perduosime meistrui",
+      "addMore": "Noriu papildyti",
+      "fallbackTitle": "Aprašykite situaciją",
+      "fallbackLead": "Kuo daugiau detalių — tuo greičiau rasime tinkamą meistrą.",
+      "descriptionRequired": "Aprašykite darbą *",
+      "descriptionOptional": "Aprašymas (nebūtina)",
+      "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar..."
+    },
+    "confirm": {
+      "title": "Ieškome tinkamo meistro",
+      "lead": "Patikrinome jūsų užklausą. Kitame žingsnyje palikite kontaktus — pranešime, kas ir kada atvyks.",
+      "categoryLabel": "Specialistas",
+      "jobsLabel": "Darbai",
+      "estimateLabel": "Prognozė",
+      "addressLabel": "Adresas",
+      "disclaimer": "Kaina ir trukmė yra prognozė. Jos gali pasikeisti, kai meistras įvertins situaciją vietoje."
+    },
+    "estimates": {
+      "selected": "Pasirinkta: {count}",
+      "afterDescription": "Įvertinsime po aprašymo",
+      "disclaimer": "Tai prognozė pagal tipinius darbus Vilniuje. Galutinė kaina ir trukmė gali pasikeisti, kai meistras įvertins situaciją vietoje."
     }
   },
   "status": {
@@ -222,7 +319,12 @@
     "contactLabel": "Kontaktas",
     "phoneLabel": "Telefonas",
     "noteLabel": "Pastaba",
-    "cancelWarning": "Jei vizitas jau arti, parašykite mums kuo greičiau — meistras gali būti pakeliui."
+    "cancelWarning": "Jei vizitas jau arti, parašykite mums kuo greičiau — meistras gali būti pakeliui.",
+    "estimateLabel": "Prognozė",
+    "estimateDisclaimer": "Prognozė gali keistis po meistro įvertinimo vietoje.",
+    "briefLabel": "Ką perdavėme meistrui",
+    "factsLabel": "Detalės",
+    "entranceLabel": "Laiptinės kodas"
   },
   "cancelForm": {
     "button": "Atšaukti užklausą",
@@ -231,7 +333,8 @@
     "confirm": "Patvirtinti atšaukimą",
     "cancelling": "Atšaukiama...",
     "notFound": "Užklausa nerasta.",
-    "cannotCancel": "Šios užklausos atšaukti negalima."
+    "cannotCancel": "Šios užklausos atšaukti negalima.",
+    "tooManyRequests": "Per daug bandymų. Palaukite kelias minutes ir bandykite dar kartą."
   },
   "catalog": {
     "categories": {
@@ -270,69 +373,101 @@
     },
     "problems": {
       "santechnikas": {
-        "teka-ciaupas": "Teka čiaupas",
-        "uzsikimses": "Užsikimšusi kanalizacija",
-        "tualetas": "Tualeto problema",
-        "boileris": "Boileris / vandens šildytuvas",
-        "radiatorius": "Radiatorius / šildymas",
-        "nezinau": "Nežinau tikslios problemos"
+        "uzsikimusi-kanalizacija": "Užsikimšusi kanalizacija",
+        "teka-ciaupas": "Teka / laša čiaupas",
+        "bega-vanduo-tualete": "Bėga vanduo tualete",
+        "klozeto-keitimas": "Klozeto keitimas",
+        "boileris": "Boilerio problema",
+        "radiatorius": "Radiatoriaus problema",
+        "skalbimo-masinos-pajungimas": "Skalbimo mašinos pajungimas",
+        "kiti": "Kiti santechnikos darbai"
       },
       "elektrikas": {
-        "nera-sroves": "Nėra srovės",
-        "lizdas": "Kištukinis lizdas",
-        "sviestuvas": "Šviestuvas",
-        "saugikliai": "Saugikliai / skydelis",
-        "nezinau": "Nežinau tikslios problemos"
+        "nera-sroves": "Nėra srovės / gedimas",
+        "kistukinis-lizdas": "Kištukinis lizdas",
+        "sviestuvas": "Šviestuvo montavimas",
+        "jungiklis": "Jungiklis",
+        "saugikliai-skydelis": "Saugikliai / skydelis",
+        "nuotekio-rele": "Nuotėkio relė",
+        "buitines-technikos-pajungimas": "Buitinės technikos pajungimas",
+        "kiti": "Kiti elektros darbai"
       },
       "baldininkas": {
-        "surinkimas": "Baldų surinkimas",
-        "remontas": "Baldų remontas",
-        "spintos": "Spintos / lentynos",
-        "virtuve": "Virtuvės baldai",
-        "nezinau": "Nežinau tikslios problemos"
+        "ikea-komoda-stalas": "IKEA / gamyklinių baldų surinkimas",
+        "lova-sofa": "Lovos / sofos surinkimas",
+        "spinta-pax": "Spintos surinkimas (PAX ir pan.)",
+        "virtuves-montavimas": "Virtuvės baldų montavimas",
+        "isardymas-kraustymas": "Baldų išardymas kraustantis",
+        "lentynu-kabinimas": "Lentynų / spintelių kabinimas",
+        "baldu-remontas": "Baldų remontas (vyriai, fasadai)",
+        "kiti": "Kiti baldų darbai"
       },
       "dazytojas": {
-        "sienos": "Sienų dažymas",
-        "lubos": "Lubų dažymas",
-        "tapetai": "Tapetai",
-        "apdaila": "Apdailos darbai",
-        "nezinau": "Nežinau tikslios problemos"
+        "sienu-perdazymas": "Sienų perdažymas",
+        "glaistymas-dazymas": "Sienų glaistymas ir dažymas",
+        "lubu-dazymas": "Lubų dažymas",
+        "sienos-ir-lubos": "Kambario sienų ir lubų dažymas",
+        "buto-dazymas": "Buto dažymas (keli kambariai)",
+        "tapetu-klijavimas": "Tapetų klijavimas",
+        "tapetu-nuemimas-dazymas": "Tapetų nuėmimas ir sienų dažymas",
+        "kiti": "Kiti dažymo darbai"
       },
       "meistras": {
-        "durys": "Durys / spynos",
-        "langai": "Langai",
-        "lentynos": "Montavimas / lentynos",
-        "smulkus": "Smulkūs remonto darbai",
-        "nezinau": "Nežinau tikslios problemos"
+        "duru-montavimas": "Durų montavimas",
+        "duru-remontas": "Durų remontas / reguliavimas",
+        "langu-reguliavimas": "Langų reguliavimas / remontas",
+        "spynu-keitimas": "Spynų keitimas",
+        "tv-montavimas": "TV montavimas",
+        "lentynu-kabinimas": "Lentynų, karnizų, veidrodžių kabinimas",
+        "buitines-technikos-pajungimas": "Buitinės technikos pajungimas",
+        "kiti": "Kiti meistro darbai"
       },
       "valymas": {
-        "regularus": "Įprastas valymas",
-        "generalinis": "Generalinis valymas",
-        "po-remonto": "Po remonto",
-        "langai-valymas": "Langų valymas",
-        "nezinau": "Nežinau tikslios problemos"
+        "iprastas-valymas": "Įprastas / periodinis valymas",
+        "generalinis-valymas": "Generalinis valymas",
+        "valymas-po-remonto": "Valymas po remonto",
+        "langu-valymas": "Langų valymas",
+        "minkstu-baldu-valymas": "Minkštų baldų cheminis valymas",
+        "kilimu-valymas": "Kilimų / kiliminės dangos valymas",
+        "valymas-po-nuomininku": "Valymas po nuomininkų / išsikraustymo",
+        "kiti": "Kiti valymo darbai"
       },
       "sodas": {
-        "veja": "Vejos pjovimas",
-        "genejimas": "Genėjimas",
-        "valymas-laukas": "Lauko tvarkymas",
-        "sniego": "Sniego valymas",
-        "nezinau": "Nežinau tikslios problemos"
+        "vejos-pjovimas": "Vejos / žolės pjovimas",
+        "medziu-genejimas-pjovimas": "Medžių genėjimas / pjovimas",
+        "apleisto-sklypo-tvarkymas": "Apleisto sklypo tvarkymas",
+        "gyvatvoriu-karpymas": "Gyvatvorių kirpimas",
+        "sniego-valymas": "Sniego valymas",
+        "vaismedziu-genejimas": "Vaismedžių genėjimas",
+        "kelmu-frezavimas": "Kelmų frezavimas",
+        "kiti": "Kiti sodo / lauko darbai"
       },
       "nezinau": {
         "nezinau": "Nežinau tikslios problemos"
       }
     },
     "urgency": {
-      "skubu": { "label": "Skubu", "hint": "Kuo greičiau" },
-      "siandien": { "label": "Šiandien", "hint": "Dar šiandien" },
-      "planuojama": { "label": "Planuojama", "hint": "Pasirinksiu laiką" }
+      "skubu": {
+        "label": "Skubu",
+        "hint": "Kuo greičiau"
+      },
+      "siandien": {
+        "label": "Šiandien",
+        "hint": "Dar šiandien"
+      },
+      "planuojama": {
+        "label": "Planuojama",
+        "hint": "Pasirinksiu laiką"
+      }
     },
     "timeWindows": {
-      "rytas": "Rytas (8–12)",
+      "rytas": "Rytas (7–10)",
       "diena": "Diena (12–17)",
-      "vakaras": "Vakaras (17–21)",
-      "betkada": "Bet kuriuo metu"
+      "betkada": "Bet kuriuo metu (7–18)",
+      "priespietis": "Priešpietis (10–13)",
+      "popiet": "Popietė (13–16)",
+      "pavakarys": "Pavakarys (16–18)",
+      "custom": "Pasirinkti intervalą"
     },
     "cancelReasons": {
       "persigalvojau": "Persigalvojau",
@@ -346,6 +481,20 @@
       "confirmed": "Patvirtinta",
       "done": "Atlikta",
       "cancelled": "Atšaukta"
+    }
+  },
+  "terms": {
+    "title": "Naudojimo sąlygos",
+    "updated": "Atnaujinta: 2026-07-25",
+    "sections": {
+      "service": "Atvažiuoja.lt yra tarpininkavimo platforma: padedame rasti namų / sodo meistrą Vilniuje pagal jūsų užklausą. Paslaugos sutartis dėl darbų vykdoma tarp jūsų ir meistro.",
+      "estimates": "Svetainėje ir užklausoje rodomos kainos bei trukmės yra prognozės pagal tipinius darbus. Jos nėra galutinė kainoraščio ar sutarties kaina. Galutinė kaina ir trukmė gali pasikeisti, kai meistras įvertins situaciją vietoje.",
+      "booking": "Užklausos pateikimas yra nemokamas. Už atliktus darbus paprastai mokate tiesiogiai meistrui, nebent aiškiai susitarta kitaip.",
+      "obligations": "Įsipareigojate pateikti teisingą kontaktinę ir adreso informaciją, užtikrinti patekimą į objektą sutartu laiku ir saugiai bendrauti su meistru.",
+      "cancel": "Užklausą galite atšaukti būsenos puslapyje, kol vizitas nepatvirtintas ar pagal ten nurodytas taisykles. Jei meistras jau pakeliui, kuo greičiau mus informuokite.",
+      "liability": "Atvažiuoja.lt neatsako už meistro darbo kokybę, vėlavimą ar žalą objekte, išskyrus atvejus, kai to reikalauja imperatyvios teisės normos. Stengiamės atrinkti patikimus specialistus, tačiau galutinį sprendimą priimate jūs.",
+      "photos": "Įkeldami nuotraukas patvirtinate, kad turite teisę jas pateikti ir kad jos susijusios su užklausa. Nuotraukas naudojame tik užklausos įvertinimui ir meistro parinkimui.",
+      "changes": "Galime atnaujinti sąlygas. Nauja redakcija skelbiama šiame puslapyje su data. Tęsdami naudojimąsi po atnaujinimo sutinkate su pakeitimais."
     }
   }
 }

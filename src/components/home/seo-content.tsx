@@ -1,28 +1,9 @@
-import {
-  Armchair,
-  ArrowUpRight,
-  Hammer,
-  PaintRoller,
-  PlugZap,
-  ShowerHead,
-  Sparkles,
-  Trees,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { categories } from "@/config/catalog";
+import { categoryIcons } from "@/config/category-icons";
 import { Reveal } from "@/components/layout/reveal";
-
-const serviceIcons: Record<string, LucideIcon> = {
-  santechnikas: ShowerHead,
-  elektrikas: PlugZap,
-  baldininkas: Armchair,
-  dazytojas: PaintRoller,
-  meistras: Hammer,
-  valymas: Sparkles,
-  sodas: Trees,
-};
 
 export function SeoContent() {
   const t = useTranslations("home");
@@ -48,7 +29,7 @@ export function SeoContent() {
           </Reveal>
           <div className="mt-9 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => {
-              const Icon = serviceIcons[service.id] ?? Hammer;
+              const Icon = categoryIcons[service.id as keyof typeof categoryIcons];
 
               return (
                 <Reveal
