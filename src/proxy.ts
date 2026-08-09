@@ -4,6 +4,7 @@ import { routing } from "@/i18n/routing";
 export default createIntlMiddleware(routing);
 
 export const config = {
-  // Skip API, Next internals, admin, and static files
-  matcher: "/((?!api|_next|_vercel|admin|.*\\..*).*)",
+  // Skip API, Next internals, admin, metadata icon routes (no file extension),
+  // and any path that already looks like a static file.
+  matcher: "/((?!api|_next|_vercel|admin|apple-icon|.*\\..*).*)",
 };
