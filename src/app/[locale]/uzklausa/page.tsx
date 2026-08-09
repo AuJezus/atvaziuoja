@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { RequestWizard } from "@/components/wizard/request-wizard";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -40,11 +45,13 @@ export default async function UzklausaPage({ params, searchParams }: Props) {
       <SiteHeader />
       <main className="flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
         <PageEnter>
-          <RequestWizard
-            initialCategory={search.category}
-            initialEmail={search.email}
-            initialDraft={initialDraft}
-          />
+          <NextIntlClientProvider messages={await getMessages()}>
+            <RequestWizard
+              initialCategory={search.category}
+              initialEmail={search.email}
+              initialDraft={initialDraft}
+            />
+          </NextIntlClientProvider>
         </PageEnter>
       </main>
       <SiteFooter />

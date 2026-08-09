@@ -4,12 +4,30 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { categories, getCategory } from "@/config/catalog";
+import {
+  categoryFromSlug,
+  categorySlug,
+  publicCategoryIds,
+} from "@/config/category-slugs";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PageEnter } from "@/components/layout/page-enter";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
+import { getBandLabels } from "@/lib/band-labels";
+import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
 import { absoluteUrl, createPageMetadata, localePath } from "@/lib/seo";
+
+const FAQ_KEYS = ["1", "2", "3", "4"] as const;
+
+/** Siblings shown under "other services", wrapping the catalog order. */
+function relatedCategories(currentId: string) {
+  const list = categories.filter(
+    (category) => category.id !== "nezinau" && category.id !== currentId,
+  );
+  const start = categories.findIndex((category) => category.id === currentId);
+  return [0, 1, 2].map((offset) => list[(start + offset) % list.length]);
+}
 
 type Props = {
   params: Promise<{ locale: Locale; category: string }>;
@@ -17,15 +35,24 @@ type Props = {
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) =>
-    categories
-      .filter((category) => category.id !== "nezinau")
-      .map((category) => ({ locale, category: category.id })),
+    publicCategoryIds.map((id) => ({
+      locale,
+      category: categorySlug(id, locale),
+    })),
   );
 }
 
+function categoryHref(id: string, locale: Locale) {
+  return {
+    pathname: "/paslaugos/[category]" as const,
+    params: { category: categorySlug(id, locale) },
+  };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, category: categoryId } = await params;
-  const category = getCategory(categoryId);
+  const { locale, category: slug } = await params;
+  const categoryId = categoryFromSlug(slug, locale);
+  const category = categoryId ? getCategory(categoryId) : null;
   const tMeta = await getTranslations({ locale, namespace: "meta.service" });
 
   if (!category || category.id === "nezinau") {
@@ -33,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale,
       title: tMeta("notFoundTitle"),
       description: tMeta("notFoundDescription"),
-      path: `/paslaugos/${categoryId}`,
+      path: { pathname: "/paslaugos/[category]", params: { category: slug } },
       noIndex: true,
     });
   }
@@ -50,13 +77,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       details: details.toLowerCase(),
     }),
-    path: `/paslaugos/${category.id}`,
+    path: (alternate) => categoryHref(category.id, alternate),
   });
 }
 
 export default async function ServicePage({ params }: Props) {
-  const { locale, category: categoryId } = await params;
-  const category = getCategory(categoryId);
+  const { locale, category: slug } = await params;
+  const categoryId = categoryFromSlug(slug, locale);
+  const category = categoryId ? getCategory(categoryId) : null;
 
   if (!category || category.id === "nezinau") notFound();
 
@@ -66,10 +94,15 @@ export default async function ServicePage({ params }: Props) {
   const tMeta = await getTranslations({ locale, namespace: "meta.service" });
   const tNames = await getTranslations({ locale, namespace: "serviceNames" });
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
+  const tPage = await getTranslations({
+    locale,
+    namespace: `servicePages.${category.id}`,
+  });
+  const bands = await getBandLabels(locale);
 
   const title = tNames(category.id);
   const details = tCatalog(`categories.${category.id}.description`);
-  const path = `/paslaugos/${category.id}`;
+  const pageUrl = absoluteUrl(localePath(locale, categoryHref(category.id, locale)));
   const description = tMeta("description", {
     title,
     details: details.toLowerCase(),
@@ -80,7 +113,24 @@ export default async function ServicePage({ params }: Props) {
     .map((problem) => ({
       id: problem.id,
       label: tCatalog(`problems.${category.id}.${problem.id}`),
+      priceFrom: problem.priceFrom,
+      priceTo: problem.priceTo,
+      price: formatPriceBand(problem.priceFrom, problem.priceTo, bands),
+      duration: formatDurationBand(
+        problem.durationFrom,
+        problem.durationTo,
+        problem.durationUnit,
+        bands,
+      ),
     }));
+
+  /** Only priced jobs belong in the table — the rest have nothing to show. */
+  const pricedProblems = problems.filter((problem) => problem.price);
+  const related = relatedCategories(category.id);
+  const faq = FAQ_KEYS.map((n) => ({
+    question: tPage(`faq.q${n}`),
+    answer: tPage(`faq.a${n}`),
+  }));
 
   const structuredData = [
     {
@@ -88,7 +138,7 @@ export default async function ServicePage({ params }: Props) {
       "@type": "Service",
       name: title,
       description,
-      url: absoluteUrl(localePath(locale, path)),
+      url: pageUrl,
       areaServed: {
         "@type": "City",
         name: "Vilnius",
@@ -100,6 +150,41 @@ export default async function ServicePage({ params }: Props) {
         url: absoluteUrl("/"),
       },
       serviceType: problems.map((problem) => problem.label),
+      ...(pricedProblems.length
+        ? {
+            hasOfferCatalog: {
+              "@type": "OfferCatalog",
+              name: t("pricesTitle"),
+              itemListElement: pricedProblems.map((problem) => ({
+                "@type": "Offer",
+                priceCurrency: "EUR",
+                itemOffered: {
+                  "@type": "Service",
+                  name: problem.label,
+                  areaServed: { "@type": "City", name: "Vilnius" },
+                },
+                priceSpecification: {
+                  "@type": "PriceSpecification",
+                  priceCurrency: "EUR",
+                  minPrice: problem.priceFrom,
+                  maxPrice: problem.priceTo ?? problem.priceFrom,
+                },
+              })),
+            },
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
     },
     {
       "@context": "https://schema.org",
@@ -115,7 +200,7 @@ export default async function ServicePage({ params }: Props) {
           "@type": "ListItem",
           position: 2,
           name: title,
-          item: absoluteUrl(localePath(locale, path)),
+          item: pageUrl,
         },
       ],
     },
@@ -144,35 +229,116 @@ export default async function ServicePage({ params }: Props) {
             {title}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
-            {t("lead")}
+            {tPage("intro")}
           </p>
 
           <section className="mt-10">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
-              {t("helpTitle")}
+              {t("pricesTitle")}
             </h2>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-              {problems.map((problem) => (
-                <li
-                  key={problem.id}
-                  className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[var(--ink)]"
-                >
-                  {problem.label}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--line)]">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="bg-[var(--surface)] text-[var(--ink-muted)]">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("priceColJob")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("priceColPrice")}
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-medium">
+                      {t("priceColDuration")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pricedProblems.map((problem) => (
+                    <tr
+                      key={problem.id}
+                      className="border-t border-[var(--line)]"
+                    >
+                      <th
+                        scope="row"
+                        className="px-4 py-3 font-normal text-[var(--ink)]"
+                      >
+                        {problem.label}
+                      </th>
+                      <td className="px-4 py-3 font-medium text-[var(--ink)]">
+                        {problem.price}
+                      </td>
+                      <td className="px-4 py-3 text-[var(--ink-muted)]">
+                        {problem.duration}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-[var(--ink-muted)]">
+              {t("priceDisclaimer")}
+            </p>
+            <p className="mt-2 text-sm text-[var(--ink-muted)]">
+              {t("otherJobsNote")}
+            </p>
           </section>
 
-          <section className="mt-10 rounded-3xl bg-[var(--pine-soft)] p-6 sm:p-8">
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {t("faqTitle")}
+            </h2>
+            <div className="mt-4 divide-y divide-[var(--line)]">
+              {faq.map((item, index) => (
+                <details key={FAQ_KEYS[index]} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[var(--ink)]">
+                    {item.question}
+                    <span
+                      aria-hidden
+                      className="text-xl text-[var(--pine)] transition group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+                    {item.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section className="mt-12 rounded-3xl bg-[var(--pine-soft)] p-6 sm:p-8">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
               {t("needHelpTitle")}
             </h2>
             <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
             <Button asChild className="mt-6 rounded-full px-6">
-              <Link href={`/uzklausa?category=${category.id}`}>
+              <Link
+                href={{
+                  pathname: "/uzklausa",
+                  query: { category: category.id },
+                }}
+              >
                 {t("cta")}
               </Link>
             </Button>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="font-heading text-xl font-semibold text-[var(--ink)]">
+              {t("relatedTitle")}
+            </h2>
+            <ul className="mt-4 flex flex-wrap gap-3">
+              {related.map((sibling) => (
+                <li key={sibling.id}>
+                  <Link
+                    href={categoryHref(sibling.id, locale)}
+                    className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink)] transition hover:border-[var(--pine)]/40 hover:text-[var(--pine)]"
+                  >
+                    {tNames(sibling.id)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         </PageEnter>
       </main>

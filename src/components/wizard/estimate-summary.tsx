@@ -6,6 +6,7 @@ import {
   formatPriceBand,
   type EstimateBand,
 } from "@/lib/estimates";
+import { useBandLabels } from "@/lib/use-band-labels";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -22,11 +23,13 @@ export function EstimateSummary({
   compact,
 }: Props) {
   const t = useTranslations("wizard.estimates");
-  const price = formatPriceBand(estimate.priceFrom, estimate.priceTo);
+  const bands = useBandLabels();
+  const price = formatPriceBand(estimate.priceFrom, estimate.priceTo, bands);
   const duration = formatDurationBand(
     estimate.durationFrom,
     estimate.durationTo,
     estimate.durationUnit,
+    bands,
   );
 
   if (!price && !duration && !estimate.hasUnknown) return null;

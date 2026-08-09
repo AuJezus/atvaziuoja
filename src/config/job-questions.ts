@@ -14,6 +14,8 @@ export type JobFact = {
   suggestions?: string[];
   /** Photo answers this far better than words. */
   wantsPhoto?: boolean;
+  /** `jobFacts` message path for chips / stored labels. */
+  messageKey?: string;
 };
 
 const WALL_TYPES = ["Gipso kartonas", "Betonas", "Plyta", "Silikatas", "Nežinau"];
@@ -942,6 +944,7 @@ export function getRequiredFacts(
       push({
         ...fact,
         id: `${problemId}.${fact.id}`,
+        messageKey: `jobs.${categoryId}.${problemId}.${fact.id}`,
         label:
           multi && problemLabel ? `${problemLabel}: ${fact.label}` : fact.label,
       });
@@ -950,12 +953,48 @@ export function getRequiredFacts(
 
   if (!collected.length) {
     const fallback = categoryFallbackFacts[categoryId as CategoryId];
-    if (fallback) fallback.forEach(push);
+    if (fallback) {
+      for (const fact of fallback) {
+        push({ ...fact, messageKey: `fallback.${categoryId}.${fact.id}` });
+      }
+    }
   }
 
   if (accessHeavyCategories.has(categoryId as CategoryId)) {
-    accessFacts.forEach(push);
+    for (const fact of accessFacts) {
+      push({ ...fact, messageKey: `access.${fact.id}` });
+    }
   }
 
   return collected;
+}
+
+export function factMessageKeys(category: string, factKey: string): string[] {
+  return factKey.includes(".")
+    ? [`jobs.${category}.${factKey}`]
+    : [`fallback.${category}.${factKey}`, `access.${factKey}`];
+}
+
+export function allJobFactEntries(): { messageKey: string; fact: JobFact }[] {
+  const entries: { messageKey: string; fact: JobFact }[] = [];
+
+  for (const [jobKey, facts] of Object.entries(jobFacts)) {
+    const [categoryId, problemId] = jobKey.split(":");
+    for (const fact of facts) {
+      entries.push({
+        messageKey: `jobs.${categoryId}.${problemId}.${fact.id}`,
+        fact,
+      });
+    }
+  }
+  for (const [categoryId, facts] of Object.entries(categoryFallbackFacts)) {
+    for (const fact of facts) {
+      entries.push({ messageKey: `fallback.${categoryId}.${fact.id}`, fact });
+    }
+  }
+  for (const fact of accessFacts) {
+    entries.push({ messageKey: `access.${fact.id}`, fact });
+  }
+
+  return entries;
 }

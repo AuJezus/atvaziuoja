@@ -10,10 +10,12 @@
   ],
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "pnpm db:migrate && next build",
     "start": "next start",
     "lint": "eslint",
+    "messages:job-facts": "tsx scripts/gen-job-facts-messages.ts && tsx scripts/translate-job-facts-messages.ts",
     "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push"
   },
   "dependencies": {

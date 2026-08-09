@@ -65,12 +65,7 @@ export function aggregateCatalogEstimates(
   const to = fromHours(hoursTo);
   const durationUnit: DurationUnit =
     from.unit === "days" || to.unit === "days" ? "days" : "hours";
-  const durationFrom =
-    durationUnit === "days" ? fromHours(hoursFrom).value : from.value;
-  const durationTo =
-    durationUnit === "days" ? fromHours(hoursTo).value : to.value;
 
-  // Normalize both ends to same unit
   const normalizedFrom =
     durationUnit === "days" ? hoursFrom / 8 : hoursFrom;
   const normalizedTo = durationUnit === "days" ? hoursTo / 8 : hoursTo;
@@ -85,29 +80,47 @@ export function aggregateCatalogEstimates(
   };
 }
 
+export type BandLabels = {
+  locale: string;
+  from: string;
+  hoursShort: string;
+  daysShort: string;
+};
+
+const INTL_LOCALES: Record<string, string> = {
+  lt: "lt-LT",
+  en: "en-GB",
+  ru: "ru-RU",
+};
+
+export function intlLocale(locale: string): string {
+  return INTL_LOCALES[locale] ?? INTL_LOCALES.lt;
+}
+
 export function formatPriceBand(
-  from?: number,
-  to?: number,
-  locale = "lt-LT",
+  from: number | undefined,
+  to: number | undefined,
+  labels: BandLabels,
 ): string | null {
   if (from == null) return null;
   const fmt = (n: number) =>
-    new Intl.NumberFormat(locale, {
+    new Intl.NumberFormat(labels.locale, {
       style: "currency",
       currency: "EUR",
       maximumFractionDigits: 0,
     }).format(n);
-  if (to == null || to === from) return `nuo ${fmt(from)}`;
+  if (to == null || to === from) return `${labels.from} ${fmt(from)}`;
   return `${fmt(from)}–${fmt(to)}`;
 }
 
 export function formatDurationBand(
-  from?: number,
-  to?: number,
-  unit?: DurationUnit,
+  from: number | undefined,
+  to: number | undefined,
+  unit: DurationUnit | undefined,
+  labels: BandLabels,
 ): string | null {
   if (from == null || !unit) return null;
-  const suffix = unit === "days" ? "d" : "h";
+  const suffix = unit === "days" ? labels.daysShort : labels.hoursShort;
   const fmt = (n: number) =>
     Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, "");
   if (to == null || to === from) return `~${fmt(from)} ${suffix}`;

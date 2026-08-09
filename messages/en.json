@@ -4,7 +4,8 @@
     "defaultTitle": "Home service professionals in Vilnius | Atvažiuoja.lt",
     "defaultDescription": "Find a trusted plumber, electrician, furniture assembler or other home professional in Vilnius. Submit a request online – we'll tell you who is coming and when.",
     "home": {
-      "title": "Home service professionals in Vilnius"
+      "title": "Home service professionals in Vilnius",
+      "description": "Home and garden professionals in Vilnius in one place: see indicative prices upfront, submit a request in a few minutes, and get confirmation of who is coming and when."
     },
     "uzklausa": {
       "title": "Request a professional in Vilnius",
@@ -45,7 +46,9 @@
     "howItWorks": "How it works",
     "contacts": "Contacts",
     "privacy": "Privacy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "servicesTitle": "Services",
+    "companyTitle": "About"
   },
   "languageSwitcher": {
     "label": "Language"
@@ -159,7 +162,15 @@
     "needHelpTitle": "Need help?",
     "needHelpText": "The request only takes a few minutes. If you don't know the exact problem, you can simply describe it.",
     "cta": "Request a pro",
-    "breadcrumbLabel": "Breadcrumb"
+    "breadcrumbLabel": "Breadcrumb",
+    "pricesTitle": "Prices and duration in Vilnius",
+    "priceColJob": "Job",
+    "priceColPrice": "Price (labour only)",
+    "priceColDuration": "Duration",
+    "priceDisclaimer": "These are indicative Vilnius market ranges for labour only, excluding materials and parts. The final price is confirmed by the pro on site once they have seen the job.",
+    "otherJobsNote": "Don't see your job listed? Describe it in the request and we'll estimate it separately.",
+    "faqTitle": "Frequently asked questions",
+    "relatedTitle": "Other services in Vilnius"
   },
   "serviceNames": {
     "santechnikas": "Plumber in Vilnius",
@@ -169,6 +180,104 @@
     "meistras": "Handyman in Vilnius",
     "valymas": "Cleaning services in Vilnius",
     "sodas": "Garden services in Vilnius"
+  },
+  "servicePages": {
+    "santechnikas": {
+      "intro": "Plumbing failures rarely wait for a convenient moment: a blocked drain or a dripping tap can damage your floor and your neighbour's ceiling within hours. Plumbers working in Vilnius arrive with their own equipment, from drain augers to press tools, so most household faults are fixed in a single visit. The usual calls are drain clearing, tap and mixer replacement, running toilet cisterns, water heater and radiator problems, and washing machine connection. Add a photo to your request so the pro knows which parts to bring.",
+      "faq": {
+        "q1": "How much does a plumber cost in Vilnius?",
+        "a1": "It depends on the job: a dripping tap is around €25–45, a blocked drain €40–100, replacing a toilet €30–70, and water heater repair €30–100. These are labour-only prices, excluding parts. The pro confirms the exact amount after seeing the job.",
+        "q2": "How quickly can a plumber arrive?",
+        "a2": "Usually the same or the next day. In the request you pick a time window inside working hours (07:00–18:00) rather than an exact time, which helps us find an available pro faster. If water is running continuously and causing damage, mark the request as urgent.",
+        "q3": "Do I need to buy the parts myself?",
+        "a3": "Not necessarily. If you know what's needed — a mixer, a hose, or toilet cistern parts — you can buy it in advance. Otherwise the pro brings the parts and adds them to the final invoice. A photo in the request helps a lot here.",
+        "q4": "Is it worth calling a plumber for something small?",
+        "a4": "Yes. Connecting a washing machine, replacing a seal, or cleaning a trap takes about an hour and starts from €20. If you have several small jobs, list them all in one request and the pro will handle them in the same visit."
+      }
+    },
+    "elektrikas": {
+      "intro": "Electrical work is one area where a do-it-yourself attempt often costs more than the pro would have. Electricians in Vilnius arrive with a voltage tester, multimeter and the right tools, so they usually locate the fault within the first hour. Typical calls are lost power, breakers tripping repeatedly, replacing sockets and switches, mounting light fittings, work on the consumer unit, installing an RCD, and connecting hobs and ovens. For bigger jobs it helps to know whether the flat is in an older or a newer building.",
+      "faq": {
+        "q1": "How much does an electrician cost in Vilnius?",
+        "a1": "Small jobs are cheapest: a switch is €15–30, a socket €15–35, mounting a light fitting €20–50. Fault finding when the power is out costs €45–90, and consumer unit or fuse work €40–150. Prices cover labour only.",
+        "q2": "The power is out in the whole flat — what can I do before the electrician arrives?",
+        "a2": "Check the consumer unit: if a breaker has tripped, switch off high-load appliances and try resetting it once. If it trips immediately, don't repeat it — that indicates a short circuit. Mention this in your request so the pro brings the right equipment.",
+        "q3": "Do electricians work on the consumer unit and earthing?",
+        "a3": "Yes. Fuse and consumer unit work, installing an RCD and replacing circuits are the most common larger jobs. Beforehand it helps to know the building's construction year and whether the flat has earthing, since both change the scope and the price.",
+        "q4": "Can you connect an oven or a hob?",
+        "a4": "Yes, connecting an appliance costs around €40–100 and takes 1–2 hours. If the appliance needs its own higher-capacity circuit, the electrician will tell you on site whether the existing wiring is enough or a new line is required."
+      }
+    },
+    "baldininkas": {
+      "intro": "Furniture assembly looks simple until one screw is missing or a wardrobe refuses to stand straight on an uneven floor. Assemblers in Vilnius put together IKEA and other flat-pack furniture, fit kitchens, mount shelves and cabinets into concrete or plasterboard, repair hinges and fronts, and dismantle and pack furniture when you move. Price depends on the size and number of items, so it's worth naming the exact model in your request or attaching a photo from the shop.",
+      "faq": {
+        "q1": "How much does furniture assembly cost in Vilnius?",
+        "a1": "A chest of drawers or a desk is €25–60, a bed or sofa €30–80, and a PAX-style wardrobe €50–150 depending on width and door count. Kitchen fitting is priced separately, usually €150–450 over 1–2 days.",
+        "q2": "Do I need to provide tools?",
+        "a2": "No, the pro arrives with their own tools, including a hammer drill for walls. All you need to do is make sure the furniture has been delivered and unpacked in the room where it will be assembled — that saves both time and money.",
+        "q3": "What if parts are missing or damaged?",
+        "a3": "The pro assembles everything possible and tells you exactly which parts are missing so you can order them. A return visit to finish the job is arranged separately, so it's worth checking the contents of the box before assembly day.",
+        "q4": "Do you dismantle furniture for a move?",
+        "a4": "Yes, dismantling furniture for a move costs €25–80 and takes 1–3 hours. In your request, say how many items need dismantling and whether the building has a lift, as that directly affects how long the job takes."
+      }
+    },
+    "dazytojas": {
+      "intro": "The cost of painting almost always comes down to preparation rather than paint: old wallpaper, uneven walls or cracks take longer than the brushwork itself. Painters in Vilnius repaint walls and ceilings, fill and sand surfaces, hang wallpaper, and prepare an entire flat before you move in. Work is measured by area, so it helps to state the room's floor area, the ceiling height and the current condition of the walls in your request.",
+      "faq": {
+        "q1": "How much does wall painting cost in Vilnius?",
+        "a1": "Repainting walls that are already prepared costs €150–500, and a room's walls together with the ceiling €250–700. If filling and sanding are needed the job is more expensive, at €400–1400. Painting a whole flat usually costs €700–2200 and takes 3–7 days.",
+        "q2": "Does the price include paint and filler?",
+        "a2": "No, the quoted prices are for labour only. You can buy materials yourself or ask the painter for a recommendation and a shopping list. Quantities depend on the area and the number of coats, so the exact requirement is confirmed once the painter has seen the walls.",
+        "q3": "Do I need to move out while the work is done?",
+        "a3": "Not usually. Repainting a single room rarely stops you living in the flat — furniture is moved to the centre and covered. If the whole flat is being filled and sanded there will be a lot of dust, so that work is easier to do before you move in.",
+        "q4": "Do painters remove old wallpaper?",
+        "a4": "Yes. Removing wallpaper together with preparing and painting the walls costs €250–800 and takes 2–4 days. The price depends on how firmly the wallpaper is stuck and what condition the wall is left in underneath."
+      }
+    },
+    "meistras": {
+      "intro": "A handyman is who you call when the list is too varied for one specialist: a door to adjust, a TV to mount, a lock to change and a curtain rail to fix. Handymen in Vilnius arrive with a full tool kit and usually clear a list of small jobs in a single visit. That is exactly why it pays to put them all in one request — separate call-outs cost more than a few hours of the same pro's time.",
+      "faq": {
+        "q1": "What does a handyman do?",
+        "a1": "Fitting and adjusting doors, repairing window mechanisms, changing locks, mounting TVs and mirrors, fitting curtain rails and shelves, and connecting small appliances. For more involved plumbing or electrical work it is better to choose that specialist directly.",
+        "q2": "How much does a handyman cost?",
+        "a2": "Small jobs start from €25: mounting a shelf is €25–60, a TV €30–70, changing a lock €30–80. Fitting a door costs €50–120 and takes 2–4 hours. Prices cover labour only, excluding materials.",
+        "q3": "Can several jobs be done in one visit?",
+        "a3": "Yes, and it is the cheapest way to do it. Tick every job you need in the request — you will see a combined estimate for price and duration, and the pro arrives prepared for all of it at once.",
+        "q4": "Does the handyman bring materials?",
+        "a4": "Tools always, materials by arrangement. If you need a specific lock, door or mounting bracket, it is easiest to buy it in advance or name the model in your request so the pro can pick it up on the way."
+      }
+    },
+    "valymas": {
+      "intro": "Cleaning in Vilnius is usually booked for one of three reasons: regular upkeep, a deep clean before the holidays or after a long gap, and cleaning after renovation or tenants. The difference matters — a standard clean takes a few hours, while after renovation construction dust has to be washed off every surface, window and radiator. State the floor area and the number of rooms in your request, since both price and duration follow directly from that.",
+      "faq": {
+        "q1": "How much does flat cleaning cost in Vilnius?",
+        "a1": "A standard clean costs €45–90 and takes 2–4 hours. A deep clean is €90–220, and cleaning after renovation €120–280, which can take most of a day. Cleaning after tenants usually costs €80–200.",
+        "q2": "Do cleaners bring their own supplies?",
+        "a2": "Yes, standard products and equipment are included in the price. If you have allergies or pets, or you would prefer a specific product, note it in your request — the cleaner will take that into account or use your own supplies.",
+        "q3": "Do I need to be home during the clean?",
+        "a3": "Not necessarily. Many clients meet the cleaner, show them around and then leave. What matters is agreeing on access and a time window. If you are leaving keys or an entrance code, put that in the request notes.",
+        "q4": "How is post-renovation cleaning different from a deep clean?",
+        "a4": "Renovation leaves fine construction dust that settles on every surface and keeps returning even after several passes. That is why it is done in stages, covers windows, frames, radiators and the inside of cupboards, and takes considerably longer than a deep clean."
+      }
+    },
+    "sodas": {
+      "intro": "Garden and outdoor work in Vilnius follows the season closely: overgrown plots are cleared and fruit trees pruned in spring, lawns mown and hedges trimmed in summer, and paths and driveways cleared of snow in winter. Pros arrive with their own equipment — mower, trimmer, chainsaw or stump grinder. Price depends on the size of the plot and the height of the grass or branches, so a photo in your request is worth adding.",
+      "faq": {
+        "q1": "How much does lawn mowing cost in Vilnius?",
+        "a1": "Mowing costs €40–80 and takes 1–3 hours, depending on the area and how long it has been since the last cut. Hedge trimming is €50–160, and clearing an overgrown plot €100–350, which can take a full day.",
+        "q2": "Is cut grass and branch waste taken away?",
+        "a2": "Removal is not included automatically and is priced separately, because it depends on how much waste there is. In your request, say whether you want the waste taken away or you will keep it on the plot for compost.",
+        "q3": "Do you prune trees and remove stumps?",
+        "a3": "Yes. Tree pruning and felling costs €60–200, fruit tree pruning €40–120, and stump grinding €40–150. For tall trees or ones close to buildings, give an approximate height, since that determines the safety measures needed.",
+        "q4": "Can I book snow clearing in winter?",
+        "a4": "Yes, clearing paths and driveways costs €30–80 and takes 1–3 hours. Demand is high after heavy snowfall, so it is best to submit the request the evening before or early in the morning and choose a wider time window."
+      }
+    }
+  },
+  "bands": {
+    "from": "from",
+    "hoursShort": "h",
+    "daysShort": "d"
   },
   "wizard": {
     "steps": {
@@ -495,6 +604,1377 @@
       "liability": "Except where mandatory law says otherwise, Atvažiuoja.lt is not liable for work quality, delays, or on-site damage. We aim to match reliable pros; you make the final decision.",
       "photos": "By uploading photos you confirm you may share them and that they relate to the request. We use them only to assess and match.",
       "changes": "We may update these terms. The new version is posted here with a date. Continued use means acceptance."
+    }
+  },
+  "jobFacts": {
+    "jobs": {
+      "santechnikas": {
+        "uzsikimusi-kanalizacija": {
+          "vieta": {
+            "label": "Where is the blockage",
+            "suggestions": [
+              "Kitchen",
+              "Bathroom",
+              "Toilet",
+              "Room",
+              "Hallway"
+            ]
+          },
+          "mastas": {
+            "label": "Is the water fully blocked or draining slowly",
+            "suggestions": [
+              "Not draining at all",
+              "Draining slowly",
+              "Blocks occasionally"
+            ]
+          },
+          "bandymai": {
+            "label": "Have you already tried clearing it (chemicals, drain snake)",
+            "suggestions": [
+              "Haven't tried",
+              "Tried chemicals",
+              "Tried a drain snake"
+            ]
+          }
+        },
+        "teka-ciaupas": {
+          "vieta": {
+            "label": "Which room is the tap in",
+            "suggestions": [
+              "Kitchen",
+              "Bathroom",
+              "Toilet",
+              "Room",
+              "Hallway"
+            ]
+          },
+          "kur-teka": {
+            "label": "Where is it leaking from — the spout, under the sink, or the wall",
+            "suggestions": [
+              "From the spout",
+              "Under the sink",
+              "From the wall"
+            ]
+          },
+          "sprendimas": {
+            "label": "Repair the existing tap or fit a new mixer",
+            "suggestions": [
+              "Repair",
+              "Replace with new",
+              "Let the pro decide"
+            ]
+          }
+        },
+        "bega-vanduo-tualete": {
+          "tipas": {
+            "label": "Wall-hung with a concealed cistern, or floor-standing",
+            "suggestions": [
+              "Wall-hung",
+              "Floor-standing",
+              "Not sure"
+            ]
+          },
+          "simptomas": {
+            "label": "Does it run into the bowl constantly or drip onto the floor",
+            "suggestions": [
+              "Runs into the bowl",
+              "Drips onto the floor",
+              "Cistern won't fill"
+            ]
+          }
+        },
+        "klozeto-keitimas": {
+          "tipas": {
+            "label": "Which toilet is being fitted — floor-standing or wall-hung",
+            "suggestions": [
+              "Floor-standing",
+              "Wall-hung",
+              "Not sure"
+            ]
+          },
+          "turi-preke": {
+            "label": "Has the new toilet already been bought",
+            "suggestions": [
+              "I have it",
+              "Needs buying"
+            ]
+          },
+          "senas": {
+            "label": "Does the old toilet need removing and taking away",
+            "suggestions": [
+              "Yes, take it away",
+              "No, just fit it"
+            ]
+          }
+        },
+        "boileris": {
+          "darbas": {
+            "label": "What does the water heater need",
+            "suggestions": [
+              "Repair",
+              "Cleaning",
+              "Replace with new"
+            ]
+          },
+          "talpa": {
+            "label": "Water heater capacity in litres",
+            "suggestions": [
+              "50 l",
+              "80 l",
+              "100 l",
+              "Not sure"
+            ]
+          },
+          "simptomas": {
+            "label": "What is wrong — no heat, leaking, tripping the breaker",
+            "suggestions": [
+              "Not heating",
+              "Leaking",
+              "Tripping the breaker"
+            ]
+          }
+        },
+        "radiatorius": {
+          "kiekis": {
+            "label": "How many radiators need work",
+            "suggestions": [
+              "1",
+              "2",
+              "3 or more"
+            ]
+          },
+          "darbas": {
+            "label": "What does the radiator need",
+            "suggestions": [
+              "Replace with new",
+              "Connect",
+              "Bleed / repair"
+            ]
+          },
+          "sistema": {
+            "label": "District heating or an individual boiler",
+            "suggestions": [
+              "District heating",
+              "Individual boiler",
+              "Not sure"
+            ]
+          }
+        },
+        "skalbimo-masinos-pajungimas": {
+          "vieta": {
+            "label": "Where will the washing machine go",
+            "suggestions": [
+              "In the bathroom",
+              "In the kitchen",
+              "Somewhere else"
+            ]
+          },
+          "isvadai": {
+            "label": "Are the water and drain connections already in place",
+            "suggestions": [
+              "Ready",
+              "No connections",
+              "Not sure"
+            ]
+          },
+          "papildomai": {
+            "label": "Does the old machine need removing",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        }
+      },
+      "elektrikas": {
+        "nera-sroves": {
+          "mastas": {
+            "label": "Is the power out in the whole home or only some rooms",
+            "suggestions": [
+              "In the whole home",
+              "In some rooms",
+              "In one socket"
+            ]
+          },
+          "skydelis": {
+            "label": "What state is the breaker in the consumer unit",
+            "suggestions": [
+              "Tripped and won't reset",
+              "Tripped but resets",
+              "Nothing tripped"
+            ]
+          },
+          "kaimynai": {
+            "label": "Do the neighbours / common areas have power",
+            "suggestions": [
+              "They do",
+              "They don't",
+              "Not sure"
+            ]
+          }
+        },
+        "kistukinis-lizdas": {
+          "darbas": {
+            "label": "What needs doing with the sockets",
+            "suggestions": [
+              "Replace the existing one",
+              "Install a new one",
+              "Repair a dead one"
+            ]
+          },
+          "kiekis": {
+            "label": "How many sockets",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 or more"
+            ]
+          },
+          "instaliacija": {
+            "label": "Is there wiring at the new spot, or does a new circuit need running",
+            "suggestions": [
+              "Wiring is there",
+              "Needs a new circuit",
+              "Not sure"
+            ]
+          },
+          "sienos-tipas": {
+            "label": "Wall type",
+            "suggestions": [
+              "Plasterboard",
+              "Concrete",
+              "Brick",
+              "Sand-lime block",
+              "Not sure"
+            ]
+          }
+        },
+        "sviestuvas": {
+          "kiekis": {
+            "label": "How many light fittings to mount",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 or more"
+            ]
+          },
+          "tipas": {
+            "label": "Fitting type — ceiling, pendant, chandelier, spotlights",
+            "suggestions": [
+              "Ceiling",
+              "Wall-hung",
+              "Chandelier",
+              "Spotlights"
+            ]
+          },
+          "lubos": {
+            "label": "Ceiling type",
+            "suggestions": [
+              "Stretch ceiling",
+              "Plasterboard",
+              "Concrete",
+              "Not sure"
+            ]
+          },
+          "lubu-aukstis": {
+            "label": "Ceiling height",
+            "suggestions": [
+              "Up to 2.7 m",
+              "2.7–3.5 m",
+              "Higher"
+            ]
+          }
+        },
+        "jungiklis": {
+          "tipas": {
+            "label": "Which switch",
+            "suggestions": [
+              "Single",
+              "Double",
+              "Dimmer",
+              "Not sure"
+            ]
+          },
+          "kiekis": {
+            "label": "How many switches",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 or more"
+            ]
+          },
+          "problema": {
+            "label": "What does the switch need",
+            "suggestions": [
+              "Replace with new",
+              "Repair a dead one"
+            ]
+          }
+        },
+        "saugikliai-skydelis": {
+          "darbas": {
+            "label": "What does the consumer unit need",
+            "suggestions": [
+              "Replace a breaker",
+              "Repair",
+              "New consumer unit"
+            ]
+          },
+          "simptomas": {
+            "label": "When does the breaker trip",
+            "suggestions": [
+              "When an appliance is switched on",
+              "Once a day",
+              "Constantly"
+            ]
+          }
+        },
+        "nuotekio-rele": {
+          "darbas": {
+            "label": "What does the RCD need",
+            "suggestions": [
+              "Install a new one",
+              "Replace the existing one",
+              "Repair the existing one",
+              "Not sure"
+            ]
+          },
+          "skydelis": {
+            "label": "Is there free space in the consumer unit",
+            "suggestions": [
+              "Yes, there is",
+              "No, there isn't",
+              "Not sure"
+            ]
+          }
+        },
+        "buitines-technikos-pajungimas": {
+          "technika": {
+            "label": "Which appliance is being connected",
+            "suggestions": [
+              "Hob",
+              "Oven",
+              "Extractor hood",
+              "Tumble dryer"
+            ]
+          },
+          "linija": {
+            "label": "Is the circuit for the appliance already in place",
+            "suggestions": [
+              "All ready",
+              "Needs a new circuit",
+              "Not sure"
+            ]
+          }
+        }
+      },
+      "baldininkas": {
+        "ikea-komoda-stalas": {
+          "baldu-tipas": {
+            "label": "Which furniture needs assembling",
+            "suggestions": [
+              "Chest of drawers",
+              "Table",
+              "Cabinet",
+              "Shelf"
+            ]
+          },
+          "kiekis": {
+            "label": "How many items",
+            "suggestions": [
+              "1 item",
+              "2–3 items",
+              "4 or more"
+            ]
+          },
+          "instrukcija": {
+            "label": "Is the furniture on site with all its parts",
+            "suggestions": [
+              "Yes, everything is here",
+              "Not delivered yet",
+              "Parts are missing"
+            ]
+          }
+        },
+        "lova-sofa": {
+          "tipas": {
+            "label": "Which item needs assembling",
+            "suggestions": [
+              "Double bed",
+              "Single bed",
+              "Sofa bed",
+              "Sofa"
+            ]
+          },
+          "deze": {
+            "label": "With a storage box",
+            "suggestions": [
+              "Yes",
+              "No",
+              "Not sure"
+            ]
+          },
+          "senas": {
+            "label": "Does the old item need dismantling and removing",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        },
+        "spinta-pax": {
+          "dydis": {
+            "label": "Wardrobe width",
+            "suggestions": [
+              "Up to 150 cm",
+              "150–250 cm",
+              "More than 250 cm"
+            ]
+          },
+          "sekcijos": {
+            "label": "How many sections",
+            "suggestions": [
+              "1",
+              "2",
+              "3 or more"
+            ]
+          },
+          "durys": {
+            "label": "Door type — hinged or sliding",
+            "suggestions": [
+              "Hinged",
+              "Sliding",
+              "No doors"
+            ]
+          },
+          "vidus": {
+            "label": "How many internal fittings (drawers, rails, lighting)",
+            "suggestions": [
+              "Just a few",
+              "Lots of fittings",
+              "Not sure"
+            ]
+          }
+        },
+        "virtuves-montavimas": {
+          "spinteliu-kiekis": {
+            "label": "How many units in total",
+            "suggestions": [
+              "Up to 6",
+              "6–12",
+              "More than 12"
+            ]
+          },
+          "technika": {
+            "label": "Which appliances need building in",
+            "suggestions": [
+              "Hob and oven",
+              "Dishwasher",
+              "Extractor hood",
+              "All of it"
+            ]
+          },
+          "stalvirsis": {
+            "label": "Does the worktop need cutting for the sink",
+            "suggestions": [
+              "Yes",
+              "No",
+              "Not sure"
+            ]
+          }
+        },
+        "isardymas-kraustymas": {
+          "kiekis": {
+            "label": "How many items need dismantling",
+            "suggestions": [
+              "1–2",
+              "3–5",
+              "The whole flat"
+            ]
+          },
+          "isvezimas": {
+            "label": "Take it away as well, or only dismantle",
+            "suggestions": [
+              "Dismantle only",
+              "Dismantle and take away"
+            ]
+          }
+        },
+        "lentynu-kabinimas": {
+          "sienos-tipas": {
+            "label": "Wall type",
+            "suggestions": [
+              "Plasterboard",
+              "Concrete",
+              "Brick",
+              "Sand-lime block",
+              "Not sure"
+            ]
+          },
+          "kiekis": {
+            "label": "How many shelves or cabinets to mount",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 or more"
+            ]
+          },
+          "svoris": {
+            "label": "What will go on the shelves",
+            "suggestions": [
+              "Light decorations",
+              "Books / dishes",
+              "Something heavy"
+            ]
+          },
+          "tvirtinimai": {
+            "label": "Do you have suitable fixings / wall plugs",
+            "suggestions": [
+              "I have it",
+              "I don't have any",
+              "Not sure"
+            ]
+          }
+        },
+        "baldu-remontas": {
+          "gedimas": {
+            "label": "What is broken — hinges, runners, front, legs",
+            "suggestions": [
+              "Hinges",
+              "Drawer runners",
+              "Front",
+              "Something else"
+            ]
+          },
+          "kiekis": {
+            "label": "How many spots need fixing",
+            "suggestions": [
+              "1",
+              "2–3",
+              "More"
+            ]
+          }
+        }
+      },
+      "dazytojas": {
+        "sienu-perdazymas": {
+          "plotas": {
+            "label": "How many rooms are being painted",
+            "suggestions": [
+              "1 room",
+              "2 rooms",
+              "3 or more"
+            ]
+          },
+          "bukle": {
+            "label": "What condition are the walls in",
+            "suggestions": [
+              "Smooth, prepared",
+              "Some unevenness",
+              "Not sure"
+            ]
+          },
+          "baldai": {
+            "label": "Are the rooms empty, or does furniture need covering",
+            "suggestions": [
+              "Empty",
+              "Some furniture",
+              "Fully furnished"
+            ]
+          },
+          "sluoksniai": {
+            "label": "How does the new colour compare with the current one",
+            "suggestions": [
+              "Same colour",
+              "Lighter",
+              "Darker"
+            ]
+          }
+        },
+        "glaistymas-dazymas": {
+          "plotas": {
+            "label": "How many rooms need filling and painting",
+            "suggestions": [
+              "1 room",
+              "2 rooms",
+              "The whole flat"
+            ]
+          },
+          "pagrindas": {
+            "label": "New plaster, old walls, or after wallpaper removal",
+            "suggestions": [
+              "New plaster",
+              "Old walls",
+              "After wallpaper"
+            ]
+          }
+        },
+        "lubu-dazymas": {
+          "plotas": {
+            "label": "Ceiling area in square metres",
+            "suggestions": [
+              "Up to 20 m²",
+              "20–40 m²",
+              "More than 40 m²"
+            ]
+          },
+          "aukstis": {
+            "label": "Ceiling height",
+            "suggestions": [
+              "Up to 2.7 m",
+              "2.7–3.5 m",
+              "Higher"
+            ]
+          },
+          "bukle": {
+            "label": "What condition is the ceiling in",
+            "suggestions": [
+              "Clean",
+              "Some stains",
+              "Some cracks",
+              "Some mould"
+            ]
+          }
+        },
+        "sienos-ir-lubos": {
+          "plotas": {
+            "label": "Room size in square metres",
+            "suggestions": [
+              "Up to 15 m²",
+              "15–25 m²",
+              "More"
+            ]
+          },
+          "paruosimas": {
+            "label": "Does it need filling before painting",
+            "suggestions": [
+              "Painting only",
+              "Needs filling",
+              "Not sure"
+            ]
+          }
+        },
+        "buto-dazymas": {
+          "plotas": {
+            "label": "Flat area in square metres",
+            "suggestions": [
+              "Up to 50 m²",
+              "50–80 m²",
+              "More than 80 m²"
+            ]
+          },
+          "apimtis": {
+            "label": "Walls only, or ceilings as well",
+            "suggestions": [
+              "Walls",
+              "Walls and ceilings",
+              "Not sure"
+            ]
+          },
+          "gyvenama": {
+            "label": "Will anyone be living in the flat during the work",
+            "suggestions": [
+              "Empty",
+              "Occupied"
+            ]
+          }
+        },
+        "tapetu-klijavimas": {
+          "plotas": {
+            "label": "How many walls or rooms are being papered",
+            "suggestions": [
+              "1 wall",
+              "1 room",
+              "Several rooms"
+            ]
+          },
+          "tapetai": {
+            "label": "Has the wallpaper already been bought",
+            "suggestions": [
+              "I have them, plain",
+              "I have them, patterned",
+              "Not bought yet"
+            ]
+          }
+        },
+        "tapetu-nuemimas-dazymas": {
+          "plotas": {
+            "label": "How many rooms",
+            "suggestions": [
+              "1 room",
+              "2 rooms",
+              "The whole flat"
+            ]
+          },
+          "sluoksniai": {
+            "label": "How many layers of wallpaper",
+            "suggestions": [
+              "One layer",
+              "Several layers",
+              "Not sure"
+            ]
+          }
+        }
+      },
+      "meistras": {
+        "duru-montavimas": {
+          "duru-tipas": {
+            "label": "Which doors are being fitted",
+            "suggestions": [
+              "Internal",
+              "External",
+              "Sliding"
+            ]
+          },
+          "kiekis": {
+            "label": "How many doors",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 or more"
+            ]
+          },
+          "staktos": {
+            "label": "Fit the frames too, or just the door leaf",
+            "suggestions": [
+              "With frames",
+              "Leaf only",
+              "Not sure"
+            ]
+          },
+          "senos": {
+            "label": "Do the old doors need removing and taking away",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        },
+        "duru-remontas": {
+          "simptomas": {
+            "label": "What is wrong — will not close, scrapes the floor, squeaks, dropped",
+            "suggestions": [
+              "Won't close",
+              "Scrapes the floor",
+              "Squeaks",
+              "Dropped"
+            ]
+          },
+          "kiekis": {
+            "label": "How many doors need adjusting",
+            "suggestions": [
+              "1",
+              "2–3",
+              "More"
+            ]
+          }
+        },
+        "langu-reguliavimas": {
+          "kiekis": {
+            "label": "How many windows need adjusting",
+            "suggestions": [
+              "1",
+              "2–3",
+              "The whole flat"
+            ]
+          },
+          "simptomas": {
+            "label": "What is wrong — draughty, will not close, broken handle",
+            "suggestions": [
+              "Draughty",
+              "Won't close",
+              "Handle",
+              "Seals"
+            ]
+          },
+          "tipas": {
+            "label": "Window type — PVC, wooden, aluminium",
+            "suggestions": [
+              "PVC",
+              "Wooden",
+              "Aluminium"
+            ]
+          }
+        },
+        "spynu-keitimas": {
+          "duru-tipas": {
+            "label": "Door type — security, internal, external wooden",
+            "suggestions": [
+              "Security door",
+              "Internal door",
+              "External wooden"
+            ]
+          },
+          "situacija": {
+            "label": "Does the door open, or is the lock jammed / the key lost",
+            "suggestions": [
+              "Opens normally",
+              "Jammed",
+              "Key lost"
+            ]
+          },
+          "turi-preke": {
+            "label": "Has the new lock / cylinder already been bought",
+            "suggestions": [
+              "I have it",
+              "Needs buying"
+            ]
+          }
+        },
+        "tv-montavimas": {
+          "sienos-tipas": {
+            "label": "Wall type",
+            "suggestions": [
+              "Plasterboard",
+              "Concrete",
+              "Brick",
+              "Sand-lime block",
+              "Not sure"
+            ]
+          },
+          "istrizaine": {
+            "label": "TV screen size in inches",
+            "suggestions": [
+              "Up to 43\"",
+              "43–55\"",
+              "55–75\"",
+              "More"
+            ]
+          },
+          "laikiklis": {
+            "label": "Which bracket (if you have one)",
+            "suggestions": [
+              "I have a fixed one",
+              "I have a swivel one",
+              "I don't have any"
+            ]
+          },
+          "laidai": {
+            "label": "What to do with the cables",
+            "suggestions": [
+              "Leave them visible",
+              "Hide them in the wall",
+              "Not sure"
+            ]
+          }
+        },
+        "lentynu-kabinimas": {
+          "sienos-tipas": {
+            "label": "Wall type",
+            "suggestions": [
+              "Plasterboard",
+              "Concrete",
+              "Brick",
+              "Sand-lime block",
+              "Not sure"
+            ]
+          },
+          "kiekis": {
+            "label": "How many items to mount (shelves, curtain rails, mirrors)",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 or more"
+            ]
+          },
+          "svoris": {
+            "label": "How heavy is the item being mounted",
+            "suggestions": [
+              "Light",
+              "Books / dishes",
+              "Heavy mirror"
+            ]
+          },
+          "tvirtinimai": {
+            "label": "Have the item and the fixings already been bought",
+            "suggestions": [
+              "I have everything",
+              "I have the item, no fixings",
+              "Not bought yet"
+            ]
+          }
+        },
+        "buitines-technikos-pajungimas": {
+          "technika": {
+            "label": "Which appliance is being connected",
+            "suggestions": [
+              "Washing machine",
+              "Dishwasher",
+              "Tumble dryer",
+              "Oven"
+            ]
+          },
+          "isvadai": {
+            "label": "Are the water and power connections already in place",
+            "suggestions": [
+              "All ready",
+              "Connections missing",
+              "Not sure"
+            ]
+          },
+          "senas": {
+            "label": "Does the old appliance need removing",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        }
+      },
+      "valymas": {
+        "iprastas-valymas": {
+          "plotas": {
+            "label": "Home area in square metres",
+            "suggestions": [
+              "Up to 40 m²",
+              "40–70 m²",
+              "More than 70 m²"
+            ]
+          },
+          "daznumas": {
+            "label": "One-off or regular cleaning",
+            "suggestions": [
+              "One-off",
+              "Weekly",
+              "Every two weeks"
+            ]
+          },
+          "priemones": {
+            "label": "Are the cleaning products yours, or does the pro bring them",
+            "suggestions": [
+              "I have my own",
+              "Please bring them"
+            ]
+          }
+        },
+        "generalinis-valymas": {
+          "plotas": {
+            "label": "Home area in square metres",
+            "suggestions": [
+              "Up to 40 m²",
+              "40–70 m²",
+              "More than 70 m²"
+            ]
+          },
+          "apimtis": {
+            "label": "Do appliances and cupboards need cleaning inside",
+            "suggestions": [
+              "Yes, everything",
+              "Kitchen only",
+              "Not needed"
+            ]
+          },
+          "bukle": {
+            "label": "How long since the last clean",
+            "suggestions": [
+              "Recently",
+              "A long time ago",
+              "Very neglected"
+            ]
+          }
+        },
+        "valymas-po-remonto": {
+          "plotas": {
+            "label": "Area in square metres",
+            "suggestions": [
+              "Up to 40 m²",
+              "40–80 m²",
+              "More than 80 m²"
+            ]
+          },
+          "nesvarumai": {
+            "label": "How much mess is left after the renovation",
+            "suggestions": [
+              "Dust only",
+              "Paint stains",
+              "A lot of mess"
+            ]
+          },
+          "langai": {
+            "label": "Does the job include window cleaning",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        },
+        "langu-valymas": {
+          "kiekis": {
+            "label": "How many windows",
+            "suggestions": [
+              "Up to 3",
+              "4–6",
+              "More than 6"
+            ]
+          },
+          "apimtis": {
+            "label": "Glass only, or frames and sills as well",
+            "suggestions": [
+              "With frames",
+              "Glass only"
+            ]
+          },
+          "pasiekiamumas": {
+            "label": "Are all the windows reachable from inside",
+            "suggestions": [
+              "All reachable",
+              "Some balcony windows",
+              "Hard to reach"
+            ]
+          }
+        },
+        "minkstu-baldu-valymas": {
+          "baldai": {
+            "label": "Which furniture needs cleaning",
+            "suggestions": [
+              "Sofa",
+              "Corner sofa",
+              "Armchair",
+              "Mattress"
+            ]
+          },
+          "demes": {
+            "label": "What stains or smells",
+            "suggestions": [
+              "Nothing specific",
+              "Pet smell",
+              "Specific stains"
+            ]
+          }
+        },
+        "kilimu-valymas": {
+          "kiekis": {
+            "label": "How many carpets",
+            "suggestions": [
+              "1 carpet",
+              "2–3 carpets",
+              "Fitted carpet"
+            ]
+          },
+          "demes": {
+            "label": "What stains or smells are in the carpets",
+            "suggestions": [
+              "Nothing specific",
+              "Some stains",
+              "Pet smell"
+            ]
+          }
+        },
+        "valymas-po-nuomininku": {
+          "plotas": {
+            "label": "Home area in square metres",
+            "suggestions": [
+              "Up to 40 m²",
+              "40–70 m²",
+              "More than 70 m²"
+            ]
+          },
+          "bukle": {
+            "label": "What condition is the home in",
+            "suggestions": [
+              "Normal",
+              "Neglected",
+              "Very neglected"
+            ]
+          },
+          "daiktai": {
+            "label": "Are there belongings left that need taking away",
+            "suggestions": [
+              "Empty",
+              "A few things left",
+              "Lots of belongings"
+            ]
+          }
+        }
+      },
+      "sodas": {
+        "vejos-pjovimas": {
+          "plotas": {
+            "label": "Lawn area in ares or square metres",
+            "suggestions": [
+              "Up to 5 ares",
+              "5–10 ares",
+              "More than 10 ares"
+            ]
+          },
+          "zoles-aukstis": {
+            "label": "How tall is the grass",
+            "suggestions": [
+              "Short, recently cut",
+              "Tall",
+              "Very overgrown"
+            ]
+          },
+          "isvezimas": {
+            "label": "Does the cut grass need taking away",
+            "suggestions": [
+              "Yes",
+              "No, leave it"
+            ]
+          }
+        },
+        "medziu-genejimas-pjovimas": {
+          "kiekis": {
+            "label": "How many trees",
+            "suggestions": [
+              "1 tree",
+              "2–5 trees",
+              "More"
+            ]
+          },
+          "medziu-aukstis": {
+            "label": "How tall are the trees",
+            "suggestions": [
+              "Up to 5 m",
+              "5–10 m",
+              "Taller than 10 m"
+            ]
+          },
+          "darbas": {
+            "label": "Pruning or full felling",
+            "suggestions": [
+              "Prune",
+              "Fell",
+              "Both"
+            ]
+          },
+          "pavojus": {
+            "label": "Is the tree near a building, power lines or a fence",
+            "suggestions": [
+              "In the open",
+              "Near a building",
+              "Near power lines"
+            ]
+          },
+          "isvezimas": {
+            "label": "Do the branches need taking away",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        },
+        "apleisto-sklypo-tvarkymas": {
+          "plotas": {
+            "label": "Plot area in ares",
+            "suggestions": [
+              "Up to 6 ares",
+              "6–15 ares",
+              "More than 15 ares"
+            ]
+          },
+          "bukle": {
+            "label": "What is growing — grass, bushes, self-seeded trees",
+            "suggestions": [
+              "Tall grass only",
+              "Grass and bushes",
+              "With trees"
+            ]
+          },
+          "isvezimas": {
+            "label": "Does the waste need taking away",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        },
+        "gyvatvoriu-karpymas": {
+          "ilgis": {
+            "label": "Hedge length in metres",
+            "suggestions": [
+              "Up to 15 m",
+              "15–40 m",
+              "More than 40 m"
+            ]
+          },
+          "rusis": {
+            "label": "What kind of hedge (thuja, hornbeam, privet)",
+            "suggestions": [
+              "Thuja",
+              "Hornbeam",
+              "Something else"
+            ]
+          },
+          "isvezimas": {
+            "label": "Do the trimmings need taking away",
+            "suggestions": [
+              "Yes",
+              "No"
+            ]
+          }
+        },
+        "sniego-valymas": {
+          "plotas": {
+            "label": "Area to clear — yard, paths, driveway",
+            "suggestions": [
+              "Paths",
+              "Driveway",
+              "The whole yard"
+            ]
+          },
+          "daznumas": {
+            "label": "One-off or for the whole season",
+            "suggestions": [
+              "One-off",
+              "The whole season"
+            ]
+          }
+        },
+        "vaismedziu-genejimas": {
+          "kiekis": {
+            "label": "How many fruit trees",
+            "suggestions": [
+              "1–3",
+              "4–8",
+              "More than 8"
+            ]
+          },
+          "bukle": {
+            "label": "How long since they were last pruned",
+            "suggestions": [
+              "Pruned every year",
+              "Not pruned for years",
+              "Never"
+            ]
+          }
+        },
+        "kelmu-frezavimas": {
+          "kiekis": {
+            "label": "How many stumps",
+            "suggestions": [
+              "1 stump",
+              "2–4 stumps",
+              "More"
+            ]
+          },
+          "skersmuo": {
+            "label": "Diameter of the thickest stump",
+            "suggestions": [
+              "Up to 30 cm",
+              "30–50 cm",
+              "More than 50 cm"
+            ]
+          },
+          "privaziavimas": {
+            "label": "Can machinery reach the stumps",
+            "suggestions": [
+              "Yes, it can",
+              "With difficulty",
+              "No, it can't"
+            ]
+          }
+        }
+      }
+    },
+    "fallback": {
+      "santechnikas": {
+        "problema": {
+          "label": "What exactly is wrong"
+        },
+        "vieta": {
+          "label": "Which room",
+          "suggestions": [
+            "Kitchen",
+            "Bathroom",
+            "Toilet",
+            "Room",
+            "Hallway"
+          ]
+        },
+        "trukme": {
+          "label": "How long has the problem been going on"
+        }
+      },
+      "elektrikas": {
+        "problema": {
+          "label": "What exactly is wrong"
+        },
+        "vieta": {
+          "label": "Which room",
+          "suggestions": [
+            "Kitchen",
+            "Bathroom",
+            "Toilet",
+            "Room",
+            "Hallway"
+          ]
+        },
+        "saugumas": {
+          "label": "Is there sparking or a burning smell"
+        }
+      },
+      "baldininkas": {
+        "baldas": {
+          "label": "What kind of furniture is it"
+        },
+        "darbas": {
+          "label": "What needs doing with it"
+        },
+        "kiekis": {
+          "label": "How many items or units"
+        }
+      },
+      "dazytojas": {
+        "darbas": {
+          "label": "What painting or finishing work is needed"
+        },
+        "plotas": {
+          "label": "Approximate area in square metres"
+        }
+      },
+      "meistras": {
+        "darbas": {
+          "label": "What work needs doing"
+        },
+        "kiekis": {
+          "label": "How many items or spots"
+        }
+      },
+      "valymas": {
+        "darbas": {
+          "label": "What needs cleaning"
+        },
+        "plotas": {
+          "label": "Area in square metres or number of items"
+        }
+      },
+      "sodas": {
+        "darbas": {
+          "label": "What outdoor work is needed"
+        },
+        "plotas": {
+          "label": "Plot area in ares or number of items"
+        }
+      },
+      "nezinau": {
+        "problema": {
+          "label": "What happened"
+        },
+        "vieta": {
+          "label": "Where in the home is it",
+          "suggestions": [
+            "Kitchen",
+            "Bathroom",
+            "Toilet",
+            "Room",
+            "Hallway"
+          ]
+        },
+        "trukme": {
+          "label": "How long has the problem been going on"
+        }
+      }
+    },
+    "access": {
+      "objektas": {
+        "label": "Is it a flat with a lift, a flat without a lift, or a house",
+        "suggestions": [
+          "Flat with a lift",
+          "Flat without a lift",
+          "House"
+        ]
+      }
     }
   }
 }

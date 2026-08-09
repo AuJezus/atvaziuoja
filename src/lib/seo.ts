@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 
 export const SITE_NAME = "Atvažiuoja.lt";
@@ -18,20 +19,26 @@ export const HREFLANG: Record<Locale, string> = {
   ru: "ru",
 };
 
-/** Path with locale prefix ("as-needed": lt stays unprefixed). */
-export function localePath(locale: Locale, path: string) {
-  const clean = path.startsWith("/") ? path : `/${path}`;
-  if (locale === routing.defaultLocale) return clean;
-  return `/${locale}${clean === "/" ? "" : clean}`;
+export type Href = Parameters<typeof getPathname>[0]["href"];
+
+export function localePath(locale: Locale, href: Href) {
+  return getPathname({ locale, href });
 }
 
-export function languageAlternates(path: string) {
+/** Href, or a per-locale resolver (for translated category slugs). */
+export type LocalizedHref = Href | ((locale: Locale) => Href);
+
+function hrefFor(path: LocalizedHref, locale: Locale): Href {
+  return typeof path === "function" ? path(locale) : path;
+}
+
+export function languageAlternates(path: LocalizedHref) {
   const languages: Record<string, string> = {};
   for (const locale of routing.locales) {
-    languages[HREFLANG[locale]] = localePath(locale, path);
+    languages[HREFLANG[locale]] = localePath(locale, hrefFor(path, locale));
   }
-  // Default (lt) version for unmatched languages
-  languages["x-default"] = localePath(routing.defaultLocale, path);
+  const fallback = routing.defaultLocale;
+  languages["x-default"] = localePath(fallback, hrefFor(path, fallback));
   return languages;
 }
 
@@ -39,7 +46,7 @@ type PageMetadata = {
   locale: Locale;
   title: string;
   description: string;
-  path: string;
+  path: LocalizedHref;
   noIndex?: boolean;
 };
 
@@ -50,7 +57,7 @@ export function createPageMetadata({
   path,
   noIndex = false,
 }: PageMetadata): Metadata {
-  const canonicalPath = localePath(locale, path);
+  const canonicalPath = localePath(locale, hrefFor(path, locale));
 
   return {
     title,

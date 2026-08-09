@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import { routing, type Locale } from "@/i18n/routing";
 import {
@@ -59,16 +63,6 @@ export async function generateMetadata({
     },
     applicationName: SITE_NAME,
     category: "home services",
-    keywords: [
-      "meistrai Vilniuje",
-      "namų meistras",
-      "santechnikas Vilniuje",
-      "elektrikas Vilniuje",
-      "baldininkas Vilniuje",
-      "dažytojas Vilniuje",
-      "namų remontas",
-      "sodo darbai Vilniuje",
-    ],
     authors: [{ name: SITE_NAME, url: SITE_URL }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
@@ -110,13 +104,22 @@ export default async function RootLayout({ children, params }: Props) {
 
   setRequestLocale(locale);
 
+  // Wizard-only namespace — re-added on /uzklausa.
+  const messages = Object.fromEntries(
+    Object.entries(await getMessages()).filter(
+      ([namespace]) => namespace !== "jobFacts",
+    ),
+  );
+
   return (
     <html
       lang={locale}
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

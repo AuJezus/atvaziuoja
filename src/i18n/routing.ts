@@ -3,11 +3,40 @@ import { defineRouting } from "next-intl/routing";
 export const routing = defineRouting({
   locales: ["lt", "en", "ru"],
   defaultLocale: "lt",
-  // lt stays at "/", en/ru get a prefix — existing URLs are unchanged.
   localePrefix: "as-needed",
-  // No Accept-Language redirects: crawlers and users always get lt at "/",
-  // language is switched explicitly. Best for SEO.
   localeDetection: false,
+  pathnames: {
+    "/": "/",
+    "/paslaugos/[category]": {
+      en: "/services/[category]",
+      ru: "/услуги/[category]",
+    },
+    "/uzklausa": {
+      en: "/request",
+      ru: "/заявка",
+    },
+    // ASCII in RU — this URL is SMS'd/emailed; Cyrillic percent-encodes poorly.
+    "/uzklausa/[code]": {
+      en: "/request/[code]",
+      ru: "/zayavka/[code]",
+    },
+    "/kaip-veikia": {
+      en: "/how-it-works",
+      ru: "/как-это-работает",
+    },
+    "/kontaktai": {
+      en: "/contacts",
+      ru: "/контакты",
+    },
+    "/privatumas": {
+      en: "/privacy",
+      ru: "/конфиденциальность",
+    },
+    "/salygos": {
+      en: "/terms",
+      ru: "/условия",
+    },
+  },
 });
 
 export type Locale = (typeof routing.locales)[number];

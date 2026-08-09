@@ -1,7 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 import { categories } from "@/config/catalog";
+import { categorySlug } from "@/config/category-slugs";
 import { categoryIcons } from "@/config/category-icons";
 import { Reveal } from "@/components/layout/reveal";
 
@@ -9,6 +11,7 @@ export function SeoContent() {
   const t = useTranslations("home");
   const tCatalog = useTranslations("catalog");
   const tNames = useTranslations("serviceNames");
+  const locale = useLocale() as Locale;
   const services = categories.filter((category) => category.id !== "nezinau");
   const faqKeys = ["1", "2", "3", "4"] as const;
 
@@ -38,7 +41,10 @@ export function SeoContent() {
                   className="h-full"
                 >
                   <Link
-                    href={`/paslaugos/${service.id}`}
+                    href={{
+                      pathname: "/paslaugos/[category]",
+                      params: { category: categorySlug(service.id, locale) },
+                    }}
                     className="group block h-full rounded-3xl border border-[var(--line)] bg-white/70 p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--pine)]/35 hover:shadow-[0_20px_50px_-36px_rgba(65,36,92,0.65)]"
                   >
                     <div className="flex items-start justify-between">

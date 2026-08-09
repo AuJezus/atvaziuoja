@@ -10,6 +10,8 @@ import {
   formatDurationBand,
   formatPriceBand,
 } from "@/lib/estimates";
+import { getBandLabels } from "@/lib/band-labels";
+import { getJobFactTranslator } from "@/lib/job-fact-messages";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
@@ -76,15 +78,19 @@ export default async function StatusPage({ params }: Props) {
   const statusLabel = tCatalog(`statuses.${request.status}`);
   const canCancel =
     request.status !== "cancelled" && request.status !== "done";
+  const bands = await getBandLabels(locale);
+  const factText = await getJobFactTranslator(locale);
   const estimatePrice = formatPriceBand(
     request.estimatedPriceFrom ?? undefined,
     request.estimatedPriceTo ?? undefined,
+    bands,
   );
   const estimateDuration = formatDurationBand(
     request.estimatedDurationFrom ?? undefined,
     request.estimatedDurationTo ?? undefined,
     (request.estimatedDurationUnit as "hours" | "days" | undefined) ??
       undefined,
+    bands,
   );
 
   return (
@@ -219,7 +225,13 @@ export default async function StatusPage({ params }: Props) {
                     {request.aiFacts.map((fact) => (
                       <div key={fact.key} className="flex flex-wrap gap-x-2">
                         <span className="text-[var(--ink-muted)]">
-                          {fact.label}:
+                          {factText.storedLabel(
+                            request.category,
+                            fact.key,
+                            fact.label,
+                            { withProblem: request.problems.length > 1 },
+                          )}
+                          :
                         </span>
                         <span className="font-medium">{fact.value}</span>
                       </div>

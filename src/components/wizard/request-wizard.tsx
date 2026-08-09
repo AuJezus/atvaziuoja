@@ -69,7 +69,9 @@ export function RequestWizard({
   const [draftId, setDraftId] = useState<string | null>(initialDraft?.id ?? null);
   const savingRef = useRef(false);
   const draftIdRef = useRef(draftId);
-  draftIdRef.current = draftId;
+  useEffect(() => {
+    draftIdRef.current = draftId;
+  }, [draftId]);
 
   const steps = [
     t("steps.problem"),
@@ -106,7 +108,8 @@ export function RequestWizard({
       setValue("category", category);
       if (category === "nezinau") setValue("problems", ["nezinau"]);
     }
-    setHydrated(true);
+    const frame = requestAnimationFrame(() => setHydrated(true));
+    return () => cancelAnimationFrame(frame);
   }, [hydrated, initialCategory, initialEmail, setValue]);
 
   // Keep draft id in the URL so a refresh restores the same session.

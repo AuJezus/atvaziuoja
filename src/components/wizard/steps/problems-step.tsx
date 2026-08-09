@@ -15,6 +15,7 @@ import {
   type CategoryId,
 } from "@/config/catalog";
 import { aggregateCatalogEstimates, formatDurationBand, formatPriceBand } from "@/lib/estimates";
+import { useBandLabels } from "@/lib/use-band-labels";
 import type { WizardFormValues } from "@/lib/request-schema";
 import { EstimateSummary } from "@/components/wizard/estimate-summary";
 import { Field, FieldError } from "@/components/ui/field";
@@ -39,6 +40,7 @@ export function ProblemsStep({
 }: Props) {
   const t = useTranslations("wizard");
   const tCatalog = useTranslations("catalog");
+  const bands = useBandLabels();
   const selectedCategory = category ? getCategory(category) : undefined;
 
   const estimate = useMemo(
@@ -119,11 +121,16 @@ export function ProblemsStep({
           <div className="grid gap-2">
             {selectedCategory.problems.map((problem) => {
               const active = problems?.includes(problem.id);
-              const price = formatPriceBand(problem.priceFrom, problem.priceTo);
+              const price = formatPriceBand(
+                problem.priceFrom,
+                problem.priceTo,
+                bands,
+              );
               const duration = formatDurationBand(
                 problem.durationFrom,
                 problem.durationTo,
                 problem.durationUnit,
+                bands,
               );
               return (
                 <button

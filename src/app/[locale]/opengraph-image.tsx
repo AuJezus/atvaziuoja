@@ -88,7 +88,6 @@ export default async function OpenGraphImage({ params }: Props) {
                 flexShrink: 0,
               }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse requires <img> */}
               <img src={logoMarkSrc} width={84} height={84} alt="" />
             </div>
             <div style={{ display: "flex", alignItems: "baseline" }}>

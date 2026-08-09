@@ -29,6 +29,8 @@ import {
 } from "@/lib/admin-auth";
 import { rateLimitAction } from "@/lib/rate-limit";
 
+const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
+
 /** Hero email capture: cheap, but an open door to the leads table. */
 const LEAD_RULES = [
   { limit: 5, windowMs: 10 * 60_000 },
@@ -85,14 +87,19 @@ export async function createLeadAction(input: LeadCaptureInput) {
   if (!budget.ok) return { ok: true as const };
 
   const email = parsed.data.email.trim().toLowerCase();
-  await db.insert(leads).values({
-    id: nanoid(),
-    email,
-    category: parsed.data.category ?? null,
-    source: parsed.data.source ?? "hero",
-    marketingConsent: false,
-    createdAt: new Date(),
-  });
+  try {
+    await db.insert(leads).values({
+      id: nanoid(),
+      email,
+      category: parsed.data.category ?? null,
+      source: parsed.data.source ?? "hero",
+      marketingConsent: false,
+      createdAt: new Date(),
+    });
+  } catch (error) {
+    // Lead capture is best-effort — never block entry into the wizard.
+    console.error("createLeadAction insert failed", error);
+  }
 
   return { ok: true as const };
 }
@@ -141,6 +148,7 @@ export async function createRequestAction(
       timeTo,
       imageUrls: data.imageUrls?.length ? data.imageUrls : null,
       aiSummary: data.aiSummary?.trim() || null,
+      aiSummaryLt: data.aiSummaryLt?.trim() || null,
       aiPriceFrom: data.aiPriceFrom ?? null,
       aiPriceTo: data.aiPriceTo ?? null,
       aiDurationFrom: data.aiDurationFrom ?? null,
@@ -173,10 +181,10 @@ export async function createRequestAction(
 
   await notifyRequestCreated(row);
   redirect(
-    localePath(
-      isLocale(locale) ? locale : routing.defaultLocale,
-      `/uzklausa/${publicCode}`,
-    ),
+    localePath(isLocale(locale) ? locale : routing.defaultLocale, {
+      pathname: "/uzklausa/[code]",
+      params: { code: publicCode },
+    }),
   );
 }
 
@@ -211,9 +219,7 @@ export async function cancelRequestAction(formData: FormData) {
     .returning();
 
   await notifyCancelled(updated, "customer");
-  for (const locale of routing.locales) {
-    revalidatePath(localePath(locale, `/uzklausa/${publicCode}`));
-  }
+  revalidatePath(STATUS_PAGE_ROUTE, "page");
   return { ok: true };
 }
 
@@ -285,9 +291,7 @@ export async function adminUpdateStatusAction(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
-  for (const locale of routing.locales) {
-    revalidatePath(localePath(locale, `/uzklausa/${updated.publicCode}`));
-  }
+  revalidatePath(STATUS_PAGE_ROUTE, "page");
 }
 
 export async function adminConfirmVisitAction(formData: FormData) {
@@ -329,7 +333,5 @@ export async function adminConfirmVisitAction(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
-  for (const locale of routing.locales) {
-    revalidatePath(localePath(locale, `/uzklausa/${updated.publicCode}`));
-  }
+  revalidatePath(STATUS_PAGE_ROUTE, "page");
 }

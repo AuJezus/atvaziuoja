@@ -138,9 +138,9 @@ export default async function AdminDetailPage({ params }: Props) {
                     .filter(Boolean)
                     .join(" · ")}
                 </dd>
-                {request.aiSummary ? (
+                {request.aiSummaryLt || request.aiSummary ? (
                   <dd className="mt-1 text-[var(--ink-muted)]">
-                    AI: {request.aiSummary}
+                    AI: {request.aiSummaryLt ?? request.aiSummary}
                   </dd>
                 ) : null}
               </div>

@@ -2,9 +2,11 @@
 
 import { useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { Globe } from "lucide-react";
 import { routing, type Locale } from "@/i18n/routing";
 import { usePathname, useRouter } from "@/i18n/navigation";
+import { categorySlug, localeForCategorySlug } from "@/config/category-slugs";
 import {
   Select,
   SelectContent,
@@ -24,11 +26,24 @@ export function LanguageSwitcher() {
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
+  const params = useParams();
   const [, startTransition] = useTransition();
 
   function onChange(next: string) {
+    const target = next as Locale;
+    const nextParams = { ...params };
+    // Remap the category slug for the target locale.
+    if (typeof nextParams.category === "string") {
+      const match = localeForCategorySlug(nextParams.category);
+      if (match) nextParams.category = categorySlug(match.id, target);
+    }
+
     startTransition(() => {
-      router.replace(pathname, { locale: next as Locale });
+      router.replace(
+        // @ts-expect-error -- pathname and params always match the current route
+        { pathname, params: nextParams },
+        { locale: target },
+      );
     });
   }
 

@@ -4,6 +4,7 @@ import { generateText, Output } from "ai";
 import { z } from "zod";
 import { getCategory, getProblem } from "@/config/catalog";
 import { getRequiredFacts } from "@/config/job-questions";
+import { getJobFactTranslator } from "@/lib/job-fact-messages";
 import { normalizeCollectedFacts } from "@/lib/wizard-facts";
 import { rateLimit, readJsonBody } from "@/lib/rate-limit";
 
@@ -54,6 +55,7 @@ const assistSchema = z.object({
   facts: z.array(factSchema),
   done: z.boolean(),
   summary: z.string(),
+  summaryLt: z.string(),
   priceFrom: z.number().nullable(),
   priceTo: z.number().nullable(),
   durationFrom: z.number().nullable(),
@@ -68,15 +70,9 @@ type Body = {
   messages?: { role: "user" | "assistant"; content: string }[];
   imageUrls?: string[];
   facts?: { key: string; label: string; value: string }[];
-  /** Checklist id the user just answered — covers bad model keys. */
   answeredFactId?: string | null;
-  /** Opening turn: nothing was answered, so nothing to acknowledge. */
   kickoff?: boolean;
-  /**
-   * Assistant messages that already existed when this job-key segment started.
-   * Lets us keep the full chat after "add another job" without tripping the
-   * turn cap on the prior conversation.
-   */
+  /** Prior assistant turns when this job-key segment started (turn-cap offset). */
   assistTurnBase?: number;
   locale?: string;
 };
@@ -269,7 +265,11 @@ export async function POST(request: Request) {
     (askedCount >= maxQuestions && !body.kickoff);
 
   const images = toImageParts(body.imageUrls);
-  const language = LOCALE_NAMES[body.locale ?? "lt"] ?? "lietuvių";
+  const locale = body.locale ?? "lt";
+  const language = LOCALE_NAMES[locale] ?? "lietuvių";
+  // Chips and any fallback question text are shown verbatim, so they come from
+  // the message catalog; the prompt above stays on the Lithuanian originals.
+  const factText = await getJobFactTranslator(locale);
   const allowedKeys = requiredFacts.map((fact) => fact.id).join(", ");
 
   const system = `Tu esi Atvažiuoja.lt užklausų asistentas Vilniuje. Tavo vienintelė užduotis — išsiaiškinti namų darbų užklausos detales, kad meistras galėtų tiksliai įvertinti darbą.
@@ -330,7 +330,12 @@ ${
     : `- Jei dar trūksta esminės informacijos, done=false ir pateik klausimą.
 - Jei jau pakanka meistrui, done=true ir question=null.`
 }
-- „summary“ rašyk LIETUVIŠKAI meistrui: 2–4 sakiniai. Jei pasirinkti KELI darbai — paminėk kiekvieną.
+- „summary“ rašyk ${language} kalba klientui: 2–4 sakiniai. Jei pasirinkti KELI darbai — paminėk kiekvieną.
+- „summaryLt“ — tas pats aprašymas LIETUVIŠKAI meistrui.${
+    locale === "lt"
+      ? " Kadangi klientas lietuvis, „summary“ ir „summaryLt“ turi sutapti."
+      : ""
+  }
 - Kainą ir trukmę vertink pagal Vilniaus rinką, tik už DARBĄ (be medžiagų).
 - Jei pasirinkti KELI darbai, priceFrom/priceTo ir duration* privalo būti BENDRA suma už VISUS juos (ne vieną). Orientuokis į kiekvieno darbo katalogo rėžius aukščiau ir sudėk.
 - durationUnit: "hours" smulkiems, "days" didesniems.
@@ -385,12 +390,13 @@ ${
 
       // Authored suggestions always win: they are written to fully answer that
       // one fact, while the model's own chips often cover only half of it.
+      const authored = target ? factText.suggestions(target) : undefined;
       question = target
         ? {
             factId: target.id,
             text: asked.text,
-            quickReplies: target.suggestions?.length
-              ? target.suggestions.slice(0, 5)
+            quickReplies: authored?.length
+              ? authored.slice(0, 5)
               : asked.quickReplies,
             allowPhoto: Boolean(target.wantsPhoto) || asked.allowPhoto,
           }
@@ -408,8 +414,10 @@ ${
       const fallback = stillMissing[0];
       question = {
         factId: fallback.id,
-        text: fallback.label,
-        quickReplies: fallback.suggestions?.slice(0, 5) ?? [],
+        text: factText.label(fallback, {
+          withProblem: (body.problems ?? []).length > 1,
+        }),
+        quickReplies: factText.suggestions(fallback)?.slice(0, 5) ?? [],
         allowPhoto: Boolean(fallback.wantsPhoto),
       };
     }
@@ -417,6 +425,9 @@ ${
     return NextResponse.json({
       assist: {
         ...output,
+        // A model that skipped the second field still gets us an ops-readable
+        // brief; a Lithuanian customer sees the same text either way.
+        summaryLt: output.summaryLt?.trim() || output.summary,
         facts,
         done,
         question: done ? null : question,

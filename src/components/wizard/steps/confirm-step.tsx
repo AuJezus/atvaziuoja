@@ -7,6 +7,7 @@ import {
   formatPriceBand,
   type EstimateBand,
 } from "@/lib/estimates";
+import { useBandLabels } from "@/lib/use-band-labels";
 import type { WizardFormValues } from "@/lib/request-schema";
 import { Search } from "lucide-react";
 
@@ -19,11 +20,13 @@ export function ConfirmStep({ values, estimate }: Props) {
   const t = useTranslations("wizard.confirm");
   const tCatalog = useTranslations("catalog");
   const category = getCategory(values.category);
+  const bands = useBandLabels();
 
   const price =
     formatPriceBand(
       values.aiPriceFrom ?? estimate.priceFrom ?? values.estimatedPriceFrom ?? undefined,
       values.aiPriceTo ?? estimate.priceTo ?? values.estimatedPriceTo ?? undefined,
+      bands,
     ) ?? null;
   const duration =
     formatDurationBand(
@@ -39,6 +42,7 @@ export function ConfirmStep({ values, estimate }: Props) {
         estimate.durationUnit ??
         values.estimatedDurationUnit ??
         undefined,
+      bands,
     ) ?? null;
 
   return (

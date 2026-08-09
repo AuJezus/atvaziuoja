@@ -1,17 +1,24 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/seo";
+import { routing } from "@/i18n/routing";
+import { localePath, SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
+  // Trailing slash: allow `/uzklausa`, disallow `/uzklausa/<code>`.
+  const wizardPaths = routing.locales.map((locale) =>
+    localePath(locale, "/uzklausa"),
+  );
+  const statusPrefixes = routing.locales.map((locale) =>
+    localePath(locale, {
+      pathname: "/uzklausa/[code]",
+      params: { code: "*" },
+    }).replace(/\*$/, ""),
+  );
+
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/uzklausa"],
-      disallow: [
-        "/admin",
-        "/uzklausa/",
-        "/en/uzklausa/",
-        "/ru/uzklausa/",
-      ],
+      allow: ["/", ...wizardPaths],
+      disallow: ["/admin", ...statusPrefixes],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

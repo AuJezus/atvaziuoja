@@ -26,6 +26,7 @@ export function createWizardDefaults(options?: {
     description: "",
     imageUrls: [],
     aiSummary: "",
+    aiSummaryLt: "",
     aiPriceFrom: null,
     aiPriceTo: null,
     aiDurationFrom: null,

@@ -13,7 +13,7 @@ MVP platforma, jungianti Vilniaus gyventojus su namų ir sodo meistrais. Klienta
 ```bash
 cp .env.example .env
 pnpm install
-pnpm db:push
+pnpm db:migrate
 pnpm dev
 ```
 
@@ -25,16 +25,21 @@ Admin: [http://localhost:3000/admin](http://localhost:3000/admin) — slaptažod
 
 **Local:** SQLite file via `DATABASE_URL=file:./data/atvaziuoja.db` (default). No Docker needed.
 
+Schema changes:
+
+1. Edit `src/db/schema.ts`
+2. `pnpm db:generate --name <short-name>` — commits under `drizzle/`
+3. `pnpm db:migrate` locally (or just deploy — `pnpm build` runs migrate first)
+
 **Production (Vercel + Turso):**
 
 1. Create a Turso DB and token (`turso db create`, `turso db tokens create`).
 2. In Vercel project env vars set:
    - `DATABASE_URL=libsql://...`
    - `DATABASE_AUTH_TOKEN=...`
-3. Push schema once:
-   ```bash
-   DATABASE_URL=libsql://... DATABASE_AUTH_TOKEN=... pnpm db:push
-   ```
+3. Deploy — build runs `pnpm db:migrate` before `next build`.
+
+Use `pnpm db:push` only for throwaway local tinkering; prefer generate + migrate for anything that ships.
 
 ## Env
 

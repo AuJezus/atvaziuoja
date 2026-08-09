@@ -26,6 +26,8 @@ import {
   formatPriceBand,
   mergeEstimateWithCatalog,
 } from "@/lib/estimates";
+import { useBandLabels } from "@/lib/use-band-labels";
+import { useJobFactLabel } from "@/lib/use-job-fact-label";
 import { fileToCompressedDataUrl } from "@/lib/image-data";
 import { prepareRateLimitBypass } from "@/lib/rate-limit-bypass";
 import { buildJobKey, isJobKeyExtension } from "@/lib/wizard-facts";
@@ -88,6 +90,8 @@ export function InterviewStep({
   const t = useTranslations("wizard.interview");
   const tEstimates = useTranslations("wizard.estimates");
   const locale = useLocale();
+  const bands = useBandLabels();
+  const factLabel = useJobFactLabel();
   const reduce = useReducedMotion();
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -111,6 +115,12 @@ export function InterviewStep({
   const showChat = !done || editing;
   const answered = transcript.filter((m) => m.role === "user").length;
   const jobKey = buildJobKey(values.category ?? "", values.problems ?? []);
+
+  const [questionJobKey, setQuestionJobKey] = useState(jobKey);
+  if (jobKey !== questionJobKey) {
+    setQuestionJobKey(jobKey);
+    setQuestion(null);
+  }
 
   useEffect(() => {
     onAnsweredCountChange(answered);
@@ -252,6 +262,7 @@ export function InterviewStep({
           facts: { key: string; label: string; value: string }[];
           done: boolean;
           summary: string;
+          summaryLt: string;
           priceFrom: number | null;
           priceTo: number | null;
           durationFrom: number | null;
@@ -290,6 +301,9 @@ export function InterviewStep({
 
       if (assist.summary) {
         setValue("aiSummary", assist.summary, { shouldDirty: true });
+        setValue("aiSummaryLt", assist.summaryLt || assist.summary, {
+          shouldDirty: true,
+        });
       }
       setValue("aiPriceFrom", assist.priceFrom);
       setValue("aiPriceTo", assist.priceTo);
@@ -373,13 +387,13 @@ export function InterviewStep({
         setValue("aiJobKey", jobKey, { shouldDirty: true });
         setValue("aiDone", false, { shouldDirty: true });
         setValue("aiSummary", "", { shouldDirty: true });
+        setValue("aiSummaryLt", "", { shouldDirty: true });
         setValue("aiPriceFrom", null);
         setValue("aiPriceTo", null);
         setValue("aiDurationFrom", null);
         setValue("aiDurationTo", null);
         setValue("aiDurationUnit", null);
         onEditingChange(false);
-        setQuestion(null);
 
         const keptFacts = extended
           ? facts.filter((fact) => stillRequired.has(fact.key))
@@ -509,11 +523,13 @@ export function InterviewStep({
   const price = formatPriceBand(
     values.aiPriceFrom ?? values.estimatedPriceFrom ?? undefined,
     values.aiPriceTo ?? values.estimatedPriceTo ?? undefined,
+    bands,
   );
   const duration = formatDurationBand(
     values.aiDurationFrom ?? values.estimatedDurationFrom ?? undefined,
     values.aiDurationTo ?? values.estimatedDurationTo ?? undefined,
     values.aiDurationUnit ?? values.estimatedDurationUnit ?? undefined,
+    bands,
   );
 
   // AI unreachable: fall back to the plain description + photos form.
@@ -608,7 +624,12 @@ export function InterviewStep({
                     key={fact.key}
                     className="flex flex-wrap gap-x-2 gap-y-0.5"
                   >
-                    <dt className="text-[var(--ink-muted)]">{fact.label}:</dt>
+                    <dt className="text-[var(--ink-muted)]">
+                      {factLabel(values.category ?? "", fact.key, fact.label, {
+                        withProblem: (values.problems ?? []).length > 1,
+                      })}
+                      :
+                    </dt>
                     <dd className="font-medium text-[var(--ink)]">
                       {fact.value}
                     </dd>

@@ -1,9 +1,10 @@
+import { getPathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+
 export function getAppUrl() {
   const configured = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
   if (configured) return configured;
 
-  // Auto-set by Vercel (no protocol). Good for preview + production
-  // deployments when NEXT_PUBLIC_APP_URL is unset.
   const vercel = process.env.VERCEL_URL?.replace(/\/$/, "");
   if (vercel) return `https://${vercel}`;
 
@@ -11,5 +12,9 @@ export function getAppUrl() {
 }
 
 export function statusUrl(publicCode: string) {
-  return `${getAppUrl()}/uzklausa/${publicCode}`;
+  const path = getPathname({
+    locale: routing.defaultLocale,
+    href: { pathname: "/uzklausa/[code]", params: { code: publicCode } },
+  });
+  return `${getAppUrl()}${path}`;
 }

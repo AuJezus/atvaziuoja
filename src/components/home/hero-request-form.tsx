@@ -72,9 +72,10 @@ export function HeroRequestForm() {
       }
 
       saveWizardPrefill({ email: trimmed, category });
-      router.push(
-        `/uzklausa?category=${category}&email=${encodeURIComponent(trimmed)}`,
-      );
+      router.push({
+        pathname: "/uzklausa",
+        query: { category, email: trimmed },
+      });
     });
   }
 

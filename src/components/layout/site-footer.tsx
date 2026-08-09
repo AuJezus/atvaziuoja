@@ -1,33 +1,80 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { categories } from "@/config/catalog";
+import { categorySlug } from "@/config/category-slugs";
 import { Logo } from "@/components/brand/logo";
 
 export function SiteFooter() {
   const t = useTranslations("footer");
+  const tNames = useTranslations("serviceNames");
+  const locale = useLocale() as Locale;
+  const services = categories.filter((category) => category.id !== "nezinau");
 
   return (
     <footer className="mt-auto border-t border-[var(--line)] bg-[var(--surface)] px-4 py-10 sm:px-6 lg:px-10">
-      <div className="mx-auto flex max-w-5xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-3">
+      <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-3 lg:col-span-2">
           <Logo />
           <p className="max-w-sm text-sm text-[var(--ink-muted)]">
             {t("tagline")}
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-[var(--ink-muted)]">
-          <Link href="/kaip-veikia" className="hover:text-[var(--ink)]">
-            {t("howItWorks")}
-          </Link>
-          <Link href="/kontaktai" className="hover:text-[var(--ink)]">
-            {t("contacts")}
-          </Link>
-          <Link href="/salygos" className="hover:text-[var(--ink)]">
-            {t("terms")}
-          </Link>
-          <Link href="/privatumas" className="hover:text-[var(--ink)]">
-            {t("privacy")}
-          </Link>
-        </div>
+
+        <nav aria-labelledby="footer-services">
+          <h2
+            id="footer-services"
+            className="text-sm font-semibold text-[var(--ink)]"
+          >
+            {t("servicesTitle")}
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm text-[var(--ink-muted)]">
+            {services.map((service) => (
+              <li key={service.id}>
+                <Link
+                  href={{
+                    pathname: "/paslaugos/[category]",
+                    params: { category: categorySlug(service.id, locale) },
+                  }}
+                  className="hover:text-[var(--ink)]"
+                >
+                  {tNames(service.id)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-company">
+          <h2
+            id="footer-company"
+            className="text-sm font-semibold text-[var(--ink)]"
+          >
+            {t("companyTitle")}
+          </h2>
+          <ul className="mt-3 space-y-2 text-sm text-[var(--ink-muted)]">
+            <li>
+              <Link href="/kaip-veikia" className="hover:text-[var(--ink)]">
+                {t("howItWorks")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/kontaktai" className="hover:text-[var(--ink)]">
+                {t("contacts")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/salygos" className="hover:text-[var(--ink)]">
+                {t("terms")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/privatumas" className="hover:text-[var(--ink)]">
+                {t("privacy")}
+              </Link>
+            </li>
+          </ul>
+        </nav>
       </div>
     </footer>
   );

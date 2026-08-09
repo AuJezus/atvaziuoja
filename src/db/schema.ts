@@ -96,6 +96,7 @@ export const requests = sqliteTable("requests", {
   timeTo: text("time_to"),
   imageUrls: text("image_urls", { mode: "json" }).$type<string[] | null>(),
   aiSummary: text("ai_summary"),
+  aiSummaryLt: text("ai_summary_lt"),
   aiPriceFrom: real("ai_price_from"),
   aiPriceTo: real("ai_price_to"),
   aiDurationFrom: real("ai_duration_from"),

@@ -4,7 +4,8 @@
     "defaultTitle": "Meistrai namams Vilniuje | Atvažiuoja.lt",
     "defaultDescription": "Raskite patikimą santechniką, elektriką, baldininką ar kitą namų meistrą Vilniuje. Pateikite užklausą internetu – pranešime, kas ir kada atvyks.",
     "home": {
-      "title": "Meistrai namams Vilniuje"
+      "title": "Meistrai namams Vilniuje",
+      "description": "Namų ir sodo meistrai Vilniuje vienoje vietoje: orientacines kainas matote iš anksto, užklausą pateikiate per kelias minutes ir gaunate patvirtinimą, kas bei kada atvyks."
     },
     "uzklausa": {
       "title": "Kviesti meistrą Vilniuje",
@@ -45,7 +46,9 @@
     "howItWorks": "Kaip veikia",
     "contacts": "Kontaktai",
     "privacy": "Privatumas",
-    "terms": "Sąlygos"
+    "terms": "Sąlygos",
+    "servicesTitle": "Paslaugos",
+    "companyTitle": "Apie"
   },
   "languageSwitcher": {
     "label": "Kalba"
@@ -159,7 +162,15 @@
     "needHelpTitle": "Reikia pagalbos?",
     "needHelpText": "Užklausa užtruks vos kelias minutes. Jei nežinote tikslios problemos, galėsite ją tiesiog aprašyti.",
     "cta": "Kviesti meistrą",
-    "breadcrumbLabel": "Kelias"
+    "breadcrumbLabel": "Kelias",
+    "pricesTitle": "Kainos ir trukmė Vilniuje",
+    "priceColJob": "Darbas",
+    "priceColPrice": "Kaina (tik darbas)",
+    "priceColDuration": "Trukmė",
+    "priceDisclaimer": "Nurodytos sumos — orientaciniai Vilniaus rinkos rėžiai tik už darbą, be medžiagų ir dalių. Galutinę kainą meistras patvirtina vietoje, įvertinęs situaciją.",
+    "otherJobsNote": "Jūsų darbo sąraše nėra? Aprašykite jį užklausoje — įvertinsime atskirai.",
+    "faqTitle": "Dažniausi klausimai",
+    "relatedTitle": "Kitos paslaugos Vilniuje"
   },
   "serviceNames": {
     "santechnikas": "Santechnikas Vilniuje",
@@ -169,6 +180,104 @@
     "meistras": "Namų meistras Vilniuje",
     "valymas": "Valymo paslaugos Vilniuje",
     "sodas": "Sodo darbai Vilniuje"
+  },
+  "servicePages": {
+    "santechnikas": {
+      "intro": "Santechnikos gedimai retai laukia patogaus laiko: užsikimšusi kanalizacija ar bėgantis čiaupas grindis ir kaimynų lubas sugadina per kelias valandas. Vilniuje dirbantys santechnikai atvyksta su savo įranga — nuo vielos spiralės iki presavimo replių — todėl daugumą buitinių gedimų sutvarko per vieną vizitą. Dažniausiai kviečia dėl kanalizacijos pravalymo, čiaupų keitimo, bėgančio klozeto bakelio, boilerio ar radiatorių ir skalbimo mašinos pajungimo. Pridėkite nuotrauką prie užklausos — meistras iš karto matys, kokias dalis pasiimti.",
+      "faq": {
+        "q1": "Kiek kainuoja santechniko iškvietimas Vilniuje?",
+        "a1": "Priklauso nuo darbo: lašantis čiaupas — apie 25–45 €, užsikimšusi kanalizacija — 40–100 €, klozeto keitimas — 30–70 €, boilerio remontas — 30–100 €. Tai kainos tik už darbą, be dalių. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.",
+        "q2": "Per kiek laiko atvyksta santechnikas?",
+        "a2": "Dažniausiai tą pačią arba kitą dieną. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią valandą — taip greičiau randame laisvą meistrą. Jei vanduo bėga nuolat ir gadina patalpas, pažymėkite, kad skubu.",
+        "q3": "Ar dalis reikia pirkti pačiam?",
+        "a3": "Nebūtinai. Jei žinote, ko reikia — maišytuvo, žarnelės ar klozeto bakelio armatūros — galite nupirkti iš anksto. Kitu atveju meistras dalis atveža pats ir įtraukia jas į galutinę sąskaitą. Nuotrauka užklausoje čia labai padeda.",
+        "q4": "Ar verta kviesti santechniką dėl smulkmenos?",
+        "a4": "Taip. Skalbimo mašinos pajungimas, tarpinės keitimas ar sifono perrinkimas trunka apie valandą ir kainuoja nuo 20 €. Jei turite kelis smulkius darbus, surašykite juos visus į vieną užklausą — meistras sutvarkys per tą patį atvykimą."
+      }
+    },
+    "elektrikas": {
+      "intro": "Elektros darbai — ta sritis, kur savarankiškas bandymas dažnai kainuoja brangiau nei meistras. Vilniaus elektrikai atvyksta su fazės ieškikliu, multimetru ir reikiamu instrumentu, todėl gedimo priežastį paprastai randa per pirmą valandą. Kviečiami dėl dingusios srovės, išmušinėjančių automatų, kištukinių lizdų ir jungiklių keitimo, šviestuvų montavimo, skydelio tvarkymo, nuotėkio relės įrengimo bei viryklių ir orkaičių pajungimo. Sudėtingesniems darbams pravartu žinoti, ar butas senos, ar naujos statybos.",
+      "faq": {
+        "q1": "Kiek kainuoja elektriko paslaugos Vilniuje?",
+        "a1": "Smulkūs darbai pigiausi: jungiklis — 15–30 €, kištukinis lizdas — 15–35 €, šviestuvo pakabinimas — 20–50 €. Gedimo paieška, kai dingsta srovė, kainuoja 45–90 €, skydelio ar saugiklių tvarkymas — 40–150 €. Kainos nurodytos tik už darbą.",
+        "q2": "Dingo elektra visame bute — ką daryti iki meistro atvykimo?",
+        "a2": "Patikrinkite skydelį: jei išmušė automatą, išjunkite galingus prietaisus ir pabandykite įjungti vieną kartą. Jei automatas išmuša iš karto, nekartokite — tai rodo trumpąjį jungimą. Parašykite tai užklausoje, kad meistras pasiimtų atitinkamą įrangą.",
+        "q3": "Ar meistras dirba su skydeliu ir įžeminimu?",
+        "a3": "Taip, saugiklių ir skydelio darbai, nuotėkio relės įrengimas bei linijų keitimas yra dažniausi sudėtingesni užsakymai. Prieš tokį darbą naudinga žinoti namo statybos metus ir ar butas turi įžeminimą — tai keičia darbo apimtį ir kainą.",
+        "q4": "Ar galima pajungti orkaitę ar kaitlentę?",
+        "a4": "Taip, buitinės technikos pajungimas kainuoja apie 40–100 € ir trunka 1–2 valandas. Jei prietaisui reikia atskiros galingesnės linijos, meistras vietoje pasakys, ar užteks esamos instaliacijos, ar teks tiesti naują."
+      }
+    },
+    "baldininkas": {
+      "intro": "Baldų surinkimas atrodo paprastas, kol nepritrūksta vieno varžto arba spinta nestovi tiesiai ant nelygių grindų. Vilniaus baldininkai surenka IKEA ir kitų gamintojų baldus, montuoja virtuves, kabina lentynas bei spinteles į betoną ar gipso kartoną, taiso vyrius ir fasadus, o kraustantis — išardo ir supakuoja. Kaina priklauso nuo baldo dydžio ir kiekio, todėl užklausoje verta nurodyti tikslų modelį arba pridėti nuotrauką iš parduotuvės.",
+      "faq": {
+        "q1": "Kiek kainuoja baldų surinkimas Vilniuje?",
+        "a1": "Komoda ar stalas — 25–60 €, lova arba sofa — 30–80 €, PAX tipo spinta — 50–150 €, priklausomai nuo pločio ir durų skaičiaus. Virtuvės baldų montavimas skaičiuojamas atskirai: dažniausiai 150–450 €, trukmė 1–2 dienos.",
+        "q2": "Ar reikia turėti savo įrankius?",
+        "a2": "Ne, meistras atvyksta su savo įrankiais, įskaitant perforatorių sienoms gręžti. Jums tereikia pasirūpinti, kad baldas jau būtų atvežtas ir išpakuotas toje patalpoje, kurioje bus surenkamas — taip sutaupysite ir laiko, ir pinigų.",
+        "q3": "Ką daryti, jei trūksta detalių arba dalis pažeista?",
+        "a3": "Meistras surenka tai, ką įmanoma, ir tiksliai nurodo, kurios detalės trūksta, kad galėtumėte ją užsisakyti. Pakartotinis atvykimas baigti darbą derinamas atskirai, todėl prieš surinkimą verta patikrinti pakuotės komplektaciją.",
+        "q4": "Ar išardote baldus kraustantis?",
+        "a4": "Taip, baldų išardymas kraustantis kainuoja 25–80 € ir trunka 1–3 valandas. Užklausoje nurodykite, kiek baldų reikia išardyti ir ar name yra liftas — nuo to tiesiogiai priklauso darbo trukmė."
+      }
+    },
+    "dazytojas": {
+      "intro": "Dažymo darbų kaina beveik visada priklauso ne nuo dažymo, o nuo paruošimo: seni tapetai, nelygios sienos ar įtrūkimai užima daugiau laiko nei pati teptuko dalis. Vilniaus dažytojai perdažo sienas ir lubas, glaisto ir šlifuoja paviršius, klijuoja tapetus bei paruošia visą butą prieš įsikraustant. Darbai skaičiuojami pagal plotą, todėl užklausoje naudinga nurodyti kambario kvadratūrą, lubų aukštį ir dabartinę sienų būklę.",
+      "faq": {
+        "q1": "Kiek kainuoja sienų dažymas Vilniuje?",
+        "a1": "Perdažyti jau paruoštas sienas kainuoja 150–500 €, kambario sienas kartu su lubomis — 250–700 €. Jei reikia glaistyti ir šlifuoti, darbas brangesnis: 400–1400 €. Viso buto dažymas dažniausiai kainuoja 700–2200 € ir trunka 3–7 dienas.",
+        "q2": "Ar į kainą įskaičiuoti dažai ir glaistas?",
+        "a2": "Ne, nurodytos kainos yra tik už darbą. Medžiagas galite pirkti patys arba paprašyti dažytojo rekomendacijos ir sąrašo. Kiekis priklauso nuo ploto bei sluoksnių skaičiaus, todėl tikslų poreikį meistras pasako apžiūrėjęs sienas.",
+        "q3": "Ar reikia išsikraustyti dažymo metu?",
+        "a3": "Nebūtinai. Vieno kambario perdažymas paprastai netrukdo gyventi bute — baldai sustumiami ir uždengiami. Jei glaistoma ir šlifuojama visame bute, susidaro daug dulkių, todėl tokius darbus patogiau daryti prieš įsikraustant.",
+        "q4": "Ar dažytojas nuima senus tapetus?",
+        "a4": "Taip, tapetų nuėmimas kartu su sienų paruošimu ir dažymu kainuoja 250–800 € ir trunka 2–4 dienas. Kaina priklauso nuo to, kaip tvirtai laikosi tapetai ir kokios būklės lieka siena po jų nuėmimo."
+      }
+    },
+    "meistras": {
+      "intro": "Namų meistras kviečiamas tada, kai darbų sąrašas per įvairus vienam siauros srities specialistui: reikia pareguliuoti duris, pakabinti televizorių, pakeisti spyną ir prisukti karnizą. Vilniuje dirbantys meistrai atvyksta su pilnu įrankių komplektu ir smulkius darbus dažniausiai sutvarko per vieną apsilankymą. Būtent todėl apsimoka surašyti juos visus į vieną užklausą — atskiri iškvietimai kainuotų brangiau nei kelios valandos to paties meistro laiko.",
+      "faq": {
+        "q1": "Kokius darbus atlieka namų meistras?",
+        "a1": "Durų montavimą ir reguliavimą, langų varstymo taisymą, spynų keitimą, televizorių bei veidrodžių kabinimą, karnizų ir lentynų montavimą, smulkios buitinės technikos pajungimą. Sudėtingesniems santechnikos ar elektros darbams geriau rinktis atitinkamos srities specialistą.",
+        "q2": "Kiek kainuoja namų meistro iškvietimas?",
+        "a2": "Smulkūs darbai prasideda nuo 25 €: lentynos pakabinimas — 25–60 €, TV montavimas — 30–70 €, spynos keitimas — 30–80 €. Durų montavimas kainuoja 50–120 € ir trunka 2–4 valandas. Kainos tik už darbą, be medžiagų.",
+        "q3": "Ar galima kelis darbus sutvarkyti per vieną atvykimą?",
+        "a3": "Taip, ir tai pigiausias būdas. Užklausoje pažymėkite visus reikalingus darbus — matysite bendrą apytikslę kainą ir trukmę, o meistras atvyks pasiruošęs iš karto viskam.",
+        "q4": "Ar meistras atsiveža medžiagas?",
+        "a4": "Įrankius — visada, medžiagas — pagal susitarimą. Jei reikia konkrečios spynos, durų ar tvirtinimo laikiklio, patogiausia nupirkti iš anksto arba nurodyti modelį užklausoje, kad meistras galėtų jį paimti pakeliui."
+      }
+    },
+    "valymas": {
+      "intro": "Valymo paslaugos Vilniuje dažniausiai užsakomos trimis atvejais: reguliariai tvarkai, generaliniam valymui prieš šventes arba po ilgesnio laiko ir tvarkai po remonto ar nuomininkų. Skirtumas didelis — įprastas valymas trunka kelias valandas, o po remonto reikia išplauti statybines dulkes nuo visų paviršių, langų ir radiatorių. Užklausoje nurodykite buto kvadratūrą ir kambarių skaičių: nuo to tiesiogiai priklauso ir kaina, ir trukmė.",
+      "faq": {
+        "q1": "Kiek kainuoja buto valymas Vilniuje?",
+        "a1": "Įprastas valymas kainuoja 45–90 € ir trunka 2–4 valandas. Generalinis — 90–220 €, o valymas po remonto 120–280 € ir gali užimti beveik visą dieną. Valymas po nuomininkų dažniausiai kainuoja 80–200 €.",
+        "q2": "Ar valytojai atsiveža priemones?",
+        "a2": "Taip, standartinės valymo priemonės ir įranga įskaičiuotos į darbo kainą. Jei turite alergiją, augintinių arba pageidaujate konkrečios priemonės, parašykite tai užklausoje — meistras į tai atsižvelgs arba naudos jūsų priemones.",
+        "q3": "Ar reikia būti namuose valymo metu?",
+        "a3": "Nebūtinai. Dalis klientų sutinka valytoją, parodo patalpas ir išeina. Svarbiausia — sutarti dėl patekimo į butą ir laiko lango. Jei paliekate raktus arba laiptinės kodą, nurodykite tai užklausos pastabose.",
+        "q4": "Kuo valymas po remonto skiriasi nuo generalinio?",
+        "a4": "Po remonto lieka smulkios statybinės dulkės, kurios sėda ant visų paviršių ir grįžta net kelis kartus jas nuvalius. Todėl toks valymas atliekamas etapais, apima langus, rėmus, radiatorius bei spintų vidų ir trunka gerokai ilgiau nei generalinis."
+      }
+    },
+    "sodas": {
+      "intro": "Sodo ir lauko darbai Vilniuje labai priklauso nuo sezono: pavasarį tvarkomi apleisti sklypai ir genimi vaismedžiai, vasarą pjaunama veja bei karpomos gyvatvorės, žiemą valomas sniegas nuo takų ir įvažiavimų. Meistrai atvyksta su savo technika — žoliapjove, trimeriu, grandininiu pjūklu ar kelmų frezavimo įranga. Kaina priklauso nuo sklypo ploto ir žolės arba šakų aukščio, todėl užklausoje verta pridėti nuotrauką.",
+      "faq": {
+        "q1": "Kiek kainuoja vejos pjovimas Vilniuje?",
+        "a1": "Vejos pjovimas kainuoja 40–80 € ir trunka 1–3 valandas, priklausomai nuo ploto ir to, kaip seniai pjauta. Gyvatvorių kirpimas — 50–160 €, apleisto sklypo sutvarkymas — 100–350 € ir gali užtrukti visą dieną.",
+        "q2": "Ar išvežamos nupjautos šakos ir žolė?",
+        "a2": "Išvežimas nėra automatiškai įskaičiuotas ir kainuoja atskirai, nes priklauso nuo atliekų kiekio. Užklausoje pažymėkite, ar norite, kad atliekos būtų išvežtos, ar paliksite jas savo sklype kompostui.",
+        "q3": "Ar genite medžius ir šalinate kelmus?",
+        "a3": "Taip. Medžių genėjimas ir pjovimas kainuoja 60–200 €, vaismedžių genėjimas — 40–120 €, kelmų frezavimas — 40–150 €. Aukštiems ar prie pastatų augantiems medžiams nurodykite apytikslį aukštį — nuo to priklauso darbo saugos priemonės.",
+        "q4": "Ar galima užsisakyti sniego valymą žiemą?",
+        "a4": "Taip, takų ir įvažiavimų valymas kainuoja 30–80 € ir trunka 1–3 valandas. Po gausaus snygio paklausa didelė, todėl užklausą verta pateikti iš vakaro arba anksti ryte ir pasirinkti platesnį laiko langą."
+      }
+    }
+  },
+  "bands": {
+    "from": "nuo",
+    "hoursShort": "h",
+    "daysShort": "d"
   },
   "wizard": {
     "steps": {
@@ -495,6 +604,1377 @@
       "liability": "Atvažiuoja.lt neatsako už meistro darbo kokybę, vėlavimą ar žalą objekte, išskyrus atvejus, kai to reikalauja imperatyvios teisės normos. Stengiamės atrinkti patikimus specialistus, tačiau galutinį sprendimą priimate jūs.",
       "photos": "Įkeldami nuotraukas patvirtinate, kad turite teisę jas pateikti ir kad jos susijusios su užklausa. Nuotraukas naudojame tik užklausos įvertinimui ir meistro parinkimui.",
       "changes": "Galime atnaujinti sąlygas. Nauja redakcija skelbiama šiame puslapyje su data. Tęsdami naudojimąsi po atnaujinimo sutinkate su pakeitimais."
+    }
+  },
+  "jobFacts": {
+    "jobs": {
+      "santechnikas": {
+        "uzsikimusi-kanalizacija": {
+          "vieta": {
+            "label": "Kurioje vietoje užsikimšę",
+            "suggestions": [
+              "Virtuvė",
+              "Vonia",
+              "WC",
+              "Kambarys",
+              "Koridorius"
+            ]
+          },
+          "mastas": {
+            "label": "Vanduo visai nebėga ar bėga lėtai",
+            "suggestions": [
+              "Visai nebėga",
+              "Bėga lėtai",
+              "Kartais užsikemša"
+            ]
+          },
+          "bandymai": {
+            "label": "Ar jau bandėte valyti (chemija, vielos spirale)",
+            "suggestions": [
+              "Nebandžiau",
+              "Bandžiau chemiją",
+              "Bandžiau spirale"
+            ]
+          }
+        },
+        "teka-ciaupas": {
+          "vieta": {
+            "label": "Kurioje patalpoje čiaupas",
+            "suggestions": [
+              "Virtuvė",
+              "Vonia",
+              "WC",
+              "Kambarys",
+              "Koridorius"
+            ]
+          },
+          "kur-teka": {
+            "label": "Iš kur teka — snapelio, po kriaukle, ar nuo sienos",
+            "suggestions": [
+              "Iš snapelio",
+              "Po kriaukle",
+              "Nuo sienos"
+            ]
+          },
+          "sprendimas": {
+            "label": "Ar reikia taisyti esamą, ar keisti nauju maišytuvu",
+            "suggestions": [
+              "Taisyti",
+              "Keisti nauju",
+              "Tegul meistras nusprendžia"
+            ]
+          }
+        },
+        "bega-vanduo-tualete": {
+          "tipas": {
+            "label": "Pakabinamas su potinkiniu bakeliu ar pastatomas klozetas",
+            "suggestions": [
+              "Pakabinamas",
+              "Pastatomas",
+              "Nežinau"
+            ]
+          },
+          "simptomas": {
+            "label": "Nuolat bėga į klozetą, ar laša ant grindų",
+            "suggestions": [
+              "Bėga į klozetą",
+              "Laša ant grindų",
+              "Neužsipildo bakelis"
+            ]
+          }
+        },
+        "klozeto-keitimas": {
+          "tipas": {
+            "label": "Koks klozetas montuojamas — pastatomas ar pakabinamas",
+            "suggestions": [
+              "Pastatomas",
+              "Pakabinamas",
+              "Nežinau"
+            ]
+          },
+          "turi-preke": {
+            "label": "Ar naujas klozetas jau nupirktas",
+            "suggestions": [
+              "Turiu",
+              "Reikia nupirkti"
+            ]
+          },
+          "senas": {
+            "label": "Ar reikia išmontuoti ir išvežti seną klozetą",
+            "suggestions": [
+              "Taip, išvežti",
+              "Ne, tik sumontuoti"
+            ]
+          }
+        },
+        "boileris": {
+          "darbas": {
+            "label": "Ko reikia boileriui",
+            "suggestions": [
+              "Remontas",
+              "Valymas",
+              "Keitimas nauju"
+            ]
+          },
+          "talpa": {
+            "label": "Boilerio talpa litrais",
+            "suggestions": [
+              "50 l",
+              "80 l",
+              "100 l",
+              "Nežinau"
+            ]
+          },
+          "simptomas": {
+            "label": "Kas negerai — nešildo, laša, muša saugiklį",
+            "suggestions": [
+              "Nešildo",
+              "Laša",
+              "Muša saugiklį"
+            ]
+          }
+        },
+        "radiatorius": {
+          "kiekis": {
+            "label": "Kiek radiatorių reikia sutvarkyti",
+            "suggestions": [
+              "1",
+              "2",
+              "3 ar daugiau"
+            ]
+          },
+          "darbas": {
+            "label": "Ko reikia radiatoriui",
+            "suggestions": [
+              "Keisti nauju",
+              "Pajungti",
+              "Nuorinti / taisyti"
+            ]
+          },
+          "sistema": {
+            "label": "Centralizuotas šildymas ar individualus katilas",
+            "suggestions": [
+              "Centralizuotas",
+              "Individualus katilas",
+              "Nežinau"
+            ]
+          }
+        },
+        "skalbimo-masinos-pajungimas": {
+          "vieta": {
+            "label": "Kur bus statoma skalbimo mašina",
+            "suggestions": [
+              "Vonioje",
+              "Virtuvėje",
+              "Kitur"
+            ]
+          },
+          "isvadai": {
+            "label": "Ar vandens ir nuotekų išvadai jau paruošti",
+            "suggestions": [
+              "Paruošti",
+              "Nėra išvadų",
+              "Nežinau"
+            ]
+          },
+          "papildomai": {
+            "label": "Ar reikia išmontuoti seną mašiną",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        }
+      },
+      "elektrikas": {
+        "nera-sroves": {
+          "mastas": {
+            "label": "Dingo visame būste ar tik dalyje patalpų",
+            "suggestions": [
+              "Visame būste",
+              "Dalyje patalpų",
+              "Viename lizde"
+            ]
+          },
+          "skydelis": {
+            "label": "Kokia automato būsena skydelyje",
+            "suggestions": [
+              "Išsijungė ir neįsijungia",
+              "Išsijungė, įsijungia",
+              "Nieko neišsijungė"
+            ]
+          },
+          "kaimynai": {
+            "label": "Ar kaimynai / bendros patalpos turi elektrą",
+            "suggestions": [
+              "Turi",
+              "Neturi",
+              "Nežinau"
+            ]
+          }
+        },
+        "kistukinis-lizdas": {
+          "darbas": {
+            "label": "Ką reikia padaryti su lizdais",
+            "suggestions": [
+              "Keisti esamą",
+              "Įrengti naują",
+              "Taisyti neveikiantį"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek lizdų",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 ar daugiau"
+            ]
+          },
+          "instaliacija": {
+            "label": "Ar yra laidai naujoje vietoje, ar reikia vesti naują liniją",
+            "suggestions": [
+              "Laidai yra",
+              "Reikia naujos linijos",
+              "Nežinau"
+            ]
+          },
+          "sienos-tipas": {
+            "label": "Sienos tipas",
+            "suggestions": [
+              "Gipso kartonas",
+              "Betonas",
+              "Plyta",
+              "Silikatas",
+              "Nežinau"
+            ]
+          }
+        },
+        "sviestuvas": {
+          "kiekis": {
+            "label": "Kiek šviestuvų montuoti",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 ar daugiau"
+            ]
+          },
+          "tipas": {
+            "label": "Šviestuvo tipas — lubinis, pakabinamas, sietynas, taškiniai",
+            "suggestions": [
+              "Lubinis",
+              "Pakabinamas",
+              "Sietynas",
+              "Taškiniai"
+            ]
+          },
+          "lubos": {
+            "label": "Lubų tipas",
+            "suggestions": [
+              "Įtempiamos",
+              "Gipso kartonas",
+              "Betonas",
+              "Nežinau"
+            ]
+          },
+          "lubu-aukstis": {
+            "label": "Lubų aukštis",
+            "suggestions": [
+              "Iki 2,7 m",
+              "2,7–3,5 m",
+              "Aukščiau"
+            ]
+          }
+        },
+        "jungiklis": {
+          "tipas": {
+            "label": "Koks jungiklis",
+            "suggestions": [
+              "Paprastas",
+              "Dvigubas",
+              "Dimeris",
+              "Nežinau"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek jungiklių",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 ar daugiau"
+            ]
+          },
+          "problema": {
+            "label": "Ko reikia jungikliui",
+            "suggestions": [
+              "Pakeisti nauju",
+              "Sutaisyti neveikiantį"
+            ]
+          }
+        },
+        "saugikliai-skydelis": {
+          "darbas": {
+            "label": "Ko reikia skydeliui",
+            "suggestions": [
+              "Keisti automatą",
+              "Remontas",
+              "Naujas skydelis"
+            ]
+          },
+          "simptomas": {
+            "label": "Kada išmuša automatą",
+            "suggestions": [
+              "Įjungus techniką",
+              "Kartą per dieną",
+              "Nuolat"
+            ]
+          }
+        },
+        "nuotekio-rele": {
+          "darbas": {
+            "label": "Ko reikia nuotėkio relei",
+            "suggestions": [
+              "Įrengti naują",
+              "Keisti esamą",
+              "Taisyti esamą",
+              "Nežinau"
+            ]
+          },
+          "skydelis": {
+            "label": "Ar skydelyje yra laisvos vietos",
+            "suggestions": [
+              "Yra",
+              "Nėra",
+              "Nežinau"
+            ]
+          }
+        },
+        "buitines-technikos-pajungimas": {
+          "technika": {
+            "label": "Kokia technika jungiama",
+            "suggestions": [
+              "Kaitlentė",
+              "Orkaitė",
+              "Gartraukis",
+              "Džiovyklė"
+            ]
+          },
+          "linija": {
+            "label": "Ar elektros linija prietaisui jau paruošta",
+            "suggestions": [
+              "Viskas paruošta",
+              "Reikia naujos linijos",
+              "Nežinau"
+            ]
+          }
+        }
+      },
+      "baldininkas": {
+        "ikea-komoda-stalas": {
+          "baldu-tipas": {
+            "label": "Kokius baldus reikia surinkti",
+            "suggestions": [
+              "Komoda",
+              "Stalas",
+              "Spintelė",
+              "Lentyna"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek baldų",
+            "suggestions": [
+              "1 baldas",
+              "2–3 baldai",
+              "4 ar daugiau"
+            ]
+          },
+          "instrukcija": {
+            "label": "Ar baldai jau vietoje su visomis detalėmis",
+            "suggestions": [
+              "Taip, viskas yra",
+              "Dar neatvežti",
+              "Trūksta detalių"
+            ]
+          }
+        },
+        "lova-sofa": {
+          "tipas": {
+            "label": "Kokį baldą reikia surinkti",
+            "suggestions": [
+              "Dvigulė lova",
+              "Viengulė lova",
+              "Sofa-lova",
+              "Sofa"
+            ]
+          },
+          "deze": {
+            "label": "Ar su patalynės dėže",
+            "suggestions": [
+              "Taip",
+              "Ne",
+              "Nežinau"
+            ]
+          },
+          "senas": {
+            "label": "Ar reikia išardyti ir išnešti seną baldą",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        },
+        "spinta-pax": {
+          "dydis": {
+            "label": "Spintos plotis",
+            "suggestions": [
+              "Iki 150 cm",
+              "150–250 cm",
+              "Daugiau nei 250 cm"
+            ]
+          },
+          "sekcijos": {
+            "label": "Kiek sekcijų",
+            "suggestions": [
+              "1",
+              "2",
+              "3 ar daugiau"
+            ]
+          },
+          "durys": {
+            "label": "Durų tipas — varstomos ar slankiojančios",
+            "suggestions": [
+              "Varstomos",
+              "Slankiojančios",
+              "Be durų"
+            ]
+          },
+          "vidus": {
+            "label": "Kiek vidaus priedų (stalčiai, kabyklos, apšvietimas)",
+            "suggestions": [
+              "Nedaug",
+              "Daug priedų",
+              "Nežinau"
+            ]
+          }
+        },
+        "virtuves-montavimas": {
+          "spinteliu-kiekis": {
+            "label": "Kiek spintelių iš viso",
+            "suggestions": [
+              "Iki 6",
+              "6–12",
+              "Daugiau nei 12"
+            ]
+          },
+          "technika": {
+            "label": "Kokią techniką reikia įmontuoti",
+            "suggestions": [
+              "Kaitlentė ir orkaitė",
+              "Indaplovė",
+              "Gartraukis",
+              "Visa"
+            ]
+          },
+          "stalvirsis": {
+            "label": "Ar reikia pjauti stalviršį plautuvei",
+            "suggestions": [
+              "Taip",
+              "Ne",
+              "Nežinau"
+            ]
+          }
+        },
+        "isardymas-kraustymas": {
+          "kiekis": {
+            "label": "Kiek baldų reikia išardyti",
+            "suggestions": [
+              "1–2",
+              "3–5",
+              "Visas butas"
+            ]
+          },
+          "isvezimas": {
+            "label": "Ar reikia išvežti ar tik išardyti",
+            "suggestions": [
+              "Tik išardyti",
+              "Išardyti ir išvežti"
+            ]
+          }
+        },
+        "lentynu-kabinimas": {
+          "sienos-tipas": {
+            "label": "Sienos tipas",
+            "suggestions": [
+              "Gipso kartonas",
+              "Betonas",
+              "Plyta",
+              "Silikatas",
+              "Nežinau"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek lentynų ar spintelių kabinti",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 ar daugiau"
+            ]
+          },
+          "svoris": {
+            "label": "Kas bus dedama ant lentynų",
+            "suggestions": [
+              "Lengva dekoracija",
+              "Knygos / indai",
+              "Sunkus daiktas"
+            ]
+          },
+          "tvirtinimai": {
+            "label": "Ar turite tinkamus tvirtinimus / kaiščius",
+            "suggestions": [
+              "Turiu",
+              "Neturiu",
+              "Nežinau"
+            ]
+          }
+        },
+        "baldu-remontas": {
+          "gedimas": {
+            "label": "Kas sugedę — vyriai, bėgeliai, fasadas, kojelės",
+            "suggestions": [
+              "Vyriai",
+              "Stalčių bėgeliai",
+              "Fasadas",
+              "Kita"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek vietų reikia sutaisyti",
+            "suggestions": [
+              "1",
+              "2–3",
+              "Daugiau"
+            ]
+          }
+        }
+      },
+      "dazytojas": {
+        "sienu-perdazymas": {
+          "plotas": {
+            "label": "Kiek kambarių dažoma",
+            "suggestions": [
+              "1 kambarys",
+              "2 kambariai",
+              "3 ar daugiau"
+            ]
+          },
+          "bukle": {
+            "label": "Kokia sienų būklė",
+            "suggestions": [
+              "Lygios, paruoštos",
+              "Yra nelygumų",
+              "Nežinau"
+            ]
+          },
+          "baldai": {
+            "label": "Ar patalpos tuščios, ar reikia dengti baldus",
+            "suggestions": [
+              "Tuščia",
+              "Yra baldų",
+              "Pilnai apstatyta"
+            ]
+          },
+          "sluoksniai": {
+            "label": "Kokia nauja spalva palyginti su esama",
+            "suggestions": [
+              "Ta pati spalva",
+              "Šviesesnė",
+              "Tamsesnė"
+            ]
+          }
+        },
+        "glaistymas-dazymas": {
+          "plotas": {
+            "label": "Kiek kambarių reikia glaistyti ir dažyti",
+            "suggestions": [
+              "1 kambarys",
+              "2 kambariai",
+              "Visas butas"
+            ]
+          },
+          "pagrindas": {
+            "label": "Naujas tinkas, senos sienos ar po tapetų",
+            "suggestions": [
+              "Naujas tinkas",
+              "Senos sienos",
+              "Po tapetų"
+            ]
+          }
+        },
+        "lubu-dazymas": {
+          "plotas": {
+            "label": "Lubų plotas kvadratiniais metrais",
+            "suggestions": [
+              "Iki 20 m²",
+              "20–40 m²",
+              "Daugiau nei 40 m²"
+            ]
+          },
+          "aukstis": {
+            "label": "Lubų aukštis",
+            "suggestions": [
+              "Iki 2,7 m",
+              "2,7–3,5 m",
+              "Aukščiau"
+            ]
+          },
+          "bukle": {
+            "label": "Kokia lubų būklė",
+            "suggestions": [
+              "Švarios",
+              "Yra dėmių",
+              "Yra įtrūkimų",
+              "Yra pelėsio"
+            ]
+          }
+        },
+        "sienos-ir-lubos": {
+          "plotas": {
+            "label": "Kambario dydis kvadratiniais metrais",
+            "suggestions": [
+              "Iki 15 m²",
+              "15–25 m²",
+              "Daugiau"
+            ]
+          },
+          "paruosimas": {
+            "label": "Ar reikia glaistyti prieš dažant",
+            "suggestions": [
+              "Tik dažyti",
+              "Reikia glaistyti",
+              "Nežinau"
+            ]
+          }
+        },
+        "buto-dazymas": {
+          "plotas": {
+            "label": "Buto plotas kvadratiniais metrais",
+            "suggestions": [
+              "Iki 50 m²",
+              "50–80 m²",
+              "Daugiau nei 80 m²"
+            ]
+          },
+          "apimtis": {
+            "label": "Dažomos tik sienos, ar ir lubos",
+            "suggestions": [
+              "Sienos",
+              "Sienos ir lubos",
+              "Nežinau"
+            ]
+          },
+          "gyvenama": {
+            "label": "Ar bute gyvenama darbų metu",
+            "suggestions": [
+              "Tuščias",
+              "Gyvenama"
+            ]
+          }
+        },
+        "tapetu-klijavimas": {
+          "plotas": {
+            "label": "Kiek sienų ar kambarių klijuojama",
+            "suggestions": [
+              "1 siena",
+              "1 kambarys",
+              "Keli kambariai"
+            ]
+          },
+          "tapetai": {
+            "label": "Ar tapetai jau nupirkti",
+            "suggestions": [
+              "Turiu, be rašto",
+              "Turiu, su raštu",
+              "Dar nepirkti"
+            ]
+          }
+        },
+        "tapetu-nuemimas-dazymas": {
+          "plotas": {
+            "label": "Kiek kambarių",
+            "suggestions": [
+              "1 kambarys",
+              "2 kambariai",
+              "Visas butas"
+            ]
+          },
+          "sluoksniai": {
+            "label": "Kiek tapetų sluoksnių",
+            "suggestions": [
+              "Vienas sluoksnis",
+              "Keli sluoksniai",
+              "Nežinau"
+            ]
+          }
+        }
+      },
+      "meistras": {
+        "duru-montavimas": {
+          "duru-tipas": {
+            "label": "Kokios durys montuojamos",
+            "suggestions": [
+              "Vidaus",
+              "Lauko",
+              "Slankiojančios"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek durų",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 ar daugiau"
+            ]
+          },
+          "staktos": {
+            "label": "Ar reikia montuoti ir staktas, ar tik durų varčią",
+            "suggestions": [
+              "Su staktomis",
+              "Tik varčia",
+              "Nežinau"
+            ]
+          },
+          "senos": {
+            "label": "Ar reikia išimti ir išvežti senas duris",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        },
+        "duru-remontas": {
+          "simptomas": {
+            "label": "Kas negerai — nesidaro, braižo grindis, girgžda, nulinkusios",
+            "suggestions": [
+              "Neužsidaro",
+              "Braižo grindis",
+              "Girgžda",
+              "Nusėdusios"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek durų reikia sureguliuoti",
+            "suggestions": [
+              "1",
+              "2–3",
+              "Daugiau"
+            ]
+          }
+        },
+        "langu-reguliavimas": {
+          "kiekis": {
+            "label": "Kiek langų reikia sureguliuoti",
+            "suggestions": [
+              "1",
+              "2–3",
+              "Visas butas"
+            ]
+          },
+          "simptomas": {
+            "label": "Kas negerai — pučia, neužsidaro, sugedusi rankena",
+            "suggestions": [
+              "Pučia",
+              "Neužsidaro",
+              "Rankena",
+              "Tarpinės"
+            ]
+          },
+          "tipas": {
+            "label": "Langų tipas — plastikiniai, mediniai, aliuminio",
+            "suggestions": [
+              "Plastikiniai",
+              "Mediniai",
+              "Aliuminio"
+            ]
+          }
+        },
+        "spynu-keitimas": {
+          "duru-tipas": {
+            "label": "Durų tipas — šarvo, vidaus, lauko medinės",
+            "suggestions": [
+              "Šarvo durys",
+              "Vidaus durys",
+              "Lauko medinės"
+            ]
+          },
+          "situacija": {
+            "label": "Ar durys atidaromos, ar spyna užstrigusi / pamestas raktas",
+            "suggestions": [
+              "Atsidaro normaliai",
+              "Užstrigusi",
+              "Pamestas raktas"
+            ]
+          },
+          "turi-preke": {
+            "label": "Ar nauja spyna / šerdelė jau nupirkta",
+            "suggestions": [
+              "Turiu",
+              "Reikia nupirkti"
+            ]
+          }
+        },
+        "tv-montavimas": {
+          "sienos-tipas": {
+            "label": "Sienos tipas",
+            "suggestions": [
+              "Gipso kartonas",
+              "Betonas",
+              "Plyta",
+              "Silikatas",
+              "Nežinau"
+            ]
+          },
+          "istrizaine": {
+            "label": "Televizoriaus įstrižainė coliais",
+            "suggestions": [
+              "Iki 43\"",
+              "43–55\"",
+              "55–75\"",
+              "Daugiau"
+            ]
+          },
+          "laikiklis": {
+            "label": "Koks laikiklis (jei jį turite)",
+            "suggestions": [
+              "Turiu fiksuotą",
+              "Turiu pasukamą",
+              "Neturiu"
+            ]
+          },
+          "laidai": {
+            "label": "Ką daryti su laidais",
+            "suggestions": [
+              "Palikti matomus",
+              "Paslėpti sienoje",
+              "Nežinau"
+            ]
+          }
+        },
+        "lentynu-kabinimas": {
+          "sienos-tipas": {
+            "label": "Sienos tipas",
+            "suggestions": [
+              "Gipso kartonas",
+              "Betonas",
+              "Plyta",
+              "Silikatas",
+              "Nežinau"
+            ]
+          },
+          "kiekis": {
+            "label": "Kiek vienetų kabinti (lentynos, karnizai, veidrodžiai)",
+            "suggestions": [
+              "1",
+              "2–3",
+              "4 ar daugiau"
+            ]
+          },
+          "svoris": {
+            "label": "Koks kabinamo daikto svoris",
+            "suggestions": [
+              "Lengva",
+              "Knygos / indai",
+              "Sunkus veidrodis"
+            ]
+          },
+          "tvirtinimai": {
+            "label": "Ar daiktas ir tvirtinimai jau nupirkti",
+            "suggestions": [
+              "Viską turiu",
+              "Turiu daiktą, nėra tvirtinimų",
+              "Dar nepirkta"
+            ]
+          }
+        },
+        "buitines-technikos-pajungimas": {
+          "technika": {
+            "label": "Kokia technika jungiama",
+            "suggestions": [
+              "Skalbyklė",
+              "Indaplovė",
+              "Džiovyklė",
+              "Orkaitė"
+            ]
+          },
+          "isvadai": {
+            "label": "Ar vandens ir elektros išvadai jau paruošti",
+            "suggestions": [
+              "Viskas paruošta",
+              "Trūksta išvadų",
+              "Nežinau"
+            ]
+          },
+          "senas": {
+            "label": "Ar reikia išmontuoti seną prietaisą",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        }
+      },
+      "valymas": {
+        "iprastas-valymas": {
+          "plotas": {
+            "label": "Būsto plotas kvadratiniais metrais",
+            "suggestions": [
+              "Iki 40 m²",
+              "40–70 m²",
+              "Daugiau nei 70 m²"
+            ]
+          },
+          "daznumas": {
+            "label": "Vienkartinis ar reguliarus valymas",
+            "suggestions": [
+              "Vienkartinis",
+              "Kas savaitę",
+              "Kas dvi savaites"
+            ]
+          },
+          "priemones": {
+            "label": "Ar valymo priemonės jūsų, ar atsiveža meistras",
+            "suggestions": [
+              "Turiu savo",
+              "Tegul atsiveža"
+            ]
+          }
+        },
+        "generalinis-valymas": {
+          "plotas": {
+            "label": "Būsto plotas kvadratiniais metrais",
+            "suggestions": [
+              "Iki 40 m²",
+              "40–70 m²",
+              "Daugiau nei 70 m²"
+            ]
+          },
+          "apimtis": {
+            "label": "Ar reikia valyti techniką ir spinteles iš vidaus",
+            "suggestions": [
+              "Taip, viską",
+              "Tik virtuvėje",
+              "Nereikia"
+            ]
+          },
+          "bukle": {
+            "label": "Kiek seniai valyta",
+            "suggestions": [
+              "Neseniai",
+              "Seniai",
+              "Labai apleista"
+            ]
+          }
+        },
+        "valymas-po-remonto": {
+          "plotas": {
+            "label": "Plotas kvadratiniais metrais",
+            "suggestions": [
+              "Iki 40 m²",
+              "40–80 m²",
+              "Daugiau nei 80 m²"
+            ]
+          },
+          "nesvarumai": {
+            "label": "Kiek nešvarumų liko po remonto",
+            "suggestions": [
+              "Tik dulkės",
+              "Dažų dėmės",
+              "Daug nešvarumų"
+            ]
+          },
+          "langai": {
+            "label": "Ar į darbus įeina langų valymas",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        },
+        "langu-valymas": {
+          "kiekis": {
+            "label": "Kiek langų",
+            "suggestions": [
+              "Iki 3",
+              "4–6",
+              "Daugiau nei 6"
+            ]
+          },
+          "apimtis": {
+            "label": "Ar valyti tik stiklus, ar ir rėmus su palangėmis",
+            "suggestions": [
+              "Su rėmais",
+              "Tik stiklai"
+            ]
+          },
+          "pasiekiamumas": {
+            "label": "Ar visi langai pasiekiami iš vidaus",
+            "suggestions": [
+              "Visi pasiekiami",
+              "Yra balkono langų",
+              "Sunkiai pasiekiami"
+            ]
+          }
+        },
+        "minkstu-baldu-valymas": {
+          "baldai": {
+            "label": "Kokius baldus reikia valyti",
+            "suggestions": [
+              "Sofa",
+              "Kampinė sofa",
+              "Fotelis",
+              "Čiužinys"
+            ]
+          },
+          "demes": {
+            "label": "Kokios dėmės ar kvapai",
+            "suggestions": [
+              "Nėra konkrečių",
+              "Gyvūnų kvapas",
+              "Konkrečios dėmės"
+            ]
+          }
+        },
+        "kilimu-valymas": {
+          "kiekis": {
+            "label": "Kiek kilimų",
+            "suggestions": [
+              "1 kilimas",
+              "2–3 kilimai",
+              "Kiliminė danga"
+            ]
+          },
+          "demes": {
+            "label": "Kokios dėmės ar kvapai kilimuose",
+            "suggestions": [
+              "Nėra konkrečių",
+              "Yra dėmių",
+              "Gyvūnų kvapas"
+            ]
+          }
+        },
+        "valymas-po-nuomininku": {
+          "plotas": {
+            "label": "Būsto plotas kvadratiniais metrais",
+            "suggestions": [
+              "Iki 40 m²",
+              "40–70 m²",
+              "Daugiau nei 70 m²"
+            ]
+          },
+          "bukle": {
+            "label": "Kokia būsto būklė",
+            "suggestions": [
+              "Įprasta",
+              "Apleista",
+              "Labai apleista"
+            ]
+          },
+          "daiktai": {
+            "label": "Ar liko daiktų, kuriuos reikia išvežti",
+            "suggestions": [
+              "Tuščia",
+              "Šiek tiek liko",
+              "Daug daiktų"
+            ]
+          }
+        }
+      },
+      "sodas": {
+        "vejos-pjovimas": {
+          "plotas": {
+            "label": "Vejos plotas arais arba kvadratiniais metrais",
+            "suggestions": [
+              "Iki 5 arų",
+              "5–10 arų",
+              "Daugiau nei 10 arų"
+            ]
+          },
+          "zoles-aukstis": {
+            "label": "Kokio aukščio žolė",
+            "suggestions": [
+              "Žema, neseniai pjauta",
+              "Aukšta",
+              "Labai apžėlusi"
+            ]
+          },
+          "isvezimas": {
+            "label": "Ar reikia išvežti nupjautą žolę",
+            "suggestions": [
+              "Taip",
+              "Ne, palikti"
+            ]
+          }
+        },
+        "medziu-genejimas-pjovimas": {
+          "kiekis": {
+            "label": "Kiek medžių",
+            "suggestions": [
+              "1 medis",
+              "2–5 medžiai",
+              "Daugiau"
+            ]
+          },
+          "medziu-aukstis": {
+            "label": "Kokio aukščio medžiai",
+            "suggestions": [
+              "Iki 5 m",
+              "5–10 m",
+              "Aukštesni nei 10 m"
+            ]
+          },
+          "darbas": {
+            "label": "Genėjimas ar visiškas nupjovimas",
+            "suggestions": [
+              "Genėti",
+              "Nupjauti",
+              "Ir tai, ir tai"
+            ]
+          },
+          "pavojus": {
+            "label": "Ar medis auga šalia pastato, laidų ar tvoros",
+            "suggestions": [
+              "Laisvoje vietoje",
+              "Šalia pastato",
+              "Šalia laidų"
+            ]
+          },
+          "isvezimas": {
+            "label": "Ar reikia išvežti šakas",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        },
+        "apleisto-sklypo-tvarkymas": {
+          "plotas": {
+            "label": "Sklypo plotas arais",
+            "suggestions": [
+              "Iki 6 arų",
+              "6–15 arų",
+              "Daugiau nei 15 arų"
+            ]
+          },
+          "bukle": {
+            "label": "Kas auga — žolė, krūmai, savaiminiai medžiai",
+            "suggestions": [
+              "Tik aukšta žolė",
+              "Žolė ir krūmai",
+              "Su medžiais"
+            ]
+          },
+          "isvezimas": {
+            "label": "Ar reikia išvežti atliekas",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        },
+        "gyvatvoriu-karpymas": {
+          "ilgis": {
+            "label": "Gyvatvorės ilgis metrais",
+            "suggestions": [
+              "Iki 15 m",
+              "15–40 m",
+              "Daugiau nei 40 m"
+            ]
+          },
+          "rusis": {
+            "label": "Kokia gyvatvorė (tujos, skroblai, ligustrai)",
+            "suggestions": [
+              "Tujos",
+              "Skroblai",
+              "Kita"
+            ]
+          },
+          "isvezimas": {
+            "label": "Ar reikia išvežti nukirptas šakas",
+            "suggestions": [
+              "Taip",
+              "Ne"
+            ]
+          }
+        },
+        "sniego-valymas": {
+          "plotas": {
+            "label": "Valomas plotas — kiemas, takai, įvažiavimas",
+            "suggestions": [
+              "Takai",
+              "Įvažiavimas",
+              "Visas kiemas"
+            ]
+          },
+          "daznumas": {
+            "label": "Vienkartinis ar per visą sezoną",
+            "suggestions": [
+              "Vienkartinis",
+              "Visą sezoną"
+            ]
+          }
+        },
+        "vaismedziu-genejimas": {
+          "kiekis": {
+            "label": "Kiek vaismedžių",
+            "suggestions": [
+              "1–3",
+              "4–8",
+              "Daugiau nei 8"
+            ]
+          },
+          "bukle": {
+            "label": "Ar seniai genėti",
+            "suggestions": [
+              "Genėti kasmet",
+              "Seniai negenėti",
+              "Niekada"
+            ]
+          }
+        },
+        "kelmu-frezavimas": {
+          "kiekis": {
+            "label": "Kiek kelmų",
+            "suggestions": [
+              "1 kelmas",
+              "2–4 kelmai",
+              "Daugiau"
+            ]
+          },
+          "skersmuo": {
+            "label": "Koks storiausio kelmo skersmuo",
+            "suggestions": [
+              "Iki 30 cm",
+              "30–50 cm",
+              "Daugiau nei 50 cm"
+            ]
+          },
+          "privaziavimas": {
+            "label": "Ar galima privažiuoti technika prie kelmų",
+            "suggestions": [
+              "Galima",
+              "Sunkiai",
+              "Negalima"
+            ]
+          }
+        }
+      }
+    },
+    "fallback": {
+      "santechnikas": {
+        "problema": {
+          "label": "Kas tiksliai negerai"
+        },
+        "vieta": {
+          "label": "Kurioje patalpoje",
+          "suggestions": [
+            "Virtuvė",
+            "Vonia",
+            "WC",
+            "Kambarys",
+            "Koridorius"
+          ]
+        },
+        "trukme": {
+          "label": "Kiek laiko tęsiasi problema"
+        }
+      },
+      "elektrikas": {
+        "problema": {
+          "label": "Kas tiksliai negerai"
+        },
+        "vieta": {
+          "label": "Kurioje patalpoje",
+          "suggestions": [
+            "Virtuvė",
+            "Vonia",
+            "WC",
+            "Kambarys",
+            "Koridorius"
+          ]
+        },
+        "saugumas": {
+          "label": "Ar yra kibirkščiavimo ar degėsių kvapo"
+        }
+      },
+      "baldininkas": {
+        "baldas": {
+          "label": "Koks tai baldas"
+        },
+        "darbas": {
+          "label": "Ką su juo reikia padaryti"
+        },
+        "kiekis": {
+          "label": "Kiek baldų arba vienetų"
+        }
+      },
+      "dazytojas": {
+        "darbas": {
+          "label": "Kokie dažymo ar apdailos darbai reikalingi"
+        },
+        "plotas": {
+          "label": "Apytikslis plotas kvadratiniais metrais"
+        }
+      },
+      "meistras": {
+        "darbas": {
+          "label": "Kokį darbą reikia atlikti"
+        },
+        "kiekis": {
+          "label": "Kiek vienetų ar vietų"
+        }
+      },
+      "valymas": {
+        "darbas": {
+          "label": "Ką reikia išvalyti"
+        },
+        "plotas": {
+          "label": "Plotas kvadratiniais metrais arba vienetų kiekis"
+        }
+      },
+      "sodas": {
+        "darbas": {
+          "label": "Kokie lauko darbai reikalingi"
+        },
+        "plotas": {
+          "label": "Sklypo plotas arais arba vienetų kiekis"
+        }
+      },
+      "nezinau": {
+        "problema": {
+          "label": "Kas nutiko"
+        },
+        "vieta": {
+          "label": "Kurioje būsto vietoje tai yra",
+          "suggestions": [
+            "Virtuvė",
+            "Vonia",
+            "WC",
+            "Kambarys",
+            "Koridorius"
+          ]
+        },
+        "trukme": {
+          "label": "Kiek laiko tęsiasi problema"
+        }
+      }
+    },
+    "access": {
+      "objektas": {
+        "label": "Ar tai butas su liftu, butas be lifto, ar namas",
+        "suggestions": [
+          "Butas su liftu",
+          "Butas be lifto",
+          "Namas"
+        ]
+      }
     }
   }
 }
