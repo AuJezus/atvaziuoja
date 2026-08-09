@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import type { Locale } from "@/i18n/routing";
 
@@ -28,9 +30,19 @@ type Props = {
   params: Promise<{ locale: string }>;
 };
 
+async function loadLogoMarkDataUrl() {
+  // Raster mark avoids Satori stretching SVG data-URIs in flex rows.
+  const png = await readFile(
+    join(process.cwd(), "public/brand/atvaziuoja-mark-168.png"),
+  );
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
 export default async function OpenGraphImage({ params }: Props) {
   const { locale } = await params;
   const copy = headlines[locale as Locale] ?? headlines.lt;
+  const logoMarkSrc = await loadLogoMarkDataUrl();
+
   return new ImageResponse(
     (
       <div
@@ -67,49 +79,17 @@ export default async function OpenGraphImage({ params }: Props) {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+            {/* Fixed box keeps Satori from stretching the mark in a flex row */}
             <div
               style={{
+                display: "flex",
                 width: 84,
                 height: 84,
-                borderRadius: 22,
-                background: "linear-gradient(135deg, #6b4a9e, #3d2663)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                position: "relative",
+                flexShrink: 0,
               }}
             >
-              <div
-                style={{
-                  position: "absolute",
-                  width: 27,
-                  height: 36,
-                  background: "#faf8fc",
-                  left: 22,
-                  top: 30,
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  width: 38,
-                  height: 38,
-                  background: "#faf8fc",
-                  transform: "rotate(45deg)",
-                  left: 20,
-                  top: 17,
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  width: 18,
-                  height: 36,
-                  background: "#c9a0ff",
-                  right: 17,
-                  top: 30,
-                }}
-              />
+              {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse requires <img> */}
+              <img src={logoMarkSrc} width={84} height={84} alt="" />
             </div>
             <div style={{ display: "flex", alignItems: "baseline" }}>
               <span style={{ fontSize: 42, fontWeight: 800, letterSpacing: -1 }}>
