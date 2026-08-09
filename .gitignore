@@ -46,3 +46,6 @@ next-env.d.ts
 lighthouse.json
 .env*
 .env.production.local
+
+# local Google Ads creatives (generated, not for deploy)
+/ads/

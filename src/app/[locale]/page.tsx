@@ -12,6 +12,7 @@ import { HomeHero } from "@/components/home/home-hero";
 import { StepsSection } from "@/components/home/steps-section";
 import { ConversionSection } from "@/components/home/conversion-section";
 import { SeoContent } from "@/components/home/seo-content";
+import { GoogleAds } from "@/components/seo/google-ads";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   absoluteUrl,
@@ -103,9 +104,9 @@ export default async function HomePage({ params }: Props) {
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "@id": absoluteUrl("/#website"),
+      "@id": absoluteUrl(`/#website-${locale}`),
       name: SITE_NAME,
-      url: absoluteUrl("/"),
+      url: absoluteUrl(localePath(locale, "/")),
       inLanguage: HREFLANG[locale],
       publisher: {
         "@id": absoluteUrl("/#organization"),
@@ -142,6 +143,7 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <div className="flex min-h-full flex-col">
+      <GoogleAds />
       <JsonLd data={structuredData} />
       <SiteHeader />
       <main>

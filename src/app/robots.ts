@@ -3,7 +3,6 @@ import { routing } from "@/i18n/routing";
 import { localePath, SITE_URL } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
-  // Trailing slash: allow `/uzklausa`, disallow `/uzklausa/<code>`.
   const wizardPaths = routing.locales.map((locale) =>
     localePath(locale, "/uzklausa"),
   );
@@ -17,8 +16,9 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", ...wizardPaths],
-      disallow: ["/admin", ...statusPrefixes],
+      allow: ["/"],
+      // Wizard is a conversion UI (noindex); status codes are private.
+      disallow: ["/admin", ...wizardPaths, ...statusPrefixes],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

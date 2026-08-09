@@ -25,9 +25,9 @@ export type LocaleCopy = {
   metaDescription: (label: string, price: string | null) => string;
   faq: {
     q1: (label: string) => string;
-    a1: (price: string | null) => string;
+    a1: (price: string | null, label: string) => string;
     q2: string;
-    a2: (duration: string | null) => string;
+    a2: (duration: string | null, label: string) => string;
   };
 };
 
@@ -53,19 +53,19 @@ export const en: LocaleCopy = {
   introCta: " Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
   metaDescription: (label, price) =>
     price
-      ? `${label} in Vilnius · ${price} labour · book online, we find a pro.`
-      : `${label} in Vilnius · book online, we find a pro and confirm arrival.`,
+      ? `${label} in Vilnius — indicative ${price} for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.`
+      : `${label} in Vilnius — submit a request online; we find a pro and confirm when they arrive during working hours.`,
   faq: {
     q1: (label) => `How much does ${label.toLowerCase()} cost?`,
-    a1: (price) =>
+    a1: (price, label) =>
       price
-        ? `The indicative price in Vilnius is ${price} for labour only. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.`
-        : `The price depends on the scope. Describe the job in the request — we will estimate it, and the pro will confirm the final amount on site.`,
+        ? `For ${label.toLowerCase()} in Vilnius, the indicative labour price is ${price}. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.`
+        : `The price for ${label.toLowerCase()} depends on the scope. Describe the job in the request — we will estimate it, and the pro will confirm the final amount on site.`,
     q2: "How long does it take?",
-    a2: (duration) =>
+    a2: (duration, label) =>
       duration
-        ? `The job usually takes ${duration}. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.`
-        : `Duration depends on the situation. In the request you pick a time window during working hours (7:00–18:00), and the pro will give a clearer estimate on site.`,
+        ? `${label} usually takes ${duration}. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.`
+        : `Duration for ${label.toLowerCase()} depends on the situation. In the request you pick a time window during working hours (7:00–18:00), and the pro will give a clearer estimate on site.`,
   },
   problemPage: {
     breadcrumbHome: "Home",
@@ -289,19 +289,19 @@ export const ru: LocaleCopy = {
     " Оставьте заявку на Atvažiuoja.lt — выберите окно времени, мы подтвердим мастера.",
   metaDescription: (label, price) =>
     price
-      ? `${label} в Вильнюсе · ${price} за работу · заявка онлайн, найдём мастера.`
-      : `${label} в Вильнюсе · заявка онлайн, найдём мастера и сообщим о приезде.`,
+      ? `${label} в Вильнюсе — ориентир ${price} за работу (без материалов). Оставьте заявку онлайн: найдём мастера и сообщим о приезде.`
+      : `${label} в Вильнюсе — оставьте заявку онлайн: найдём мастера и сообщим о приезде в рабочие часы.`,
   faq: {
     q1: (label) => `Сколько стоит: ${label.toLowerCase()}?`,
-    a1: (price) =>
+    a1: (price, label) =>
       price
-        ? `Ориентировочная цена в Вильнюсе — ${price} только за работу. Материалы и детали считаются отдельно. Точную сумму мастер подтверждает после осмотра на месте.`
-        : `Цена зависит от объёма. Опишите работу в заявке — оценим индивидуально, а итоговую сумму мастер подтвердит на месте.`,
+        ? `Для «${label.toLowerCase()}» в Вильнюсе ориентир за работу — ${price}. Материалы и детали считаются отдельно. Точную сумму мастер подтверждает после осмотра на месте.`
+        : `Цена на «${label.toLowerCase()}» зависит от объёма. Опишите работу в заявке — оценим индивидуально, а итоговую сумму мастер подтвердит на месте.`,
     q2: "Сколько займёт по времени?",
-    a2: (duration) =>
+    a2: (duration, label) =>
       duration
-        ? `Обычно работа занимает ${duration}. В заявке вы выбираете окно времени в рабочие часы (7:00–18:00), а не точную минуту — так быстрее найти свободного мастера.`
-        : `Длительность зависит от ситуации. В заявке вы выбираете окно времени в рабочие часы (7:00–18:00), а мастер на месте скажет точнее.`,
+        ? `«${label}» обычно занимает ${duration}. В заявке вы выбираете окно времени в рабочие часы (7:00–18:00), а не точную минуту — так быстрее найти свободного мастера.`
+        : `Длительность для «${label.toLowerCase()}» зависит от ситуации. В заявке вы выбираете окно времени в рабочие часы (7:00–18:00), а мастер на месте скажет точнее.`,
   },
   problemPage: {
     breadcrumbHome: "Главная",

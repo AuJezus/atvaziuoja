@@ -12,19 +12,26 @@ import {
 } from "@/lib/estimates";
 import { getBandLabels } from "@/lib/band-labels";
 import { getJobFactTranslator } from "@/lib/job-fact-messages";
+import { GoogleAdsLeadConversion } from "@/components/analytics/google-ads-lead-conversion";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
 import { CancelForm } from "@/components/status/cancel-form";
 import { Badge } from "@/components/ui/badge";
+import { localePath } from "@/lib/seo";
 
 type Props = {
   params: Promise<{ locale: Locale; code: string }>;
+  searchParams: Promise<{ submitted?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale } = await params;
+  const { locale, code } = await params;
   const t = await getTranslations({ locale, namespace: "meta.status" });
+  const canonical = localePath(locale, {
+    pathname: "/uzklausa/[code]",
+    params: { code },
+  });
 
   return {
     title: t("title"),
@@ -39,11 +46,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         noimageindex: true,
       },
     },
+    // Override layout home canonical/hreflang — status pages are private.
+    alternates: {
+      canonical,
+      languages: {},
+    },
   };
 }
 
-export default async function StatusPage({ params }: Props) {
+export default async function StatusPage({ params, searchParams }: Props) {
   const { locale, code } = await params;
+  const { submitted } = await searchParams;
   const [request] = await db
     .select()
     .from(requests)
@@ -95,6 +108,9 @@ export default async function StatusPage({ params }: Props) {
 
   return (
     <div className="flex min-h-full flex-col">
+      {submitted === "1" ? (
+        <GoogleAdsLeadConversion code={request.publicCode} />
+      ) : null}
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
         <PageEnter>

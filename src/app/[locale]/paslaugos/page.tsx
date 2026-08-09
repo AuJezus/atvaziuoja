@@ -70,7 +70,7 @@ export default async function ServicesHubPage({ params }: Props) {
         "@type": "ListItem",
         position: index + 1,
         name: tNames(id),
-        url: absoluteUrl(localePath(locale, categoryHref(id, locale))),
+        item: absoluteUrl(localePath(locale, categoryHref(id, locale))),
       })),
     },
   ];

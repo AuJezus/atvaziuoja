@@ -15,7 +15,6 @@ type PathEntry = {
 
 const paths: PathEntry[] = [
   { href: () => "/", changeFrequency: "weekly", priority: 1 },
-  { href: () => "/uzklausa", changeFrequency: "monthly", priority: 0.5 },
   { href: () => "/paslaugos", changeFrequency: "weekly", priority: 0.85 },
   { href: () => "/kaip-veikia", changeFrequency: "monthly", priority: 0.7 },
   { href: () => "/kontaktai", changeFrequency: "yearly", priority: 0.4 },

@@ -130,7 +130,9 @@ export default async function ProblemPage({ params }: Props) {
     localePath(locale, categoryHref(categoryId, locale)),
   );
   const hubUrl = absoluteUrl(localePath(locale, "/paslaugos"));
-  const description = tMeta("description", { title });
+  const description = tPage.has("metaDescription")
+    ? tPage("metaDescription")
+    : tMeta("description", { title });
 
   const price = formatPriceBand(problem.priceFrom, problem.priceTo, bands);
   const duration = formatDurationBand(

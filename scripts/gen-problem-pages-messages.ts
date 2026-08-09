@@ -21,7 +21,40 @@ import {
   faqQ3En,
   faqQ3Lt,
   faqQ3Ru,
+  whatWeDoFocusEn,
+  whatWeDoFocusLt,
+  whatWeDoFocusRu,
 } from "./problem-page-uniqueness";
+
+const faqQ2ByCategoryLt: Record<string, string> = {
+  santechnikas: "Kiek trunka santechnikos darbas?",
+  elektrikas: "Kiek trunka elektros darbas?",
+  baldininkas: "Kiek trunka baldų surinkimas ar montavimas?",
+  dazytojas: "Kiek trunka dažymo darbai?",
+  meistras: "Kiek trunka meistro vizitas?",
+  valymas: "Kiek trunka valymas?",
+  sodas: "Kiek trunka sodo darbai?",
+};
+
+const faqQ2ByCategoryEn: Record<string, string> = {
+  santechnikas: "How long does the plumbing job take?",
+  elektrikas: "How long does the electrical job take?",
+  baldininkas: "How long does furniture assembly or install take?",
+  dazytojas: "How long does the painting job take?",
+  meistras: "How long does a handyman visit take?",
+  valymas: "How long does the cleaning take?",
+  sodas: "How long does the garden work take?",
+};
+
+const faqQ2ByCategoryRu: Record<string, string> = {
+  santechnikas: "Сколько займёт сантехническая работа?",
+  elektrikas: "Сколько займёт электроработа?",
+  baldininkas: "Сколько займёт сборка или монтаж мебели?",
+  dazytojas: "Сколько займут малярные работы?",
+  meistras: "Сколько займёт визит мастера на час?",
+  valymas: "Сколько займёт уборка?",
+  sodas: "Сколько займут садовые работы?",
+};
 
 type ProblemPage = {
   title: string;
@@ -76,7 +109,9 @@ function buildProblemPage(
   blurb: string,
   copy: LocaleCopy,
   whatWeDoByCategory: Record<string, (price: string | null) => string[]>,
+  whatWeDoFocus: Record<string, string>,
   faqQ3: Record<string, { q: string; a: string }>,
+  faqQ2ByCategory: Record<string, string>,
 ): ProblemPage {
   const price = priceText(problem, copy);
   const duration = durationText(problem, copy);
@@ -84,18 +119,21 @@ function buildProblemPage(
   if (!q3) throw new Error(`Missing FAQ q3 for ${key}`);
   const whatWeDoFn = whatWeDoByCategory[categoryId];
   if (!whatWeDoFn) throw new Error(`Missing whatWeDo for ${categoryId}`);
+  const focus = whatWeDoFocus[key];
+  if (!focus) throw new Error(`Missing whatWeDo focus for ${key}`);
+  const q2 = faqQ2ByCategory[categoryId] ?? copy.faq.q2;
 
   return {
     title: `${label}${copy.titleSuffix}`,
     // Blurb first so unique content dominates; short price/duration/CTA after.
     intro: `${blurb}${price ? copy.introPrice(price) : ""}${duration ? copy.introDuration(duration) : ""} ${copy.introCta}`,
     metaDescription: copy.metaDescription(label, price),
-    whatWeDo: whatWeDoFn(price),
+    whatWeDo: [focus, ...whatWeDoFn(price).slice(1)],
     faq: {
       q1: copy.faq.q1(label),
-      a1: copy.faq.a1(price),
-      q2: copy.faq.q2,
-      a2: copy.faq.a2(duration),
+      a1: copy.faq.a1(price, label),
+      q2,
+      a2: copy.faq.a2(duration, label),
       q3: q3.q,
       a3: q3.a,
     },
@@ -175,23 +213,25 @@ function buildLtProblemPage(
   if (!q3) throw new Error(`Missing LT FAQ q3 ${key}`);
   const whatWeDoFn = categoryWhatWeDoLt[categoryId];
   if (!whatWeDoFn) throw new Error(`Missing LT whatWeDo ${categoryId}`);
+  const focus = whatWeDoFocusLt[key];
+  if (!focus) throw new Error(`Missing LT whatWeDo focus ${key}`);
 
   return {
     title: `${problem.label} Vilniuje`,
     intro: `${blurb}${price ? ` Orientacinė kaina Vilniuje — ${price} už darbą (be medžiagų).` : ""}${duration ? ` Tipinė trukmė — ${duration}.` : ""} Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.`,
     metaDescription: price
-      ? `${problem.label} Vilniuje · ${price} už darbą · užklausa internetu, surasime meistrą.`
-      : `${problem.label} Vilniuje · užklausa internetu, surasime meistrą ir pranešime apie atvykimą.`,
-    whatWeDo: whatWeDoFn(price),
+      ? `${problem.label} Vilniuje — orientacinė kaina ${price} už darbą (be medžiagų). Pateikite užklausą internetu: surasime meistrą ir pranešime, kada atvyks.`
+      : `${problem.label} Vilniuje — pateikite užklausą internetu: surasime meistrą ir pranešime apie atvykimą darbo valandomis.`,
+    whatWeDo: [focus, ...whatWeDoFn(price).slice(1)],
     faq: {
       q1: `Kiek kainuoja: ${problem.label.toLowerCase()}?`,
       a1: price
-        ? `Orientacinė kaina Vilniuje — ${price} tik už darbą. Medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.`
-        : "Kaina priklauso nuo apimties. Aprašykite darbą užklausoje — įvertinsime individualiai, o galutinę sumą meistras patvirtins vietoje.",
-      q2: "Per kiek laiko sutvarkoma?",
+        ? `Už „${problem.label.toLowerCase()}“ Vilniuje orientacinė kaina — ${price} tik už darbą. Medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.`
+        : `Kaina už „${problem.label.toLowerCase()}“ priklauso nuo apimties. Aprašykite darbą užklausoje — įvertinsime individualiai, o galutinę sumą meistras patvirtins vietoje.`,
+      q2: faqQ2ByCategoryLt[categoryId] ?? "Per kiek laiko sutvarkoma?",
       a2: duration
-        ? `Dažniausiai darbas užtrunka ${duration}. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.`
-        : "Trukmė priklauso nuo situacijos. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o meistras vietoje pasakys tikslesnį laiką.",
+        ? `„${problem.label}“ dažniausiai užtrunka ${duration}. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.`
+        : `Trukmė darbui „${problem.label.toLowerCase()}“ priklauso nuo situacijos. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o meistras vietoje pasakys tikslesnį laiką.`,
       q3: q3.q,
       a3: q3.a,
     },
@@ -280,7 +320,11 @@ function buildForLocale(locale: "lt" | "en" | "ru") {
   const copy = locale === "en" ? en : ru;
   const whatWeDo =
     locale === "en" ? categoryWhatWeDoEn : categoryWhatWeDoRu;
+  const whatWeDoFocus =
+    locale === "en" ? whatWeDoFocusEn : whatWeDoFocusRu;
   const faqQ3 = locale === "en" ? faqQ3En : faqQ3Ru;
+  const faqQ2 =
+    locale === "en" ? faqQ2ByCategoryEn : faqQ2ByCategoryRu;
   const problemPages: Record<string, Record<string, ProblemPage>> = {};
   for (const category of categories) {
     if (category.id === "nezinau") continue;
@@ -300,7 +344,9 @@ function buildForLocale(locale: "lt" | "en" | "ru") {
         blurb,
         copy,
         whatWeDo,
+        whatWeDoFocus,
         faqQ3,
+        faqQ2,
       );
     }
   }

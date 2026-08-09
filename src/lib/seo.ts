@@ -58,6 +58,17 @@ export function createPageMetadata({
   noIndex = false,
 }: PageMetadata): Metadata {
   const canonicalPath = localePath(locale, hrefFor(path, locale));
+  // Locale OG route lives under app/[locale]/opengraph-image.tsx
+  const ogImagePath =
+    locale === routing.defaultLocale
+      ? "/opengraph-image"
+      : `/${locale}/opengraph-image`;
+  const ogImage = {
+    url: absoluteUrl(ogImagePath),
+    width: 1200,
+    height: 630,
+    alt: SITE_NAME,
+  };
 
   return {
     title,
@@ -76,11 +87,13 @@ export function createPageMetadata({
         .filter((l) => l !== locale)
         .map((l) => OG_LOCALES[l]),
       type: "website",
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [ogImage.url],
     },
     robots: noIndex
       ? {
@@ -107,6 +120,22 @@ export function createPageMetadata({
   };
 }
 
+export function breadcrumbList(items: { name: string; url: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
 export function absoluteUrl(path = "/") {
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  // Next renders the root canonical without a trailing slash; match it so
+  // sitemap/JSON-LD URLs are byte-identical to the canonical.
+  return `${SITE_URL}${normalized === "/" ? "" : normalized}`;
 }

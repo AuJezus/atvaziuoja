@@ -11,6 +11,7 @@ import { RequestWizard } from "@/components/wizard/request-wizard";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
+import { GoogleAds } from "@/components/seo/google-ads";
 import { createPageMetadata } from "@/lib/seo";
 import { loadWizardDraft } from "@/lib/load-wizard-draft";
 
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: t("title"),
     description: t("description"),
     path: "/uzklausa",
+    noIndex: true,
   });
 }
 
@@ -58,6 +60,7 @@ export default async function UzklausaPage({ params, searchParams }: Props) {
 
   return (
     <div className="flex min-h-full flex-col">
+      <GoogleAds />
       <SiteHeader />
       <main className="flex-1 px-4 py-8 sm:px-6 sm:py-12 lg:px-10">
         <PageEnter>

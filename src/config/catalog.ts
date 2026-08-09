@@ -188,7 +188,7 @@ export const categories: Category[] = [
       },
       {
         id: "buitines-technikos-pajungimas",
-        label: "Buitinės technikos pajungimas",
+        label: "Buitinės technikos elektros pajungimas",
         priceFrom: 40,
         priceTo: 100,
         durationFrom: 1,
@@ -404,7 +404,7 @@ export const categories: Category[] = [
       },
       {
         id: "buitines-technikos-pajungimas",
-        label: "Buitinės technikos pajungimas",
+        label: "Buitinės technikos pajungimas (meistras)",
         priceFrom: 25,
         priceTo: 50,
         durationFrom: 0.5,

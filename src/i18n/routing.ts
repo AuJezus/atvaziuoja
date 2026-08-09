@@ -5,6 +5,10 @@ export const routing = defineRouting({
   defaultLocale: "lt",
   localePrefix: "as-needed",
   localeDetection: false,
+  // Middleware Link headers only swap path templates, not localized
+  // [category]/[problem] params — that emits 404 hreflang URLs. HTML +
+  // sitemap alternates from createPageMetadata stay the source of truth.
+  alternateLinks: false,
   pathnames: {
     "/": "/",
     "/paslaugos": {

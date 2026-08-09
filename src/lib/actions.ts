@@ -180,11 +180,12 @@ export async function createRequestAction(
   }
 
   await notifyRequestCreated(row);
+  // ?submitted=1 triggers the Google Ads lead-form conversion on the status page.
   redirect(
-    localePath(isLocale(locale) ? locale : routing.defaultLocale, {
+    `${localePath(isLocale(locale) ? locale : routing.defaultLocale, {
       pathname: "/uzklausa/[code]",
       params: { code: publicCode },
-    }),
+    })}?submitted=1`,
   );
 }
 
