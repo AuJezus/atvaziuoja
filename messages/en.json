@@ -95,7 +95,20 @@
       "formMicrocopy": "The request is free. You only pay the pro for the work.",
       "formCategoryPlaceholder": "Choose a specialist",
       "formEmailHint": "Used only for this request. No spam.",
-      "reassuranceSpeed": "We reply in 30–60 min."
+      "reassuranceSpeed": "We reply in 30–60 min.",
+      "live": "Vilnius · daily {from}–{to}",
+      "pickLead": "Tap what broke. You see the price right away, and we find the pro.",
+      "pickLabel": "Pick a job",
+      "priceNote": "Estimated labour price",
+      "durationLabel": "Duration",
+      "pickCta": "Book a pro",
+      "otherProblem": "Something else",
+      "proofPriceLabel": "small jobs, price clear up front",
+      "proofFree": "€0",
+      "proofFreeLabel": "to request and to cancel",
+      "proofHoursLabel": "every day, all of Vilnius",
+      "proofConfirm": "SMS",
+      "proofConfirmLabel": "confirmation by SMS and email"
     },
     "steps": {
       "kicker": "Simple from start to visit",
@@ -142,6 +155,11 @@
       "kicker": "Most requested",
       "title": "Popular jobs in Vilnius",
       "lead": "Quick links to the jobs people book most — prices and request on the same page."
+    },
+    "pros": {
+      "title": "Are you a tradesperson? Jobs are waiting.",
+      "text": "People in Vilnius leave requests every day. Join for free and pick the jobs that suit you.",
+      "cta": "Become a pro"
     }
   },
   "howItWorks": {

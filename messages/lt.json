@@ -95,7 +95,20 @@
       "formMicrocopy": "Užklausa nemokama. Mokate tik meistrui už darbą.",
       "formCategoryPlaceholder": "Pasirinkite specialistą",
       "formEmailHint": "Naudosime tik šiai užklausai. Jokio šlamšto.",
-      "reassuranceSpeed": "Atsakome per 30–60 min."
+      "reassuranceSpeed": "Atsakome per 30–60 min.",
+      "live": "Vilnius · kasdien {from}–{to}",
+      "pickLead": "Bakstelėkite, kas sugedo. Kainą matysite iškart, o meistrą surasime mes.",
+      "pickLabel": "Pasirinkite darbą",
+      "priceNote": "Orientacinė darbo kaina",
+      "durationLabel": "Trukmė",
+      "pickCta": "Kviesti meistrą",
+      "otherProblem": "Kita problema",
+      "proofPriceLabel": "smulkūs darbai, kaina aiški iš anksto",
+      "proofFree": "0 €",
+      "proofFreeLabel": "užklausa ir atšaukimas",
+      "proofHoursLabel": "kasdien, visame Vilniuje",
+      "proofConfirm": "SMS",
+      "proofConfirmLabel": "patvirtinimas SMS ir el. paštu"
     },
     "steps": {
       "kicker": "Paprasta nuo pradžios iki vizito",
@@ -142,6 +155,11 @@
       "kicker": "Dažniausios užklausos",
       "title": "Populiariausi darbai Vilniuje",
       "lead": "Greitos nuorodos į dažniausiai užsakomus darbus — kainos ir užklausa tame pačiame puslapyje."
+    },
+    "pros": {
+      "title": "Esate meistras? Užsakymai jau laukia.",
+      "text": "Vilniečiai kasdien palieka užklausas. Prisijunkite nemokamai ir rinkitės darbus, kurie jums tinka.",
+      "cta": "Tapti meistru"
     }
   },
   "howItWorks": {

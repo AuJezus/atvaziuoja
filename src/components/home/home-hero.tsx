@@ -1,85 +1,126 @@
-"use client";
+import { getLocale, getTranslations } from "next-intl/server";
+import {
+  categories,
+  WORK_HOUR_END,
+  WORK_HOUR_START,
+  type CategoryId,
+} from "@/config/catalog";
+import { popularJobs } from "@/config/popular-jobs";
+import { getBandLabels } from "@/lib/band-labels";
+import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
+import {
+  ProblemPicker,
+  type PickerJob,
+} from "@/components/home/problem-picker";
 
-import type { CSSProperties } from "react";
-import { BellRing, Clock3, MapPin, ShieldCheck } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { HeroVisual } from "@/components/home/hero-visual";
-import { HeroRequestForm } from "@/components/home/hero-request-form";
-import { InteractiveTitle } from "@/components/home/interactive-title";
+const pad = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
-/** CSS entrance delay — starts with the stylesheet, not with hydration. */
-function riseDelay(seconds: number) {
-  return { "--rise-delay": `${seconds}s` } as CSSProperties;
+/** Lowest labour price in the catalog — the honest "from" figure. */
+export function lowestCatalogPrice() {
+  return Math.min(
+    ...categories.flatMap((category) =>
+      category.problems.flatMap((problem) =>
+        problem.priceFrom == null ? [] : [problem.priceFrom],
+      ),
+    ),
+  );
 }
 
-export function HomeHero() {
-  const t = useTranslations("home.hero");
+export async function HomeHero() {
+  const locale = await getLocale();
+  const [t, tCatalog, bands] = await Promise.all([
+    getTranslations({ locale, namespace: "home.hero" }),
+    getTranslations({ locale, namespace: "catalog" }),
+    getBandLabels(locale),
+  ]);
 
-  const reassurances = [
-    { icon: Clock3, label: t("reassuranceSpeed") },
-    { icon: BellRing, label: t("reassuranceConfirm") },
-    { icon: ShieldCheck, label: t("reassuranceCancel") },
+  // Prices and durations are formatted on the server so the picker ships no
+  // catalog or Intl code to the browser.
+  const jobs: PickerJob[] = popularJobs.flatMap((job) => {
+    const problem = categories
+      .find((category) => category.id === job.categoryId)
+      ?.problems.find((item) => item.id === job.problemId);
+    const price = problem
+      ? formatPriceBand(problem.priceFrom, problem.priceTo, bands)
+      : null;
+    if (!problem || !price) return [];
+    return [
+      {
+        categoryId: job.categoryId as CategoryId,
+        problemId: job.problemId,
+        label: tCatalog(`problems.${job.categoryId}.${job.problemId}`),
+        price,
+        duration: formatDurationBand(
+          problem.durationFrom,
+          problem.durationTo,
+          problem.durationUnit,
+          bands,
+        ),
+      },
+    ];
+  });
+
+  const proof = [
+    {
+      value: formatPriceBand(lowestCatalogPrice(), undefined, bands) ?? "",
+      label: t("proofPriceLabel"),
+    },
+    { value: t("proofFree"), label: t("proofFreeLabel") },
+    {
+      value: `${String(WORK_HOUR_START).padStart(2, "0")}–${WORK_HOUR_END}`,
+      label: t("proofHoursLabel"),
+    },
+    { value: t("proofConfirm"), label: t("proofConfirmLabel") },
   ];
 
   return (
-    <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 atmosphere" />
-      <div className="animate-drift pointer-events-none absolute -right-32 -top-2 h-96 w-96 rounded-full bg-[radial-gradient(closest-side,var(--lime),transparent_72%)] opacity-25" />
-      <div className="animate-drift-slow pointer-events-none absolute -left-28 -bottom-12 h-88 w-88 rounded-full bg-[radial-gradient(closest-side,var(--pine),transparent_72%)] opacity-20" />
-
-      <section className="relative z-10 mx-auto flex max-w-6xl flex-col justify-center px-4 pb-14 pt-8 sm:px-6 lg:min-h-[calc(100svh-5rem)] lg:px-10 lg:pb-16 lg:pt-6">
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:gap-14">
-          <div className="max-w-xl">
-            <div
-              className="rise-in mb-5 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white/80 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--pine)] shadow-sm"
-              style={riseDelay(0.02)}
-            >
-              <MapPin className="size-3.5" strokeWidth={2} />
-              {t("badge")}
-            </div>
-
-            <InteractiveTitle
-              line1={t("titleLine1")}
-              line2={t("titleLine2")}
-              className="font-heading text-[2.6rem] font-semibold leading-[1.03] tracking-tight text-[var(--ink)] sm:text-6xl lg:text-[3.85rem]"
-            />
-
-            <p
-              className="rise-in mt-5 max-w-md text-base leading-relaxed text-[var(--ink-muted)] sm:text-lg"
-              style={riseDelay(0.2)}
-            >
-              {t("lead")}
+    <>
+      <section className="bg-[var(--night)] text-white">
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-12">
+          <ProblemPicker
+            jobs={jobs}
+            labels={{
+              pick: t("pickLabel"),
+              priceNote: t("priceNote"),
+              duration: t("durationLabel"),
+              cta: t("pickCta"),
+              microcopy: t("formMicrocopy"),
+              other: t("otherProblem"),
+            }}
+          >
+            <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hivis)] sm:text-sm">
+              <span
+                aria-hidden
+                className="animate-pulse-soft size-2.5 rounded-full bg-[var(--hivis)]"
+              />
+              {t("live", {
+                from: pad(WORK_HOUR_START),
+                to: pad(WORK_HOUR_END),
+              })}
             </p>
-
-            <div className="rise-in mt-7" style={riseDelay(0.28)}>
-              <HeroRequestForm />
-            </div>
-          </div>
-
-          <div className="grid gap-5">
-            <div className="rise-in" style={riseDelay(0.16)}>
-              <HeroVisual />
-            </div>
-
-            <ul
-              className="rise-in grid grid-cols-3 gap-2 rounded-[26px] border border-white/80 bg-white/70 p-4 ring-1 ring-[var(--line)]/60 backdrop-blur-sm sm:gap-4 sm:p-5"
-              style={riseDelay(0.34)}
-            >
-              {reassurances.map(({ icon: Icon, label }) => (
-                <li
-                  key={label}
-                  className="flex flex-col items-center gap-2 text-balance text-center text-xs leading-snug text-[var(--ink-muted)] sm:text-sm"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--pine-soft)]">
-                    <Icon className="size-4.5 text-[var(--pine)]" />
-                  </span>
-                  {label}
-                </li>
-              ))}
-            </ul>
-          </div>
+            <h1 className="rise-in mt-5 font-heading text-[2.9rem] font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[5.4rem]">
+              {t("titleLine1")}{" "}
+              <span className="text-[var(--hivis)]">{t("titleLine2")}</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--night-muted)] sm:text-xl">
+              {t("pickLead")}
+            </p>
+          </ProblemPicker>
         </div>
       </section>
-    </div>
+
+      <section className="bg-[var(--hivis)] text-[var(--night)]">
+        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-5 px-4 py-7 sm:px-6 lg:grid-cols-4 lg:px-10">
+          {proof.map((item) => (
+            <div key={item.label} className="flex flex-col-reverse">
+              <dt className="text-sm font-bold leading-snug">{item.label}</dt>
+              <dd className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </>
   );
 }

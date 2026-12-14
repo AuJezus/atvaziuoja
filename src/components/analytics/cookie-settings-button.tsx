@@ -7,7 +7,7 @@ export function CookieSettingsButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={openConsentBanner}
-      className="inline-block cursor-pointer py-2 text-left hover:text-[var(--ink)]"
+      className="inline-block cursor-pointer py-2 text-left hover:text-white"
     >
       {label}
     </button>

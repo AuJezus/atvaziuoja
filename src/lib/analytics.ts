@@ -6,14 +6,15 @@ import { readConsent } from "@/lib/consent";
  * NEXT_PUBLIC_POSTHOG_KEY is set, so local dev and previews stay silent.
  *
  * Event names used across the site (keep in sync when adding new ones):
- *   hero_form_submitted    { category }
+ *   hero_problem_picked    { category, problem }
+ *   hero_cta_clicked       { target: "picked" | "other" | "sticky", category?, problem? }
  *   wizard_step_viewed     { step, step_name, category }
  *   wizard_step_completed  { step, step_name, category }
  *   request_submitted      {}   (status page right after a successful submit)
  *   pro_signup_submitted   { trades }
  *   consent_choice         { choice }
  *
- * Funnel in PostHog: $pageview → hero_form_submitted → wizard_step_viewed
+ * Funnel in PostHog: $pageview → hero_cta_clicked → wizard_step_viewed
  * (step 0..4) → request_submitted.
  */
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
