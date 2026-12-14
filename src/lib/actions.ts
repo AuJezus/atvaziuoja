@@ -39,6 +39,7 @@ import {
   sendCustomerReply,
 } from "@/lib/notifications";
 import { triageRequest } from "@/lib/triage";
+import { closeAbandonedRequests } from "@/lib/admin-service";
 import {
   checkAdminPassword,
   clearAdminSession,
@@ -354,6 +355,8 @@ export async function adminUpdateStatusAction(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "") as RequestStatus;
   const adminNotes = String(formData.get("adminNotes") ?? "");
+  // "Quiet" closes the request without the cancellation email and SMS.
+  const quiet = formData.get("quiet") === "on";
 
   const allowed: RequestStatus[] = [
     "new",
@@ -385,13 +388,21 @@ export async function adminUpdateStatusAction(formData: FormData) {
     .where(eq(requests.id, id))
     .returning();
 
-  if (status === "cancelled" && existing.status !== "cancelled") {
+  if (status === "cancelled" && existing.status !== "cancelled" && !quiet) {
     await notifyCancelled(updated, "admin");
   }
   await syncRequestJob(updated);
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
+  revalidatePath(STATUS_PAGE_ROUTE, "page");
+}
+
+/** Bulk "close quietly" for requests nobody answered in time. */
+export async function adminCloseAbandonedAction() {
+  await requireAdmin();
+  await closeAbandonedRequests();
+  revalidatePath("/admin");
   revalidatePath(STATUS_PAGE_ROUTE, "page");
 }
 

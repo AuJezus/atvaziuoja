@@ -611,6 +611,10 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                   className="h-11 bg-white"
                 />
               </div>
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input type="checkbox" name="quiet" className="size-5" />
+                If cancelling, do not email or text the customer
+              </label>
               <Button
                 type="submit"
                 variant="outline"

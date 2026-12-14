@@ -4,6 +4,7 @@ import {
   ageLabel,
   buildQueue,
   groupFor,
+  isAbandoned,
   isStale,
   rankPros,
 } from "./admin-queue";
@@ -47,6 +48,14 @@ test("a new request is overdue after an hour, a search after a day", () => {
   assert.equal(isStale(row("reviewing", 20), NOW), false);
   assert.equal(isStale(row("reviewing", 30), NOW), true);
   assert.equal(isStale(row("done", 500), NOW), false);
+});
+
+test("only long-unanswered requests without a visit count as abandoned", () => {
+  assert.equal(isAbandoned(row("new", 24 * 3), NOW), false);
+  assert.equal(isAbandoned(row("new", 24 * 5), NOW), true);
+  assert.equal(isAbandoned(row("reviewing", 24 * 30), NOW), true);
+  assert.equal(isAbandoned(row("confirmed", 24 * 200), NOW), false);
+  assert.equal(isAbandoned(row("done", 24 * 200), NOW), false);
 });
 
 test("age reads as minutes, hours, then days", () => {
