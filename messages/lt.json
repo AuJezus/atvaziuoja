@@ -65,7 +65,8 @@
     "terms": "Sąlygos",
     "servicesTitle": "Paslaugos",
     "companyTitle": "Apie",
-    "forPros": "Meistrams"
+    "forPros": "Meistrams",
+    "cookieSettings": "Slapukų nustatymai"
   },
   "languageSwitcher": {
     "label": "Kalba"
@@ -173,7 +174,7 @@
       "sharing": "Duomenis galime perduoti meistrams, vykdantiems užklausą, bei paslaugų teikėjams (el. paštas, SMS, talpykla, AI infrastruktūra), tiek, kiek reikia paslaugai.",
       "retention": "Užklausas ir susijusius duomenis saugome tiek, kiek reikia paslaugai ir teisėtiems interesams (pvz. ginčams), paprastai ne ilgiau nei reikia veiklai vykdyti, nebent teisė reikalauja kitaip.",
       "rights": "Turite teisę prašyti prieigos, pataisymo, ištrynimo, tvarkymo apribojimo ir nesutikti su rinkodara. Dėl ištrynimo ar klausimų rašykite mums.",
-      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui). Analitiniai ar rinkodaros slapukai, jei būtų naudojami vėliau, bus atskirai paaiškinti.",
+      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui) ir jūsų slapukų pasirinkimui įsiminti. Lankomumą skaičiuojame su „PostHog“ (duomenys saugomi ES): be jūsų sutikimo – be slapukų ir nieko neįrašant į jūsų įrenginį; jei sutinkate – su analitikos slapukais ir naršymo sesijos įrašais (formų laukai juose paslepiami). „Google Ads“ reklamos slapukai, skirti reklamos rezultatams matuoti, naudojami tik jums sutikus. Pasirinkimą bet kada galite pakeisti puslapio apačioje paspaudę „Slapukų nustatymai“.",
       "pros": "Meistrų, užsiregistravusių puslapyje „Meistrams“, duomenis (vardą, telefoną, el. paštą, specializaciją, aptarnaujamus rajonus ir užimtumą) tvarkome jų sutikimo pagrindu, kad galėtume siūlyti darbus. Sutikimą galite bet kada atšaukti parašę mums – tada duomenis ištrinsime."
     },
     "contactLead": "Dėl duomenų ištrynimo ar klausimų rašykite"
@@ -3123,5 +3124,12 @@
       "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą.",
       "checkForm": "Patikrinkite formos laukus."
     }
+  },
+  "consent": {
+    "title": "Slapukai",
+    "text": "Būtini slapukai veikia visada. Jei sutiksite, naudosime ir analitikos bei reklamos slapukus, kad tobulintume svetainę.",
+    "more": "Plačiau",
+    "accept": "Sutinku",
+    "reject": "Tik būtinieji"
   }
 }

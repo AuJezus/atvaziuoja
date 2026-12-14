@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { categories } from "@/config/catalog";
 import { categorySlug } from "@/config/category-slugs";
 import { Logo } from "@/components/brand/logo";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 
 export function SiteFooter() {
   const t = useTranslations("footer");
@@ -79,6 +80,9 @@ export function SiteFooter() {
               <Link href="/privatumas" className="inline-block py-2 hover:text-[var(--ink)]">
                 {t("privacy")}
               </Link>
+            </li>
+            <li>
+              <CookieSettingsButton label={t("cookieSettings")} />
             </li>
           </ul>
         </nav>

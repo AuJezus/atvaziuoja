@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 const fieldShell =
   "rounded-2xl border border-[var(--line)] bg-white transition-shadow focus-within:border-[var(--pine)]/50 focus-within:ring-4 focus-within:ring-[var(--pine)]/12";
@@ -71,6 +72,7 @@ export function HeroRequestForm() {
         return;
       }
 
+      track("hero_form_submitted", { category });
       saveWizardPrefill({ email: trimmed, category });
       router.push({
         pathname: "/uzklausa",

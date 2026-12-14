@@ -14,6 +14,8 @@ import {
   SITE_NAME,
   SITE_URL,
 } from "@/lib/seo";
+import { Analytics } from "@/components/analytics/analytics";
+import { CookieConsent } from "@/components/analytics/cookie-consent";
 import "../globals.css";
 
 // "subsets" controls preloading only — the cyrillic @font-face stays in the
@@ -126,7 +128,9 @@ export default async function RootLayout({ children, params }: Props) {
       <body className="min-h-full flex flex-col font-sans">
         <NextIntlClientProvider messages={messages}>
           {children}
+          <CookieConsent />
         </NextIntlClientProvider>
+        <Analytics />
       </body>
     </html>
   );
