@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
-import { requests } from "@/db/schema";
+import { pros, requests } from "@/db/schema";
+import { proAreaLabel, proAvailabilityLabel } from "@/config/pro-options";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   adminConfirmVisitAction,
@@ -41,6 +42,25 @@ export default async function AdminDetailPage({ params }: Props) {
     .limit(1);
 
   if (!request) notFound();
+
+  // Signed-up pros who do this trade, shown first; the rest stay pickable
+  // because "nezinau" requests and odd jobs do not map to one trade.
+  // The pro already on this visit stays listed even if paused since.
+  const availablePros = await db
+    .select()
+    .from(pros)
+    .where(
+      request.proId
+        ? or(inArray(pros.status, ["new", "active"]), eq(pros.id, request.proId))
+        : inArray(pros.status, ["new", "active"]),
+    )
+    .orderBy(desc(pros.createdAt));
+  const matchingPros = availablePros.filter((pro) =>
+    pro.trades.includes(request.category),
+  );
+  const otherPros = availablePros.filter(
+    (pro) => !pro.trades.includes(request.category),
+  );
 
   const category = getCategory(request.category);
   const problems = getProblemLabels(request.category, request.problems);
@@ -218,6 +238,41 @@ export default async function AdminDetailPage({ params }: Props) {
         </section>
 
         <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+          <h2 className="font-medium">Matching pros</h2>
+          {matchingPros.length === 0 ? (
+            <p className="mt-2 text-sm text-[var(--ink-muted)]">
+              No signed-up pro does this trade yet.{" "}
+              <Link className="underline" href="/admin/pros">
+                See all pros
+              </Link>
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-3 text-sm">
+              {matchingPros.map((pro) => (
+                <li key={pro.id}>
+                  <Link
+                    className="font-medium underline"
+                    href={`/admin/pros/${pro.id}`}
+                  >
+                    {pro.name}
+                  </Link>{" "}
+                  ·{" "}
+                  <a className="underline" href={`tel:${pro.phone}`}>
+                    {pro.phone}
+                  </a>
+                  <div className="text-[var(--ink-muted)]">
+                    {pro.areas.map(proAreaLabel).join(", ")}
+                  </div>
+                  <div className="text-[var(--ink-muted)]">
+                    {pro.availability.map(proAvailabilityLabel).join(", ")}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
           <h2 className="font-medium">Confirm visit</h2>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             The customer will get an SMS and email with the pro and arrival
@@ -225,13 +280,44 @@ export default async function AdminDetailPage({ params }: Props) {
           </p>
           <form action={adminConfirmVisitAction} className="mt-4 grid gap-3">
             <input type="hidden" name="id" value={request.id} />
+            <div className="space-y-2">
+              <Label htmlFor="proId">Signed-up pro</Label>
+              <select
+                id="proId"
+                name="proId"
+                defaultValue={request.proId ?? ""}
+                className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
+              >
+                <option value="">— Not in the list (type below) —</option>
+                {matchingPros.length > 0 && (
+                  <optgroup label="Does this trade">
+                    {matchingPros.map((pro) => (
+                      <option key={pro.id} value={pro.id}>
+                        {pro.name} · {pro.phone}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+                {otherPros.length > 0 && (
+                  <optgroup label="Other pros">
+                    {otherPros.map((pro) => (
+                      <option key={pro.id} value={pro.id}>
+                        {pro.name} · {pro.phone}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+              <p className="text-xs text-[var(--ink-muted)]">
+                Picking a pro fills in their name and phone for you.
+              </p>
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="meistrasName">Pro name *</Label>
+                <Label htmlFor="meistrasName">Pro name</Label>
                 <Input
                   id="meistrasName"
                   name="meistrasName"
-                  required
                   defaultValue={request.meistrasName ?? ""}
                   placeholder="Tomas"
                 />

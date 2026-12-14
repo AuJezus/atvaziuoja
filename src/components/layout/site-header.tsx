@@ -25,6 +25,12 @@ export function SiteHeader() {
         >
           {t("howItWorks")}
         </Link>
+        <Link
+          href="/meistrams"
+          className="hidden text-sm font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink)] md:inline"
+        >
+          {t("forPros")}
+        </Link>
         <LanguageSwitcher />
         <Button asChild size="sm" className="rounded-full px-4">
           <Link href="/uzklausa">{t("cta")}</Link>

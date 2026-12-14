@@ -61,6 +61,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/meistrams" className="hover:text-[var(--ink)]">
+                {t("forPros")}
+              </Link>
+            </li>
+            <li>
               <Link href="/kontaktai" className="hover:text-[var(--ink)]">
                 {t("contacts")}
               </Link>

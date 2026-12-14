@@ -1,6 +1,11 @@
 import { Resend } from "resend";
 import twilio from "twilio";
-import type { Request } from "@/db/schema";
+import type { Pro, Request } from "@/db/schema";
+import {
+  proAreaLabel,
+  proAvailabilityLabel,
+  proTradeLabel,
+} from "@/config/pro-options";
 import { getCategory, getProblemLabels, statusLabels } from "@/config/catalog";
 import { getAppUrl, statusUrl } from "@/lib/app-url";
 
@@ -178,4 +183,26 @@ export async function notifyCancelled(request: Request, by: "customer" | "admin"
       `Atvažiuoja: užklausa ${request.publicCode} atšaukta. Statusas: ${statusLabels.cancelled}.`,
     ),
   ]);
+}
+
+/** Ops alert only — the pro gets their confirmation on the page itself. */
+export async function notifyProSignup(pro: Pro, kind: "new" | "updated") {
+  await sendTelegram(
+    [
+      kind === "new"
+        ? "🧰 Naujas meistras užsiregistravo"
+        : "🔁 Meistras atnaujino anketą",
+      `Vardas: ${pro.name}`,
+      `Tel.: ${pro.phone}`,
+      pro.email ? `El. paštas: ${pro.email}` : null,
+      `Specializacija: ${pro.trades.map(proTradeLabel).join(", ")}`,
+      `Rajonai: ${pro.areas.map(proAreaLabel).join(", ")}`,
+      `Užimtumas: ${pro.availability.map(proAvailabilityLabel).join(", ")}`,
+      pro.note ? `Pastaba: ${pro.note}` : null,
+      `Kalba: ${pro.locale}`,
+      `${getAppUrl()}/admin/pros/${pro.id}`,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
 }
