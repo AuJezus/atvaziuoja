@@ -1,0 +1,237 @@
+/*
+ * Pro dashboard theme: dark ink with a hi-vis lime accent. Everything is
+ * scoped to .pro-app so the public site and /admin keep their own palette.
+ */
+.pro-app {
+  --pro-bg: #17101f;
+  --pro-card: #211729;
+  --pro-raised: #2c2038;
+  --pro-line: #3a2c49;
+  --pro-text: #f5f1fa;
+  --pro-muted: #b9aecb;
+  --pro-lime: #d4ff3a;
+  --pro-lime-ink: #17101f;
+  --pro-violet: #c3a8f0;
+  --pro-danger: #ff9b8a;
+
+  --ink: var(--pro-text);
+  --ink-muted: var(--pro-muted);
+  --pine: var(--pro-violet);
+  --line: var(--pro-line);
+  --surface: var(--pro-card);
+
+  --background: var(--pro-bg);
+  --foreground: var(--pro-text);
+  --card: var(--pro-card);
+  --card-foreground: var(--pro-text);
+  --popover: var(--pro-card);
+  --popover-foreground: var(--pro-text);
+  --primary: var(--pro-lime);
+  --primary-foreground: var(--pro-lime-ink);
+  --secondary: var(--pro-raised);
+  --secondary-foreground: var(--pro-text);
+  --muted: var(--pro-raised);
+  --muted-foreground: var(--pro-muted);
+  --accent: var(--pro-raised);
+  --accent-foreground: var(--pro-text);
+  --destructive: var(--pro-danger);
+  --border: var(--pro-line);
+  --input: var(--pro-line);
+  --ring: var(--pro-lime);
+
+  background: var(--pro-bg);
+  color: var(--pro-text);
+  color-scheme: dark;
+}
+
+.pro-card {
+  background: var(--pro-card);
+  border: 1px solid var(--pro-line);
+  border-radius: 1.25rem;
+  padding: 1rem;
+}
+
+.pro-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--pro-line);
+  background: var(--pro-raised);
+  color: var(--pro-text);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.pro-btn:hover {
+  border-color: var(--pro-muted);
+}
+.pro-btn:active {
+  transform: scale(0.98);
+}
+.pro-btn:focus-visible,
+.pro-input:focus-visible,
+.pro-link:focus-visible {
+  outline: 2px solid var(--pro-lime);
+  outline-offset: 2px;
+}
+.pro-btn-primary {
+  background: var(--pro-lime);
+  border-color: var(--pro-lime);
+  color: var(--pro-lime-ink);
+}
+.pro-btn-primary:hover {
+  background: #e0ff6b;
+  border-color: #e0ff6b;
+}
+.pro-btn-quiet {
+  background: transparent;
+}
+.pro-btn-danger {
+  background: transparent;
+  color: var(--pro-danger);
+}
+.pro-btn-sm {
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+}
+.pro-btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.pro-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--pro-line);
+  background: var(--pro-bg);
+  color: var(--pro-text);
+  /* 16px keeps iOS Safari from zooming into the field. */
+  font-size: 1rem;
+}
+.pro-input::placeholder {
+  color: #8f84a3;
+}
+textarea.pro-input {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.pro-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--pro-muted);
+}
+
+.pro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--pro-raised);
+  color: var(--pro-text);
+  white-space: nowrap;
+}
+.pro-pill-lime {
+  background: var(--pro-lime);
+  color: var(--pro-lime-ink);
+}
+.pro-pill-violet {
+  background: #3b2a55;
+  color: #e3d4ff;
+}
+.pro-pill-muted {
+  color: var(--pro-muted);
+}
+
+.pro-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pro-muted);
+}
+
+.pro-day-check {
+  position: relative;
+  display: flex;
+  flex: 1;
+}
+.pro-day-check input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pro-day-check span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--pro-line);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--pro-muted);
+}
+.pro-day-check input:checked + span {
+  background: var(--pro-lime);
+  border-color: var(--pro-lime);
+  color: var(--pro-lime-ink);
+}
+.pro-day-check input:focus-visible + span {
+  outline: 2px solid var(--pro-lime);
+  outline-offset: 2px;
+}
+
+@keyframes pro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.pro-rise > * {
+  animation: pro-rise 320ms ease both;
+}
+.pro-rise > *:nth-child(2) {
+  animation-delay: 40ms;
+}
+.pro-rise > *:nth-child(3) {
+  animation-delay: 80ms;
+}
+.pro-rise > *:nth-child(4) {
+  animation-delay: 120ms;
+}
+.pro-rise > *:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-rise > * {
+    animation: none;
+  }
+  .pro-btn {
+    transition: none;
+  }
+}

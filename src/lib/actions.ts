@@ -42,6 +42,8 @@ import {
   setAdminSession,
 } from "@/lib/admin-auth";
 import { rateLimitAction } from "@/lib/rate-limit";
+import { ADMIN_LINK_DAYS, createLoginLink } from "@/lib/pro/auth";
+import { syncRequestJob } from "@/lib/pro/request-job";
 
 const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
 
@@ -298,6 +300,7 @@ export async function cancelRequestAction(formData: FormData) {
     .returning();
 
   await notifyCancelled(updated, "customer");
+  await syncRequestJob(updated);
   revalidatePath(STATUS_PAGE_ROUTE, "page");
   return { ok: true };
 }
@@ -367,6 +370,7 @@ export async function adminUpdateStatusAction(formData: FormData) {
   if (status === "cancelled" && existing.status !== "cancelled") {
     await notifyCancelled(updated, "admin");
   }
+  await syncRequestJob(updated);
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
@@ -420,6 +424,7 @@ export async function adminConfirmVisitAction(formData: FormData) {
   if (existing.status !== "confirmed" || renotify) {
     await notifyVisitConfirmed(updated);
   }
+  await syncRequestJob(updated);
 
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
@@ -441,4 +446,27 @@ export async function adminUpdateProAction(formData: FormData) {
 
   revalidatePath("/admin/pros");
   revalidatePath(`/admin/pros/${id}`);
+}
+
+export type ProLoginLinkState = { link?: string };
+
+/**
+ * A one-time dashboard link the admin can hand to a pro over any channel.
+ * It is returned to the form once and only its hash is stored, so it never
+ * lands in a URL or a log.
+ */
+export async function adminCreateProLoginLinkAction(
+  _prev: ProLoginLinkState,
+  formData: FormData,
+): Promise<ProLoginLinkState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const [pro] = await db.select().from(pros).where(eq(pros.id, id)).limit(1);
+  if (!pro) return {};
+
+  const link = await createLoginLink(
+    pro.id,
+    ADMIN_LINK_DAYS * 24 * 60 * 60_000,
+  );
+  return { link };
 }

@@ -67,6 +67,7 @@ Key files:
 - `src/db/schema.ts` — leads, wizard drafts, requests (including AI transcript/facts)
 - `src/lib/notifications.ts` — Telegram / email / SMS fan-out
 - `src/app/admin/` — password-gated ops inbox
+- `src/app/darbastalis/` — pro dashboard (Lithuanian only): income overview, jobs, clients, calendar with free slots. Pros sign in with a one-time emailed link (needs `RESEND_*`), or a link created on `/admin/pros/[id]`. Without Resend in development the link is printed to the server log.
 
 ## Setup
 
