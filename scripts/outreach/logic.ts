@@ -117,18 +117,50 @@ export function pickBatch(
     .slice(0, Math.max(0, opts.limit));
 }
 
-const JOB_COOLDOWN_MS = 3 * 24 * 3600 * 1000;
+const DAY_MS = 24 * 3600 * 1000;
+const JOB_COOLDOWN_MS = 3 * DAY_MS;
+/** Someone who has never answered gets this many emails from us, ever. */
+export const MAX_UNANSWERED_EVER = 2;
+/** Someone who answered before gets this many in a row without an answer. */
+const MAX_UNANSWERED_IN_A_ROW = 3;
+
+export function hasReplied(c: Contact) {
+  return c.messages.some((m) => m.dir === "in");
+}
+
+/** Emails from us since their last one (or since the start). */
+export function unanswered(c: Contact) {
+  let n = 0;
+  for (let i = c.messages.length - 1; i >= 0 && c.messages[i].dir === "out"; i--) n++;
+  return n;
+}
+
+/** Two emails and never a word back: that is a no. We stop writing. */
+export function wentSilent(c: Contact) {
+  return !hasReplied(c) && outCount(c) >= MAX_UNANSWERED_EVER;
+}
 
 /**
  * May this contact be offered a job right now? Never the ones who said no
- * or stop, and nobody we wrote to in the last three days who has not
- * answered yet: two unanswered mails in a row is how you get marked as spam.
+ * or stop, nobody who keeps not answering, and nobody we wrote to in the
+ * last three days who has not answered yet: unanswered mail piling up is
+ * how you get marked as spam.
  */
 export function eligibleForJob(c: Contact, now: Date) {
-  if (["opted_out", "bounced", "declined", "handoff", "skipped"].includes(c.status)) return false;
+  if (["opted_out", "bounced", "declined", "handoff", "skipped", "silent"].includes(c.status)) return false;
+  if (wentSilent(c) || unanswered(c) >= MAX_UNANSWERED_IN_A_ROW) return false;
   if (c.status !== "contacted") return true;
   const lastOut = [...c.messages].reverse().find((m) => m.dir === "out");
   return !lastOut || now.getTime() - Date.parse(lastOut.at) > JOB_COOLDOWN_MS;
+}
+
+/**
+ * One gentle reminder: for a contact who got exactly one email from us,
+ * never answered, and has had `afterDays` days to do so.
+ */
+export function followUpDue(c: Contact, now: Date, afterDays: number) {
+  if (afterDays <= 0 || c.status !== "contacted" || hasReplied(c) || outCount(c) !== 1) return false;
+  return now.getTime() - Date.parse(c.messages[0].at) >= afterDays * DAY_MS;
 }
 
 const OPT_OUT_PATTERNS = [

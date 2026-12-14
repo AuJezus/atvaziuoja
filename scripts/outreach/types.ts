@@ -7,7 +7,8 @@ export type ContactStatus =
   | "opted_out" // asked not to be emailed, never write again
   | "handoff" // a human has to take over
   | "bounced" // address does not work
-  | "skipped"; // person pressed Skip on the invitation
+  | "skipped" // person pressed Skip on the invitation
+  | "silent"; // two emails from us, never a reply: not written to again
 
 export type Message = {
   dir: "out" | "in";
@@ -66,6 +67,8 @@ export type Contact = {
   site: string;
   notes: string;
   status: ContactStatus;
+  /** Set when the agent found this contact on the web by itself. */
+  foundBy?: "agent";
   /** The last job we offered this contact. */
   lastJobId?: string;
   messages: Message[];
@@ -74,7 +77,7 @@ export type Contact = {
 export type Draft = {
   id: string;
   email: string;
-  kind: "invite" | "job" | "reply";
+  kind: "invite" | "job" | "reply" | "followup";
   subject: string;
   text: string;
   inReplyTo?: string;
@@ -91,6 +94,8 @@ export type State = {
   lastBatchDate: string | null;
   /** created_at (ms) of the newest customer request already dispatched. */
   lastRequestAt: number | null;
+  /** When the agent last searched the web for new fixers (ms). */
+  lastDiscoveryAt?: number | null;
   lastUid: number;
   uidValidity: string | null;
   telegramOffset: number;

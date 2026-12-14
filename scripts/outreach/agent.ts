@@ -2,8 +2,10 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { config } from "./config";
+import { TRADES, siteHost, toContact, type Found } from "./discover";
 import {
   eligibleForJob,
+  followUpDue,
   isAutoReply,
   isBounceSender,
   isClosed,
@@ -15,10 +17,12 @@ import {
   replySubject,
   stripQuoted,
   vilniusNow,
+  wentSilent,
 } from "./logic";
 import type { Incoming } from "./mail";
 import {
   dispatchPrompt,
+  followUp,
   invitePrompt,
   jobOffer,
   parseDecision,
@@ -40,6 +44,8 @@ export type Deps = {
   askApproval: (draftId: string, text: string) => Promise<void>;
   now: () => Date;
   mode: typeof config.mode;
+  /** Searches the web for fixers and returns only ones whose address was checked on their page. Absent: no searching. */
+  discover?: (opts: { limit: number; knownSites: string[]; known: Set<string>; hint?: string; trades?: string[] }) => Promise<Found[]>;
 };
 
 const label = (c: Contact) => `${c.name} <${c.email}>`;
@@ -67,7 +73,7 @@ export class Agent {
     return this.draft(c, "invite", mail);
   }
 
-  private draft(c: Contact, kind: "invite" | "job", mail: { subject: string; body: string }): Draft {
+  private draft(c: Contact, kind: "invite" | "job" | "followup", mail: { subject: string; body: string }): Draft {
     return {
       id: randomUUID().slice(0, 8),
       email: c.email,
@@ -84,7 +90,7 @@ export class Agent {
    * it to, then each chosen fixer gets the offer. The first to say yes gets
    * the job; the rest are told it is gone.
    */
-  async dispatchJob(r: RequestInfo): Promise<number> {
+  async dispatchJob(r: RequestInfo, maySearch = true): Promise<number> {
     if (this.state.jobs.some((j) => j.code === r.code)) return 0;
     const now = this.d.now();
     const candidates = this.d.store.contacts().filter((c) => eligibleForJob(c, now));
@@ -95,10 +101,7 @@ export class Agent {
       await tell(`not offered, ${offeredToday} jobs already went out today (the daily limit). Offer this one yourself if it is real.`);
       return 0;
     }
-    if (!candidates.length) {
-      await tell("nobody on the list can be offered it right now.");
-      return 0;
-    }
+    // With an empty list the dispatcher still runs: it words the job and says whether it is real.
     const d = parseDispatch(
       await this.d.ask(system, dispatchPrompt(r, candidates, config.jobFanout)),
       r,
@@ -110,6 +113,8 @@ export class Agent {
       return 0;
     }
     if (!d.picks.length) {
+      // A real job nobody on the list fits: look for fixers who do it, then try once more.
+      if (d.real && maySearch && (await this.findFixers(d.what)) > 0) return this.dispatchJob(r, false);
       await tell(`no fixer on the list fits (${d.what}, ${d.where}). ${d.reason}`);
       return 0;
     }
@@ -182,6 +187,14 @@ export class Agent {
       this.d.store.save();
       return "Not sent: they declined";
     }
+    if (draft.kind !== "reply" && (c.status === "silent" || wentSilent(c))) {
+      this.d.store.save();
+      return "Not sent: they never answer, we stopped writing";
+    }
+    if (draft.kind === "followup" && !followUpDue(c, this.d.now(), 1)) {
+      this.d.store.save();
+      return "Not sent: no reminder needed any more";
+    }
     const messageId = await this.d.send({
       to: c.email,
       subject: draft.subject,
@@ -197,6 +210,8 @@ export class Agent {
       messageId,
     });
     if (draft.kind !== "reply" && c.status === "new") c.status = draft.statusAfterSend;
+    // Second email and still not a word from them: remember it and leave them alone.
+    if (c.status === "contacted" && wentSilent(c)) c.status = "silent";
     this.d.store.save();
     console.log(`[sent] ${draft.kind} to ${c.email}`);
     return "Sent ✅";
@@ -209,6 +224,7 @@ export class Agent {
     delete this.state.drafts[draftId];
     const c = this.state.contacts[draft.email];
     if (c && draft.kind === "invite" && c.status === "new") c.status = "skipped";
+    if (c && draft.kind === "followup" && c.status === "contacted") c.status = "silent";
     if (c && draft.kind === "reply") c.status = "handoff";
     this.d.store.save();
     return draft.kind === "reply" ? "Skipped, this one is yours now" : "Skipped";
@@ -223,17 +239,96 @@ export class Agent {
       this.d.store.contacts().filter((c) => !pending.has(c.email)),
       { limit: config.dailyLimit, target: config.target },
     );
-    console.log(`[batch] ${batch.length} invitation(s) today (mode: ${this.d.mode})`);
-    for (const [i, c] of batch.entries()) {
+    // One reminder for those who got a single email a week ago and said nothing. After it we stop.
+    const now = this.d.now();
+    const reminders = this.d.store
+      .contacts()
+      .filter((c) => !pending.has(c.email) && followUpDue(c, now, config.followUpDays))
+      .slice(0, Math.max(0, config.followUpLimit));
+    console.log(`[batch] ${batch.length} invitation(s) and ${reminders.length} reminder(s) today (mode: ${this.d.mode})`);
+    const todo = [
+      ...batch.map((c) => ({ c, build: () => this.buildInvite(c) })),
+      ...reminders.map((c) => ({ c, build: async () => this.reminder(c) })),
+    ];
+    for (const [i, { c, build }] of todo.entries()) {
       try {
-        await this.deliver(await this.buildInvite(c));
+        await this.deliver(await build());
       } catch (e) {
         console.error(`[batch] ${c.email}:`, (e as Error).message);
         await this.d.notify(`⚠️ Could not send to ${label(c)}: ${(e as Error).message}`);
       }
-      if (this.d.mode === "auto" && i < batch.length - 1) await pause(config.sendGapSeconds);
+      if (this.d.mode === "auto" && i < todo.length - 1) await pause(config.sendGapSeconds);
     }
-    return batch.length;
+    return todo.length;
+  }
+
+  private reminder(c: Contact): Draft {
+    const first = c.messages[0];
+    return {
+      ...this.draft(c, "followup", followUp(c)),
+      inReplyTo: first.messageId,
+      references: first.messageId ? [first.messageId] : undefined,
+    };
+  }
+
+  // ---------- finding new fixers ----------
+
+  /** Is it time to top the list up? Only when few are left to invite, and not more often than the set gap. */
+  listIsLow() {
+    if (!this.d.discover || !config.discover || !this.searchAllowed()) return false;
+    const waiting = pickBatch(this.d.store.contacts(), { limit: Infinity, target: config.target }).length;
+    return waiting < config.discoverLowWater;
+  }
+
+  private searchAllowed() {
+    const last = this.state.lastDiscoveryAt ?? 0;
+    return this.d.now().getTime() - last >= config.discoverEveryHours * 3600_000;
+  }
+
+  /**
+   * Search the web for fixers we do not have yet and add the ones whose
+   * address was confirmed on their own page. With a hint (a job nobody on
+   * the list fits) it looks for that kind of fixer. Returns how many were added.
+   */
+  async findFixers(hint?: string): Promise<number> {
+    if (!this.d.discover || !config.discover || !this.searchAllowed()) return 0;
+    // Marked first: a failed or crashed search is not retried every minute.
+    this.state.lastDiscoveryAt = this.d.now().getTime();
+    this.d.store.save();
+    const contacts = this.d.store.contacts();
+    const known = new Set(contacts.flatMap((c) => [c.email, ...c.aliases]));
+    const knownSites = [...new Set(contacts.map((c) => siteHost(c.site)).filter(Boolean))];
+    // Without a job in hand, ask for the trades the list is thinnest in.
+    const waiting = new Map<string, number>();
+    for (const c of contacts) if (c.status === "new") waiting.set(c.trade, (waiting.get(c.trade) ?? 0) + 1);
+    const trades = Object.keys(TRADES)
+      .sort((x, y) => (waiting.get(x) ?? 0) - (waiting.get(y) ?? 0))
+      .slice(0, 5);
+    let found: Found[];
+    try {
+      found = await this.d.discover({ limit: config.discoverLimit, knownSites, known, hint, trades });
+    } catch (e) {
+      console.error("[discover]", (e as Error).message);
+      await this.d.notify(`⚠️ The search for new fixers failed: ${(e as Error).message}`);
+      return 0;
+    }
+    const added: Contact[] = [];
+    for (const f of found.slice(0, config.discoverLimit)) {
+      if (known.has(f.email) || this.state.contacts[f.email]) continue;
+      const c = toContact(f);
+      this.state.contacts[c.email] = c;
+      known.add(c.email);
+      added.push(c);
+    }
+    this.d.store.save();
+    console.log(`[discover] added ${added.length} new fixer(s)`);
+    const why = hint ? `Nobody on the list fit a job ("${hint}"), so I searched.` : "The list was running low, so I searched.";
+    await this.d.notify(
+      added.length
+        ? `🔎 ${why} Added ${added.length} new fixer(s), each address checked on their own site:\n${added.map((c) => `- ${c.name} (${c.trade}) ${c.site}`).join("\n")}`
+        : `🔎 ${why} Found nobody new with a confirmed email this time.`,
+    );
+    return added.length;
   }
 
   // ---------- incoming ----------

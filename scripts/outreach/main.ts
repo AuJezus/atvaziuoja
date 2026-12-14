@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Agent } from "./agent";
-import { askBrain } from "./brain";
+import { askBrain, askResearcher } from "./brain";
 import { config, requireMail } from "./config";
+import { discoverPrompt, parseFound, researcherSystem, siteHost, verify } from "./discover";
 import { batchIsDue, normalizeEmail } from "./logic";
 import { sendMail, watchInbox } from "./mail";
 import { parseDecision, replyPrompt, system } from "./prompts";
@@ -12,8 +13,15 @@ import { askApproval, notify, watchButtons } from "./telegram";
 
 const sleep = (seconds: number) => new Promise<void>((r) => setTimeout(r, seconds * 1000));
 
+/** A fresh agent with web search looks for fixers; our own code then checks every address on the page it names. */
+const discover: NonNullable<ConstructorParameters<typeof Agent>[0]["discover"]> = async (o) => {
+  const raw = await askResearcher(researcherSystem, discoverPrompt(o));
+  return verify(parseFound(raw, o.limit), o.known, o.limit);
+};
+
 function makeAgent(store: Store) {
   return new Agent({
+    discover: config.brain === "claude" ? discover : undefined,
     store,
     ask: askBrain,
     send: sendMail,
@@ -85,6 +93,7 @@ async function run(store: Store) {
           await notify(`⚠️ Job ${r.code} could not be offered: ${(e as Error).message}`);
         }
       }
+      if (agent.listIsLow()) await agent.findFixers();
       store.save();
     } catch (e) {
       console.error("[loop]", (e as Error).message);
@@ -142,6 +151,20 @@ async function main() {
       return;
     }
 
+    case "discover": {
+      // Try the fixer search by hand. Prints what it would add; saves nothing, emails nobody.
+      const contacts = store.contacts();
+      const found = await discover({
+        limit: config.discoverLimit,
+        known: new Set(contacts.flatMap((c) => [c.email, ...c.aliases])),
+        knownSites: [...new Set(contacts.map((c) => siteHost(c.site)).filter(Boolean))],
+        hint: args.join(" ").trim() || undefined,
+      });
+      console.log(`Would add ${found.length} fixer(s):`);
+      for (const f of found) console.log(`- ${f.name} | ${f.trade} | ${f.email} | ${f.site}\n  ${f.notes}`);
+      return;
+    }
+
     case "simulate": {
       // What would the reply agent do if this fixer wrote this? Sends nothing, changes nothing.
       const [email, ...words] = args;
@@ -154,7 +177,7 @@ async function main() {
     }
 
     default:
-      throw new Error(`Unknown command "${cmd}". Commands: run, import, status, job, preview, simulate`);
+      throw new Error(`Unknown command "${cmd}". Commands: run, import, status, job, preview, discover, simulate`);
   }
 }
 
