@@ -52,23 +52,29 @@ export async function GET(request: Request) {
   const key = process.env.POSTIT_API_KEY?.trim();
   if (!key) {
     // Dev fallback so the UI is testable without a key.
+    // Typing another city's name gives an address there, so the "not in your
+    // city yet" path can be tried locally too.
+    const lower = q.toLowerCase();
+    const place = lower.includes("kaun")
+      ? { city: "Kaunas", municipality: "Kauno m. sav." }
+      : lower.includes("klaip")
+        ? { city: "Klaipėda", municipality: "Klaipėdos m. sav." }
+        : { city: "Vilnius", municipality: "Vilniaus m. sav." };
     const suggestions: AddressSuggestion[] = [
       {
         id: "demo-1",
-        addressText: `${q}, Vilnius`,
+        addressText: `${q}, ${place.city}`,
         street: q,
-        city: "Vilnius",
-        municipality: "Vilniaus m. sav.",
+        ...place,
         lat: 54.6872,
         lon: 25.2797,
       },
       {
         id: "demo-2",
-        addressText: `${q} 1, Vilnius`,
+        addressText: `${q} 1, ${place.city}`,
         street: q,
         building: "1",
-        city: "Vilnius",
-        municipality: "Vilniaus m. sav.",
+        ...place,
         lat: 54.6892,
         lon: 25.2797,
       },

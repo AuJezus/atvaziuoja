@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, like } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  leads,
   pros,
   proStatuses,
   requests,
@@ -18,6 +19,8 @@ import {
 } from "@/lib/notifications";
 import { syncRequestJob } from "@/lib/pro/request-job";
 import { triageRequest } from "@/lib/triage";
+import { proAreaLabel, proWaitlistAreas } from "@/config/pro-options";
+import { cityFromWaitlistSource, waitlistCities } from "@/lib/service-area";
 
 /**
  * Admin operations with no session or form attached, so the admin screens and
@@ -285,6 +288,68 @@ export async function retriage(ref: string, replaceDraft: boolean) {
 
 export async function listPros() {
   return db.select().from(pros).orderBy(desc(pros.createdAt));
+}
+
+export type WaitlistCity = {
+  city: string;
+  /** Distinct customer emails left on the request form for this city. */
+  customers: number;
+  /** Signed-up fixers (not rejected) who work in this city. */
+  fixers: number;
+};
+
+/**
+ * Demand and supply waiting outside Vilnius, per city. Customer addresses
+ * that are not one of the named cities are counted under their own city name;
+ * fixers who picked "another city" are counted under "Kitas miestas".
+ */
+export async function getWaitlist(): Promise<{
+  cities: WaitlistCity[];
+  customerEmails: { city: string; email: string; at: number }[];
+}> {
+  const [leadRows, proRows] = await Promise.all([
+    db
+      .select()
+      .from(leads)
+      .where(like(leads.source, "waitlist:%"))
+      .orderBy(desc(leads.createdAt)),
+    db.select({ areas: pros.areas, status: pros.status }).from(pros),
+  ]);
+
+  const byCity = new Map<string, { emails: Set<string>; fixers: number }>();
+  const bucket = (city: string) => {
+    const known = byCity.get(city);
+    if (known) return known;
+    const created = { emails: new Set<string>(), fixers: 0 };
+    byCity.set(city, created);
+    return created;
+  };
+  for (const city of waitlistCities) bucket(city);
+
+  for (const lead of leadRows) {
+    bucket(cityFromWaitlistSource(lead.source) || "?").emails.add(lead.email);
+  }
+  for (const pro of proRows) {
+    if (pro.status === "rejected") continue;
+    for (const area of proWaitlistAreas) {
+      if (pro.areas.includes(area.id)) bucket(proAreaLabel(area.id)).fixers++;
+    }
+  }
+
+  return {
+    cities: [...byCity.entries()]
+      .map(([city, entry]) => ({
+        city,
+        customers: entry.emails.size,
+        fixers: entry.fixers,
+      }))
+      .sort((a, b) => b.customers + b.fixers - (a.customers + a.fixers)),
+    customerEmails: leadRows.map((lead) => ({
+      city: cityFromWaitlistSource(lead.source) || "?",
+      email: lead.email,
+      at: lead.createdAt.getTime(),
+    })),
+  };
 }
 
 export async function updatePro(input: {

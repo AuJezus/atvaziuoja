@@ -48,6 +48,7 @@ import {
 } from "@/lib/admin-auth";
 import { rateLimitAction } from "@/lib/rate-limit";
 import { attributionSchema } from "@/lib/attribution";
+import { waitlistSource } from "@/lib/service-area";
 import { ADMIN_LINK_DAYS, createLoginLink } from "@/lib/pro/auth";
 import { syncRequestJob } from "@/lib/pro/request-job";
 
@@ -118,7 +119,10 @@ export async function createLeadAction(input: LeadCaptureInput) {
       id: nanoid(),
       email,
       category: parsed.data.category ?? null,
-      source: parsed.data.source ?? "hero",
+      source:
+        parsed.data.source === "waitlist"
+          ? waitlistSource(parsed.data.city ?? "")
+          : (parsed.data.source ?? "hero"),
       marketingConsent: false,
       createdAt: new Date(),
     });

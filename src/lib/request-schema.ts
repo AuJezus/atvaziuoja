@@ -1,3 +1,4 @@
+import { isServedAddress } from "@/lib/service-area";
 import { z } from "zod";
 import {
   categories,
@@ -220,6 +221,12 @@ const scheduleStepSchema = wizardBaseSchema
         path: ["address"],
         message: "addressSelectRequired",
       });
+    } else if (!isServedAddress(data.addressStructured)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["address"],
+        message: "addressOutOfArea",
+      });
     }
 
     if (data.urgency === "planuojama" && !data.preferredDate?.trim()) {
@@ -335,6 +342,12 @@ export const createRequestSchema = z
         path: ["address"],
         message: "addressSelectRequired",
       });
+    } else if (!isServedAddress(data.addressStructured)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["address"],
+        message: "addressOutOfArea",
+      });
     }
 
     if (data.urgency === "planuojama" && !data.preferredDate?.trim()) {
@@ -381,7 +394,9 @@ export const fieldSchemas = {
 export const leadCaptureSchema = z.object({
   email: emailSchema,
   category: categorySchema.optional(),
-  source: z.enum(["hero", "wizard"]).default("hero"),
+  source: z.enum(["hero", "wizard", "waitlist"]).default("hero"),
+  /** Only with source "waitlist": the city the customer asked about. */
+  city: z.string().trim().max(80).optional(),
 });
 
 export type LeadCaptureInput = z.infer<typeof leadCaptureSchema>;

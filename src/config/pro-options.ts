@@ -35,6 +35,28 @@ export const proAreas = [
   { id: "rajonas", label: "Vilniaus rajonas" },
 ] as const;
 
+/**
+ * Cities we do not send jobs in yet. A fixer who picks one is kept on the
+ * waitlist for it. Kept out of `proAreas` so request matching and the triage
+ * prompt stay Vilnius-only. Labels are translated under "pros.waitlistAreas".
+ */
+export const proWaitlistAreas = [
+  { id: "kaunas", label: "Kaunas" },
+  { id: "klaipeda", label: "Klaipėda" },
+  { id: "kitur", label: "Kitas miestas" },
+] as const;
+
+export const proWaitlistAreaIds: readonly string[] = proWaitlistAreas.map(
+  (area) => area.id,
+);
+
+/** True when none of the fixer's areas is in Vilnius. */
+export function isWaitlistOnly(areas: readonly string[]) {
+  return (
+    areas.length > 0 && areas.every((id) => proWaitlistAreaIds.includes(id))
+  );
+}
+
 export type ProAreaId = (typeof proAreas)[number]["id"];
 export const proAreaIds = proAreas.map((area) => area.id);
 /** Area ids whose label comes from the messages instead of the place name. */
@@ -53,7 +75,11 @@ export type ProAvailabilityId = (typeof proAvailability)[number]["id"];
 export const proAvailabilityIds = proAvailability.map((slot) => slot.id);
 
 export function proAreaLabel(id: string) {
-  return proAreas.find((area) => area.id === id)?.label ?? id;
+  return (
+    proAreas.find((area) => area.id === id)?.label ??
+    proWaitlistAreas.find((area) => area.id === id)?.label ??
+    id
+  );
 }
 
 export function proAvailabilityLabel(id: string) {

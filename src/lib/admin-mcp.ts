@@ -20,6 +20,7 @@ import {
   closeAbandonedRequests,
   confirmVisit,
   findRequest,
+  getWaitlist,
   listPros,
   listRequests,
   retriage,
@@ -285,6 +286,23 @@ export const adminTools: Tool[] = [
     "List fixers who signed up on /meistrams, with trades, areas, availability and status (new, active, paused, rejected).",
     {},
     async () => ({ fixers: (await listPros()).map(proSummary) }),
+    true,
+  ),
+  tool(
+    "list_waitlist",
+    "People waiting outside Vilnius, per city: customers who left an email on the request form because we do not work at their address yet, and signed-up fixers who work there. Use it to judge when a new city is worth opening.",
+    {},
+    async () => {
+      const { cities, customerEmails } = await getWaitlist();
+      return {
+        cities,
+        customers: customerEmails.map((entry) => ({
+          city: entry.city,
+          email: entry.email,
+          at: new Date(entry.at).toISOString(),
+        })),
+      };
+    },
     true,
   ),
   tool(

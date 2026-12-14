@@ -4,7 +4,12 @@ import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { pros } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { proAreaLabel, proTradeLabel } from "@/config/pro-options";
+import {
+  isWaitlistOnly,
+  proAreaLabel,
+  proTradeLabel,
+} from "@/config/pro-options";
+import { getWaitlist } from "@/lib/admin-service";
 import { proStatusLabels } from "@/lib/pro-status";
 import { Badge } from "@/components/ui/badge";
 import { AdminNav } from "@/components/admin/admin-nav";
@@ -20,7 +25,10 @@ export const metadata = {
 export default async function AdminProsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
-  const rows = await db.select().from(pros).orderBy(desc(pros.createdAt));
+  const [rows, waitlist] = await Promise.all([
+    db.select().from(pros).orderBy(desc(pros.createdAt)),
+    getWaitlist(),
+  ]);
 
   return (
     <>
@@ -32,6 +40,34 @@ export default async function AdminProsPage() {
             {rows.length} signed up on /meistrams
           </p>
         </div>
+
+        <section
+          aria-labelledby="waitlist-heading"
+          className="mb-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4"
+        >
+          <h2 id="waitlist-heading" className="font-medium text-[var(--ink)]">
+            Waiting outside Vilnius
+          </h2>
+          <p className="text-sm text-[var(--ink-muted)]">
+            Customers who left an email because we do not work at their address
+            yet, and fixers who signed up for another city.
+          </p>
+          <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+            {waitlist.cities.map((entry) => (
+              <div
+                key={entry.city}
+                className="rounded-xl border border-[var(--line)] px-3 py-2"
+              >
+                <dt className="text-sm font-medium text-[var(--ink)]">
+                  {entry.city}
+                </dt>
+                <dd className="text-sm text-[var(--ink-muted)]">
+                  {entry.customers} customers · {entry.fixers} fixers
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         {rows.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-[var(--line)] p-10 text-center text-[var(--ink-muted)]">
@@ -57,17 +93,22 @@ export default async function AdminProsPage() {
                         {row.areas.map(proAreaLabel).join(", ")}
                       </div>
                     </div>
-                    <Badge
-                      variant={
-                        row.status === "active"
-                          ? "default"
-                          : row.status === "rejected"
-                            ? "destructive"
-                            : "secondary"
-                      }
-                    >
-                      {proStatusLabels[row.status]}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {isWaitlistOnly(row.areas) && (
+                        <Badge variant="outline">Waitlist city</Badge>
+                      )}
+                      <Badge
+                        variant={
+                          row.status === "active"
+                            ? "default"
+                            : row.status === "rejected"
+                              ? "destructive"
+                              : "secondary"
+                        }
+                      >
+                        {proStatusLabels[row.status]}
+                      </Badge>
+                    </div>
                   </div>
                 </Link>
               </li>
