@@ -1,0 +1,314 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { desc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  pros,
+  proStatuses,
+  requests,
+  requestStatuses,
+  type ProStatus,
+  type Request,
+  type RequestStatus,
+} from "@/db/schema";
+import { isAbandoned } from "@/lib/admin-queue";
+import {
+  notifyCancelled,
+  notifyVisitConfirmed,
+  sendCustomerReply,
+} from "@/lib/notifications";
+import { syncRequestJob } from "@/lib/pro/request-job";
+import { triageRequest } from "@/lib/triage";
+
+/**
+ * Admin operations with no session or form attached, so the admin screens and
+ * the remote admin tools (/api/mcp) do the same thing the same way. Callers
+ * are responsible for checking who is asking.
+ */
+
+export class AdminError extends Error {}
+
+const MAX_REPLY_CHARS = 1_000;
+
+function stamp(now = new Date()) {
+  return `${now.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
+function withNote(existing: string | null, note: string | null | undefined) {
+  const text = note?.trim();
+  if (!text) return existing;
+  return [existing, `[${stamp()}] ${text}`].filter(Boolean).join("\n\n");
+}
+
+/**
+ * The remote admin token. Derived from ADMIN_PASSWORD so there is nothing
+ * extra to configure, and changing the password revokes it. ADMIN_API_TOKEN
+ * overrides it when set.
+ */
+export function adminApiToken() {
+  const explicit = process.env.ADMIN_API_TOKEN?.trim();
+  if (explicit) return explicit;
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) return null;
+  return createHmac("sha256", password)
+    .update("atvaziuoja-remote-admin-v1")
+    .digest("hex")
+    .slice(0, 48);
+}
+
+export function isAdminApiToken(candidate: string) {
+  const token = adminApiToken();
+  if (!token) return false;
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Accepts the public code (ATV-…) in any letter case, or the internal id. */
+export async function findRequest(ref: string) {
+  const value = ref.trim();
+  if (!value)
+    throw new AdminError("Give a request code, for example ATV-AB12CD34.");
+  const [byCode] = await db
+    .select()
+    .from(requests)
+    .where(eq(requests.publicCode, value.toUpperCase()))
+    .limit(1);
+  if (byCode) return byCode;
+  const [byId] = await db
+    .select()
+    .from(requests)
+    .where(eq(requests.id, value))
+    .limit(1);
+  if (!byId) throw new AdminError(`No request found for "${value}".`);
+  return byId;
+}
+
+export async function listRequests(view: "needs" | "closed" | "all") {
+  const rows = await db
+    .select()
+    .from(requests)
+    .orderBy(desc(requests.createdAt));
+  if (view === "all") return rows;
+  const open = (row: Request) =>
+    row.status === "new" ||
+    row.status === "reviewing" ||
+    row.status === "confirmed";
+  return rows.filter((row) => (view === "needs" ? open(row) : !open(row)));
+}
+
+export async function setRequestStatus(input: {
+  ref: string;
+  status: string;
+  note?: string;
+  cancelReason?: string;
+  /** Cancelling messages the customer only when this is true. */
+  notifyCustomer?: boolean;
+}) {
+  if (!requestStatuses.includes(input.status as RequestStatus)) {
+    throw new AdminError(
+      `Status must be one of: ${requestStatuses.join(", ")}.`,
+    );
+  }
+  const status = input.status as RequestStatus;
+  const existing = await findRequest(input.ref);
+
+  const [updated] = await db
+    .update(requests)
+    .set({
+      status,
+      adminNotes: withNote(existing.adminNotes, input.note),
+      cancelReason:
+        status === "cancelled"
+          ? input.cancelReason?.trim() || "Cancelled by admin"
+          : existing.cancelReason,
+      updatedAt: new Date(),
+    })
+    .where(eq(requests.id, existing.id))
+    .returning();
+
+  const notified =
+    status === "cancelled" &&
+    existing.status !== "cancelled" &&
+    input.notifyCustomer === true;
+  if (notified) await notifyCancelled(updated, "admin");
+  await syncRequestJob(updated);
+  return { request: updated, customerNotified: notified };
+}
+
+export async function addRequestNote(ref: string, note: string) {
+  const existing = await findRequest(ref);
+  if (!note.trim()) throw new AdminError("The note is empty.");
+  const [updated] = await db
+    .update(requests)
+    .set({ adminNotes: withNote(existing.adminNotes, note) })
+    .where(eq(requests.id, existing.id))
+    .returning();
+  return updated;
+}
+
+export async function saveReplyDraft(ref: string, text: string) {
+  const existing = await findRequest(ref);
+  const draft = text.trim().slice(0, MAX_REPLY_CHARS);
+  if (!draft) throw new AdminError("The draft is empty.");
+  const [updated] = await db
+    .update(requests)
+    .set({ replyDraft: draft })
+    .where(eq(requests.id, existing.id))
+    .returning();
+  return updated;
+}
+
+/** Sends `text`, or the stored draft, to the customer by email (and SMS). */
+export async function sendReply(input: {
+  ref: string;
+  text?: string;
+  sms?: boolean;
+}) {
+  const existing = await findRequest(input.ref);
+  const text = (input.text ?? existing.replyDraft ?? "")
+    .trim()
+    .slice(0, MAX_REPLY_CHARS);
+  if (!text)
+    throw new AdminError("There is no reply text and no stored draft.");
+
+  const sent = await sendCustomerReply(existing, text, {
+    sms: input.sms === true,
+  });
+  const delivered = sent.email || sent.sms;
+  const channels = [sent.email ? "email" : null, sent.sms ? "SMS" : null]
+    .filter(Boolean)
+    .join(" + ");
+
+  const [updated] = await db
+    .update(requests)
+    .set({
+      replyDraft: text,
+      ...(delivered
+        ? {
+            replySentAt: new Date(),
+            // Replying is the start of working on it.
+            status: existing.status === "new" ? "reviewing" : existing.status,
+            adminNotes: withNote(
+              existing.adminNotes,
+              `Reply sent by ${channels}: ${text}`,
+            ),
+            updatedAt: new Date(),
+          }
+        : {}),
+    })
+    .where(eq(requests.id, existing.id))
+    .returning();
+
+  return { request: updated, delivered, email: sent.email, sms: sent.sms };
+}
+
+export async function confirmVisit(input: {
+  ref: string;
+  arrivalWindow: string;
+  proId?: string;
+  fixerName?: string;
+  fixerPhone?: string;
+  fixerRole?: string;
+  noteToCustomer?: string;
+}) {
+  const existing = await findRequest(input.ref);
+  const arrivalWindow = input.arrivalWindow.trim();
+  const [pro] = input.proId
+    ? await db.select().from(pros).where(eq(pros.id, input.proId)).limit(1)
+    : [];
+  if (input.proId && !pro)
+    throw new AdminError(`No fixer with id "${input.proId}".`);
+
+  const name = input.fixerName?.trim() || pro?.name || "";
+  const phone = input.fixerPhone?.trim() || pro?.phone || "";
+  if (!name || !arrivalWindow) {
+    throw new AdminError(
+      "A fixer (proId or fixerName) and an arrival window are required.",
+    );
+  }
+
+  const [updated] = await db
+    .update(requests)
+    .set({
+      status: "confirmed",
+      proId: pro?.id ?? null,
+      meistrasName: name,
+      meistrasRole: input.fixerRole?.trim() || existing.meistrasRole,
+      meistrasPhone: phone || null,
+      arrivalWindow,
+      meistrasNote: input.noteToCustomer?.trim() || null,
+      updatedAt: new Date(),
+    })
+    .where(eq(requests.id, existing.id))
+    .returning();
+
+  await notifyVisitConfirmed(updated);
+  await syncRequestJob(updated);
+  return updated;
+}
+
+/**
+ * Closes every request that sat unanswered past ABANDONED_AFTER_DAYS, without
+ * messaging the customers: a cancellation SMS long after the fact helps nobody.
+ */
+export async function closeAbandonedRequests() {
+  const now = Date.now();
+  const open = await db
+    .select()
+    .from(requests)
+    .where(inArray(requests.status, ["new", "reviewing"]));
+  const closed: string[] = [];
+
+  for (const row of open.filter((entry) => isAbandoned(entry, now))) {
+    const [updated] = await db
+      .update(requests)
+      .set({
+        status: "cancelled",
+        cancelReason: "Closed without contact: no fixer was found in time",
+        adminNotes: withNote(
+          row.adminNotes,
+          `Closed quietly as abandoned (was "${row.status}", customer not messaged).`,
+        ),
+        updatedAt: new Date(now),
+      })
+      .where(eq(requests.id, row.id))
+      .returning();
+    await syncRequestJob(updated);
+    closed.push(updated.publicCode);
+  }
+  return closed;
+}
+
+export async function retriage(ref: string, replaceDraft: boolean) {
+  return triageRequest(await findRequest(ref), { replaceDraft });
+}
+
+export async function listPros() {
+  return db.select().from(pros).orderBy(desc(pros.createdAt));
+}
+
+export async function updatePro(input: {
+  id: string;
+  status?: string;
+  note?: string;
+}) {
+  const [existing] = await db
+    .select()
+    .from(pros)
+    .where(eq(pros.id, input.id))
+    .limit(1);
+  if (!existing) throw new AdminError(`No fixer with id "${input.id}".`);
+  if (input.status && !proStatuses.includes(input.status as ProStatus)) {
+    throw new AdminError(`Status must be one of: ${proStatuses.join(", ")}.`);
+  }
+  const [updated] = await db
+    .update(pros)
+    .set({
+      status: (input.status as ProStatus | undefined) ?? existing.status,
+      adminNotes: withNote(existing.adminNotes, input.note),
+      updatedAt: new Date(),
+    })
+    .where(eq(pros.id, existing.id))
+    .returning();
+  return updated;
+}

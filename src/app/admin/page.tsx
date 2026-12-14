@@ -4,10 +4,15 @@ import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { requests, type Request } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { adminUpdateStatusAction } from "@/lib/actions";
 import {
+  adminCloseAbandonedAction,
+  adminUpdateStatusAction,
+} from "@/lib/actions";
+import {
+  ABANDONED_AFTER_DAYS,
   ageLabel,
   buildQueue,
+  isAbandoned,
   groupFor,
   isStale,
   priorityOf,
@@ -65,16 +70,20 @@ function QuickStatus({
   status,
   label,
   primary,
+  quiet,
 }: {
   id: string;
   status: string;
   label: string;
   primary?: boolean;
+  /** Skip the cancellation email and SMS to the customer. */
+  quiet?: boolean;
 }) {
   return (
     <form action={adminUpdateStatusAction}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="status" value={status} />
+      {quiet && <input type="hidden" name="quiet" value="on" />}
       <button
         type="submit"
         className={cn(
@@ -180,6 +189,7 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
               id={row.id}
               status="cancelled"
               label="Cancel as spam"
+              quiet
             />
           )}
           {group === "finding" && (
@@ -249,6 +259,7 @@ export default async function AdminPage({ searchParams }: Props) {
   // Searching looks everywhere, so an old request is found from any tab.
   const searched = query ? all.filter((row) => matches(row, query)) : null;
   const queue = buildQueue(open, now);
+  const abandoned = open.filter((row) => isAbandoned(row, now)).length;
   const flat = searched ?? (view === "closed" ? closed : all);
 
   return (
@@ -305,37 +316,63 @@ export default async function AdminPage({ searchParams }: Props) {
             </ul>
           </section>
         ) : view === "needs" ? (
-          queue.length === 0 ? (
-            <div className="mt-6 rounded-3xl border border-dashed border-[var(--line)] p-10 text-center">
-              <h1 className="font-heading text-lg font-semibold">
-                Nothing needs you right now
-              </h1>
-              <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                New requests show up here with an AI summary and a drafted
-                reply, and you get a Telegram alert.
-              </p>
-            </div>
-          ) : (
-            queue.map((group, index) => (
-              <section key={group.id} className="mt-6">
-                {index === 0 && (
-                  <h1 className="sr-only">Requests that need you</h1>
-                )}
-                <h2 className="font-heading text-lg font-semibold">
-                  {group.title}{" "}
-                  <span className="text-[var(--ink-muted)]">
-                    {group.rows.length}
-                  </span>
-                </h2>
-                <p className="text-sm text-[var(--ink-muted)]">{group.hint}</p>
-                <ul className="mt-3 space-y-3">
-                  {group.rows.map((row) => (
-                    <RequestCard key={row.id} row={row} now={now} />
-                  ))}
-                </ul>
-              </section>
-            ))
-          )
+          <>
+            {abandoned > 0 && (
+              <form
+                action={adminCloseAbandonedAction}
+                className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-400 bg-amber-50 p-4"
+              >
+                <p className="min-w-0 flex-1 text-sm text-amber-950">
+                  <span className="font-semibold">
+                    {abandoned}{" "}
+                    {abandoned === 1 ? "request has" : "requests have"} waited
+                    more than {ABANDONED_AFTER_DAYS} days.
+                  </span>{" "}
+                  Close them without messaging the customers. They stay
+                  searchable under Done &amp; cancelled.
+                </p>
+                <button
+                  type="submit"
+                  className="inline-flex h-11 items-center rounded-full bg-amber-900 px-4 text-sm font-medium text-white hover:bg-amber-950"
+                >
+                  Close {abandoned} quietly
+                </button>
+              </form>
+            )}
+            {queue.length === 0 ? (
+              <div className="mt-6 rounded-3xl border border-dashed border-[var(--line)] p-10 text-center">
+                <h1 className="font-heading text-lg font-semibold">
+                  Nothing needs you right now
+                </h1>
+                <p className="mt-1 text-sm text-[var(--ink-muted)]">
+                  New requests show up here with an AI summary and a drafted
+                  reply, and you get a Telegram alert.
+                </p>
+              </div>
+            ) : (
+              queue.map((group, index) => (
+                <section key={group.id} className="mt-6">
+                  {index === 0 && (
+                    <h1 className="sr-only">Requests that need you</h1>
+                  )}
+                  <h2 className="font-heading text-lg font-semibold">
+                    {group.title}{" "}
+                    <span className="text-[var(--ink-muted)]">
+                      {group.rows.length}
+                    </span>
+                  </h2>
+                  <p className="text-sm text-[var(--ink-muted)]">
+                    {group.hint}
+                  </p>
+                  <ul className="mt-3 space-y-3">
+                    {group.rows.map((row) => (
+                      <RequestCard key={row.id} row={row} now={now} />
+                    ))}
+                  </ul>
+                </section>
+              ))
+            )}
+          </>
         ) : flat.length === 0 ? (
           <div className="mt-6 rounded-3xl border border-dashed border-[var(--line)] p-10 text-center text-[var(--ink-muted)]">
             No requests here yet.

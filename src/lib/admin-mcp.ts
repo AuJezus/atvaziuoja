@@ -1,0 +1,377 @@
+import { z } from "zod";
+import type { Pro, Request } from "@/db/schema";
+import { getCategory, getProblemLabels } from "@/config/catalog";
+import {
+  proAreaLabel,
+  proAvailabilityLabel,
+  proTradeLabel,
+} from "@/config/pro-options";
+import {
+  ageLabel,
+  groupFor,
+  isStale,
+  priorityOf,
+  rankPros,
+  waitingMs,
+} from "@/lib/admin-queue";
+import {
+  AdminError,
+  addRequestNote,
+  closeAbandonedRequests,
+  confirmVisit,
+  findRequest,
+  listPros,
+  listRequests,
+  retriage,
+  saveReplyDraft,
+  sendReply,
+  setRequestStatus,
+  updatePro,
+} from "@/lib/admin-service";
+import { statusUrl } from "@/lib/app-url";
+
+/**
+ * The admin as a set of tools for an AI assistant (Model Context Protocol).
+ * Each tool is a thin wrapper over admin-service, so an assistant can do what
+ * the admin screens do, and nothing more.
+ */
+
+const CUSTOMER_WARNING =
+  "This sends a real message to a real customer and cannot be undone. Only call it after the owner has approved this exact message or action.";
+
+function summary(row: Request, now: number) {
+  const open = groupFor(row.status) !== null;
+  return {
+    code: row.publicCode,
+    status: row.status,
+    service: getCategory(row.category)?.label ?? row.category,
+    problems: getProblemLabels(row.category, row.problems),
+    urgency: row.urgency,
+    priority: open ? priorityOf(row) : undefined,
+    waiting: open ? ageLabel(waitingMs(row, now)) : undefined,
+    overdue: open ? isStale(row, now) : undefined,
+    address: `${row.address}, ${row.city}`,
+    preferredTime:
+      [row.preferredDate, row.preferredTimeWindow].filter(Boolean).join(" ") ||
+      null,
+    customer: { name: row.name, phone: row.phone, language: row.locale },
+    createdAt: row.createdAt.toISOString(),
+    spamLikely: row.aiTriage?.spamLikely ?? undefined,
+    aiSummary: row.aiTriage?.summary ?? row.aiSummary ?? undefined,
+    nextStep: row.aiTriage?.nextStep ?? undefined,
+    replySent: Boolean(row.replySentAt),
+    fixer: row.meistrasName
+      ? { name: row.meistrasName, arrival: row.arrivalWindow }
+      : undefined,
+  };
+}
+
+function proSummary(pro: Pro) {
+  return {
+    id: pro.id,
+    name: pro.name,
+    phone: pro.phone,
+    email: pro.email,
+    status: pro.status,
+    trades: pro.trades.map(proTradeLabel),
+    areas: pro.areas.map(proAreaLabel),
+    availability: pro.availability.map(proAvailabilityLabel),
+    note: pro.note,
+    adminNotes: pro.adminNotes,
+  };
+}
+
+async function detail(row: Request, now: number) {
+  const ranked = rankPros(
+    (await listPros()).filter(
+      (pro) => pro.status === "new" || pro.status === "active",
+    ),
+    {
+      category: row.category,
+      areaId: row.aiTriage?.areaId ?? null,
+      urgent: priorityOf(row) === "urgent",
+    },
+  );
+  return {
+    ...summary(row, now),
+    customer: {
+      name: row.name,
+      phone: row.phone,
+      email: row.email,
+      language: row.locale,
+    },
+    description: row.description,
+    customerNote: row.note,
+    fixerBrief: row.aiSummaryLt,
+    interview: row.aiFacts ?? [],
+    photos: row.imageUrls ?? [],
+    estimate: {
+      priceFrom: row.estimatedPriceFrom,
+      priceTo: row.estimatedPriceTo,
+      durationFrom: row.estimatedDurationFrom,
+      durationTo: row.estimatedDurationTo,
+      durationUnit: row.estimatedDurationUnit,
+    },
+    entry: { code: row.entranceCode, instructions: row.entryInstructions },
+    triage: row.aiTriage,
+    replyDraft: row.replyDraft,
+    replySentAt: row.replySentAt?.toISOString() ?? null,
+    adminNotes: row.adminNotes,
+    cancelReason: row.cancelReason,
+    statusPage: statusUrl(row.publicCode),
+    suggestedFixers: ranked.slice(0, 5).map((entry) => ({
+      ...proSummary(entry.pro),
+      doesThisTrade: entry.tradeMatch,
+      worksInThisArea: entry.areaMatch,
+    })),
+  };
+}
+
+type Tool = {
+  name: string;
+  description: string;
+  schema: z.ZodObject<z.ZodRawShape>;
+  readOnly?: boolean;
+  run: (args: Record<string, unknown>, now: number) => Promise<unknown>;
+};
+
+const code = z
+  .string()
+  .describe("Request code such as ATV-AB12CD34 (any letter case).");
+
+function tool<S extends z.ZodRawShape>(
+  name: string,
+  description: string,
+  shape: S,
+  run: (args: z.infer<z.ZodObject<S>>, now: number) => Promise<unknown>,
+  readOnly = false,
+): Tool {
+  return {
+    name,
+    description,
+    schema: z.object(shape),
+    readOnly,
+    run: run as Tool["run"],
+  };
+}
+
+export const adminTools: Tool[] = [
+  tool(
+    "list_requests",
+    'List customer requests. view "needs" (default) = open ones that still need action, sorted newest first; "closed" = done and cancelled; "all" = everything. Optional search matches code, name, phone, email or address.',
+    {
+      view: z.enum(["needs", "closed", "all"]).optional(),
+      search: z.string().optional(),
+      limit: z.number().int().min(1).max(200).optional(),
+    },
+    async ({ view, search, limit }, now) => {
+      const rows = await listRequests(view ?? "needs");
+      const query = search?.trim().toLowerCase();
+      const matched = query
+        ? rows.filter((row) =>
+            [row.publicCode, row.name, row.phone, row.email, row.address]
+              .join(" ")
+              .toLowerCase()
+              .includes(query),
+          )
+        : rows;
+      return {
+        total: matched.length,
+        requests: matched.slice(0, limit ?? 50).map((row) => summary(row, now)),
+      };
+    },
+    true,
+  ),
+  tool(
+    "get_request",
+    "Full details of one request: customer contact, interview answers, photos, AI triage, reply draft, notes and the best-matching signed-up fixers.",
+    { code },
+    async (args, now) => detail(await findRequest(args.code), now),
+    true,
+  ),
+  tool(
+    "set_request_status",
+    "Change a request's status: new, reviewing (finding a fixer), confirmed, done or cancelled. Cancelling is silent unless notifyCustomer is true; with notifyCustomer the customer gets a cancellation email and SMS, which needs the owner's approval first. To confirm a visit use confirm_visit instead.",
+    {
+      code,
+      status: z.enum(["new", "reviewing", "confirmed", "done", "cancelled"]),
+      note: z
+        .string()
+        .optional()
+        .describe("Internal note appended to admin notes."),
+      cancelReason: z.string().optional(),
+      notifyCustomer: z.boolean().optional(),
+    },
+    async (args, now) => {
+      const result = await setRequestStatus({ ref: args.code, ...args });
+      return {
+        ...summary(result.request, now),
+        customerNotified: result.customerNotified,
+      };
+    },
+  ),
+  tool(
+    "add_request_note",
+    "Append an internal, timestamped note to a request. Customers never see it.",
+    { code, note: z.string() },
+    async (args, now) =>
+      summary(await addRequestNote(args.code, args.note), now),
+  ),
+  tool(
+    "save_reply_draft",
+    "Store a draft reply to the customer on the request, in the customer's language. Nothing is sent. The owner can send it from the admin with one tap.",
+    { code, text: z.string() },
+    async (args) => {
+      const row = await saveReplyDraft(args.code, args.text);
+      return { code: row.publicCode, replyDraft: row.replyDraft };
+    },
+  ),
+  tool(
+    "send_reply",
+    `Email a message to the customer (and SMS it when sms is true; SMS costs money). Uses the stored draft when text is omitted. A new request moves to "reviewing". ${CUSTOMER_WARNING}`,
+    { code, text: z.string().optional(), sms: z.boolean().optional() },
+    async (args) => {
+      const result = await sendReply({ ref: args.code, ...args });
+      return {
+        code: result.request.publicCode,
+        delivered: result.delivered,
+        email: result.email,
+        sms: result.sms,
+        status: result.request.status,
+      };
+    },
+  ),
+  tool(
+    "confirm_visit",
+    `Assign a fixer and an arrival window, set the request to confirmed, and tell the customer by email and SMS. Give proId for a signed-up fixer (see list_fixers) or fixerName and fixerPhone for anyone else. Only confirm after the fixer has agreed to the job. ${CUSTOMER_WARNING}`,
+    {
+      code,
+      arrivalWindow: z
+        .string()
+        .describe('In the customer\'s language, e.g. "Rytoj 14:00–16:00".'),
+      proId: z.string().optional(),
+      fixerName: z.string().optional(),
+      fixerPhone: z.string().optional(),
+      fixerRole: z.string().optional(),
+      noteToCustomer: z.string().optional(),
+    },
+    async (args, now) =>
+      summary(await confirmVisit({ ref: args.code, ...args }), now),
+  ),
+  tool(
+    "run_ai_triage",
+    "Re-run the AI triage (summary, priority, spam check, missing details, next step) for a request. replaceDraft also rewrites the stored reply draft.",
+    { code, replaceDraft: z.boolean().optional() },
+    async (args) => {
+      const row = await retriage(args.code, args.replaceDraft === true);
+      return {
+        code: row.publicCode,
+        triage: row.aiTriage,
+        replyDraft: row.replyDraft,
+      };
+    },
+  ),
+  tool(
+    "close_abandoned_requests",
+    "Close every new or reviewing request that has waited past the abandoned limit, without messaging the customers. Confirmed visits are never touched. Returns the closed codes.",
+    {},
+    async () => {
+      const closed = await closeAbandonedRequests();
+      return { closed: closed.length, codes: closed };
+    },
+  ),
+  tool(
+    "list_fixers",
+    "List fixers who signed up on /meistrams, with trades, areas, availability and status (new, active, paused, rejected).",
+    {},
+    async () => ({ fixers: (await listPros()).map(proSummary) }),
+    true,
+  ),
+  tool(
+    "update_fixer",
+    "Change a signed-up fixer's status (new, active, paused, rejected) and/or append an internal note.",
+    {
+      id: z.string(),
+      status: z.enum(["new", "active", "paused", "rejected"]).optional(),
+      note: z.string().optional(),
+    },
+    async (args) => proSummary(await updatePro(args)),
+  ),
+];
+
+type JsonRpc = {
+  jsonrpc?: string;
+  id?: string | number | null;
+  method?: string;
+  params?: Record<string, unknown>;
+};
+
+const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+
+function ok(id: JsonRpc["id"], result: unknown) {
+  return { jsonrpc: "2.0", id, result };
+}
+
+function fail(id: JsonRpc["id"], codeNumber: number, message: string) {
+  return {
+    jsonrpc: "2.0",
+    id: id ?? null,
+    error: { code: codeNumber, message },
+  };
+}
+
+/** Handles one JSON-RPC message; returns null for notifications. */
+export async function handleMcpMessage(message: JsonRpc) {
+  const { id, method, params } = message;
+  if (id === undefined || id === null) return null; // notification
+
+  switch (method) {
+    case "initialize": {
+      const asked = String(params?.protocolVersion ?? "");
+      return ok(id, {
+        protocolVersion: PROTOCOL_VERSIONS.includes(asked)
+          ? asked
+          : PROTOCOL_VERSIONS[0],
+        capabilities: { tools: {} },
+        serverInfo: { name: "atvaziuoja-admin", version: "1.0.0" },
+        instructions:
+          "Admin tools for Atvažiuoja.lt, a Vilnius home-repair request service. Start with list_requests. Customers write in Lithuanian, English or Russian; reply in their language. Never send a customer message or confirm a visit without the owner's approval.",
+      });
+    }
+    case "ping":
+      return ok(id, {});
+    case "tools/list":
+      return ok(id, {
+        tools: adminTools.map((entry) => ({
+          name: entry.name,
+          description: entry.description,
+          inputSchema: z.toJSONSchema(entry.schema),
+          annotations: { readOnlyHint: entry.readOnly === true },
+        })),
+      });
+    case "tools/call": {
+      const entry = adminTools.find((item) => item.name === params?.name);
+      if (!entry)
+        return fail(id, -32602, `Unknown tool: ${String(params?.name)}`);
+      const parsed = entry.schema.safeParse(params?.arguments ?? {});
+      const text = (value: string, isError = false) =>
+        ok(id, { content: [{ type: "text", text: value }], isError });
+      if (!parsed.success) {
+        return text(
+          `Invalid arguments: ${parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ")}`,
+          true,
+        );
+      }
+      try {
+        const result = await entry.run(parsed.data, Date.now());
+        return text(JSON.stringify(result, null, 1));
+      } catch (error) {
+        if (error instanceof AdminError) return text(error.message, true);
+        console.error("[mcp tool error]", entry.name, error);
+        return text("The admin action failed unexpectedly.", true);
+      }
+    }
+    default:
+      return fail(id, -32601, `Method not found: ${String(method)}`);
+  }
+}

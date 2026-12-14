@@ -64,6 +64,18 @@ export function isStale(row: QueueRow, now: number) {
   return waitingMs(row, now) > staleAfterMs[group];
 }
 
+/** Days an unanswered request may sit before the bulk "close quietly" offers it. */
+export const ABANDONED_AFTER_DAYS = 4;
+
+/**
+ * Open requests nobody acted on for so long that the customer has moved on.
+ * Confirmed visits are never included: those have a fixer and a time.
+ */
+export function isAbandoned(row: QueueRow, now: number) {
+  if (row.status !== "new" && row.status !== "reviewing") return false;
+  return waitingMs(row, now) > ABANDONED_AFTER_DAYS * 24 * HOUR;
+}
+
 export function ageLabel(ms: number) {
   const minutes = Math.floor(ms / 60_000);
   if (minutes < 1) return "just now";
