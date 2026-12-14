@@ -43,6 +43,9 @@ next-env.d.ts
 /data/*.db
 /data/*.db-*
 
+# outreach agent: contact list, conversations, previews (never commit)
+/data/outreach/
+
 lighthouse.json
 .env*
 .env.production.local

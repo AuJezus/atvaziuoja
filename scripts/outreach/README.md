@@ -1,0 +1,126 @@
+# Fixer outreach agent
+
+A program you leave running in a terminal. It does three things:
+
+1. **Invites fixers.** Every weekday morning it emails a few fixers from your
+   list, each mail tailored to what that fixer does, asking if they want to
+   join Atvažiuoja.lt. Individual fixers go first, then MB/IĮ, then UAB.
+2. **Offers customer jobs.** When a customer job comes in, an agent picks the
+   fixers who fit best (trade, district, who already answered us) and emails
+   them the job. The first one to say yes gets it; the rest are told it is gone.
+3. **Answers replies.** It waits on the mailbox. Each new reply gets its own
+   fresh Claude agent that reads the whole conversation with that fixer plus
+   the fact sheet, and answers. When someone agrees, wants a job, opts out or
+   asks something the agent must not answer, you get a Telegram message.
+
+## Set up (once)
+
+```bash
+pnpm install
+```
+
+Add to `.env` (see the outreach block in `.env.example`):
+
+- `OUTREACH_EMAIL` and `OUTREACH_EMAIL_PASSWORD`: the mailbox to send from.
+  For Gmail turn on 2-step verification and create an
+  [app password](https://myaccount.google.com/apppasswords). For another
+  provider also set `OUTREACH_IMAP_HOST` and `OUTREACH_SMTP_HOST`.
+- `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`: the same bot the site uses.
+- Claude Code must be installed and signed in on this computer (`claude` in
+  the terminal). The agent uses it to write, so replies cost nothing extra.
+  To use the free Gemini key instead set `OUTREACH_BRAIN=gemini`.
+
+Load the fixer list. In Google Sheets open the **Meistrai** tab, then
+File → Download → CSV, and:
+
+```bash
+pnpm outreach import path/to/contacts.csv
+pnpm outreach status
+```
+
+Importing again later only adds new rows. Rows without an email are skipped.
+
+## Try it without sending anything
+
+```bash
+pnpm outreach preview "Žirmūnai, virtuvėje laša maišytuvas, trečiadienį 17-19, 40-60 eur"
+```
+
+writes today's invitations and that job offer to `data/outreach/preview.md`.
+Nothing is sent and nothing is remembered.
+
+```bash
+pnpm outreach simulate info@example.lt "Kiek tai kainuoja?"
+```
+
+shows what the reply agent would do with that answer from that fixer.
+
+## Run it
+
+```bash
+pnpm outreach
+```
+
+`OUTREACH_MODE` in `.env` decides what happens to each email:
+
+| Mode | What happens |
+| --- | --- |
+| `dry` (default) | Nothing is sent. Every email is written to `data/outreach/preview.md`. |
+| `approve` | Every email comes to Telegram with **Send** and **Skip** buttons. |
+| `auto` | Emails go out on their own. You only get the alerts. |
+
+Start with `approve`. Move to `auto` once you trust what you see.
+
+Give it a customer job while it runs (from a second terminal):
+
+```bash
+pnpm outreach job "Antakalnis, pakabinti televizorių ant gipso sienos, šeštadienį ryte, 30-50 eur"
+```
+
+Or set `OUTREACH_WATCH_REQUESTS=true` and it offers every new request from
+the site's database by itself (it needs the production `DATABASE_URL` and
+`DATABASE_AUTH_TOKEN` in `.env`). The fixer is told the district, the job,
+the time and the price estimate. The customer's name, phone, email and
+street address are never read or sent.
+
+The program only works while the terminal is open and the computer is awake.
+Mail that arrives while it is off is answered when you start it again.
+
+## Change what it says
+
+- `invite-template.md`: the invitation. The agent may add one sentence about
+  the fixer and adjust the trade wording, nothing else. If the model fails,
+  the template is sent as written.
+- `job-template.md`: the job offer. Filled in by code, never reworded.
+- `facts.md`: the only things the reply agent is allowed to say about
+  Atvažiuoja.lt. Anything not in there is handed to you.
+- Signature and opt-out line: `OUTREACH_SIGNATURE`, `OUTREACH_OPT_OUT_LINE`.
+
+## Safety rules built in
+
+- Replies only go to fixers we wrote to. Mail from anyone else is left alone
+  and never reaches the agent.
+- "Ne", "neberašykite", "unsubscribe" and similar stop all mail to that
+  fixer for good, without asking the model.
+- The agent has no tools. It can only write text, links other than
+  atvaziuoja.lt are refused, and anything malformed becomes a hand-off to you.
+- After 5 mails from us in one conversation it hands over to you.
+- A fixer who has not answered is not written to again for 3 days.
+- Invitations go out on weekdays between 9:00 and 17:00 Vilnius time,
+  5 per day by default (`OUTREACH_DAILY_LIMIT`), 45 seconds apart.
+
+## The law, briefly
+
+Lithuanian law (ERĮ art. 81, as amended in April 2026) lets you email
+companies (UAB, MB, IĮ) without asking first if every mail has an opt-out.
+Individuals, including individuali veikla and verslo liudijimas, formally
+need prior consent, and a complaint to VDAI can end in a fine of
+150–1,150 EUR. The owner chose to invite individuals too
+(`OUTREACH_TARGET=all`). `OUTREACH_TARGET=entities` limits invitations to
+registered companies.
+
+## Tests
+
+```bash
+pnpm outreach:test
+```
