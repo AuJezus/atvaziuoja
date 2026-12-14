@@ -437,7 +437,8 @@
       "termsRequired": "You must accept the terms of use.",
       "privacyRequired": "You must accept the privacy policy.",
       "entranceCodeTooLong": "Entrance code is too long.",
-      "entryInstructionsTooLong": "Instructions are too long."
+      "entryInstructionsTooLong": "Instructions are too long.",
+      "addressOutOfArea": "We don't cover this address yet. Pick an address in Vilnius or Vilnius district."
     },
     "interview": {
       "title": "Tell us about the job",
@@ -481,6 +482,18 @@
       "selected": "Selected: {count}",
       "afterDescription": "We’ll estimate after the description",
       "disclaimer": "This is an estimate based on typical Vilnius jobs. Final price and duration may change after an on-site assessment."
+    },
+    "waitlist": {
+      "title": "We're not in {city} yet",
+      "titleNoCity": "We don't cover this address yet",
+      "text": "Right now we send fixers only in Vilnius and Vilnius district. Leave your email and we'll write when we start in your city.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@email.com",
+      "submit": "Notify me",
+      "sending": "Sending…",
+      "done": "Thanks! We'll write as soon as we start in your city.",
+      "emailInvalid": "Enter a valid email address.",
+      "note": "We'll write once. No other emails."
     }
   },
   "status": {
@@ -3113,7 +3126,10 @@
       "submitting": "Sending…",
       "successTitle": "Thanks, we’ve got your details!",
       "successText": "We will call or text you as soon as we have a job that fits. To change your details, just fill in the form again with the same phone number.",
-      "successBack": "Back to home"
+      "successBack": "Back to home",
+      "waitlistAreas": "Working in another city?",
+      "waitlistHint": "We have no jobs there yet. We'll put you on the waitlist and write to you first when we start.",
+      "successWaitlistText": "We have no jobs in your city yet, so you're on the waitlist. We'll get in touch as soon as we start there. To change your details, just fill in the form again with the same phone number."
     },
     "areas": {
       "all": "All of Vilnius",
@@ -3151,6 +3167,11 @@
       "tooManyRequests": "Too many attempts from this device. Wait a few minutes and try again.",
       "saveFailed": "Could not save. Please try again.",
       "checkForm": "Please check the form fields."
+    },
+    "waitlistAreas": {
+      "kaunas": "Kaunas",
+      "klaipeda": "Klaipėda",
+      "kitur": "Another city"
     }
   },
   "consent": {

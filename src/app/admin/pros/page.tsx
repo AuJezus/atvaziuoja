@@ -4,7 +4,12 @@ import { desc } from "drizzle-orm";
 import { db } from "@/db";
 import { pros } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { proAreaLabel, proTradeLabel } from "@/config/pro-options";
+import {
+  isWaitlistOnly,
+  proAreaLabel,
+  proTradeLabel,
+} from "@/config/pro-options";
+import { getWaitlist } from "@/lib/admin-service";
 import { proStatusLabels } from "@/lib/pro-status";
 import { AdminHeader, AdminShell } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
@@ -20,7 +25,10 @@ export const metadata = {
 export default async function AdminProsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin/login");
 
-  const rows = await db.select().from(pros).orderBy(desc(pros.createdAt));
+  const [rows, waitlist] = await Promise.all([
+    db.select().from(pros).orderBy(desc(pros.createdAt)),
+    getWaitlist(),
+  ]);
 
   return (
     <AdminShell active="pros">
@@ -28,6 +36,26 @@ export default async function AdminProsPage() {
         title="Fixers"
         subtitle={`${rows.length} signed up on /meistrams`}
       />
+
+      <section aria-labelledby="waitlist-heading" className="pro-card mb-4">
+        <h2 id="waitlist-heading" className="font-bold">
+          Waiting outside Vilnius
+        </h2>
+        <p className="text-sm text-[var(--pro-muted)]">
+          Customers who left an email because we do not work at their address
+          yet, and fixers who signed up for another city.
+        </p>
+        <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-3">
+          {waitlist.cities.map((entry) => (
+            <div key={entry.city}>
+              <dt className="text-sm font-bold">{entry.city}</dt>
+              <dd className="text-sm text-[var(--pro-muted)]">
+                {entry.customers} customers · {entry.fixers} fixers
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {rows.length === 0 ? (
         <div className="pro-card border-dashed py-8 text-[var(--pro-muted)]">
@@ -57,17 +85,24 @@ export default async function AdminProsPage() {
                       {row.areas.map(proAreaLabel).join(", ")}
                     </div>
                   </div>
-                  <span
-                    className={cn(
-                      "pro-pill",
-                      row.status === "new" && "pro-pill-lime",
-                      row.status === "active" && "pro-pill-violet",
-                      row.status === "paused" && "pro-pill-muted",
-                      row.status === "rejected" && "pro-pill-danger",
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {isWaitlistOnly(row.areas) && (
+                      <span className="pro-pill pro-pill-muted">
+                        Waitlist city
+                      </span>
                     )}
-                  >
-                    {proStatusLabels[row.status]}
-                  </span>
+                    <span
+                      className={cn(
+                        "pro-pill",
+                        row.status === "new" && "pro-pill-lime",
+                        row.status === "active" && "pro-pill-violet",
+                        row.status === "paused" && "pro-pill-muted",
+                        row.status === "rejected" && "pro-pill-danger",
+                      )}
+                    >
+                      {proStatusLabels[row.status]}
+                    </span>
+                  </div>
                 </div>
               </Link>
             </li>

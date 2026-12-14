@@ -159,6 +159,7 @@ export function RequestWizard({
   const timeFrom = useWatch({ control, name: "timeFrom" });
   const timeTo = useWatch({ control, name: "timeTo" });
   const address = useWatch({ control, name: "address" });
+  const addressStructured = useWatch({ control, name: "addressStructured" });
   const acceptedTerms = useWatch({ control, name: "acceptedTerms" });
   const acceptedPrivacy = useWatch({ control, name: "acceptedPrivacy" });
   const marketingConsent = useWatch({ control, name: "marketingConsent" });
@@ -494,6 +495,8 @@ export function RequestWizard({
                     timeFrom={timeFrom}
                     timeTo={timeTo}
                     address={address}
+                    addressStructured={addressStructured}
+                    category={category}
                     errors={errors}
                     register={register}
                     setValue={setValue}

@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import twilio from "twilio";
 import type { Pro, Request } from "@/db/schema";
 import {
+  isWaitlistOnly,
   proAreaLabel,
   proAvailabilityLabel,
   proTradeLabel,
@@ -392,7 +393,9 @@ export async function notifyProSignup(pro: Pro, kind: "new" | "updated") {
       `Tel.: ${pro.phone}`,
       pro.email ? `El. paštas: ${pro.email}` : null,
       `Specializacija: ${pro.trades.map(proTradeLabel).join(", ")}`,
-      `Rajonai: ${pro.areas.map(proAreaLabel).join(", ")}`,
+      `Rajonai: ${pro.areas.map(proAreaLabel).join(", ")}${
+        isWaitlistOnly(pro.areas) ? " (ne Vilnius – laukiančiųjų sąrašas)" : ""
+      }`,
       `Užimtumas: ${pro.availability.map(proAvailabilityLabel).join(", ")}`,
       pro.note ? `Pastaba: ${pro.note}` : null,
       `Kalba: ${pro.locale}`,

@@ -1,3 +1,4 @@
+import { isWaitlistOnly } from "@/config/pro-options";
 import type { AiTriage, Pro, Request, RequestStatus } from "@/db/schema";
 
 /**
@@ -142,6 +143,8 @@ export function rankPros<T extends RankablePro>(
       pro.areas.includes("all") ||
       (request.areaId ? pro.areas.includes(request.areaId) : false);
     return (
+      // Fixers who only work in a waitlist city cannot take a Vilnius job.
+      (isWaitlistOnly(pro.areas) ? -16 : 0) +
       (trade ? 8 : 0) +
       (area ? 4 : 0) +
       (pro.status === "active" ? 2 : 0) +

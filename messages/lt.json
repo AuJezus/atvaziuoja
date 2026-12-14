@@ -437,7 +437,8 @@
       "termsRequired": "Turite sutikti su naudojimo sąlygomis.",
       "privacyRequired": "Turite sutikti su privatumo politika.",
       "entranceCodeTooLong": "Laiptinės kodas per ilgas.",
-      "entryInstructionsTooLong": "Instrukcija per ilga."
+      "entryInstructionsTooLong": "Instrukcija per ilga.",
+      "addressOutOfArea": "Šiuo adresu kol kas nedirbame. Pasirinkite adresą Vilniuje arba Vilniaus rajone."
     },
     "interview": {
       "title": "Papasakokite apie darbą",
@@ -481,6 +482,18 @@
       "selected": "Pasirinkta: {count}",
       "afterDescription": "Įvertinsime po aprašymo",
       "disclaimer": "Tai prognozė pagal tipinius darbus Vilniuje. Galutinė kaina ir trukmė gali pasikeisti, kai meistras įvertins situaciją vietoje."
+    },
+    "waitlist": {
+      "title": "Čia kol kas nedirbame ({city})",
+      "titleNoCity": "Šiuo adresu kol kas nedirbame",
+      "text": "Šiuo metu meistrus siunčiame tik Vilniuje ir Vilniaus rajone. Palikite el. paštą ir parašysime, kai pradėsime dirbti jūsų mieste.",
+      "emailLabel": "El. paštas",
+      "emailPlaceholder": "jusu@pastas.lt",
+      "submit": "Praneškite man",
+      "sending": "Siunčiame…",
+      "done": "Ačiū! Parašysime, kai tik pradėsime dirbti jūsų mieste.",
+      "emailInvalid": "Įveskite galiojantį el. pašto adresą.",
+      "note": "Parašysime vieną kartą. Jokių kitų laiškų nesiųsime."
     }
   },
   "status": {
@@ -3113,7 +3126,10 @@
       "submitting": "Siunčiame…",
       "successTitle": "Ačiū, anketa gauta!",
       "successText": "Susisieksime telefonu arba SMS, kai tik turėsime jums tinkamą darbą. Jei norite pakeisti duomenis, tiesiog užpildykite anketą dar kartą tuo pačiu telefono numeriu.",
-      "successBack": "Grįžti į pradžią"
+      "successBack": "Grįžti į pradžią",
+      "waitlistAreas": "Dirbate kitame mieste?",
+      "waitlistHint": "Ten darbų dar neturime. Įrašysime jus į laukiančiųjų sąrašą ir parašysime pirmiems, kai pradėsime.",
+      "successWaitlistText": "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą. Susisieksime, kai tik pradėsime ten dirbti. Jei norite pakeisti duomenis, tiesiog užpildykite anketą dar kartą tuo pačiu telefono numeriu."
     },
     "areas": {
       "all": "Visas Vilnius",
@@ -3151,6 +3167,11 @@
       "tooManyRequests": "Per daug bandymų iš šio įrenginio. Palaukite kelias minutes ir bandykite dar kartą.",
       "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą.",
       "checkForm": "Patikrinkite formos laukus."
+    },
+    "waitlistAreas": {
+      "kaunas": "Kaunas",
+      "klaipeda": "Klaipėda",
+      "kitur": "Kitas miestas"
     }
   },
   "consent": {
