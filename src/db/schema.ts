@@ -32,6 +32,44 @@ export type AiFact = {
   value: string;
 };
 
+export const proStatuses = ["new", "active", "paused", "rejected"] as const;
+
+export type ProStatus = (typeof proStatuses)[number];
+
+/** Fixers who signed up on /meistrams to receive job offers. */
+export const pros = sqliteTable("pros", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** E.164 (+3706XXXXXXX) so one person cannot sign up twice. */
+  phone: text("phone").notNull().unique(),
+  email: text("email"),
+  /** Category ids from the catalog. */
+  trades: text("trades", { mode: "json" }).$type<string[]>().notNull(),
+  /** Vilnius area ids from src/config/pro-options.ts. */
+  areas: text("areas", { mode: "json" }).$type<string[]>().notNull(),
+  /** Rough weekly availability slot ids from src/config/pro-options.ts. */
+  availability: text("availability", { mode: "json" })
+    .$type<string[]>()
+    .notNull(),
+  note: text("note"),
+  locale: text("locale").notNull().default("lt"),
+  /** When the pro agreed to be contacted with job offers. */
+  offersConsentAt: integer("offers_consent_at", {
+    mode: "timestamp_ms",
+  }).notNull(),
+  status: text("status").$type<ProStatus>().notNull().default("new"),
+  adminNotes: text("admin_notes"),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type Pro = typeof pros.$inferSelect;
+export type NewPro = typeof pros.$inferInsert;
+
 export const leads = sqliteTable("leads", {
   id: text("id").primaryKey(),
   email: text("email").notNull(),
@@ -124,6 +162,8 @@ export const requests = sqliteTable("requests", {
   status: text("status").$type<RequestStatus>().notNull().default("new"),
   cancelReason: text("cancel_reason"),
   adminNotes: text("admin_notes"),
+  /** Signed-up pro assigned to the visit; the meistras* fields keep a snapshot. */
+  proId: text("pro_id").references(() => pros.id),
   meistrasName: text("meistras_name"),
   meistrasRole: text("meistras_role"),
   meistrasPhone: text("meistras_phone"),

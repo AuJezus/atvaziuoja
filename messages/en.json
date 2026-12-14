@@ -44,12 +44,17 @@
     "servicesHub": {
       "title": "Services in Vilnius",
       "description": "Plumber, electrician, furniture assembly, painter, handyman, cleaning and garden services in Vilnius — prices, duration and online requests."
+    },
+    "meistrams": {
+      "title": "For pros – get jobs in Vilnius",
+      "description": "Are you a plumber, electrician or handyman in Vilnius? Sign up with Atvažiuoja.lt and get ready-to-go customer jobs. 0% commission for the first 3 months."
     }
   },
   "header": {
     "howItWorks": "How it works",
     "cta": "Request a pro",
-    "services": "Services"
+    "services": "Services",
+    "forPros": "For pros"
   },
   "footer": {
     "tagline": "Home and garden professionals in Vilnius — fast, transparent, reliable.",
@@ -58,7 +63,8 @@
     "privacy": "Privacy",
     "terms": "Terms",
     "servicesTitle": "Services",
-    "companyTitle": "About"
+    "companyTitle": "About",
+    "forPros": "For pros"
   },
   "languageSwitcher": {
     "label": "Language"
@@ -157,7 +163,7 @@
     "p1": "Atvažiuoja.lt processes the contacts and request data you submit only to find a professional and get in touch about the visit.",
     "p2": "Data: name, phone, email, address, problem description. We keep it only as long as needed to provide the service.",
     "p3": "To request data deletion, write to",
-    "updated": "Updated: 2026-07-25",
+    "updated": "Updated: 2026-12-14",
     "sections": {
       "controller": "Controller — Atvažiuoja.lt. For privacy requests, email us via the contacts page.",
       "what": "We collect email (including early lead capture), name, phone, address, problem description, photos, preferred timing, consents, and technical logs needed to provide the service.",
@@ -166,7 +172,8 @@
       "sharing": "We may share data with pros fulfilling your request and processors (email, SMS, storage, AI) as needed to deliver the service.",
       "retention": "We keep request data as long as needed for the service and legitimate interests, unless law requires longer.",
       "rights": "You may request access, correction, deletion, restriction, and object to marketing. Contact us to exercise rights.",
-      "cookies": "We use necessary technical storage for the request flow. Analytics/marketing cookies, if added later, will be disclosed separately."
+      "cookies": "We use necessary technical storage for the request flow. Analytics/marketing cookies, if added later, will be disclosed separately.",
+      "pros": "For pros who sign up on the “For pros” page we process their details (name, phone, email, trades, service areas and availability) on the basis of their consent, in order to offer them jobs. You can withdraw consent at any time by writing to us, and we will delete the data."
     },
     "contactLead": "For deletion or privacy questions, write to"
   },
@@ -2981,6 +2988,90 @@
           "a3": "If you want to replant or level the lawn — grinding takes the stump below grade. Cutting alone leaves a trip hazard and sprouts."
         }
       }
+    }
+  },
+  "pros": {
+    "kicker": "For pros in Vilnius",
+    "title": "Get ready-to-go jobs – no ads, no commission",
+    "lead": "Customers in Vilnius leave requests on Atvažiuoja.lt every day. We need pros to do the work. Sign up in 2 minutes and we will send you jobs that fit.",
+    "heroCta": "Sign up for free",
+    "heroNote": "No commitment – you can accept or decline every job.",
+    "benefits": {
+      "title": "Why join",
+      "b1Title": "Real, paid jobs",
+      "b1Text": "We don’t send ad views. We send requests from actual customers, with an address and a preferred time.",
+      "b2Title": "A clear brief up front",
+      "b2Text": "Before you say yes you see an AI-written job brief, the customer’s photos and an estimated price range.",
+      "b3Title": "0% commission for 3 months",
+      "b3Text": "For the first three months after sign-up we take no fee at all – everything the job pays is yours."
+    },
+    "steps": {
+      "title": "How it works",
+      "s1Title": "Fill in the form",
+      "s1Text": "Tell us what you do, which areas you cover and when you are usually free.",
+      "s2Title": "Get an offer",
+      "s2Text": "When a matching request comes in, we send you a short brief with photos and a price range.",
+      "s3Title": "Accept and go",
+      "s3Text": "If the job suits you, confirm a time and we tell the customer who is coming and when."
+    },
+    "form": {
+      "title": "Sign up",
+      "lead": "Takes about 2 minutes. We will get in touch as soon as we have a job that fits.",
+      "name": "Full name",
+      "namePlaceholder": "Name Surname",
+      "phone": "Mobile phone",
+      "phonePlaceholder": "+370 6xx xxxxx",
+      "email": "Email",
+      "optional": "optional",
+      "trades": "What do you do?",
+      "areas": "Where do you work?",
+      "availability": "When are you usually available?",
+      "multiHint": "You can pick several.",
+      "note": "A few words about you",
+      "notePlaceholder": "E.g. experience, tools you have, jobs you don’t take.",
+      "consent": "I agree that Atvažiuoja.lt may contact me by phone, SMS or email with job offers and process my data under the <link>privacy policy</link>.",
+      "submit": "Sign up",
+      "submitting": "Sending…",
+      "successTitle": "Thanks, we’ve got your details!",
+      "successText": "We will call or text you as soon as we have a job that fits. To change your details, just fill in the form again with the same phone number.",
+      "successBack": "Back to home"
+    },
+    "areas": {
+      "all": "All of Vilnius",
+      "rajonas": "Vilnius district"
+    },
+    "availability": {
+      "weekday-morning": "Weekday mornings (7–12)",
+      "weekday-afternoon": "Weekday afternoons (12–18)",
+      "weekday-evening": "Weekday evenings (after 18)",
+      "weekend": "Weekends",
+      "urgent": "I can take urgent same-day jobs"
+    },
+    "faq": {
+      "title": "Common questions",
+      "q1": "What does it cost?",
+      "a1": "Signing up is free and we charge no commission for the first 3 months. We will tell you about later terms in advance – if they don’t suit you, you can leave at any time.",
+      "q2": "Do I have to take every job?",
+      "a2": "No. You can accept or decline each offer – there are no penalties and no minimum number of jobs.",
+      "q3": "How will I get offers?",
+      "a3": "We will text or call the number you give us. Each offer includes the job brief, photos, the area and an estimated price.",
+      "q4": "What do I need to work with you?",
+      "a4": "Experience in your trade, your own tools and the right to work for yourself (individual activity, a business certificate or a company)."
+    },
+    "errors": {
+      "nameRequired": "Enter your name (at least 2 characters).",
+      "nameTooLong": "The name is too long.",
+      "phoneRequired": "Enter your phone number.",
+      "phoneInvalid": "Enter a valid Lithuanian mobile number, e.g. +37061234567.",
+      "emailInvalid": "Enter a valid email address or leave the field empty.",
+      "tradesRequired": "Pick at least one trade.",
+      "areasRequired": "Pick at least one area.",
+      "availabilityRequired": "Tell us when you are usually available.",
+      "noteTooLong": "The text is too long (max 1000 characters).",
+      "consentRequired": "We need your consent to send you job offers.",
+      "tooManyRequests": "Too many attempts from this device. Wait a few minutes and try again.",
+      "saveFailed": "Could not save. Please try again.",
+      "checkForm": "Please check the form fields."
     }
   }
 }

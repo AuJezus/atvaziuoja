@@ -7,7 +7,20 @@ import { nanoid } from "nanoid";
 import { routing, type Locale } from "@/i18n/routing";
 import { localePath } from "@/lib/seo";
 import { db } from "@/db";
-import { leads, requests, wizardDrafts, type RequestStatus } from "@/db/schema";
+import {
+  leads,
+  pros,
+  proStatuses,
+  requests,
+  wizardDrafts,
+  type ProStatus,
+  type RequestStatus,
+} from "@/db/schema";
+import {
+  normalizeProPhone,
+  proSignupSchema,
+  type ProSignupInput,
+} from "@/lib/pro-schema";
 import { createPublicCode, createRequestId } from "@/lib/codes";
 import {
   createRequestSchema,
@@ -18,6 +31,7 @@ import {
 import { timeWindows } from "@/config/catalog";
 import {
   notifyCancelled,
+  notifyProSignup,
   notifyRequestCreated,
   notifyVisitConfirmed,
 } from "@/lib/notifications";
@@ -46,6 +60,12 @@ const REQUEST_RULES = [
 const CANCEL_RULES = [
   { limit: 5, windowMs: 10 * 60_000 },
   { limit: 20, windowMs: 24 * 60 * 60_000 },
+];
+
+/** Each sign-up writes a row and pings Telegram. */
+const PRO_SIGNUP_RULES = [
+  { limit: 5, windowMs: 10 * 60_000 },
+  { limit: 15, windowMs: 24 * 60 * 60_000 },
 ];
 
 /** Slows password guessing against /admin to a crawl. */
@@ -189,6 +209,64 @@ export async function createRequestAction(
   );
 }
 
+export async function createProAction(input: ProSignupInput, locale?: string) {
+  const parsed = proSignupSchema.safeParse(input);
+  if (!parsed.success) {
+    // Error keys under "pros.errors"; translated by the sign-up form.
+    return { error: parsed.error.issues[0]?.message ?? "checkForm" };
+  }
+
+  const data = parsed.data;
+  // Honeypot filled: pretend it worked so the bot gets no signal.
+  if (data.website) return { ok: true as const };
+
+  const budget = await rateLimitAction("pro-signup", PRO_SIGNUP_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
+
+  const phone = normalizeProPhone(data.phone);
+  const now = new Date();
+  const fields = {
+    name: data.name,
+    email: data.email?.toLowerCase() || null,
+    trades: data.trades,
+    areas: data.areas,
+    availability: data.availability,
+    note: data.note || null,
+    locale: isLocale(locale) ? locale : routing.defaultLocale,
+    offersConsentAt: now,
+    updatedAt: now,
+  };
+
+  try {
+    const [existing] = await db
+      .select({ id: pros.id })
+      .from(pros)
+      .where(eq(pros.phone, phone))
+      .limit(1);
+
+    // Same phone again = the pro updating their details. Status and admin
+    // notes are ours, so a re-submit never touches them.
+    const [row] = await db
+      .insert(pros)
+      .values({ id: nanoid(), phone, status: "new", createdAt: now, ...fields })
+      .onConflictDoUpdate({ target: pros.phone, set: fields })
+      .returning();
+
+    try {
+      await notifyProSignup(row, existing ? "updated" : "new");
+    } catch (error) {
+      // The row is saved; a Telegram hiccup must not fail the sign-up.
+      console.error("notifyProSignup failed", error);
+    }
+  } catch (error) {
+    console.error("createProAction failed", error);
+    return { error: "saveFailed" };
+  }
+
+  revalidatePath("/admin/pros");
+  return { ok: true as const };
+}
+
 export async function cancelRequestAction(formData: FormData) {
   const publicCode = String(formData.get("publicCode") ?? "");
   const reason = String(formData.get("reason") ?? "");
@@ -304,8 +382,7 @@ export async function adminConfirmVisitAction(formData: FormData) {
   const arrivalWindow = String(formData.get("arrivalWindow") ?? "").trim();
   const meistrasNote = String(formData.get("meistrasNote") ?? "").trim();
   const renotify = formData.get("renotify") === "on";
-
-  if (!meistrasName || !arrivalWindow) return;
+  const proId = String(formData.get("proId") ?? "").trim();
 
   const [existing] = await db
     .select()
@@ -314,13 +391,25 @@ export async function adminConfirmVisitAction(formData: FormData) {
     .limit(1);
   if (!existing) return;
 
+  const [pro] = proId
+    ? await db.select().from(pros).where(eq(pros.id, proId)).limit(1)
+    : [];
+  // Picking a different signed-up pro replaces whatever name/phone was typed
+  // before; otherwise typed values win and the pro only fills the blanks.
+  const switched = Boolean(pro) && pro.id !== existing.proId;
+  const name = switched ? pro.name : meistrasName || pro?.name || "";
+  const phone = switched ? pro.phone : meistrasPhone || pro?.phone || "";
+
+  if (!name || !arrivalWindow) return;
+
   const [updated] = await db
     .update(requests)
     .set({
       status: "confirmed",
-      meistrasName,
+      proId: pro?.id ?? null,
+      meistrasName: name,
       meistrasRole: meistrasRole || null,
-      meistrasPhone: meistrasPhone || null,
+      meistrasPhone: phone || null,
       arrivalWindow,
       meistrasNote: meistrasNote || null,
       updatedAt: new Date(),
@@ -335,4 +424,21 @@ export async function adminConfirmVisitAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
   revalidatePath(STATUS_PAGE_ROUTE, "page");
+}
+
+export async function adminUpdateProAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "") as ProStatus;
+  const adminNotes = String(formData.get("adminNotes") ?? "").trim();
+
+  if (!proStatuses.includes(status)) return;
+
+  await db
+    .update(pros)
+    .set({ status, adminNotes: adminNotes || null, updatedAt: new Date() })
+    .where(eq(pros.id, id));
+
+  revalidatePath("/admin/pros");
+  revalidatePath(`/admin/pros/${id}`);
 }

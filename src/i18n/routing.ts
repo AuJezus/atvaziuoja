@@ -40,6 +40,10 @@ export const routing = defineRouting({
       en: "/contacts",
       ru: "/контакты",
     },
+    "/meistrams": {
+      en: "/for-pros",
+      ru: "/мастерам",
+    },
     "/privatumas": {
       en: "/privacy",
       ru: "/конфиденциальность",

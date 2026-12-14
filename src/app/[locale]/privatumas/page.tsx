@@ -34,6 +34,7 @@ const SECTION_KEYS = [
   "why",
   "ai",
   "sharing",
+  "pros",
   "retention",
   "rights",
   "cookies",

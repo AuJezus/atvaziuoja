@@ -42,11 +42,16 @@ export default async function AdminPage() {
             </p>
           </div>
         </div>
-        <form action={adminLogoutAction}>
-          <Button type="submit" variant="outline" size="sm">
-            Log out
+        <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="sm">
+            <Link href="/admin/pros">Pros</Link>
           </Button>
-        </form>
+          <form action={adminLogoutAction}>
+            <Button type="submit" variant="outline" size="sm">
+              Log out
+            </Button>
+          </form>
+        </div>
       </div>
 
       {rows.length === 0 ? (

@@ -44,12 +44,17 @@
     "servicesHub": {
       "title": "Paslaugos Vilniuje",
       "description": "Santechnikas, elektrikas, baldininkas, dažytojas, namų meistras, valymas ir sodo darbai Vilniuje — kainos, trukmė ir užklausa internetu."
+    },
+    "meistrams": {
+      "title": "Meistrams – gaukite darbų Vilniuje",
+      "description": "Esate santechnikas, elektrikas ar kitas namų meistras Vilniuje? Užsiregistruokite Atvažiuoja.lt ir gaukite paruoštus klientų užsakymus. Pirmus 3 mėnesius – 0 % komisinio."
     }
   },
   "header": {
     "howItWorks": "Kaip veikia",
     "cta": "Kviesti meistrą",
-    "services": "Paslaugos"
+    "services": "Paslaugos",
+    "forPros": "Meistrams"
   },
   "footer": {
     "tagline": "Namų ir sodo meistrai Vilniuje — greitai, skaidriai, patikimai.",
@@ -58,7 +63,8 @@
     "privacy": "Privatumas",
     "terms": "Sąlygos",
     "servicesTitle": "Paslaugos",
-    "companyTitle": "Apie"
+    "companyTitle": "Apie",
+    "forPros": "Meistrams"
   },
   "languageSwitcher": {
     "label": "Kalba"
@@ -157,7 +163,7 @@
     "p1": "Atvažiuoja.lt tvarko jūsų pateiktus kontaktus ir užklausos duomenis tik tam, kad galėtume surasti meistrą ir susisiekti dėl vizito.",
     "p2": "Duomenys: vardas, telefonas, el. paštas, adresas, problemos aprašymas. Saugome tiek, kiek reikia paslaugai suteikti.",
     "p3": "Dėl duomenų ištrynimo rašykite",
-    "updated": "Atnaujinta: 2026-07-25",
+    "updated": "Atnaujinta: 2026-12-14",
     "sections": {
       "controller": "Duomenų valdytojas — Atvažiuoja.lt. Klausimams dėl duomenų rašykite el. paštu, nurodytu kontaktų puslapyje.",
       "what": "Renkame el. paštą (įskaitant ankstyvą užklausos pradžią), vardą, telefoną, adresą, problemos aprašymą, nuotraukas, pageidaujamą laiką, sutikimus bei techninius žurnalus, reikalingus paslaugai teikti.",
@@ -166,7 +172,8 @@
       "sharing": "Duomenis galime perduoti meistrams, vykdantiems užklausą, bei paslaugų teikėjams (el. paštas, SMS, talpykla, AI infrastruktūra), tiek, kiek reikia paslaugai.",
       "retention": "Užklausas ir susijusius duomenis saugome tiek, kiek reikia paslaugai ir teisėtiems interesams (pvz. ginčams), paprastai ne ilgiau nei reikia veiklai vykdyti, nebent teisė reikalauja kitaip.",
       "rights": "Turite teisę prašyti prieigos, pataisymo, ištrynimo, tvarkymo apribojimo ir nesutikti su rinkodara. Dėl ištrynimo ar klausimų rašykite mums.",
-      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui). Analitiniai ar rinkodaros slapukai, jei būtų naudojami vėliau, bus atskirai paaiškinti."
+      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui). Analitiniai ar rinkodaros slapukai, jei būtų naudojami vėliau, bus atskirai paaiškinti.",
+      "pros": "Meistrų, užsiregistravusių puslapyje „Meistrams“, duomenis (vardą, telefoną, el. paštą, specializaciją, aptarnaujamus rajonus ir užimtumą) tvarkome jų sutikimo pagrindu, kad galėtume siūlyti darbus. Sutikimą galite bet kada atšaukti parašę mums – tada duomenis ištrinsime."
     },
     "contactLead": "Dėl duomenų ištrynimo ar klausimų rašykite"
   },
@@ -2981,6 +2988,90 @@
           "a3": "Jei norite sodinti ar lygiuoti veją — frezavimas pašalina kelmą žemiau žemės. Vien nupjovimas palieka kliūtį ir atžalas."
         }
       }
+    }
+  },
+  "pros": {
+    "kicker": "Meistrams Vilniuje",
+    "title": "Gaukite paruoštus darbus – be skelbimų ir be komisinio",
+    "lead": "Klientai Vilniuje kasdien palieka užklausas Atvažiuoja.lt. Mums reikia meistrų, kurie jas atliktų. Užsiregistruokite per 2 minutes ir siųsime jums tinkamus darbus.",
+    "heroCta": "Registruotis nemokamai",
+    "heroNote": "Jokių įsipareigojimų – kiekvieną darbą galite priimti arba atmesti.",
+    "benefits": {
+      "title": "Kodėl verta",
+      "b1Title": "Tikri, apmokami darbai",
+      "b1Text": "Siunčiame ne skelbimų peržiūras, o konkrečių klientų užklausas su adresu ir pageidaujamu laiku.",
+      "b2Title": "Aiški užduotis iš anksto",
+      "b2Text": "Prieš sutikdami matote dirbtinio intelekto parengtą darbo aprašymą, kliento nuotraukas ir orientacinę kainą.",
+      "b3Title": "0 % komisinio 3 mėnesius",
+      "b3Text": "Pirmus tris mėnesius nuo registracijos neimame jokio mokesčio – visa suma už darbą lieka jums."
+    },
+    "steps": {
+      "title": "Kaip tai veikia",
+      "s1Title": "Užpildote anketą",
+      "s1Text": "Nurodote, ką dirbate, kuriuose rajonuose ir kada dažniausiai galite.",
+      "s2Title": "Gaunate pasiūlymą",
+      "s2Text": "Kai atsiranda jums tinkama užklausa, atsiunčiame trumpą aprašymą su nuotraukomis ir kainos rėžiu.",
+      "s3Title": "Sutinkate ir važiuojate",
+      "s3Text": "Jei darbas tinka – patvirtinate laiką, o mes pranešame klientui, kas ir kada atvyks."
+    },
+    "form": {
+      "title": "Registracija",
+      "lead": "Užtrunka apie 2 minutes. Susisieksime, kai tik turėsime jums tinkamą darbą.",
+      "name": "Vardas ir pavardė",
+      "namePlaceholder": "Vardenis Pavardenis",
+      "phone": "Mobilusis telefonas",
+      "phonePlaceholder": "+370 6xx xxxxx",
+      "email": "El. paštas",
+      "optional": "neprivaloma",
+      "trades": "Ką dirbate?",
+      "areas": "Kur dirbate?",
+      "availability": "Kada dažniausiai galite dirbti?",
+      "multiHint": "Galite pažymėti kelis.",
+      "note": "Trumpai apie save",
+      "notePlaceholder": "Pvz., patirtis, turimi įrankiai, darbai, kurių nesiimate.",
+      "consent": "Sutinku, kad Atvažiuoja.lt susisiektų su manimi telefonu, SMS ar el. paštu dėl darbų pasiūlymų ir tvarkytų mano duomenis pagal <link>privatumo politiką</link>.",
+      "submit": "Registruotis",
+      "submitting": "Siunčiame…",
+      "successTitle": "Ačiū, anketa gauta!",
+      "successText": "Susisieksime telefonu arba SMS, kai tik turėsime jums tinkamą darbą. Jei norite pakeisti duomenis, tiesiog užpildykite anketą dar kartą tuo pačiu telefono numeriu.",
+      "successBack": "Grįžti į pradžią"
+    },
+    "areas": {
+      "all": "Visas Vilnius",
+      "rajonas": "Vilniaus rajonas"
+    },
+    "availability": {
+      "weekday-morning": "Darbo dienomis rytais (7–12)",
+      "weekday-afternoon": "Darbo dienomis dieną (12–18)",
+      "weekday-evening": "Darbo dienomis vakarais (po 18)",
+      "weekend": "Savaitgaliais",
+      "urgent": "Galiu atvykti skubiai tą pačią dieną"
+    },
+    "faq": {
+      "title": "Dažni klausimai",
+      "q1": "Kiek tai kainuoja?",
+      "a1": "Registracija nemokama, o pirmus 3 mėnesius netaikome jokio komisinio. Apie vėlesnes sąlygas pranešime iš anksto – jei jos netiks, galėsite bet kada pasitraukti.",
+      "q2": "Ar privalau imti kiekvieną darbą?",
+      "a2": "Ne. Kiekvieną pasiūlymą galite priimti arba atmesti – jokių baudų ar minimalaus darbų skaičiaus nėra.",
+      "q3": "Kaip gausiu pasiūlymus?",
+      "a3": "Parašysime SMS arba paskambinsime nurodytu numeriu. Pasiūlyme rasite darbo aprašymą, nuotraukas, rajoną ir orientacinę kainą.",
+      "q4": "Ko reikia, kad galėčiau dirbti?",
+      "a4": "Patirties savo srityje, savų įrankių ir teisės verstis veikla (individuali veikla, verslo liudijimas arba įmonė)."
+    },
+    "errors": {
+      "nameRequired": "Įveskite vardą (bent 2 simboliai).",
+      "nameTooLong": "Vardas per ilgas.",
+      "phoneRequired": "Įveskite telefono numerį.",
+      "phoneInvalid": "Įveskite galiojantį lietuvišką mobilųjį numerį, pvz. +37061234567.",
+      "emailInvalid": "Įveskite galiojantį el. pašto adresą arba palikite lauką tuščią.",
+      "tradesRequired": "Pažymėkite bent vieną specializaciją.",
+      "areasRequired": "Pažymėkite bent vieną rajoną.",
+      "availabilityRequired": "Pažymėkite, kada dažniausiai galite dirbti.",
+      "noteTooLong": "Tekstas per ilgas (maks. 1000 simbolių).",
+      "consentRequired": "Kad galėtume siųsti darbų pasiūlymus, reikia jūsų sutikimo.",
+      "tooManyRequests": "Per daug bandymų iš šio įrenginio. Palaukite kelias minutes ir bandykite dar kartą.",
+      "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą.",
+      "checkForm": "Patikrinkite formos laukus."
     }
   }
 }
