@@ -18,7 +18,9 @@ import {
   workingHourSlots,
 } from "@/config/catalog";
 import type { WizardFormValues } from "@/lib/request-schema";
+import { isServedAddress, waitlistCityOf } from "@/lib/service-area";
 import { AddressAutocomplete } from "@/components/wizard/address-autocomplete";
+import { CityWaitlist } from "@/components/wizard/city-waitlist";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -43,6 +45,8 @@ type Props = {
   timeFrom?: string;
   timeTo?: string;
   address: string;
+  addressStructured?: WizardFormValues["addressStructured"];
+  category?: WizardFormValues["category"];
   errors: FieldErrors<WizardFormValues>;
   register: UseFormRegister<WizardFormValues>;
   setValue: UseFormSetValue<WizardFormValues>;
@@ -56,6 +60,8 @@ export function ScheduleStep({
   timeFrom,
   timeTo,
   address,
+  addressStructured,
+  category,
   errors,
   register,
   setValue,
@@ -66,6 +72,8 @@ export function ScheduleStep({
   const [calendarOpen, setCalendarOpen] = useState(false);
   const slots = useMemo(() => workingHourSlots(30), []);
   const selectedDate = preferredDate ? parseISO(preferredDate) : undefined;
+  const outOfArea =
+    Boolean(addressStructured) && !isServedAddress(addressStructured);
 
   function applySuggestion(suggestion: AddressSuggestion) {
     setValue("address", suggestion.addressText, { shouldDirty: true });
@@ -112,6 +120,14 @@ export function ScheduleStep({
             {t("schedule.addressHint")}
           </p>
           <FieldError errors={[errors.address]} />
+          {outOfArea ? (
+            <CityWaitlist
+              // A new city starts a fresh form, not the last one's "done".
+              key={waitlistCityOf(addressStructured)}
+              city={waitlistCityOf(addressStructured)}
+              category={category}
+            />
+          ) : null}
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">

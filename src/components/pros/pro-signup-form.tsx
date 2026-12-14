@@ -5,9 +5,11 @@ import { CheckCircle2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
+  isWaitlistOnly,
   proAreas,
   proAvailability,
   proTradeIds,
+  proWaitlistAreas,
   translatedAreaIds,
 } from "@/config/pro-options";
 import { createProAction } from "@/lib/actions";
@@ -106,6 +108,10 @@ export function ProSignupForm() {
       ? tPros(`areas.${area.id}`)
       : area.label,
   }));
+  const waitlistOptions = proWaitlistAreas.map((area) => ({
+    id: area.id,
+    label: tPros(`waitlistAreas.${area.id}`),
+  }));
   const availabilityOptions = proAvailability.map((slot) => ({
     id: slot.id,
     label: tPros(`availability.${slot.id}`),
@@ -140,7 +146,10 @@ export function ProSignupForm() {
           setErrorKey(result.error ?? "saveFailed");
           return;
         }
-        track("pro_signup_submitted", { trades: trades.join(",") });
+        track("pro_signup_submitted", {
+          trades: trades.join(","),
+          waitlist: isWaitlistOnly(areas),
+        });
         setDone(true);
       } catch {
         setErrorKey("saveFailed");
@@ -159,7 +168,7 @@ export function ProSignupForm() {
           {t("successTitle")}
         </h3>
         <p className="mx-auto mt-2 max-w-md text-[var(--ink-muted)]">
-          {t("successText")}
+          {isWaitlistOnly(areas) ? t("successWaitlistText") : t("successText")}
         </p>
         <Button asChild variant="outline" className="mt-6 rounded-lg">
           <Link href="/">{t("successBack")}</Link>
@@ -254,6 +263,14 @@ export function ProSignupForm() {
         invalid={errorKey === "areasRequired"}
       />
       <ChipGroup
+        legend={t("waitlistAreas")}
+        hint={t("waitlistHint")}
+        options={waitlistOptions}
+        selected={areas}
+        onToggle={(id) => setAreas((list) => toggle(list, id))}
+        invalid={errorKey === "areasRequired"}
+      />
+      <ChipGroup
         legend={t("availability")}
         hint={t("multiHint")}
         options={availabilityOptions}
@@ -282,7 +299,10 @@ export function ProSignupForm() {
       </div>
 
       {/* Honeypot: hidden from people and assistive tech, tempting to bots. */}
-      <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="absolute -left-[9999px] size-px overflow-hidden"
+      >
         <label>
           Website
           <input

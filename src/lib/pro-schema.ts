@@ -3,6 +3,7 @@ import {
   proAreaIds,
   proAvailabilityIds,
   proTradeIds,
+  proWaitlistAreaIds,
 } from "@/config/pro-options";
 
 // Error messages are keys under the "pros.errors" namespace, translated by
@@ -33,7 +34,10 @@ export const proSignupSchema = z.object({
     .string()
     .trim()
     .min(1, "phoneRequired")
-    .refine((value) => LT_MOBILE_REGEX.test(compactPhone(value)), "phoneInvalid"),
+    .refine(
+      (value) => LT_MOBILE_REGEX.test(compactPhone(value)),
+      "phoneInvalid",
+    ),
   email: z
     .string()
     .trim()
@@ -44,7 +48,7 @@ export const proSignupSchema = z.object({
     )
     .optional(),
   trades: idList(proTradeIds, "tradesRequired"),
-  areas: idList(proAreaIds, "areasRequired"),
+  areas: idList([...proAreaIds, ...proWaitlistAreaIds], "areasRequired"),
   availability: idList(proAvailabilityIds, "availabilityRequired"),
   note: z.string().trim().max(1000, "noteTooLong").optional(),
   offersConsent: z.literal(true, { message: "consentRequired" }),
