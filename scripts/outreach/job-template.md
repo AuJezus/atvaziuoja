@@ -2,8 +2,8 @@ Tema: Darbas {{where}}: {{what}}
 
 Laba diena,
 
-Čia {{sender}} iš Atvažiuoja.lt. Turime klientą {{where}}, kuriam reikia {{what}}. Pageidaujamas laikas: {{when}}. {{priceSentence}}Klientas moka tiesiogiai jums, mes mokesčio neimame.
+Čia {{sender}} iš Atvažiuoja.lt. Turime klientą {{where}}, kuriam reikia {{what}}. Laikas: {{when}}. {{priceSentence}}Klientas moka tiesiai jums, mes mokesčio neimame.
 
-Ar galėtumėte paimti šį darbą? Jei taip, tiesiog atsakykite į šį laišką ir atsiųsiu detales.
+Ar galėtumėte paimti? Jei taip, atsakykite į šį laišką ir atsiųsiu detales.
 
-Trumpai apie mus: per Atvažiuoja.lt Vilniaus gyventojai išsikviečia meistrą internetu, tad klientų gaunate nekeldami ragelio. Užklausa ateina jau su aprašymu, nuotraukomis ir preliminaria kaina, o jūs tik pasirenkate, ką imti. Pirmus 3 mėnesius viskas nemokamai: https://atvaziuoja.lt/meistrams
+Trumpai apie mus: per Atvažiuoja.lt žmonės išsikviečia meistrą internetu, tad klientų gaunate nekeldami ragelio. Užklausa ateina su aprašymu, nuotraukomis ir kaina. Pirmus 3 mėnesius nemokamai: https://atvaziuoja.lt/meistrams

@@ -197,7 +197,7 @@ test("job flow: the agent picks fixers, the first yes takes the job, the second 
   assert.equal(await agent.dispatchJob(manualRequest("Žirmūnų g. 12-5, maišytuvas, trečiadienį 17-19, 40-60 eur", "a")), 2);
   assert.deepEqual(sent.map((m) => m.to), ["jonas@gmail.com", "petras@gmail.com"]);
   assert.equal(sent[0].subject, "Darbas Žirmūnuose: pakeisti maišytuvą virtuvėje");
-  assert.match(sent[0].text, /Preliminari kaina už darbą: 40–60 €/);
+  assert.match(sent[0].text, /Preliminari kaina už darbą: 40-60 €/);
   assert.doesNotMatch(sent[0].text, /12-5|Žirmūnų g/);
   assert.match(sent[0].text, /Jei nenorite gauti/);
   assert.match(alerts[0], /🧰 Job manual-a[\s\S]+Offering it to: Jonas santechnikas; Petras/);
