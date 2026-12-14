@@ -21,7 +21,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
       <Button
         type="button"
         variant="outline"
-        className="rounded-full"
+        className="rounded-lg"
         onClick={() => setOpen(true)}
       >
         {t("button")}
@@ -30,7 +30,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-[var(--line)] bg-white/80 p-4">
+    <div className="rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
       <p className="text-sm font-medium text-[var(--ink)]">{t("why")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {cancelReasons.map((item) => (
@@ -41,7 +41,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
             className={cn(
               "rounded-lg border px-3 py-1.5 text-sm",
               reason === item.id
-                ? "border-[var(--pine)] bg-[var(--pine)] text-white"
+                ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
                 : "border-[var(--line)]",
             )}
           >
@@ -66,7 +66,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
         <Button
           type="button"
           variant="destructive"
-          className="rounded-full"
+          className="rounded-lg"
           disabled={pending}
           onClick={() => {
             setError(null);

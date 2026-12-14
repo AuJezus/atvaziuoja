@@ -52,6 +52,7 @@
     }
   },
   "header": {
+    "menu": "Menu",
     "howItWorks": "How it works",
     "cta": "Request a pro",
     "services": "Services",
@@ -100,6 +101,7 @@
       "pickLead": "Tap what broke. You see the price right away, and we find the pro.",
       "pickTitle": "What needs fixing?",
       "proofFreeLine": "Requests are free",
+      "pickChange": "Change job",
       "pickLabel": "Pick a job",
       "priceNote": "Estimated labour price",
       "durationLabel": "Duration",

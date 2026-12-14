@@ -52,6 +52,7 @@
     }
   },
   "header": {
+    "menu": "Meniu",
     "howItWorks": "Kaip veikia",
     "cta": "Kviesti meistrą",
     "services": "Paslaugos",
@@ -100,6 +101,7 @@
       "pickLead": "Bakstelėkite, kas sugedo. Kainą matysite iškart, o meistrą surasime mes.",
       "pickTitle": "Kas sugedo?",
       "proofFreeLine": "Užklausa nemokama",
+      "pickChange": "Keisti darbą",
       "pickLabel": "Pasirinkite darbą",
       "priceNote": "Orientacinė darbo kaina",
       "durationLabel": "Trukmė",

@@ -266,7 +266,7 @@ export default async function ProblemPage({ params }: Props) {
             <span>{problemLabel}</span>
           </nav>
 
-          <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+          <h1 className="mt-6 font-heading text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
             {title}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
@@ -322,7 +322,7 @@ export default async function ProblemPage({ params }: Props) {
           </div>
 
           <section className="mt-12">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("whatWeDoTitle")}
             </h2>
             <ul className="mt-4 list-disc space-y-2 pl-5 text-[var(--ink-muted)]">
@@ -333,7 +333,7 @@ export default async function ProblemPage({ params }: Props) {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("faqTitle")}
             </h2>
             <div className="mt-4 divide-y divide-[var(--line)]">
@@ -357,7 +357,7 @@ export default async function ProblemPage({ params }: Props) {
           </section>
 
           <section className="mt-12 rounded-xl bg-[var(--pine-soft)] p-6 sm:p-8">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("needHelpTitle")}
             </h2>
             <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
@@ -376,7 +376,7 @@ export default async function ProblemPage({ params }: Props) {
 
           {siblings.length > 0 ? (
             <section className="mt-12">
-              <h2 className="font-heading text-xl font-semibold text-[var(--ink)]">
+              <h2 className="font-heading text-xl font-extrabold text-[var(--ink)]">
                 {t("relatedTitle")}
               </h2>
               <ul className="mt-4 flex flex-wrap gap-3">

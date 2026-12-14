@@ -46,7 +46,7 @@ export function ContactsStep({
 
   return (
     <section>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+      <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
         {t("title")}
       </h1>
       <p className="mt-2 text-[var(--ink-muted)]">{t("lead")}</p>
@@ -102,7 +102,7 @@ export function ContactsStep({
           />
         </Field>
 
-        <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4">
+        <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
           <label className="flex items-start gap-3 text-sm text-[var(--ink)]">
             <Checkbox
               checked={acceptedTerms}

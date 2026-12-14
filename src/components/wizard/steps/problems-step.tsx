@@ -74,7 +74,7 @@ export function ProblemsStep({
 
   return (
     <section>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+      <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
         {t("problem.title")}
       </h1>
       <p className="mt-2 text-[var(--ink-muted)]">{t("problem.leadMulti")}</p>
@@ -97,8 +97,8 @@ export function ProblemsStep({
               className={cn(
                 "rounded-lg border px-3.5 py-2.5 text-sm font-medium transition",
                 category === item.id
-                  ? "border-[var(--pine)] bg-[var(--pine)] text-white"
-                  : "border-[var(--line)] bg-white/80 text-[var(--ink)] hover:border-[var(--pine)]/50",
+                  ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                  : "border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--pine)]/50",
               )}
             >
               {tCatalog(`categories.${item.id}.label`)}
@@ -140,8 +140,8 @@ export function ProblemsStep({
                   className={cn(
                     "flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition",
                     active
-                      ? "border-[var(--pine)] bg-[var(--pine-soft)]"
-                      : "border-[var(--line)] bg-white/80 hover:border-[var(--pine)]/40",
+                      ? "border-[var(--hivis)] bg-[var(--pine-soft)]"
+                      : "border-[var(--line)] bg-[var(--card)] hover:border-[var(--pine)]/40",
                     errors.problems && !active && "border-destructive/50",
                   )}
                 >
@@ -162,8 +162,8 @@ export function ProblemsStep({
                     className={cn(
                       "mt-0.5 size-5 shrink-0 rounded-full border",
                       active
-                        ? "border-[var(--pine)] bg-[var(--pine)]"
-                        : "border-[var(--line)] bg-white",
+                        ? "border-[var(--primary)] bg-[var(--primary)]"
+                        : "border-[var(--line)] bg-[var(--card)]",
                     )}
                     aria-hidden
                   />

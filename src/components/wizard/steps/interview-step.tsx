@@ -536,7 +536,7 @@ export function InterviewStep({
   if (unavailable) {
     return (
       <section>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+        <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
           {t("fallbackTitle")}
         </h1>
         <p className="mt-2 text-[var(--ink-muted)]">{t("fallbackLead")}</p>
@@ -594,7 +594,7 @@ export function InterviewStep({
               <Sparkles className="size-4" />
               {t("resultBadge")}
             </div>
-            <h1 className="mt-2 font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+            <h1 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
               {t("resultTitle")}
             </h1>
 
@@ -607,7 +607,7 @@ export function InterviewStep({
             </div>
 
             {values.aiSummary ? (
-              <div className="mt-4 rounded-2xl border border-[var(--line)] bg-white/80 px-4 py-3">
+              <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-3">
                 <p className="text-sm font-medium text-[var(--ink)]">
                   {t("summaryLabel")}
                 </p>
@@ -618,7 +618,7 @@ export function InterviewStep({
             ) : null}
 
             {facts.length ? (
-              <dl className="mt-4 grid gap-2 rounded-2xl border border-[var(--line)] bg-white/80 px-4 py-3 text-sm">
+              <dl className="mt-4 grid gap-2 rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-3 text-sm">
                 {facts.map((fact) => (
                   <div
                     key={fact.key}
@@ -677,12 +677,12 @@ export function InterviewStep({
             exit={reduce ? undefined : { opacity: 0, y: -12 }}
             transition={softSpring}
           >
-            <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
               {t("title")}
             </h1>
             <p className="mt-2 text-[var(--ink-muted)]">{t("lead")}</p>
 
-            <div className="mt-5 overflow-hidden rounded-xl border border-[var(--line)] bg-white shadow-[0_18px_50px_-38px_rgba(36,21,54,0.5)]">
+            <div className="mt-5 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] shadow-[0_18px_50px_-38px_rgba(36,21,54,0.5)]">
               <div className="relative">
                 <div
                   className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-white to-transparent"
@@ -712,7 +712,7 @@ export function InterviewStep({
                           className={cn(
                             "whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
                             message.role === "user"
-                              ? "rounded-br-md bg-[var(--pine)] text-white"
+                              ? "rounded-br-md bg-[var(--primary)] text-[var(--primary-foreground)]"
                               : "rounded-bl-md bg-[var(--surface)] text-[var(--ink)]",
                           )}
                         >
@@ -743,7 +743,7 @@ export function InterviewStep({
                                 <button
                                   type="button"
                                   onClick={() => removeImage(url)}
-                                  className="absolute right-1 top-1 rounded-full bg-[var(--ink)]/70 p-1 text-white transition hover:bg-[var(--ink)]"
+                                  className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white transition hover:bg-black"
                                   aria-label={t("removePhoto")}
                                 >
                                   <X className="size-3" />
@@ -770,7 +770,7 @@ export function InterviewStep({
                         <button
                           type="button"
                           onClick={() => removeImage(url)}
-                          className="absolute right-1 top-1 rounded-full bg-[var(--ink)]/70 p-1 text-white transition hover:bg-[var(--ink)]"
+                          className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white transition hover:bg-black"
                           aria-label={t("removePhoto")}
                         >
                           <X className="size-3" />
@@ -817,7 +817,7 @@ export function InterviewStep({
                         type="button"
                         variants={reduce ? undefined : chipItem}
                         onClick={() => void send(reply)}
-                        className="rounded-lg border border-[var(--pine)]/25 bg-white px-3.5 py-1.5 text-sm font-medium text-[var(--pine)] transition hover:border-[var(--pine)]/60 hover:bg-[var(--pine-soft)]"
+                        className="rounded-lg border border-[var(--pine)]/25 bg-[var(--card)] px-3.5 py-1.5 text-sm font-medium text-[var(--pine)] transition hover:border-[var(--pine)]/60 hover:bg-[var(--pine-soft)]"
                       >
                         {reply}
                       </m.button>
@@ -825,7 +825,7 @@ export function InterviewStep({
                   </m.div>
                 ) : null}
 
-                <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-white py-1 pl-1 pr-1 transition focus-within:border-[var(--pine)]/40 focus-within:ring-4 focus-within:ring-[var(--pine)]/10">
+                <div className="flex items-center gap-1 rounded-full border border-[var(--line)] bg-[var(--card)] py-1 pl-1 pr-1 transition focus-within:border-[var(--pine)]/40 focus-within:ring-4 focus-within:ring-[var(--pine)]/10">
                   <button
                     type="button"
                     disabled={uploading || images.length >= MAX_IMAGES}
@@ -858,7 +858,7 @@ export function InterviewStep({
                     disabled={thinking || !input.trim()}
                     onClick={() => void send(input)}
                     aria-label={t("send")}
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--pine)] text-white transition hover:opacity-90 disabled:bg-[var(--line)] disabled:text-[var(--ink-muted)]"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] transition hover:opacity-90 disabled:bg-[var(--line)] disabled:text-[var(--ink-muted)]"
                   >
                     <Send className="size-4" />
                   </button>
@@ -911,7 +911,7 @@ function EstimateTile({ label, value }: { label: string; value: string }) {
       <p className="text-xs font-medium uppercase tracking-[0.08em] text-[var(--pine)]">
         {label}
       </p>
-      <p className="mt-1 font-heading text-xl font-semibold text-[var(--ink)]">
+      <p className="mt-1 font-heading text-xl font-extrabold text-[var(--ink)]">
         {value}
       </p>
     </div>
@@ -964,7 +964,7 @@ function PhotoStrip({
             type="button"
             disabled={uploading}
             onClick={onAdd}
-            className="flex size-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--line)] bg-white/70 text-[var(--ink-muted)] hover:border-[var(--pine)]/50"
+            className="flex size-20 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[var(--line)] bg-[var(--card)] text-[var(--ink-muted)] hover:border-[var(--pine)]/50"
           >
             {uploading ? (
               <Loader2 className="size-5 animate-spin" />

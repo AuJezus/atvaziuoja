@@ -51,8 +51,8 @@ function ChipGroup({
               className={cn(
                 "cursor-pointer select-none rounded-lg border px-3.5 py-2 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--pine)]/25",
                 checked
-                  ? "border-[var(--pine)] bg-[var(--pine)] text-white"
-                  : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--pine)]/50",
+                  ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                  : "border-[var(--line)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--pine)]/50",
                 invalid && !checked && "border-destructive/50",
               )}
             >
@@ -152,16 +152,16 @@ export function ProSignupForm() {
     return (
       <div
         role="status"
-        className="rounded-xl border border-[var(--line)] bg-white p-8 text-center"
+        className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-8 text-center"
       >
         <CheckCircle2 className="mx-auto size-10 text-[var(--pine)]" />
-        <h3 className="mt-4 font-heading text-2xl font-semibold text-[var(--ink)]">
+        <h3 className="mt-4 font-heading text-2xl font-extrabold text-[var(--ink)]">
           {t("successTitle")}
         </h3>
         <p className="mx-auto mt-2 max-w-md text-[var(--ink-muted)]">
           {t("successText")}
         </p>
-        <Button asChild variant="outline" className="mt-6 rounded-full">
+        <Button asChild variant="outline" className="mt-6 rounded-lg">
           <Link href="/">{t("successBack")}</Link>
         </Button>
       </div>
@@ -173,14 +173,14 @@ export function ProSignupForm() {
       ? tErrors(errorKey)
       : tErrors("checkForm")
     : null;
-  const inputClass = "h-12 rounded-xl bg-white text-base md:text-base";
+  const inputClass = "h-12 rounded-xl bg-[var(--card)] text-base md:text-base";
   const labelClass = "text-sm font-semibold text-[var(--ink)]";
 
   return (
     <form
       onSubmit={onSubmit}
       noValidate
-      className="grid gap-6 rounded-xl border border-[var(--line)] bg-white p-5 shadow-[0_28px_64px_-48px_rgba(36,21,54,0.7)] sm:p-8"
+      className="grid gap-6 rounded-xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-[0_28px_64px_-48px_rgba(36,21,54,0.7)] sm:p-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">
@@ -277,7 +277,7 @@ export function ProSignupForm() {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder={t("notePlaceholder")}
-          className="rounded-xl bg-white text-base md:text-base"
+          className="rounded-xl bg-[var(--card)] text-base md:text-base"
         />
       </div>
 
@@ -330,7 +330,7 @@ export function ProSignupForm() {
         type="submit"
         size="lg"
         disabled={pending}
-        className="h-12 rounded-full text-base"
+        className="h-14 rounded-lg text-lg font-bold"
       >
         {pending ? t("submitting") : t("submit")}
       </Button>

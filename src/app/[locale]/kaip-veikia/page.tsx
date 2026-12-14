@@ -5,7 +5,6 @@ import type { Locale } from "@/i18n/routing";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
-import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
   absoluteUrl,
@@ -66,24 +65,41 @@ export default async function KaipVeikiaPage({ params }: Props) {
     <div className="flex min-h-full flex-col">
       <JsonLd data={structuredData} />
       <SiteHeader />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 sm:px-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 pt-10 sm:px-6 sm:pt-16">
         <PageEnter>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">
+          <h1 className="font-heading text-4xl font-extrabold leading-none tracking-[-0.02em] sm:text-6xl">
             {t("title")}
           </h1>
-          <ol className="mt-8 space-y-6 text-[var(--ink-muted)]">
+          <ol className="mt-10 grid border-t-2 border-[var(--ink)] sm:grid-cols-3">
             {steps.map((step) => (
-              <li key={step} id={`step-${step}`}>
-                <strong className="text-[var(--ink)]">
-                  {t(`step${step}Title`)}
-                </strong>
-                <p className="mt-1">{t(`step${step}Text`)}</p>
+              <li
+                key={step}
+                id={`step-${step}`}
+                className="flex gap-5 border-b border-[var(--line)] py-6 sm:block sm:border-b-0 sm:pr-8"
+              >
+                <span
+                  aria-hidden
+                  className="font-heading text-6xl font-extrabold leading-none text-[var(--hivis)] sm:text-7xl"
+                >
+                  {step}
+                </span>
+                <div className="sm:mt-4">
+                  <h2 className="text-xl font-bold text-[var(--ink)]">
+                    {t(`step${step}Title`).replace(/^\d+\.\s*/, "")}
+                  </h2>
+                  <p className="mt-2 leading-relaxed text-[var(--ink-muted)]">
+                    {t(`step${step}Text`)}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
-          <Button asChild className="mt-10 rounded-full">
-            <Link href="/uzklausa">{t("cta")}</Link>
-          </Button>
+          <Link
+            href="/uzklausa"
+            className="mt-10 inline-flex min-h-14 items-center justify-center gap-2 rounded-lg bg-[var(--hivis)] px-8 text-lg font-bold text-[var(--night)] transition hover:brightness-95 max-sm:w-full"
+          >
+            {t("cta")}
+          </Link>
         </PageEnter>
       </main>
       <SiteFooter />

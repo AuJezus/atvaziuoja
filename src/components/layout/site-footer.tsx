@@ -15,8 +15,8 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-auto bg-[var(--night)] px-4 py-12 text-white sm:px-6 lg:px-10">
-      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-3 lg:col-span-2">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+        <div className="col-span-2 space-y-3">
           <Logo onDark />
           <p className="max-w-sm text-sm text-[var(--night-muted)]">
             {t("tagline")}
