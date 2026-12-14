@@ -226,3 +226,18 @@ test("admin rules: confirmed needs a fixer and a time", async () => {
   assert.equal(isClosed("cancelled"), true);
   assert.equal(isClosed("confirmed"), false);
 });
+
+test("customers never see internal cancel reasons", async () => {
+  const { customerCancelReason } = await import("./admin-rules");
+  assert.equal(
+    customerCancelReason("Closed without contact: no fixer was found in time"),
+    null,
+  );
+  assert.equal(customerCancelReason("Cancelled by admin"), null);
+  assert.equal(customerCancelReason("  "), null);
+  assert.equal(customerCancelReason(null), null);
+  assert.equal(
+    customerCancelReason("Radau kitą meistrą"),
+    "Radau kitą meistrą",
+  );
+});
