@@ -1,0 +1,113 @@
+import { and, eq } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { db } from "@/db";
+import { proClients, proJobs, type Request } from "@/db/schema";
+import { getCategory, getProblemLabels } from "@/config/catalog";
+import { isDayKey, isTimeValue, vilniusToMs } from "@/lib/pro/time";
+
+function jobTitle(request: Request) {
+  const problems = getProblemLabels(request.category, request.problems);
+  if (problems.length) return problems.slice(0, 2).join(", ");
+  return getCategory(request.category)?.label ?? "Atvažiuoja užsakymas";
+}
+
+function jobStart(request: Request) {
+  if (!isDayKey(request.preferredDate)) return null;
+  const time = isTimeValue(request.timeFrom) ? request.timeFrom : null;
+  return time ? new Date(vilniusToMs(request.preferredDate, time)) : null;
+}
+
+function jobNote(request: Request) {
+  return (
+    [
+      request.aiSummaryLt || request.description,
+      request.arrivalWindow && `Sutartas laikas: ${request.arrivalWindow}`,
+      request.entranceCode && `Laiptinės kodas: ${request.entranceCode}`,
+      request.entryInstructions,
+    ]
+      .filter(Boolean)
+      .join("\n") || null
+  );
+}
+
+/**
+ * Mirror an Atvažiuoja request into the assigned pro's calendar. Called
+ * whenever the request's pro or status changes; safe to call repeatedly.
+ */
+export async function syncRequestJob(request: Request) {
+  const [existing] = await db
+    .select()
+    .from(proJobs)
+    .where(eq(proJobs.requestId, request.id))
+    .limit(1);
+
+  if (!request.proId) {
+    // The visit was unassigned: free the slot but keep the history row.
+    if (existing && existing.status === "scheduled") {
+      await db
+        .update(proJobs)
+        .set({ status: "cancelled", updatedAt: new Date() })
+        .where(eq(proJobs.id, existing.id));
+    }
+    return;
+  }
+
+  const [knownClient] = await db
+    .select()
+    .from(proClients)
+    .where(
+      and(
+        eq(proClients.proId, request.proId),
+        eq(proClients.phone, request.phone),
+      ),
+    )
+    .limit(1);
+  const clientId = knownClient?.id ?? nanoid(12);
+  if (!knownClient) {
+    await db.insert(proClients).values({
+      id: clientId,
+      proId: request.proId,
+      name: request.name,
+      phone: request.phone,
+      email: request.email,
+      address: request.address,
+    });
+  }
+
+  const cancelled = request.status === "cancelled";
+  if (!existing) {
+    if (cancelled) return;
+    const price = request.estimatedPriceFrom ?? request.aiPriceFrom ?? null;
+    await db.insert(proJobs).values({
+      id: nanoid(12),
+      proId: request.proId,
+      clientId,
+      requestId: request.id,
+      title: jobTitle(request),
+      note: jobNote(request),
+      address: request.address,
+      startsAt: jobStart(request),
+      price,
+    });
+    return;
+  }
+
+  const movedToOtherPro = existing.proId !== request.proId;
+  await db
+    .update(proJobs)
+    .set({
+      proId: request.proId,
+      clientId,
+      note: jobNote(request),
+      address: request.address,
+      // A finished job stays finished; otherwise follow the request.
+      status:
+        existing.status === "done" && !movedToOtherPro
+          ? "done"
+          : cancelled
+            ? "cancelled"
+            : "scheduled",
+      updatedAt: new Date(),
+    })
+    .where(eq(proJobs.id, existing.id));
+}

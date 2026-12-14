@@ -67,6 +67,7 @@ Key files:
 - `src/db/schema.ts` — leads, wizard drafts, requests (including AI transcript/facts)
 - `src/lib/notifications.ts` — Telegram / email / SMS fan-out
 - `src/app/admin/` — password-gated ops inbox
+- `src/app/darbastalis/` — pro dashboard (Lithuanian only): income overview, jobs, clients, calendar with free slots. Pros sign in with a one-time emailed link (needs `RESEND_*`), or a link created on `/admin/pros/[id]`. Without Resend in development the link is printed to the server log.
 
 ## Setup
 
@@ -97,7 +98,7 @@ Schema changes:
 
 1. Create a Turso DB and token.
 2. Set `DATABASE_URL=libsql://...` and `DATABASE_AUTH_TOKEN=...` on Vercel.
-3. Deploy — build runs `pnpm db:migrate` before `next build`.
+3. Deploy — the production build runs `scripts/migrate.mjs` (drizzle migrate plus checks) before `next build`. Preview builds skip migrations because they share the production database.
 
 Use `pnpm db:push` only for throwaway local tinkering.
 

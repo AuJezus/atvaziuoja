@@ -78,8 +78,9 @@ pnpm outreach job "Antakalnis, pakabinti televizorių ant gipso sienos, šeštad
 ```
 
 Or set `OUTREACH_WATCH_REQUESTS=true` and it offers every new request from
-the site's database by itself (it needs the production `DATABASE_URL` and
-`DATABASE_AUTH_TOKEN` in `.env`). The fixer is told the district, the job,
+the site's database by itself (it needs `OUTREACH_DATABASE_URL` and
+`OUTREACH_DATABASE_AUTH_TOKEN` for the live database in `.env`; a read-only
+token is enough). The fixer is told the district, the job,
 the time and the price estimate. The customer's name, phone, email and
 street address are never read or sent.
 
