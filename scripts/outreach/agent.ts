@@ -89,6 +89,12 @@ export class Agent {
     const now = this.d.now();
     const candidates = this.d.store.contacts().filter((c) => eligibleForJob(c, now));
     const tell = (text: string) => this.d.notify(`🧰 Job ${r.code}: ${text}`);
+    const today = vilniusNow(now).date;
+    const offeredToday = this.state.jobs.filter((j) => vilniusNow(new Date(j.createdAt)).date === today).length;
+    if (offeredToday >= config.maxJobsPerDay) {
+      await tell(`not offered, ${offeredToday} jobs already went out today (the daily limit). Offer this one yourself if it is real.`);
+      return 0;
+    }
     if (!candidates.length) {
       await tell("nobody on the list can be offered it right now.");
       return 0;

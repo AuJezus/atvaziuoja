@@ -85,6 +85,7 @@ Kaip formuluoti:
 
 Kaip rinkti meistrus:
 - Tik tuos, kurių sritis tikrai tinka šiam darbui. Jei tinkamų nėra – grąžink tuščią sąrašą.
+- Jei užklausa atrodo kaip bandymas, šlamštas, juokas ar iš jos neaišku, kokio darbo reikia - grąžink tuščią "picks" ir "reason" parašyk kodėl. Tikram meistrui siunčiame tik tikrą darbą.
 - Pirmenybė: būsena "agreed" arba "talking" (jau bendraujame), tada dirbantys tame rajone, tada pavieniai meistrai ir mažos įmonės, kuriems toks smulkus darbas aktualus.
 - "reason": 1–2 sakiniai ANGLIŠKAI savininkui, kodėl būtent šie.
 

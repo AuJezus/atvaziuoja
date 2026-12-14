@@ -38,6 +38,8 @@ export const config = {
   target: env("OUTREACH_TARGET", "all") as "all" | "entities",
   /** How many fixers are offered one customer job. First yes gets it. */
   jobFanout: int("OUTREACH_JOB_FANOUT", 5),
+  /** At most this many jobs are offered per day; the rest go to the owner. Stops a flood of junk requests reaching fixers. */
+  maxJobsPerDay: int("OUTREACH_MAX_JOBS_PER_DAY", 4),
   /** Offer new customer requests from the site's database automatically. */
   watchRequests: env("OUTREACH_WATCH_REQUESTS", "false") === "true",
   jobInboxDir: path.join(dataDir, "jobs-inbox"),
