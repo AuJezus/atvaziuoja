@@ -8,3 +8,4 @@ process.env.OUTREACH_DAILY_LIMIT = "2";
 process.env.OUTREACH_JOB_FANOUT = "2";
 process.env.OUTREACH_MAX_MESSAGES = "3";
 process.env.OUTREACH_TARGET = "all";
+process.env.OUTREACH_MAX_JOBS_PER_DAY = "2";

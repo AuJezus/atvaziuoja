@@ -220,3 +220,25 @@ test("job flow: unsafe wording from the model is never emailed", async () => {
   assert.equal(sent.length, 0);
   assert.match(alerts[0], /could not word it safely/);
 });
+
+test("job flow: a daily limit keeps a flood of requests away from fixers", async () => {
+  const { agent, sent, alerts } = setup("auto", (p) => ({
+    where: "Vilniuje",
+    what: "sutaisyti čiaupą",
+    when: "",
+    picks: [p.includes("pirmas") ? "jonas@gmail.com" : p.includes("antras") ? "petras@gmail.com" : "info@voltmetras.lt"],
+    reason: "",
+  }));
+  assert.equal(await agent.dispatchJob(manualRequest("pirmas", "l1")), 1);
+  assert.equal(await agent.dispatchJob(manualRequest("antras", "l2")), 1);
+  assert.equal(await agent.dispatchJob(manualRequest("trečias", "l3")), 0);
+  assert.equal(sent.length, 2);
+  assert.match(alerts.at(-1)!, /not offered, 2 jobs already went out today/);
+});
+
+test("job flow: a request the agent judges fake reaches no fixer", async () => {
+  const { agent, sent, alerts } = setup("auto", () => ({ where: "Vilniuje", what: "testas", when: "", picks: [], reason: "Looks like a test." }));
+  assert.equal(await agent.dispatchJob(manualRequest("asdf test", "f1")), 0);
+  assert.equal(sent.length, 0);
+  assert.match(alerts[0], /no fixer on the list fits[\s\S]+Looks like a test/);
+});
