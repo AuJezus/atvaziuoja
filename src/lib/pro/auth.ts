@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, isNull, lt } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { pros, proLoginTokens, proSessions, type Pro } from "@/db/schema";
 import { getAppUrl } from "@/lib/app-url";
@@ -34,6 +34,16 @@ export async function createLoginLink(proId: string, ttlMs: number) {
   return `${getAppUrl()}${PRO_LOGIN_PATH}/${token}`;
 }
 
+/** How long a link still works after it was first used. */
+const REUSE_GRACE_MS = 10 * 60_000;
+
+function notSpent(now: Date) {
+  return or(
+    isNull(proLoginTokens.usedAt),
+    gt(proLoginTokens.usedAt, new Date(now.getTime() - REUSE_GRACE_MS)),
+  );
+}
+
 export async function isLoginTokenValid(token: string) {
   const [row] = await db
     .select({ proId: proLoginTokens.proId })
@@ -41,7 +51,7 @@ export async function isLoginTokenValid(token: string) {
     .where(
       and(
         eq(proLoginTokens.tokenHash, hash(token)),
-        isNull(proLoginTokens.usedAt),
+        notSpent(new Date()),
         gt(proLoginTokens.expiresAt, new Date()),
       ),
     )
@@ -50,18 +60,20 @@ export async function isLoginTokenValid(token: string) {
 }
 
 /**
- * Burn a login token and start a session. The update is conditional on the
- * token still being unused, so two racing requests cannot both get in.
+ * Use a login token and start a session. The link signs the pro in as soon
+ * as it is opened, so a mail scanner that runs the page may use it first.
+ * That must not lock the pro out: the link keeps working for a short while
+ * after its first use, and is dead after that.
  */
 export async function consumeLoginToken(token: string) {
   const now = new Date();
   const [used] = await db
     .update(proLoginTokens)
-    .set({ usedAt: now })
+    .set({ usedAt: sql`coalesce(${proLoginTokens.usedAt}, ${now.getTime()})` })
     .where(
       and(
         eq(proLoginTokens.tokenHash, hash(token)),
-        isNull(proLoginTokens.usedAt),
+        notSpent(now),
         gt(proLoginTokens.expiresAt, now),
       ),
     )
