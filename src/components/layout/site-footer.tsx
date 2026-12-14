@@ -21,6 +21,28 @@ export function SiteFooter() {
           <p className="max-w-sm text-sm text-[var(--night-muted)]">
             {t("tagline")}
           </p>
+          <ul className="flex gap-4 text-sm text-[var(--night-muted)]">
+            <li>
+              <a
+                href="https://www.facebook.com/atvaziuoja.lt"
+                target="_blank"
+                rel="noopener"
+                className="inline-block py-2 hover:text-white"
+              >
+                Facebook
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://www.instagram.com/atvaziuoja.lt/"
+                target="_blank"
+                rel="noopener"
+                className="inline-block py-2 hover:text-white"
+              >
+                Instagram
+              </a>
+            </li>
+          </ul>
         </div>
 
         <nav aria-labelledby="footer-services">
