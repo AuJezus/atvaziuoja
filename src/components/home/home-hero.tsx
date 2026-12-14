@@ -1,3 +1,4 @@
+import { Check, MapPin, Truck } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   categories,
@@ -8,6 +9,7 @@ import {
 import { popularJobs } from "@/config/popular-jobs";
 import { getBandLabels } from "@/lib/band-labels";
 import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
+import { HeroMap } from "@/components/home/hero-map";
 import {
   ProblemPicker,
   type PickerJob,
@@ -75,28 +77,15 @@ export async function HomeHero() {
 
   return (
     <>
-      <section className="bg-[var(--night)] text-white">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 lg:px-10 lg:pb-20 lg:pt-12">
-          <ProblemPicker
-            jobs={jobs}
-            labels={{
-              pick: t("pickLabel"),
-              priceNote: t("priceNote"),
-              duration: t("durationLabel"),
-              cta: t("pickCta"),
-              microcopy: t("formMicrocopy"),
-              other: t("otherProblem"),
-            }}
-          >
+      <section className="relative isolate overflow-hidden bg-[var(--night)] text-white">
+        <div className="absolute inset-0 -z-10 hidden sm:block">
+          <HeroMap />
+        </div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 pb-12 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-14 lg:px-10 lg:pb-16 lg:pt-10">
+          <div className="min-w-0">
             <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--hivis)] sm:text-sm">
-              <span
-                aria-hidden
-                className="animate-pulse-soft size-2.5 rounded-full bg-[var(--hivis)]"
-              />
-              {t("live", {
-                from: pad(WORK_HOUR_START),
-                to: pad(WORK_HOUR_END),
-              })}
+              <MapPin aria-hidden className="size-4" strokeWidth={2.6} />
+              {t("badge")}
             </p>
             <h1 className="rise-in mt-5 font-heading text-[2.9rem] font-extrabold leading-[0.95] tracking-[-0.03em] sm:text-7xl lg:text-[5.4rem]">
               {t("titleLine1")}{" "}
@@ -105,7 +94,58 @@ export async function HomeHero() {
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-[var(--night-muted)] sm:text-xl">
               {t("pickLead")}
             </p>
-          </ProblemPicker>
+            <ul className="mt-7 hidden flex-wrap gap-x-6 gap-y-2 text-sm font-bold text-white lg:flex">
+              {[t("proofFreeLine"), t("reassuranceConfirm")].map(
+                (line) => (
+                  <li key={line} className="flex items-center gap-2">
+                    <Check
+                      aria-hidden
+                      className="size-4 text-[var(--hivis)]"
+                      strokeWidth={3}
+                    />
+                    {line}
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+
+          {/* "On the way": a road running in from the left edge to the ticket. */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bottom-[5.75rem] right-[calc(27rem+2.5rem)] hidden w-screen lg:block"
+          >
+            <svg className="block h-1 w-full" preserveAspectRatio="none">
+              <line
+                className="animate-dash"
+                x1="0"
+                x2="100%"
+                y1="2"
+                y2="2"
+                stroke="var(--hivis)"
+                strokeWidth="3"
+                strokeDasharray="14 18"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span className="animate-van absolute -top-5 right-3 grid size-11 place-items-center rounded-full bg-[var(--hivis)] text-[var(--night)] shadow-[0_0_0_6px_var(--night)]">
+              <Truck className="size-5" strokeWidth={2.4} />
+            </span>
+          </div>
+
+          <ProblemPicker
+            jobs={jobs}
+            labels={{
+              title: t("pickTitle"),
+              hours: `${pad(WORK_HOUR_START)}–${pad(WORK_HOUR_END)}`,
+              pick: t("pickLabel"),
+              priceNote: t("priceNote"),
+              duration: t("durationLabel"),
+              cta: t("pickCta"),
+              microcopy: t("formMicrocopy"),
+              other: t("otherProblem"),
+            }}
+          />
         </div>
       </section>
 

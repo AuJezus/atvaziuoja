@@ -156,7 +156,7 @@
 
 @keyframes van-arrive {
   from {
-    transform: translateX(120px);
+    transform: translateX(-45vw);
   }
   to {
     transform: translateX(0);
@@ -164,7 +164,7 @@
 }
 
 .animate-van {
-  animation: van-arrive 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: van-arrive 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
 }
 
 @keyframes dash-move {
