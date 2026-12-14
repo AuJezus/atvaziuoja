@@ -128,12 +128,12 @@ export default async function ServicesHubPage({ params }: Props) {
                     </p>
                   </Link>
                   {problems.length > 0 ? (
-                    <ul className="mt-4 space-y-1.5 border-t border-[var(--line)] pt-4">
+                    <ul className="mt-4 border-t border-[var(--line)] pt-2">
                       {problems.map((problemId) => (
                         <li key={problemId}>
                           <Link
                             href={problemHref(id, problemId, locale)}
-                            className="text-sm text-[var(--ink-muted)] transition hover:text-[var(--pine)]"
+                            className="inline-block py-2 text-sm text-[var(--ink-muted)] transition hover:text-[var(--pine)]"
                           >
                             {tCatalog(`problems.${id}.${problemId}`)}
                           </Link>

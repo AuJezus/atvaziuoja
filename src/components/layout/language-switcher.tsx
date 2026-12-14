@@ -70,9 +70,9 @@ export function LanguageSwitcher() {
     <Select value={locale} onValueChange={onChange}>
       <SelectTrigger
         aria-label={t("label")}
-        className="rounded-full border-[var(--line)] bg-white/80"
+        className="rounded-full border-[var(--line)] bg-white/80 data-[size=default]:h-10"
       >
-        <Globe className="size-4 text-[var(--ink-muted)]" />
+        <Globe className="hidden size-4 text-[var(--ink-muted)] sm:block" />
         <SelectValue>{locale.toUpperCase()}</SelectValue>
       </SelectTrigger>
       <SelectContent align="end">

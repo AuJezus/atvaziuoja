@@ -117,6 +117,7 @@ export default async function ProblemPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: "problemPage" });
+  const tHero = await getTranslations({ locale, namespace: "home.hero" });
   const tHub = await getTranslations({ locale, namespace: "servicesHub" });
   const tMeta = await getTranslations({ locale, namespace: "meta.problem" });
   const tNames = await getTranslations({ locale, namespace: "serviceNames" });
@@ -298,6 +299,26 @@ export default async function ProblemPage({ params }: Props) {
             </dl>
           )}
 
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <Button
+              asChild
+              className="h-12 w-full rounded-full px-7 text-base font-semibold sm:w-auto"
+            >
+              <Link
+                prefetch={false}
+                href={{
+                  pathname: "/uzklausa",
+                  query: { category: categoryId, problems: problemId },
+                }}
+              >
+                {t("cta")}
+              </Link>
+            </Button>
+            <p className="text-center text-sm text-[var(--ink-muted)] sm:text-left">
+              {tHero("formMicrocopy")}
+            </p>
+          </div>
+
           <section className="mt-12">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
               {t("whatWeDoTitle")}
@@ -315,8 +336,8 @@ export default async function ProblemPage({ params }: Props) {
             </h2>
             <div className="mt-4 divide-y divide-[var(--line)]">
               {faq.map((item, index) => (
-                <details key={FAQ_KEYS[index]} className="group py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[var(--ink)]">
+                <details key={FAQ_KEYS[index]} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-[var(--ink)] [&::-webkit-details-marker]:hidden">
                     {item.question}
                     <span
                       aria-hidden
@@ -325,7 +346,7 @@ export default async function ProblemPage({ params }: Props) {
                       +
                     </span>
                   </summary>
-                  <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+                  <p className="max-w-2xl pb-5 leading-relaxed text-[var(--ink-muted)]">
                     {item.answer}
                   </p>
                 </details>
@@ -338,7 +359,7 @@ export default async function ProblemPage({ params }: Props) {
               {t("needHelpTitle")}
             </h2>
             <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
-            <Button asChild className="mt-6 rounded-full px-6">
+            <Button asChild className="mt-6 h-11 rounded-full px-6 text-base">
               <Link
                 prefetch={false}
                 href={{

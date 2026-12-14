@@ -87,13 +87,16 @@ export function InteractiveTitle({
     <h1
       ref={ref}
       className={className}
+      // Letters are split into spans for the animation, so give assistive
+      // tech the sentence as one string instead of single letters.
+      aria-label={`${line1} ${line2}`}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
     >
-      <span className="block">
+      <span aria-hidden className="block">
         <LetterRow text={line1} baseDelay={0.06} />
-      </span>
-      <span className="mt-1 block text-[var(--pine)] sm:mt-2">
+      </span>{" "}
+      <span aria-hidden className="mt-1 block text-[var(--pine)] sm:mt-2">
         <LetterRow text={line2} baseDelay={0.22} accent />
       </span>
     </h1>
