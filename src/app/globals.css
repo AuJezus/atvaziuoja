@@ -100,19 +100,32 @@
 }
 
 /*
- * Public site theme: the same dark ink + hi-vis lime as the pro dashboard.
- * Scoped to .site-app so /admin keeps the light palette from :root.
+ * Public site theme, two tones that share one accent set:
+ *  - .site-app (light): content, service pages and forms. Ink buttons.
+ *  - .site-dark (dark): header, hero and title bands, footer, sheets. Lime
+ *    buttons. Same ink + lime as the pro dashboard.
+ * /admin keeps the plain :root palette.
  */
 .site-app {
+  --pine-soft: #ebe7df;
+  --primary: #17101f;
+  --primary-foreground: #ffffff;
+  --secondary: #ebe7df;
+  --accent: #ebe7df;
+  --ring: #17101f;
+  --popover: #ffffff;
+
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.site-dark {
   --ink: #f5f1fa;
   --ink-muted: #b9aecb;
-  --pine: #c3a8f0;
+  --pine: #d4ff3a;
   --pine-soft: #2c2038;
   --surface: #211729;
   --line: #3a2c49;
-  --night-raised: #211729;
-  --night-line: #3a2c49;
-  --night-muted: #b9aecb;
 
   --background: #17101f;
   --foreground: #f5f1fa;
@@ -128,14 +141,22 @@
   --muted-foreground: #b9aecb;
   --accent: #2c2038;
   --accent-foreground: #f5f1fa;
-  --destructive: #ff9b8a;
   --border: #3a2c49;
   --input: #3a2c49;
   --ring: #d4ff3a;
 
-  background: var(--background);
   color: var(--foreground);
   color-scheme: dark;
+}
+
+/*
+ * Full-bleed dark title band for inner pages. Lives inside the centred
+ * <main> column; the shadow paints the band out to both screen edges.
+ */
+.page-band {
+  background: var(--night);
+  box-shadow: 0 0 0 100vmax var(--night);
+  clip-path: inset(0 -100vmax);
 }
 
 /* Phone-sized fields: 48px tall and 16px text so iOS does not zoom on focus. */
@@ -143,7 +164,7 @@
 .site-app [data-slot="textarea"] {
   min-height: 3rem;
   font-size: 1rem;
-  background: var(--background);
+  background: var(--popover);
 }
 
 @layer base {

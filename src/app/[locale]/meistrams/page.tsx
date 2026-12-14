@@ -109,7 +109,7 @@ export default async function MeistramsPage({ params }: Props) {
       <SiteHeader />
       <main className="flex-1">
         <PageEnter>
-          <section className="bg-[var(--night)] text-white">
+          <section className="site-dark bg-[var(--night)] text-white">
             <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-10 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-14 lg:px-10 lg:pb-16 lg:pt-14">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--hivis)] sm:text-sm">

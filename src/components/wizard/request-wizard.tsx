@@ -434,7 +434,7 @@ export function RequestWizard({
         </div>
 
         {showPinnedEstimate ? (
-          <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-lg border border-[var(--line)] bg-[var(--secondary)] px-4 py-2.5 text-white shadow-[0_14px_30px_-12px_rgba(0,0,0,0.8)]">
+          <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 site-dark rounded-lg bg-[var(--night)] px-4 py-2.5 text-white shadow-[0_14px_30px_-12px_rgba(0,0,0,0.8)]">
             <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--night-muted)]">
               {tConfirm("estimateLabel")}
             </span>

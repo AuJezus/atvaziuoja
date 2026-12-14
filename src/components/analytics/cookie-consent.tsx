@@ -52,7 +52,7 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label={t("title")}
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-[0_20px_60px_-20px_rgba(36,21,54,0.45)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0"
+      className="site-dark fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-[0_20px_60px_-20px_rgba(36,21,54,0.45)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0"
     >
       <p className="text-sm font-semibold text-[var(--ink)]">{t("title")}</p>
       <p className="mt-1 text-sm leading-relaxed text-[var(--ink-muted)]">

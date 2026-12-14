@@ -36,7 +36,7 @@ export function MobileMenu({ label, items, cta, children }: Props) {
         <Menu aria-hidden className="size-5" />
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" className="w-[86%] gap-0 border-[var(--line)] p-0">
+        <SheetContent side="right" className="site-dark w-[86%] gap-0 border-[var(--line)] p-0">
           <SheetHeader className="border-b border-[var(--line)] px-5 py-4">
             <SheetTitle className="font-heading text-lg font-extrabold">
               {label}

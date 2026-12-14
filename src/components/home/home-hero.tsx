@@ -92,7 +92,7 @@ export async function HomeHero() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-[var(--night)] text-white">
+      <section className="site-dark relative isolate overflow-hidden bg-[var(--night)] text-white">
         <div className="absolute inset-0 -z-10 hidden sm:block">
           <HeroMap />
         </div>

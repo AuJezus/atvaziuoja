@@ -14,7 +14,7 @@ export function SiteFooter() {
   const services = categories.filter((category) => category.id !== "nezinau");
 
   return (
-    <footer className="mt-auto bg-[var(--night)] px-4 py-12 text-white sm:px-6 lg:px-10">
+    <footer className="site-dark mt-auto bg-[var(--night)] px-4 py-12 text-white sm:px-6 lg:px-10">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
         <div className="col-span-2 space-y-3">
           <Logo onDark />

@@ -161,7 +161,7 @@ export function ProblemPicker({ jobs, groups, labels }: Props) {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[88dvh] gap-0 rounded-t-2xl border-[var(--line)] p-0"
+          className="site-dark max-h-[88dvh] gap-0 rounded-t-2xl border-[var(--line)] p-0"
         >
           <SheetHeader className="border-b border-[var(--line)] px-5 pb-3 pt-5">
             <SheetTitle className="font-heading text-xl font-extrabold">

@@ -154,7 +154,7 @@ export function ScheduleStep({
                 className={cn(
                   "rounded-2xl border px-3 py-3 text-left transition",
                   urgency === option.id
-                    ? "border-[var(--hivis)] bg-[var(--pine-soft)]"
+                    ? "border-[var(--ink)] bg-[var(--pine-soft)] ring-1 ring-[var(--ink)]"
                     : "border-[var(--line)] bg-[var(--card)]",
                 )}
               >

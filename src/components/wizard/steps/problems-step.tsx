@@ -140,7 +140,7 @@ export function ProblemsStep({
                   className={cn(
                     "flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-left transition",
                     active
-                      ? "border-[var(--hivis)] bg-[var(--pine-soft)]"
+                      ? "border-[var(--ink)] bg-[var(--pine-soft)] ring-1 ring-[var(--ink)]"
                       : "border-[var(--line)] bg-[var(--card)] hover:border-[var(--pine)]/40",
                     errors.problems && !active && "border-destructive/50",
                   )}

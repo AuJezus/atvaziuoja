@@ -65,9 +65,9 @@ export function SeoContent() {
                     }}
                     className="group relative grid h-full grid-cols-[auto_1fr_auto] items-center gap-x-4 rounded-lg border border-[var(--line)] bg-[var(--card)] p-4 transition-colors duration-200 hover:border-[var(--ink)] sm:block sm:p-5"
                   >
-                    <span className="grid size-11 place-items-center rounded-lg bg-[var(--pine-soft)] sm:size-auto sm:place-items-start sm:bg-transparent">
+                    <span className="grid size-11 place-items-center rounded-lg bg-[var(--night)] sm:size-12 sm:place-items-center">
                       <Icon
-                        className="size-5 text-[var(--hivis)] sm:size-7"
+                        className="size-5 text-[var(--hivis)] sm:size-6"
                         strokeWidth={1.8}
                       />
                     </span>
@@ -84,7 +84,7 @@ export function SeoContent() {
                         </p>
                       ) : null}
                     </div>
-                    <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:text-[var(--hivis)] sm:absolute sm:right-5 sm:top-5" />
+                    <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:text-[var(--ink)] sm:absolute sm:right-5 sm:top-5" />
                   </Link>
                 </Reveal>
               );
