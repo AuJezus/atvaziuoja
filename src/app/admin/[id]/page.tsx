@@ -232,6 +232,10 @@ export default async function AdminDetailPage({ params }: Props) {
                 <dd>{request.note}</dd>
               </div>
             )}
+            <div>
+              <dt className="text-[var(--ink-muted)]">Customer language</dt>
+              <dd>{request.locale}</dd>
+            </div>
             <div className="sm:col-span-2">
               <dt className="text-[var(--ink-muted)]">Came from</dt>
               <dd>

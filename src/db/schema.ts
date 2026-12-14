@@ -162,6 +162,8 @@ export const requests = sqliteTable("requests", {
   status: text("status").$type<RequestStatus>().notNull().default("new"),
   cancelReason: text("cancel_reason"),
   adminNotes: text("admin_notes"),
+  /** Site language the request was made in; customer messages use it. */
+  locale: text("locale").notNull().default("lt"),
   /** Where the customer came from (see src/lib/attribution.ts). */
   source: text("source"),
   sourceMedium: text("source_medium"),

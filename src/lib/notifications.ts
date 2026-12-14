@@ -89,11 +89,130 @@ function requestSummary(request: Request) {
   const problems = getProblemLabels(request.category, request.problems).join(
     ", ",
   );
-  return { category, problems, link: statusUrl(request.publicCode) };
+  return {
+    category,
+    problems,
+    // Ops read Lithuanian; the customer gets the link in their own language.
+    link: statusUrl(request.publicCode),
+    customerLink: statusUrl(request.publicCode, request.locale),
+  };
 }
 
+type CustomerLocale = "lt" | "en" | "ru";
+
+function customerLocale(request: Request): CustomerLocale {
+  return request.locale === "en" || request.locale === "ru"
+    ? request.locale
+    : "lt";
+}
+
+/**
+ * Customer-facing email and SMS texts. Catalog labels and what ops type in
+ * admin (role, arrival window, notes) are Lithuanian, so the en/ru texts
+ * leave out the service line and the role.
+ */
+const customerTexts = {
+  lt: {
+    createdSubject: (code: string) => `Užklausa priimta — ${code}`,
+    createdHtml: (r: Request, category: string, problems: string, link: string) =>
+      `<p>Sveiki, ${r.name},</p>
+       <p>Jūsų užklausa <strong>${r.publicCode}</strong> priimta. Ieškome meistro Vilniuje.</p>
+       <p>Paslauga: ${category}<br/>Problema: ${problems}</p>
+       <p>Statusą galite sekti čia: <a href="${link}">${link}</a></p>
+       <p>Atvažiuoja.lt</p>`,
+    createdSms: (code: string, link: string) =>
+      `Atvažiuoja: užklausa ${code} priimta. Stebėkite: ${link}`,
+    confirmedSubject: (code: string) => `Užklausa patvirtinta — ${code}`,
+    confirmedHtml: (r: Request, role: string, who: string, when: string, link: string) =>
+      `<p>Sveiki, ${r.name},</p>
+       <p>Jūsų užklausa <strong>${r.publicCode}</strong> patvirtinta.</p>
+       <p><strong>${role} ${who}</strong> atvyks <strong>${when}</strong> adresu ${r.address}, ${r.city}.</p>
+       ${r.meistrasPhone ? `<p>Meistro tel.: ${r.meistrasPhone}</p>` : ""}
+       ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
+       <p>Detalės: <a href="${link}">${link}</a></p>
+       <p>Atvažiuoja.lt</p>`,
+    confirmedSms: (role: string, who: string, when: string, link: string) =>
+      `Atvažiuoja: užklausa patvirtinta. ${role} ${who} atvyks ${when}. ${link}`,
+    fallbackWho: "meistras",
+    fallbackWhen: "sutartu laiku",
+    cancelledSubject: (code: string) => `Užklausa atšaukta — ${code}`,
+    cancelledHtml: (r: Request, appUrl: string) =>
+      `<p>Sveiki, ${r.name},</p>
+       <p>Užklausa <strong>${r.publicCode}</strong> atšaukta${
+         r.cancelReason ? ` (${r.cancelReason})` : ""
+       }.</p>
+       <p>Jei reikės pagalbos ateityje — kviečiame vėl: ${appUrl}</p>`,
+    cancelledSms: (code: string) =>
+      `Atvažiuoja: užklausa ${code} atšaukta. Statusas: ${statusLabels.cancelled}.`,
+  },
+  en: {
+    createdSubject: (code: string) => `Request received — ${code}`,
+    createdHtml: (r: Request, _category: string, _problems: string, link: string) =>
+      `<p>Hello ${r.name},</p>
+       <p>We have received your request <strong>${r.publicCode}</strong> and are looking for a pro in Vilnius.</p>
+       <p>You can follow the status here: <a href="${link}">${link}</a></p>
+       <p>Atvažiuoja.lt</p>`,
+    createdSms: (code: string, link: string) =>
+      `Atvaziuoja: request ${code} received. Track it: ${link}`,
+    confirmedSubject: (code: string) => `Request confirmed — ${code}`,
+    confirmedHtml: (r: Request, _role: string, who: string, when: string, link: string) =>
+      `<p>Hello ${r.name},</p>
+       <p>Your request <strong>${r.publicCode}</strong> is confirmed.</p>
+       <p>Your pro: <strong>${who}</strong><br/>Arrival: <strong>${when}</strong><br/>Address: ${r.address}, ${r.city}</p>
+       ${r.meistrasPhone ? `<p>Pro's phone: ${r.meistrasPhone}</p>` : ""}
+       ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
+       <p>Details: <a href="${link}">${link}</a></p>
+       <p>Atvažiuoja.lt</p>`,
+    confirmedSms: (_role: string, who: string, when: string, link: string) =>
+      `Atvaziuoja: request confirmed. Pro: ${who}. Arrival: ${when}. ${link}`,
+    fallbackWho: "a pro",
+    fallbackWhen: "at the agreed time",
+    cancelledSubject: (code: string) => `Request cancelled — ${code}`,
+    cancelledHtml: (r: Request, appUrl: string) =>
+      `<p>Hello ${r.name},</p>
+       <p>Request <strong>${r.publicCode}</strong> has been cancelled${
+         r.cancelReason ? ` (${r.cancelReason})` : ""
+       }.</p>
+       <p>If you need help again, you are welcome back: ${appUrl}/en</p>`,
+    cancelledSms: (code: string) =>
+      `Atvaziuoja: request ${code} has been cancelled.`,
+  },
+  ru: {
+    createdSubject: (code: string) => `Заявка принята — ${code}`,
+    createdHtml: (r: Request, _category: string, _problems: string, link: string) =>
+      `<p>Здравствуйте, ${r.name}!</p>
+       <p>Ваша заявка <strong>${r.publicCode}</strong> принята. Ищем мастера в Вильнюсе.</p>
+       <p>Статус можно отслеживать здесь: <a href="${link}">${link}</a></p>
+       <p>Atvažiuoja.lt</p>`,
+    createdSms: (code: string, link: string) =>
+      `Atvaziuoja: заявка ${code} принята. Статус: ${link}`,
+    confirmedSubject: (code: string) => `Заявка подтверждена — ${code}`,
+    confirmedHtml: (r: Request, _role: string, who: string, when: string, link: string) =>
+      `<p>Здравствуйте, ${r.name}!</p>
+       <p>Ваша заявка <strong>${r.publicCode}</strong> подтверждена.</p>
+       <p>Мастер: <strong>${who}</strong><br/>Время приезда: <strong>${when}</strong><br/>Адрес: ${r.address}, ${r.city}</p>
+       ${r.meistrasPhone ? `<p>Телефон мастера: ${r.meistrasPhone}</p>` : ""}
+       ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
+       <p>Подробности: <a href="${link}">${link}</a></p>
+       <p>Atvažiuoja.lt</p>`,
+    confirmedSms: (_role: string, who: string, when: string, link: string) =>
+      `Atvaziuoja: заявка подтверждена. Мастер: ${who}. Приезд: ${when}. ${link}`,
+    fallbackWho: "мастер",
+    fallbackWhen: "в согласованное время",
+    cancelledSubject: (code: string) => `Заявка отменена — ${code}`,
+    cancelledHtml: (r: Request, appUrl: string) =>
+      `<p>Здравствуйте, ${r.name}!</p>
+       <p>Заявка <strong>${r.publicCode}</strong> отменена${
+         r.cancelReason ? ` (${r.cancelReason})` : ""
+       }.</p>
+       <p>Если помощь понадобится снова, будем рады: ${appUrl}/ru</p>`,
+    cancelledSms: (code: string) => `Atvaziuoja: заявка ${code} отменена.`,
+  },
+} as const;
+
 export async function notifyRequestCreated(request: Request) {
-  const { category, problems, link } = requestSummary(request);
+  const { category, problems, link, customerLink } = requestSummary(request);
+  const texts = customerTexts[customerLocale(request)];
 
   await Promise.all([
     sendTelegram(
@@ -106,6 +225,8 @@ export async function notifyRequestCreated(request: Request) {
         `Adresas: ${request.address}, ${request.city}`,
         `Laikas: ${request.preferredDate ?? "—"} ${request.preferredTimeWindow ?? ""}`.trim(),
         `Kontaktas: ${request.name}, ${request.phone}, ${request.email}`,
+        request.locale !== "lt" ? `Kliento kalba: ${request.locale}` : null,
+        request.source ? `Šaltinis: ${request.source}` : null,
         request.description ? `Aprašymas: ${request.description}` : null,
         request.note ? `Pastaba: ${request.note}` : null,
         link,
@@ -115,47 +236,36 @@ export async function notifyRequestCreated(request: Request) {
     ),
     sendEmail(
       request.email,
-      `Užklausa priimta — ${request.publicCode}`,
-      `<p>Sveiki, ${request.name},</p>
-       <p>Jūsų užklausa <strong>${request.publicCode}</strong> priimta. Ieškome meistro Vilniuje.</p>
-       <p>Paslauga: ${category}<br/>Problema: ${problems}</p>
-       <p>Statusą galite sekti čia: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+      texts.createdSubject(request.publicCode),
+      texts.createdHtml(request, category, problems, customerLink),
     ),
     sendSms(
       request.phone,
-      `Atvažiuoja: užklausa ${request.publicCode} priimta. Stebėkite: ${link}`,
+      texts.createdSms(request.publicCode, customerLink),
     ),
   ]);
 }
 
 export async function notifyVisitConfirmed(request: Request) {
-  const { category, link } = requestSummary(request);
+  const { category, customerLink } = requestSummary(request);
+  const texts = customerTexts[customerLocale(request)];
   const role = request.meistrasRole || category;
-  const when = request.arrivalWindow ?? "sutartu laiku";
-  const who = request.meistrasName ?? "meistras";
+  const when = request.arrivalWindow ?? texts.fallbackWhen;
+  const who = request.meistrasName ?? texts.fallbackWho;
 
   await Promise.all([
     sendEmail(
       request.email,
-      `Užklausa patvirtinta — ${request.publicCode}`,
-      `<p>Sveiki, ${request.name},</p>
-       <p>Jūsų užklausa <strong>${request.publicCode}</strong> patvirtinta.</p>
-       <p><strong>${role} ${who}</strong> atvyks <strong>${when}</strong> adresu ${request.address}, ${request.city}.</p>
-       ${request.meistrasPhone ? `<p>Meistro tel.: ${request.meistrasPhone}</p>` : ""}
-       ${request.meistrasNote ? `<p>${request.meistrasNote}</p>` : ""}
-       <p>Detalės: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+      texts.confirmedSubject(request.publicCode),
+      texts.confirmedHtml(request, role, who, when, customerLink),
     ),
-    sendSms(
-      request.phone,
-      `Atvažiuoja: užklausa patvirtinta. ${role} ${who} atvyks ${when}. ${link}`,
-    ),
+    sendSms(request.phone, texts.confirmedSms(role, who, when, customerLink)),
   ]);
 }
 
 export async function notifyCancelled(request: Request, by: "customer" | "admin") {
   const { link } = requestSummary(request);
+  const texts = customerTexts[customerLocale(request)];
 
   await Promise.all([
     sendTelegram(
@@ -171,17 +281,10 @@ export async function notifyCancelled(request: Request, by: "customer" | "admin"
     ),
     sendEmail(
       request.email,
-      `Užklausa atšaukta — ${request.publicCode}`,
-      `<p>Sveiki, ${request.name},</p>
-       <p>Užklausa <strong>${request.publicCode}</strong> atšaukta${
-         request.cancelReason ? ` (${request.cancelReason})` : ""
-       }.</p>
-       <p>Jei reikės pagalbos ateityje — kviečiame vėl: ${getAppUrl()}</p>`,
+      texts.cancelledSubject(request.publicCode),
+      texts.cancelledHtml(request, getAppUrl()),
     ),
-    sendSms(
-      request.phone,
-      `Atvažiuoja: užklausa ${request.publicCode} atšaukta. Statusas: ${statusLabels.cancelled}.`,
-    ),
+    sendSms(request.phone, texts.cancelledSms(request.publicCode)),
   ]);
 }
 

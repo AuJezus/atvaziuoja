@@ -194,6 +194,7 @@ export async function createRequestAction(
       acceptedPrivacyAt: now,
       marketingConsent: data.marketingConsent ?? false,
       status: "new",
+      locale: isLocale(locale) ? locale : routing.defaultLocale,
       source: origin.success ? origin.data.source : null,
       sourceMedium: origin.success ? origin.data.medium : null,
       sourceCampaign: origin.success ? origin.data.campaign : null,

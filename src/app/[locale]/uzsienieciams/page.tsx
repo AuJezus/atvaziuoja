@@ -1,0 +1,164 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
+import { categories } from "@/config/catalog";
+import { categorySlug } from "@/config/category-slugs";
+import { newcomersCopy } from "@/config/newcomers-page";
+import { SiteHeader } from "@/components/layout/site-header";
+import { SiteFooter } from "@/components/layout/site-footer";
+import { PageEnter } from "@/components/layout/page-enter";
+import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  absoluteUrl,
+  breadcrumbList,
+  createPageMetadata,
+  localePath,
+} from "@/lib/seo";
+
+type Props = {
+  params: Promise<{ locale: Locale }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const copy = newcomersCopy[locale];
+
+  return createPageMetadata({
+    locale,
+    title: copy.metaTitle,
+    description: copy.metaDescription,
+    path: "/uzsienieciams",
+  });
+}
+
+export default async function NewcomersPage({ params }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const copy = newcomersCopy[locale];
+  const tHub = await getTranslations({ locale, namespace: "servicesHub" });
+  const tNames = await getTranslations({ locale, namespace: "serviceNames" });
+  const services = categories.filter((category) => category.id !== "nezinau");
+
+  const structuredData = [
+    breadcrumbList([
+      {
+        name: tHub("breadcrumbHome"),
+        url: absoluteUrl(localePath(locale, "/")),
+      },
+      {
+        name: copy.breadcrumb,
+        url: absoluteUrl(localePath(locale, "/uzsienieciams")),
+      },
+    ]),
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: copy.faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ];
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <JsonLd data={structuredData} />
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
+        <PageEnter>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+            {copy.title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
+            {copy.lead}
+          </p>
+          <Button asChild className="mt-6 h-11 rounded-full px-6 text-base">
+            <Link prefetch={false} href="/uzklausa">
+              {copy.cta}
+            </Link>
+          </Button>
+          <p className="mt-3 text-sm text-[var(--ink-muted)]">{copy.ctaNote}</p>
+
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {copy.pointsTitle}
+            </h2>
+            <ol className="mt-4 space-y-5">
+              {copy.points.map((point, index) => (
+                <li key={point.title} className="flex gap-4">
+                  <span
+                    aria-hidden
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--pine-soft)] font-semibold text-[var(--pine)]"
+                  >
+                    {index + 1}
+                  </span>
+                  <div>
+                    <strong className="text-[var(--ink)]">{point.title}</strong>
+                    <p className="mt-1 leading-relaxed text-[var(--ink-muted)]">
+                      {point.text}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {copy.servicesTitle}
+            </h2>
+            <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">
+              {services.map((service) => (
+                <li key={service.id}>
+                  <Link
+                    href={{
+                      pathname: "/paslaugos/[category]",
+                      params: { category: categorySlug(service.id, locale) },
+                    }}
+                    className="inline-block py-2 text-[var(--pine)] underline-offset-4 hover:underline"
+                  >
+                    {tNames(service.id)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="mt-12">
+            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+              {copy.faqTitle}
+            </h2>
+            <div className="mt-4 divide-y divide-[var(--line)]">
+              {copy.faq.map((item) => (
+                <details key={item.question} className="group">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium text-[var(--ink)] [&::-webkit-details-marker]:hidden">
+                    {item.question}
+                    <span
+                      aria-hidden
+                      className="text-xl text-[var(--pine)] transition group-open:rotate-45"
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="max-w-2xl pb-5 leading-relaxed text-[var(--ink-muted)]">
+                    {item.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <Button asChild className="mt-10 h-11 rounded-full px-6 text-base">
+            <Link prefetch={false} href="/uzklausa">
+              {copy.cta}
+            </Link>
+          </Button>
+        </PageEnter>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

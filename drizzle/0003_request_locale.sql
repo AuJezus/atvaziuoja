@@ -1,0 +1,1 @@
+ALTER TABLE `requests` ADD `locale` text DEFAULT 'lt' NOT NULL;
