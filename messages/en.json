@@ -28,6 +28,7 @@
       "description": "Check the status of your Atvažiuoja.lt request."
     },
     "service": {
+      "title": "{title} – prices from €{price}",
       "description": "{title}: {details}. Submit a request online – we'll find the right specialist and let you know when they arrive.",
       "notFoundTitle": "Service not found",
       "notFoundDescription": "This service does not exist."
@@ -2046,9 +2047,10 @@
   "problemPages": {
     "santechnikas": {
       "uzsikimusi-kanalizacija": {
-        "title": "Clogged drain in Vilnius",
-        "intro": "Most often the kitchen or bathroom trap is blocked; less often the stack between flats. If water will not drain or rises back up, do not wait: the sooner it is cleared, the lower the risk of flooding neighbours. In the request say where it is blocked and add a photo — the pro will know whether an auger is enough or jetting equipment is needed. Indicative price in Vilnius: €40–100 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Clogged drain in Vilnius — indicative €40–100 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Clogged drain cleaning in Vilnius",
+        "metaTitle": "Clogged drain cleaning in Vilnius – price €40–100",
+        "intro": "Most often the kitchen or bathroom trap is blocked; less often the stack between flats. If water will not drain or rises back up, do not wait: the sooner it is cleared, the lower the risk of flooding neighbours. In the request say where it is blocked and add a photo — the pro will know whether an auger is enough or jetting equipment is needed. Indicative price in Vilnius: €40–100 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Clogged drain cleaning in Vilnius — indicative €40–100 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Clear the trap or stack with an auger / jetting and confirm free flow",
           "Fix it with our own tools (indicative €40–100 for labour)",
@@ -2056,18 +2058,19 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does clogged drain cost?",
-          "a1": "For clogged drain in Vilnius, the indicative labour price is €40–100. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does unclogging a drain cost in Vilnius?",
+          "a1": "For unclogging a drain in Vilnius, the indicative labour price is €40–100. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
-          "a2": "Clogged drain usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Clogged drain cleaning usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should I call a plumber for a clog?",
           "a3": "When water stands in the sink or bath, smells rise from the drain, or sewage backs up — especially if a cheap auger failed. Do not wait until you flood your flat or a neighbour’s."
         }
       },
       "teka-ciaupas": {
-        "title": "Leaking tap in Vilnius",
-        "intro": "A dripping mixer wastes tens of litres a month and stains the sink. The usual cause is a worn washer or cartridge; replacement takes about an hour. If the tap is old and spare parts are hard to find, replacing the whole mixer is often cheaper. Indicative price in Vilnius: €25–45 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Leaking tap in Vilnius — indicative €25–45 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Leaking tap repair in Vilnius",
+        "metaTitle": "Leaking tap repair in Vilnius – price €25–45",
+        "intro": "A dripping mixer wastes tens of litres a month and stains the sink. The usual cause is a worn washer or cartridge; replacement takes about an hour. If the tap is old and spare parts are hard to find, replacing the whole mixer is often cheaper. Indicative price in Vilnius: €25–45 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Leaking tap repair in Vilnius — indicative €25–45 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Replace the washer or cartridge — or the whole mixer if parts are obsolete",
           "Fix it with our own tools (indicative €25–45 for labour)",
@@ -2075,18 +2078,19 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does leaking tap cost?",
-          "a1": "For leaking tap in Vilnius, the indicative labour price is €25–45. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does leaking tap repair cost in Vilnius?",
+          "a1": "For leaking tap repair in Vilnius, the indicative labour price is €25–45. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
-          "a2": "Leaking tap usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Leaking tap repair usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can I leave a dripping tap for later?",
           "a3": "For a day or two, yes — but weeks of drips raise the bill and can stain the sink. If it drips constantly or the body feels warm, book sooner."
         }
       },
       "bega-vanduo-tualete": {
-        "title": "Toilet running / leaking in Vilnius",
-        "intro": "A continuously running cistern is audible at night and raises the water bill. The float, seal or flush button mechanism usually fails. Pros often fix it without replacing the cistern; if the fittings are beyond repair they will fit a reliable set the same day. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Toilet running / leaking in Vilnius — indicative €30–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Running toilet repair in Vilnius",
+        "metaTitle": "Running toilet repair in Vilnius – price €30–70",
+        "intro": "A continuously running cistern is audible at night and raises the water bill. The float, seal or flush button mechanism usually fails. Pros often fix it without replacing the cistern; if the fittings are beyond repair they will fit a reliable set the same day. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Running toilet repair in Vilnius — indicative €30–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Fix the cistern float, seal or flush mechanism without unnecessary replacement",
           "Fix it with our own tools (indicative €30–70 for labour)",
@@ -2094,17 +2098,18 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does toilet running / leaking cost?",
-          "a1": "For toilet running / leaking in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does running toilet repair cost in Vilnius?",
+          "a1": "For running toilet repair in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
-          "a2": "Toilet running / leaking usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Running toilet repair usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is a running cistern urgent?",
           "a3": "When water runs non-stop or you hear it at night — that is hundreds of litres a week. The fix is often cheaper than the bill difference."
         }
       },
       "klozeto-keitimas": {
         "title": "Toilet replacement in Vilnius",
-        "intro": "Toilet replacement in Vilnius usually takes a few hours: remove the old one, check the outlet, fit the new toilet and test for leaks. Before booking, make sure the new toilet is already in the flat — that avoids a second visit. A photo of the soil pipe helps judge whether adapters are needed. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Toilet replacement in Vilnius – price €30–70",
+        "intro": "Toilet replacement in Vilnius usually takes a few hours: remove the old one, check the outlet, fit the new toilet and test for leaks. Before booking, make sure the new toilet is already in the flat — that avoids a second visit. A photo of the soil pipe helps judge whether adapters are needed. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Toilet replacement in Vilnius — indicative €30–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Remove the old toilet, fit the new one and leak-test the connection",
@@ -2113,7 +2118,7 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does toilet replacement cost?",
+          "q1": "How much does toilet replacement cost in Vilnius?",
           "a1": "For toilet replacement in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
           "a2": "Toilet replacement usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2122,9 +2127,10 @@
         }
       },
       "boileris": {
-        "title": "Boiler / water heater issue in Vilnius",
-        "intro": "Water-heater faults often start with weak heating, noise or leaks. Sometimes a heating element or anode is enough; sometimes the whole unit must go. Write the brand, age and symptoms in the request; the pro will bring common parts or propose a replacement straight away. Indicative price in Vilnius: €30–100 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Boiler / water heater issue in Vilnius — indicative €30–100 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Boiler and water heater repair in Vilnius",
+        "metaTitle": "Boiler and water heater repair in Vilnius – price €30–100",
+        "intro": "Water-heater faults often start with weak heating, noise or leaks. Sometimes a heating element or anode is enough; sometimes the whole unit must go. Write the brand, age and symptoms in the request; the pro will bring common parts or propose a replacement straight away. Indicative price in Vilnius: €30–100 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Boiler and water heater repair in Vilnius — indicative €30–100 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Diagnose heating/leaks and replace the element, anode or the whole unit",
           "Fix it with our own tools (indicative €30–100 for labour)",
@@ -2132,18 +2138,19 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does boiler / water heater issue cost?",
-          "a1": "For boiler / water heater issue in Vilnius, the indicative labour price is €30–100. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does boiler repair cost in Vilnius?",
+          "a1": "For boiler repair in Vilnius, the indicative labour price is €30–100. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
-          "a2": "Boiler / water heater issue usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Boiler and water heater repair usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is a water-heater fault risky?",
           "a3": "When it leaks, makes loud noise, or there is no hot water for long. A leak can damage the ceiling below — do not delay."
         }
       },
       "radiatorius": {
-        "title": "Radiator issue in Vilnius",
-        "intro": "A cold radiator in season usually means air in the system, a stuck valve or poor balancing. The pro will bleed it, check joints and replace the valve if needed. If it leaks from under the radiator, shut the valve quickly and call before floors are damaged. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Radiator issue in Vilnius — indicative €30–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Radiator repair and bleeding in Vilnius",
+        "metaTitle": "Radiator repair and bleeding in Vilnius – price €30–70",
+        "intro": "A cold radiator in season usually means air in the system, a stuck valve or poor balancing. The pro will bleed it, check joints and replace the valve if needed. If it leaks from under the radiator, shut the valve quickly and call before floors are damaged. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Radiator repair and bleeding in Vilnius — indicative €30–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Bleed, balance or replace valves and check joints for leaks",
           "Fix it with our own tools (indicative €30–70 for labour)",
@@ -2151,17 +2158,18 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does radiator issue cost?",
-          "a1": "For radiator issue in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does radiator repair cost in Vilnius?",
+          "a1": "For radiator repair in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
-          "a2": "Radiator issue usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Radiator repair and bleeding usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When to call about a cold or leaking radiator?",
           "a3": "In heating season — when one radiator is cold while others are hot, or you see drips under a joint. Shut the valve on a leak and call."
         }
       },
       "skalbimo-masinos-pajungimas": {
         "title": "Washing machine hookup in Vilnius",
-        "intro": "Hookup covers the water inlet, drain and a levelled cabinet. A wrong trap connection later causes smells or flooding. Have space next to water and drainage; if longer hoses or a tap are needed, the pro can bring parts. Indicative price in Vilnius: €20–45 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Washing machine hookup in Vilnius – price €20–45",
+        "intro": "Hookup covers the water inlet, drain and a levelled cabinet. A wrong trap connection later causes smells or flooding. Have space next to water and drainage; if longer hoses or a tap are needed, the pro can bring parts. Indicative price in Vilnius: €20–45 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Washing machine hookup in Vilnius — indicative €20–45 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Connect inlet, drain and level the cabinet correctly",
@@ -2170,7 +2178,7 @@
           "Leave the area dry and answer your questions"
         ],
         "faq": {
-          "q1": "How much does washing machine hookup cost?",
+          "q1": "How much does washing machine hookup cost in Vilnius?",
           "a1": "For washing machine hookup in Vilnius, the indicative labour price is €20–45. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the plumbing job take?",
           "a2": "Washing machine hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2181,9 +2189,10 @@
     },
     "elektrikas": {
       "nera-sroves": {
-        "title": "No power / fault in Vilnius",
-        "intro": "When power is out in the whole flat or part of it, check the consumer unit first — but if the breaker trips immediately, stop resetting. An electrician with a multimeter finds a short or burned line faster than trial-and-error. Describe what happened before the fault. Indicative price in Vilnius: €45–90 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "No power / fault in Vilnius — indicative €45–90 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Power outage and electrical fault repair in Vilnius",
+        "metaTitle": "Power outage and electrical fault repair in Vilnius – price €45–90",
+        "intro": "When power is out in the whole flat or part of it, check the consumer unit first — but if the breaker trips immediately, stop resetting. An electrician with a multimeter finds a short or burned line faster than trial-and-error. Describe what happened before the fault. Indicative price in Vilnius: €45–90 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Power outage and electrical fault repair in Vilnius — indicative €45–90 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Trace the short or fault at the board / line with a multimeter",
           "Carry out the electrical work to code, indicative €45–90",
@@ -2191,18 +2200,19 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does no power / fault cost?",
-          "a1": "For no power / fault in Vilnius, the indicative labour price is €45–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does electrical fault repair cost in Vilnius?",
+          "a1": "For electrical fault repair in Vilnius, the indicative labour price is €45–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
-          "a2": "No power / fault usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Power outage and electrical fault repair usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should I stop flipping breakers?",
           "a3": "If the breaker trips the moment you reset it — stop. Repeated attempts can damage wiring. Describe the symptoms and call an electrician."
         }
       },
       "kistukinis-lizdas": {
-        "title": "Socket / outlet in Vilnius",
-        "intro": "A sparking, loose or warm socket is a replace-now signal, not a wait-and-see. Swapping is quick, but old aluminium wiring needs careful joints. If you are changing several sockets, put them in one request — cheaper than multiple visits. Indicative price in Vilnius: €15–35 for labour (excl. materials). Typical duration: about 0.5–1.5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Socket / outlet in Vilnius — indicative €15–35 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Socket replacement and installation in Vilnius",
+        "metaTitle": "Socket replacement and installation in Vilnius – price €15–35",
+        "intro": "A sparking, loose or warm socket is a replace-now signal, not a wait-and-see. Swapping is quick, but old aluminium wiring needs careful joints. If you are changing several sockets, put them in one request — cheaper than multiple visits. Indicative price in Vilnius: €15–35 for labour (excl. materials). Typical duration: about 0.5–1.5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Socket replacement and installation in Vilnius — indicative €15–35 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Safely replace a sparking or loose socket",
           "Carry out the electrical work to code, indicative €15–35",
@@ -2210,18 +2220,19 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does socket / outlet cost?",
-          "a1": "For socket / outlet in Vilnius, the indicative labour price is €15–35. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does socket replacement cost in Vilnius?",
+          "a1": "For socket replacement in Vilnius, the indicative labour price is €15–35. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
-          "a2": "Socket / outlet usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Socket replacement and installation usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can a sparking socket wait?",
           "a3": "No — fire risk. Switch off that circuit at the board if you can, and call an electrician to replace the socket and check joints."
         }
       },
       "sviestuvas": {
-        "title": "Light fixture install in Vilnius",
-        "intro": "Fitting a light includes safe ceiling fixing and correct live/neutral connections. Heavier fixtures need anchors or a cross-brace. Add a photo of the ceiling type (concrete, plasterboard) and fixture weight — the pro will bring the right fixings. Indicative price in Vilnius: €20–50 for labour (excl. materials). Typical duration: about 0.5–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Light fixture install in Vilnius — indicative €20–50 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Light fixture installation in Vilnius",
+        "metaTitle": "Light fixture installation in Vilnius – price €20–50",
+        "intro": "Fitting a light includes safe ceiling fixing and correct live/neutral connections. Heavier fixtures need anchors or a cross-brace. Add a photo of the ceiling type (concrete, plasterboard) and fixture weight — the pro will bring the right fixings. Indicative price in Vilnius: €20–50 for labour (excl. materials). Typical duration: about 0.5–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Light fixture installation in Vilnius — indicative €20–50 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Mount the fixture for the ceiling type and wire it correctly",
           "Carry out the electrical work to code, indicative €20–50",
@@ -2229,18 +2240,19 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does light fixture install cost?",
-          "a1": "For light fixture install in Vilnius, the indicative labour price is €20–50. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does light fixture installation cost in Vilnius?",
+          "a1": "For light fixture installation in Vilnius, the indicative labour price is €20–50. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
-          "a2": "Light fixture install usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Light fixture installation usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should a pro fit a light fixture?",
           "a3": "When the ceiling type is unclear, the fixture is heavy, or wiring must change. A bad fixing can fall."
         }
       },
       "jungiklis": {
-        "title": "Light switch in Vilnius",
-        "intro": "Switch replacement is one of the quickest electrical jobs, but two-way or smart switches need the right wiring. If the wrong lamp responds after a change, that is a wiring error, not a “bad” switch. Say how many points control the light. Indicative price in Vilnius: €15–30 for labour (excl. materials). Typical duration: about 0.5–1 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Light switch in Vilnius — indicative €15–30 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Light switch replacement and installation in Vilnius",
+        "metaTitle": "Light switch replacement and installation in Vilnius – price €15–30",
+        "intro": "Switch replacement is one of the quickest electrical jobs, but two-way or smart switches need the right wiring. If the wrong lamp responds after a change, that is a wiring error, not a “bad” switch. Say how many points control the light. Indicative price in Vilnius: €15–30 for labour (excl. materials). Typical duration: about 0.5–1 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Light switch replacement and installation in Vilnius — indicative €15–30 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Replace the switch to the right diagram, including two-way setups",
           "Carry out the electrical work to code, indicative €15–30",
@@ -2248,18 +2260,19 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does light switch cost?",
-          "a1": "For light switch in Vilnius, the indicative labour price is €15–30. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does light switch replacement cost in Vilnius?",
+          "a1": "For light switch replacement in Vilnius, the indicative labour price is €15–30. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
-          "a2": "Light switch usually takes about 0.5–1 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Light switch replacement and installation usually takes about 0.5–1 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is switch replacement more complex?",
           "a3": "Two-way circuits, smart switches or aluminium wiring. An electrician avoids the “wrong lamp responds” problem."
         }
       },
       "saugikliai-skydelis": {
-        "title": "Breakers / fuse box in Vilnius",
-        "intro": "Fuse-box work is a safety job: old fuse wire, overloaded circuits or messy joints raise fire risk. The pro assesses load, replaces breakers and tidies labelling. Knowing whether you have earthing helps before the visit. Indicative price in Vilnius: €40–150 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Breakers / fuse box in Vilnius — indicative €40–150 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Fuse box and breaker replacement in Vilnius",
+        "metaTitle": "Fuse box and breaker replacement in Vilnius – price €40–150",
+        "intro": "Fuse-box work is a safety job: old fuse wire, overloaded circuits or messy joints raise fire risk. The pro assesses load, replaces breakers and tidies labelling. Knowing whether you have earthing helps before the visit. Indicative price in Vilnius: €40–150 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Fuse box and breaker replacement in Vilnius — indicative €40–150 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Sort breakers, labelling and overloaded circuits in the consumer unit",
           "Carry out the electrical work to code, indicative €40–150",
@@ -2267,18 +2280,19 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does breakers / fuse box cost?",
-          "a1": "For breakers / fuse box in Vilnius, the indicative labour price is €40–150. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does fuse box work cost in Vilnius?",
+          "a1": "For fuse box work in Vilnius, the indicative labour price is €40–150. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
-          "a2": "Breakers / fuse box usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Fuse box and breaker replacement usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is fuse-box work essential?",
           "a3": "Old fuse wire, frequent trips or warm contacts. This is a safety job, not a convenience upgrade."
         }
       },
       "nuotekio-rele": {
-        "title": "RCD / residual-current device in Vilnius",
-        "intro": "An RCD protects against shock when current leaks to earth. It often trips due to bathroom moisture or a faulty appliance. Fitting or replacing one needs space in the board and the right sensitivity — not a DIY add-on. Indicative price in Vilnius: €25–55 for labour (excl. materials). Typical duration: about 0.5–1.5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "RCD / residual-current device in Vilnius — indicative €25–55 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "RCD installation in Vilnius",
+        "metaTitle": "RCD installation in Vilnius – price €25–55",
+        "intro": "An RCD protects against shock when current leaks to earth. It often trips due to bathroom moisture or a faulty appliance. Fitting or replacing one needs space in the board and the right sensitivity — not a DIY add-on. Indicative price in Vilnius: €25–55 for labour (excl. materials). Typical duration: about 0.5–1.5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "RCD installation in Vilnius — indicative €25–55 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Select and install an RCD with the right sensitivity",
           "Carry out the electrical work to code, indicative €25–55",
@@ -2286,17 +2300,18 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does rcd / residual-current device cost?",
-          "a1": "For rcd / residual-current device in Vilnius, the indicative labour price is €25–55. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does RCD installation cost in Vilnius?",
+          "a1": "For RCD installation in Vilnius, the indicative labour price is €25–55. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
-          "a2": "RCD / residual-current device usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "RCD installation usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why does the RCD trip and what next?",
           "a3": "Often bathroom moisture or a faulty appliance. Do not keep resetting endlessly — an electrician finds the leak and fits the right device."
         }
       },
       "buitines-technikos-pajungimas": {
         "title": "Appliance electrical hookup in Vilnius",
-        "intro": "Ovens, hobs and dishwashers often need a dedicated circuit and the right rating. The pro checks whether the existing install can take the load and connects to manufacturer rules. Have the wattage ready — it changes price and duration. Indicative price in Vilnius: €40–100 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Appliance electrical hookup in Vilnius – price €40–100",
+        "intro": "Ovens, hobs and dishwashers often need a dedicated circuit and the right rating. The pro checks whether the existing install can take the load and connects to manufacturer rules. Have the wattage ready — it changes price and duration. Indicative price in Vilnius: €40–100 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Appliance electrical hookup in Vilnius — indicative €40–100 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Check load and connect an oven, hob or other appliance",
@@ -2305,7 +2320,7 @@
           "Leave the board/point tidy and give a short briefing"
         ],
         "faq": {
-          "q1": "How much does appliance electrical hookup cost?",
+          "q1": "How much does appliance electrical hookup cost in Vilnius?",
           "a1": "For appliance electrical hookup in Vilnius, the indicative labour price is €40–100. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the electrical job take?",
           "a2": "Appliance electrical hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2316,9 +2331,10 @@
     },
     "baldininkas": {
       "ikea-komoda-stalas": {
-        "title": "IKEA / flat-pack assembly in Vilnius",
-        "intro": "Chests and tables go together faster when the pack is complete and the floor is clear. The usual mistake is tightening everything too early so doors sit crooked. The assembler follows the instructions and levels the feet on uneven floors. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "IKEA / flat-pack assembly in Vilnius — indicative €25–60 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "IKEA and flat-pack furniture assembly in Vilnius",
+        "metaTitle": "IKEA and flat-pack furniture assembly in Vilnius – price €25–60",
+        "intro": "Chests and tables go together faster when the pack is complete and the floor is clear. The usual mistake is tightening everything too early so doors sit crooked. The assembler follows the instructions and levels the feet on uneven floors. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "IKEA and flat-pack furniture assembly in Vilnius — indicative €25–60 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Assemble the chest or table to the instructions and level the feet",
           "Assemble / install to the instructions (€25–60 labour)",
@@ -2326,18 +2342,19 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does ikea / flat-pack assembly cost?",
-          "a1": "For ikea / flat-pack assembly in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does IKEA furniture assembly cost in Vilnius?",
+          "a1": "For IKEA furniture assembly in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
-          "a2": "IKEA / flat-pack assembly usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "IKEA and flat-pack furniture assembly usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is an assembler worth it for IKEA?",
           "a3": "When you lack time or tools, or the pack has many parts. Assembly mistakes later cost more than one visit."
         }
       },
       "lova-sofa": {
-        "title": "Bed / sofa assembly in Vilnius",
-        "intro": "Bed and sofa frames are heavy and mechanisms are sensitive to wrong assembly. Storage boxes or lift mechanisms add time. Give the model and whether it is already in the bedroom — carrying between floors is billed separately. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Bed / sofa assembly in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Bed and sofa assembly in Vilnius",
+        "metaTitle": "Bed and sofa assembly in Vilnius – price €30–80",
+        "intro": "Bed and sofa frames are heavy and mechanisms are sensitive to wrong assembly. Storage boxes or lift mechanisms add time. Give the model and whether it is already in the bedroom — carrying between floors is billed separately. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Bed and sofa assembly in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Assemble the bed or sofa frame and mechanisms without scratches",
           "Assemble / install to the instructions (€30–80 labour)",
@@ -2345,17 +2362,18 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does bed / sofa assembly cost?",
-          "a1": "For bed / sofa assembly in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does bed or sofa assembly cost in Vilnius?",
+          "a1": "For bed or sofa assembly in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
-          "a2": "Bed / sofa assembly usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Bed and sofa assembly usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why assemble a bed or sofa with a pro?",
           "a3": "Frames are heavy and mechanisms break easily if assembled wrong. A pro also levels on uneven floors."
         }
       },
       "spinta-pax": {
         "title": "Wardrobe assembly (PAX etc.) in Vilnius",
-        "intro": "PAX-style wardrobes depend on width, door type and whether wall fixing is needed. Uneven walls and ceilings often need extra aligning. In the request state the number of sections and whether doors slide or hinge. Indicative price in Vilnius: €50–150 for labour (excl. materials). Typical duration: about 2–5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Wardrobe assembly (PAX etc.) in Vilnius – price €50–150",
+        "intro": "PAX-style wardrobes depend on width, door type and whether wall fixing is needed. Uneven walls and ceilings often need extra aligning. In the request state the number of sections and whether doors slide or hinge. Indicative price in Vilnius: €50–150 for labour (excl. materials). Typical duration: about 2–5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Wardrobe assembly (PAX etc.) in Vilnius — indicative €50–150 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Fit a PAX-style wardrobe, align it and fix it to the wall",
@@ -2364,8 +2382,8 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does wardrobe assembly (pax etc.) cost?",
-          "a1": "For wardrobe assembly (pax etc.) in Vilnius, the indicative labour price is €50–150. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does wardrobe assembly cost in Vilnius?",
+          "a1": "For wardrobe assembly in Vilnius, the indicative labour price is €50–150. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
           "a2": "Wardrobe assembly (PAX etc.) usually takes about 2–5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When does a PAX wardrobe need a fitter?",
@@ -2373,9 +2391,10 @@
         }
       },
       "virtuves-montavimas": {
-        "title": "Kitchen furniture install in Vilnius",
-        "intro": "Kitchen install is a multi-day job: carcasses, worktop, appliances, sealing. Dimensions must match the plan. Add a drawing or order sheet; the fitter will coordinate with a plumber or electrician if connections are needed. Indicative price in Vilnius: €150–450 for labour (excl. materials). Typical duration: about 1–2 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Kitchen furniture install in Vilnius — indicative €150–450 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Kitchen furniture installation in Vilnius",
+        "metaTitle": "Kitchen furniture installation in Vilnius – price €150–450",
+        "intro": "Kitchen install is a multi-day job: carcasses, worktop, appliances, sealing. Dimensions must match the plan. Add a drawing or order sheet; the fitter will coordinate with a plumber or electrician if connections are needed. Indicative price in Vilnius: €150–450 for labour (excl. materials). Typical duration: about 1–2 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Kitchen furniture installation in Vilnius — indicative €150–450 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Install kitchen carcasses and worktop, coordinating connections",
           "Assemble / install to the instructions (€150–450 labour)",
@@ -2383,18 +2402,19 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does kitchen furniture install cost?",
-          "a1": "For kitchen furniture install in Vilnius, the indicative labour price is €150–450. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does kitchen furniture installation cost in Vilnius?",
+          "a1": "For kitchen furniture installation in Vilnius, the indicative labour price is €150–450. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
-          "a2": "Kitchen furniture install usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Kitchen furniture installation usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can a kitchen be fitted without a plan?",
           "a3": "Better with a drawing or order sheet. Without dimensions you risk gaps and wrong appliance cut-outs."
         }
       },
       "isardymas-kraustymas": {
-        "title": "Furniture dismantling for move in Vilnius",
-        "intro": "Before a move, furniture should be dismantled with parts labelled so nothing scratches. The pro dismantles, bags hardware and can help carry if needed. Say whether there is a lift and how many floors — that changes duration. Indicative price in Vilnius: €25–80 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Furniture dismantling for move in Vilnius — indicative €25–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Furniture dismantling and reassembly for moving in Vilnius",
+        "metaTitle": "Furniture dismantling and reassembly for moving in Vilnius – price €25–80",
+        "intro": "Before a move, furniture should be dismantled with parts labelled so nothing scratches. The pro dismantles, bags hardware and can help carry if needed. Say whether there is a lift and how many floors — that changes duration. Indicative price in Vilnius: €25–80 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Furniture dismantling and reassembly for moving in Vilnius — indicative €25–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Dismantle furniture with labelled parts for a safe move",
           "Assemble / install to the instructions (€25–80 labour)",
@@ -2402,18 +2422,19 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does furniture dismantling for move cost?",
-          "a1": "For furniture dismantling for move in Vilnius, the indicative labour price is €25–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does furniture dismantling cost in Vilnius?",
+          "a1": "For furniture dismantling in Vilnius, the indicative labour price is €25–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
-          "a2": "Furniture dismantling for move usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Furniture dismantling and reassembly for moving usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When dismantle furniture before a move?",
           "a3": "When pieces will not fit through doors or the lift, or you fear scratches. Labelled parts reassemble faster in the new home."
         }
       },
       "lentynu-kabinimas": {
-        "title": "Shelf / cabinet hanging in Vilnius",
-        "intro": "Shelf load capacity depends on wall type: concrete, brick and plasterboard need different plugs. The pro brings a hammer drill and level. Say what you will store — books and crockery need stronger fixings. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Shelf / cabinet hanging in Vilnius — indicative €25–60 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Shelf and cabinet hanging in Vilnius",
+        "metaTitle": "Shelf and cabinet hanging in Vilnius – price €25–60",
+        "intro": "Shelf load capacity depends on wall type: concrete, brick and plasterboard need different plugs. The pro brings a hammer drill and level. Say what you will store — books and crockery need stronger fixings. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Shelf and cabinet hanging in Vilnius — indicative €25–60 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Hang shelves with plugs matched to wall type and load",
           "Assemble / install to the instructions (€25–60 labour)",
@@ -2421,17 +2442,18 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does shelf / cabinet hanging cost?",
-          "a1": "For shelf / cabinet hanging in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does shelf or cabinet hanging cost in Vilnius?",
+          "a1": "For shelf or cabinet hanging in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
-          "a2": "Shelf / cabinet hanging usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Shelf and cabinet hanging usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why not just two plugs for shelves?",
           "a3": "Plasterboard and concrete hold differently. Wrong plugs mean a fallen shelf. A pro matches fixings to the load."
         }
       },
       "baldu-remontas": {
         "title": "Furniture repair (hinges, fronts) in Vilnius",
-        "intro": "Hinge adjustment, front repairs or runner replacement is often cheaper than new furniture. Add a photo of the fault and the brand if you know it. Sometimes parts must be ordered — then a second visit is arranged. Indicative price in Vilnius: €30–90 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Furniture repair (hinges, fronts) in Vilnius – price €30–90",
+        "intro": "Hinge adjustment, front repairs or runner replacement is often cheaper than new furniture. Add a photo of the fault and the brand if you know it. Sometimes parts must be ordered — then a second visit is arranged. Indicative price in Vilnius: €30–90 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Furniture repair (hinges, fronts) in Vilnius — indicative €30–90 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Adjust hinges, runners or repair fronts",
@@ -2440,8 +2462,8 @@
           "Bag packaging waste and explain care tips"
         ],
         "faq": {
-          "q1": "How much does furniture repair (hinges, fronts) cost?",
-          "a1": "For furniture repair (hinges, fronts) in Vilnius, the indicative labour price is €30–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does furniture repair cost in Vilnius?",
+          "a1": "For furniture repair in Vilnius, the indicative labour price is €30–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does furniture assembly or install take?",
           "a2": "Furniture repair (hinges, fronts) usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When repair furniture instead of replacing?",
@@ -2452,7 +2474,8 @@
     "dazytojas": {
       "sienu-perdazymas": {
         "title": "Wall repainting in Vilnius",
-        "intro": "Repainting sound walls is the quickest painting job. Choose the colour and cover floors and furniture. In the request give the area in square metres and whether walls are already primed — that sets the number of coats. Indicative price in Vilnius: €150–500 for labour (excl. materials). Typical duration: about 1–2 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Wall repainting in Vilnius – price €150–500",
+        "intro": "Repainting sound walls is the quickest painting job. Choose the colour and cover floors and furniture. In the request give the area in square metres and whether walls are already primed — that sets the number of coats. Indicative price in Vilnius: €150–500 for labour (excl. materials). Typical duration: about 1–2 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Wall repainting in Vilnius — indicative €150–500 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Prep and repaint walls in an even coat",
@@ -2461,7 +2484,7 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does wall repainting cost?",
+          "q1": "How much does wall repainting cost in Vilnius?",
           "a1": "For wall repainting in Vilnius, the indicative labour price is €150–500. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
           "a2": "Wall repainting usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2471,7 +2494,8 @@
       },
       "glaistymas-dazymas": {
         "title": "Wall plastering and painting in Vilnius",
-        "intro": "Filling and sanding take longer than the paint itself, but that decides the finish. There will be dust — plan before move-in or isolate the room. Say whether you need full or local filling. Indicative price in Vilnius: €400–1400 for labour (excl. materials). Typical duration: about 2–5 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Wall plastering and painting in Vilnius – price €400–1400",
+        "intro": "Filling and sanding take longer than the paint itself, but that decides the finish. There will be dust — plan before move-in or isolate the room. Say whether you need full or local filling. Indicative price in Vilnius: €400–1400 for labour (excl. materials). Typical duration: about 2–5 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Wall plastering and painting in Vilnius — indicative €400–1400 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Fill, sand and paint to a smooth finish",
@@ -2480,7 +2504,7 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does wall plastering and painting cost?",
+          "q1": "How much does wall plastering and painting cost in Vilnius?",
           "a1": "For wall plastering and painting in Vilnius, the indicative labour price is €400–1400. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
           "a2": "Wall plastering and painting usually takes about 2–5 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2490,7 +2514,8 @@
       },
       "lubu-dazymas": {
         "title": "Ceiling painting in Vilnius",
-        "intro": "Ceiling painting needs reach and care against drips. Cracked ceilings need filling first. Give room size and ceiling height — taller rooms need scaffolding or longer poles. Indicative price in Vilnius: €80–350 for labour (excl. materials). Typical duration: about 1–2 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Ceiling painting in Vilnius – price €80–350",
+        "intro": "Ceiling painting needs reach and care against drips. Cracked ceilings need filling first. Give room size and ceiling height — taller rooms need scaffolding or longer poles. Indicative price in Vilnius: €80–350 for labour (excl. materials). Typical duration: about 1–2 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Ceiling painting in Vilnius — indicative €80–350 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Paint ceilings without streaks, with proper reach",
@@ -2499,7 +2524,7 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does ceiling painting cost?",
+          "q1": "How much does ceiling painting cost in Vilnius?",
           "a1": "For ceiling painting in Vilnius, the indicative labour price is €80–350. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
           "a2": "Ceiling painting usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2508,9 +2533,10 @@
         }
       },
       "sienos-ir-lubos": {
-        "title": "Room walls and ceiling paint in Vilnius",
-        "intro": "When walls and ceilings are painted together, work is staged so colours do not mix. It is the popular “room refresh” before letting or selling. Add the room area and preferred colours. Indicative price in Vilnius: €250–700 for labour (excl. materials). Typical duration: about 1–3 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Room walls and ceiling paint in Vilnius — indicative €250–700 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Room painting (walls and ceiling) in Vilnius",
+        "metaTitle": "Room painting (walls and ceiling) in Vilnius – price €250–700",
+        "intro": "When walls and ceilings are painted together, work is staged so colours do not mix. It is the popular “room refresh” before letting or selling. Add the room area and preferred colours. Indicative price in Vilnius: €250–700 for labour (excl. materials). Typical duration: about 1–3 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Room painting (walls and ceiling) in Vilnius — indicative €250–700 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Paint room walls and ceiling in coordinated stages",
           "Paint / hang wallpaper in proper coats, indicative €250–700",
@@ -2518,18 +2544,19 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does room walls and ceiling paint cost?",
-          "a1": "For room walls and ceiling paint in Vilnius, the indicative labour price is €250–700. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does room painting cost in Vilnius?",
+          "a1": "For room painting in Vilnius, the indicative labour price is €250–700. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
-          "a2": "Room walls and ceiling paint usually takes about 1–3 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Room painting (walls and ceiling) usually takes about 1–3 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Is painting walls and ceiling together worth it?",
           "a3": "Yes when refreshing a room before rent or sale — one visit, one set of dust sheets, fewer mess cycles."
         }
       },
       "buto-dazymas": {
-        "title": "Apartment painting (multiple rooms) in Vilnius",
-        "intro": "Whole-flat painting is planned over several days: prep, primer, coats, drying. You can live there in stages, but expect dust and smell. Give the number of rooms and whether furniture moving help is needed. Indicative price in Vilnius: €700–2200 for labour (excl. materials). Typical duration: about 3–7 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Apartment painting (multiple rooms) in Vilnius — indicative €700–2200 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Apartment painting in Vilnius",
+        "metaTitle": "Apartment painting in Vilnius – price €700–2200",
+        "intro": "Whole-flat painting is planned over several days: prep, primer, coats, drying. You can live there in stages, but expect dust and smell. Give the number of rooms and whether furniture moving help is needed. Indicative price in Vilnius: €700–2200 for labour (excl. materials). Typical duration: about 3–7 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Apartment painting in Vilnius — indicative €700–2200 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Plan and paint multiple rooms with drying windows",
           "Paint / hang wallpaper in proper coats, indicative €700–2200",
@@ -2537,17 +2564,18 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does apartment painting (multiple rooms) cost?",
-          "a1": "For apartment painting (multiple rooms) in Vilnius, the indicative labour price is €700–2200. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does apartment painting cost in Vilnius?",
+          "a1": "For apartment painting in Vilnius, the indicative labour price is €700–2200. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
-          "a2": "Apartment painting (multiple rooms) usually takes about 3–7 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Apartment painting usually takes about 3–7 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "How to plan whole-flat painting?",
           "a3": "Room by room with drying windows. You can live there in stages, but expect smell — ventilate and cover furniture."
         }
       },
       "tapetu-klijavimas": {
         "title": "Wallpaper hanging in Vilnius",
-        "intro": "Wallpaper hanging needs a flat base and precise seams. Non-woven papers go up faster than paper-backed. Have the rolls on site with spare; the painter will advise on adhesive for the material. Indicative price in Vilnius: €150–450 for labour (excl. materials). Typical duration: about 1–2 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Wallpaper hanging in Vilnius – price €150–450",
+        "intro": "Wallpaper hanging needs a flat base and precise seams. Non-woven papers go up faster than paper-backed. Have the rolls on site with spare; the painter will advise on adhesive for the material. Indicative price in Vilnius: €150–450 for labour (excl. materials). Typical duration: about 1–2 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Wallpaper hanging in Vilnius — indicative €150–450 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Hang wallpaper with clean seams for the material",
@@ -2556,7 +2584,7 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does wallpaper hanging cost?",
+          "q1": "How much does wallpaper hanging cost in Vilnius?",
           "a1": "For wallpaper hanging in Vilnius, the indicative labour price is €150–450. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
           "a2": "Wallpaper hanging usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2566,7 +2594,8 @@
       },
       "tapetu-nuemimas-dazymas": {
         "title": "Wallpaper removal and painting in Vilnius",
-        "intro": "Stripping old wallpaper can reveal uneven walls that need filling before paint. It takes longer than a simple repaint. A photo of the current wall helps judge how easily the paper comes off. Indicative price in Vilnius: €250–800 for labour (excl. materials). Typical duration: about 2–4 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Wallpaper removal and painting in Vilnius – price €250–800",
+        "intro": "Stripping old wallpaper can reveal uneven walls that need filling before paint. It takes longer than a simple repaint. A photo of the current wall helps judge how easily the paper comes off. Indicative price in Vilnius: €250–800 for labour (excl. materials). Typical duration: about 2–4 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Wallpaper removal and painting in Vilnius — indicative €250–800 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Strip old wallpaper, prep walls and repaint",
@@ -2575,7 +2604,7 @@
           "Remove protection and leave the room to ventilate"
         ],
         "faq": {
-          "q1": "How much does wallpaper removal and painting cost?",
+          "q1": "How much does wallpaper removal and painting cost in Vilnius?",
           "a1": "For wallpaper removal and painting in Vilnius, the indicative labour price is €250–800. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the painting job take?",
           "a2": "Wallpaper removal and painting usually takes about 2–4 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2587,7 +2616,8 @@
     "meistras": {
       "duru-montavimas": {
         "title": "Door installation in Vilnius",
-        "intro": "Door install includes plumbing the frame, hinge adjustment and a sealed threshold. Poorly fitted doors later scrape floors or will not lock. Have the doors on site; say whether you are replacing old ones or fitting into a new opening. Indicative price in Vilnius: €50–120 for labour (excl. materials). Typical duration: about 2–4 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Door installation in Vilnius – price €50–120",
+        "intro": "Door install includes plumbing the frame, hinge adjustment and a sealed threshold. Poorly fitted doors later scrape floors or will not lock. Have the doors on site; say whether you are replacing old ones or fitting into a new opening. Indicative price in Vilnius: €50–120 for labour (excl. materials). Typical duration: about 2–4 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Door installation in Vilnius — indicative €50–120 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Fit doors with frame, hinges and a sealed threshold",
@@ -2596,7 +2626,7 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does door installation cost?",
+          "q1": "How much does door installation cost in Vilnius?",
           "a1": "For door installation in Vilnius, the indicative labour price is €50–120. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
           "a2": "Door installation usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2605,9 +2635,10 @@
         }
       },
       "duru-remontas": {
-        "title": "Door repair / adjustment in Vilnius",
-        "intro": "Loose, scraping or draughty doors are often fixed by adjustment or hinge replacement without buying new doors. A warped leaf sometimes needs the frame reset. Describe the symptom and whether the door is external or internal. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Door repair / adjustment in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Door repair and adjustment in Vilnius",
+        "metaTitle": "Door repair and adjustment in Vilnius – price €30–80",
+        "intro": "Loose, scraping or draughty doors are often fixed by adjustment or hinge replacement without buying new doors. A warped leaf sometimes needs the frame reset. Describe the symptom and whether the door is external or internal. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Door repair and adjustment in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Adjust or repair sticking or draughty doors",
           "Handle the small repairs (€30–80)",
@@ -2615,18 +2646,19 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does door repair / adjustment cost?",
-          "a1": "For door repair / adjustment in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does door repair or adjustment cost in Vilnius?",
+          "a1": "For door repair or adjustment in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
-          "a2": "Door repair / adjustment usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Door repair and adjustment usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Do I always need new doors?",
           "a3": "Often hinges, adjustment or seals are enough. If the leaf is warped, the pro will say whether repair still pays."
         }
       },
       "langu-reguliavimas": {
-        "title": "Window adjustment / repair in Vilnius",
-        "intro": "Window opening problems in winter mean draughts and higher heating bills. Adjustment and gasket replacement often restore the seal. Give the number of windows and whether they are PVC or timber. Indicative price in Vilnius: €25–70 for labour (excl. materials). Typical duration: about 0.5–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Window adjustment / repair in Vilnius — indicative €25–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Window adjustment and repair in Vilnius",
+        "metaTitle": "Window adjustment and repair in Vilnius – price €25–70",
+        "intro": "Window opening problems in winter mean draughts and higher heating bills. Adjustment and gasket replacement often restore the seal. Give the number of windows and whether they are PVC or timber. Indicative price in Vilnius: €25–70 for labour (excl. materials). Typical duration: about 0.5–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Window adjustment and repair in Vilnius — indicative €25–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Adjust windows and gaskets against draughts",
           "Handle the small repairs (€25–70)",
@@ -2634,17 +2666,18 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does window adjustment / repair cost?",
-          "a1": "For window adjustment / repair in Vilnius, the indicative labour price is €25–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does window adjustment cost in Vilnius?",
+          "a1": "For window adjustment in Vilnius, the indicative labour price is €25–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
-          "a2": "Window adjustment / repair usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Window adjustment and repair usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When does window adjustment save heat?",
           "a3": "When winter draughts come under the frame or the sash will not close. Adjustment and gaskets beat heat loss."
         }
       },
       "spynu-keitimas": {
         "title": "Lock replacement in Vilnius",
-        "intro": "Lock replacement is a quick security job after lost keys or a break-in. The pro matches the lock to the door thickness. If you are changing a cylinder, have the new model or ask the pro to bring a standard one. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 0.5–1.5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Lock replacement in Vilnius – price €30–80",
+        "intro": "Lock replacement is a quick security job after lost keys or a break-in. The pro matches the lock to the door thickness. If you are changing a cylinder, have the new model or ask the pro to bring a standard one. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 0.5–1.5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Lock replacement in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Replace the lock or cylinder for the door thickness",
@@ -2653,7 +2686,7 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does lock replacement cost?",
+          "q1": "How much does lock replacement cost in Vilnius?",
           "a1": "For lock replacement in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
           "a2": "Lock replacement usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2663,7 +2696,8 @@
       },
       "tv-montavimas": {
         "title": "TV wall mounting in Vilnius",
-        "intro": "TV wall mounting needs the right bracket and tidy cable routing. Plasterboard needs special anchors or fixing into the studs. Give the screen size in inches and the wall type. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 0.5–1.5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "TV wall mounting in Vilnius – price €30–70",
+        "intro": "TV wall mounting needs the right bracket and tidy cable routing. Plasterboard needs special anchors or fixing into the studs. Give the screen size in inches and the wall type. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 0.5–1.5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "TV wall mounting in Vilnius — indicative €30–70 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Mount the TV with the right bracket and tidy cables",
@@ -2672,8 +2706,8 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does tv wall mounting cost?",
-          "a1": "For tv wall mounting in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does TV wall mounting cost in Vilnius?",
+          "a1": "For TV wall mounting in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
           "a2": "TV wall mounting usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why use a pro for TV mounting?",
@@ -2681,9 +2715,10 @@
         }
       },
       "lentynu-kabinimas": {
-        "title": "Shelves, rails, mirrors hanging in Vilnius",
-        "intro": "A handyman will hang shelves, curtain rails or mirrors level and suited to the wall. Bundle every point into one request — one visit is cheaper. Add photos of the spots you want fitted. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 0.5–2 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Shelves, rails, mirrors hanging in Vilnius — indicative €25–60 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Shelf, curtain rail and mirror hanging in Vilnius",
+        "metaTitle": "Shelf, curtain rail and mirror hanging in Vilnius – price €25–60",
+        "intro": "A handyman will hang shelves, curtain rails or mirrors level and suited to the wall. Bundle every point into one request — one visit is cheaper. Add photos of the spots you want fitted. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 0.5–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Shelf, curtain rail and mirror hanging in Vilnius — indicative €25–60 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Hang shelves, rails or mirrors from your list in one visit",
           "Handle the small repairs (€25–60)",
@@ -2691,17 +2726,18 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does shelves, rails, mirrors hanging cost?",
-          "a1": "For shelves, rails, mirrors hanging in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does hanging shelves, curtain rails or mirrors cost in Vilnius?",
+          "a1": "For hanging shelves, curtain rails or mirrors in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
-          "a2": "Shelves, rails, mirrors hanging usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Shelf, curtain rail and mirror hanging usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When bundle hanging jobs with a handyman?",
           "a3": "Shelves, rails and mirrors in one visit cost less. Prepare the list of points in advance."
         }
       },
       "buitines-technikos-pajungimas": {
         "title": "Appliance hookup in Vilnius",
-        "intro": "Small appliance hookup (washer, dishwasher, dryer) is often combined with other home jobs. If the electrical or plumbing line must be reworked, pick the right specialist. Describe exactly what needs connecting. Indicative price in Vilnius: €25–50 for labour (excl. materials). Typical duration: about 0.5–1.5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Appliance hookup in Vilnius – price €25–50",
+        "intro": "Small appliance hookup (washer, dishwasher, dryer) is often combined with other home jobs. If the electrical or plumbing line must be reworked, pick the right specialist. Describe exactly what needs connecting. Indicative price in Vilnius: €25–50 for labour (excl. materials). Typical duration: about 0.5–1.5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Appliance hookup in Vilnius — indicative €25–50 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Hook up a washer, dishwasher or dryer in one visit",
@@ -2710,7 +2746,7 @@
           "Leave the area tidy and suggest what to bundle next time"
         ],
         "faq": {
-          "q1": "How much does appliance hookup cost?",
+          "q1": "How much does appliance hookup cost in Vilnius?",
           "a1": "For appliance hookup in Vilnius, the indicative labour price is €25–50. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
           "a2": "Appliance hookup usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2721,9 +2757,10 @@
     },
     "valymas": {
       "iprastas-valymas": {
-        "title": "Regular / periodic cleaning in Vilnius",
-        "intro": "Regular cleaning covers floors, dust, bathroom and kitchen. Duration depends on area and clutter. Give the square metres and whether you have pets — that changes product choice. Indicative price in Vilnius: €45–90 for labour (excl. materials). Typical duration: about 2–4 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Regular / periodic cleaning in Vilnius — indicative €45–90 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Apartment and house cleaning in Vilnius",
+        "metaTitle": "Apartment and house cleaning in Vilnius – price €45–90",
+        "intro": "Regular cleaning covers floors, dust, bathroom and kitchen. Duration depends on area and clutter. Give the square metres and whether you have pets — that changes product choice. Indicative price in Vilnius: €45–90 for labour (excl. materials). Typical duration: about 2–4 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Apartment and house cleaning in Vilnius — indicative €45–90 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Do a regular clean of floors, dust, bathroom and kitchen",
           "Clean the agreed scope (indicative €45–90)",
@@ -2731,17 +2768,18 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does regular / periodic cleaning cost?",
-          "a1": "For regular / periodic cleaning in Vilnius, the indicative labour price is €45–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does regular home cleaning cost in Vilnius?",
+          "a1": "For regular home cleaning in Vilnius, the indicative labour price is €45–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
-          "a2": "Regular / periodic cleaning usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Apartment and house cleaning usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "How often for regular cleaning?",
           "a3": "For most flats every 1–2 weeks. Pets or kids may need more. Give the area so we size the visit."
         }
       },
       "generalinis-valymas": {
         "title": "Deep cleaning in Vilnius",
-        "intro": "Deep cleaning reaches harder spots: behind furniture, tops of cabinets, window frames. It is booked before holidays or after a long stretch without a thorough clean. Say whether the oven and fridge interiors should be washed. Indicative price in Vilnius: €90–220 for labour (excl. materials). Typical duration: about 4–8 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Deep cleaning in Vilnius – price €90–220",
+        "intro": "Deep cleaning reaches harder spots: behind furniture, tops of cabinets, window frames. It is booked before holidays or after a long stretch without a thorough clean. Say whether the oven and fridge interiors should be washed. Indicative price in Vilnius: €90–220 for labour (excl. materials). Typical duration: about 4–8 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Deep cleaning in Vilnius — indicative €90–220 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Deep-clean tops of cabinets, behind furniture and hard-to-reach spots",
@@ -2750,7 +2788,7 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does deep cleaning cost?",
+          "q1": "How much does deep cleaning cost in Vilnius?",
           "a1": "For deep cleaning in Vilnius, the indicative labour price is €90–220. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
           "a2": "Deep cleaning usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2760,7 +2798,8 @@
       },
       "valymas-po-remonto": {
         "title": "Post-renovation cleaning in Vilnius",
-        "intro": "After renovation, dust returns even after the first wash, so cleaning is done in stages. Windows, radiators and corners take longer. Say if construction dust is still falling dry — waiting a day can help. Indicative price in Vilnius: €120–280 for labour (excl. materials). Typical duration: about 0.5–1 days.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Post-renovation cleaning in Vilnius – price €120–280",
+        "intro": "After renovation, dust returns even after the first wash, so cleaning is done in stages. Windows, radiators and corners take longer. Say if construction dust is still falling dry — waiting a day can help. Indicative price in Vilnius: €120–280 for labour (excl. materials). Typical duration: about 0.5–1 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Post-renovation cleaning in Vilnius — indicative €120–280 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Remove construction dust from windows, radiators and corners",
@@ -2769,7 +2808,7 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does post-renovation cleaning cost?",
+          "q1": "How much does post-renovation cleaning cost in Vilnius?",
           "a1": "For post-renovation cleaning in Vilnius, the indicative labour price is €120–280. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
           "a2": "Post-renovation cleaning usually takes about 0.5–1 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2779,7 +2818,8 @@
       },
       "langu-valymas": {
         "title": "Window cleaning in Vilnius",
-        "intro": "Window cleaning in Vilnius is popular in spring and before selling a home. Higher floors or balcony glass need safe access. Give the number of windows and whether inside and outside are required. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Window cleaning in Vilnius – price €30–80",
+        "intro": "Window cleaning in Vilnius is popular in spring and before selling a home. Higher floors or balcony glass need safe access. Give the number of windows and whether inside and outside are required. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Window cleaning in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Clean windows inside and, where safe, outside",
@@ -2788,7 +2828,7 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does window cleaning cost?",
+          "q1": "How much does window cleaning cost in Vilnius?",
           "a1": "For window cleaning in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
           "a2": "Window cleaning usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2798,7 +2838,8 @@
       },
       "minkstu-baldu-valymas": {
         "title": "Upholstery cleaning in Vilnius",
-        "intro": "Sofas and armchairs are cleaned by extraction: stains and odours are lifted. Drying takes several hours — plan not to sit immediately. Give the number of pieces and stain type if you know it. Indicative price in Vilnius: €40–120 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Upholstery cleaning in Vilnius – price €40–120",
+        "intro": "Sofas and armchairs are cleaned by extraction: stains and odours are lifted. Drying takes several hours — plan not to sit immediately. Give the number of pieces and stain type if you know it. Indicative price in Vilnius: €40–120 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Upholstery cleaning in Vilnius — indicative €40–120 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Extraction-clean sofas/armchairs for stains and odours",
@@ -2807,7 +2848,7 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does upholstery cleaning cost?",
+          "q1": "How much does upholstery cleaning cost in Vilnius?",
           "a1": "For upholstery cleaning in Vilnius, the indicative labour price is €40–120. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
           "a2": "Upholstery cleaning usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2817,7 +2858,8 @@
       },
       "kilimu-valymas": {
         "title": "Carpet cleaning in Vilnius",
-        "intro": "Carpet cleaning can be on site or with collection depending on size. Pet and coffee stains need different treatment. Add a photo and approximate area. Indicative price in Vilnius: €30–100 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Carpet cleaning in Vilnius – price €30–100",
+        "intro": "Carpet cleaning can be on site or with collection depending on size. Pet and coffee stains need different treatment. Add a photo and approximate area. Indicative price in Vilnius: €30–100 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Carpet cleaning in Vilnius — indicative €30–100 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Clean carpets on site or with collection by size",
@@ -2826,7 +2868,7 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does carpet cleaning cost?",
+          "q1": "How much does carpet cleaning cost in Vilnius?",
           "a1": "For carpet cleaning in Vilnius, the indicative labour price is €30–100. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
           "a2": "Carpet cleaning usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2835,9 +2877,10 @@
         }
       },
       "valymas-po-nuomininku": {
-        "title": "Move-out / tenant turnover clean in Vilnius",
-        "intro": "After tenants leave you need a deeper clean: kitchen, bathroom, windows, sometimes the oven. The goal is a flat ready for a new resident or listing photos. Give the area and whether the fridge should be washed out. Indicative price in Vilnius: €80–200 for labour (excl. materials). Typical duration: about 4–8 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Move-out / tenant turnover clean in Vilnius — indicative €80–200 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Move-out and end-of-tenancy cleaning in Vilnius",
+        "metaTitle": "Move-out and end-of-tenancy cleaning in Vilnius – price €80–200",
+        "intro": "After tenants leave you need a deeper clean: kitchen, bathroom, windows, sometimes the oven. The goal is a flat ready for a new resident or listing photos. Give the area and whether the fridge should be washed out. Indicative price in Vilnius: €80–200 for labour (excl. materials). Typical duration: about 4–8 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Move-out and end-of-tenancy cleaning in Vilnius — indicative €80–200 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Ready the flat after tenants: kitchen, bathroom, windows",
           "Clean the agreed scope (indicative €80–200)",
@@ -2845,10 +2888,10 @@
           "Take out rubbish if agreed and leave the flat airing"
         ],
         "faq": {
-          "q1": "How much does move-out / tenant turnover clean cost?",
-          "a1": "For move-out / tenant turnover clean in Vilnius, the indicative labour price is €80–200. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does move-out cleaning cost in Vilnius?",
+          "a1": "For move-out cleaning in Vilnius, the indicative labour price is €80–200. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the cleaning take?",
-          "a2": "Move-out / tenant turnover clean usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Move-out and end-of-tenancy cleaning usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "What does a move-out clean cover?",
           "a3": "Deeper kitchen, bathroom and windows, sometimes oven and fridge — so the flat is ready for photos or a new tenant."
         }
@@ -2857,7 +2900,8 @@
     "sodas": {
       "vejos-pjovimas": {
         "title": "Lawn mowing in Vilnius",
-        "intro": "Lawn mowing in Vilnius in season is booked regularly or after holiday when grass has grown. Tall grass takes longer and may need two passes. Give the plot area and whether clippings should be collected. Indicative price in Vilnius: €40–80 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Lawn mowing in Vilnius – price €40–80",
+        "intro": "Lawn mowing in Vilnius in season is booked regularly or after holiday when grass has grown. Tall grass takes longer and may need two passes. Give the plot area and whether clippings should be collected. Indicative price in Vilnius: €40–80 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Lawn mowing in Vilnius — indicative €40–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Mow the lawn and collect clippings if agreed",
@@ -2866,7 +2910,7 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does lawn mowing cost?",
+          "q1": "How much does lawn mowing cost in Vilnius?",
           "a1": "For lawn mowing in Vilnius, the indicative labour price is €40–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
           "a2": "Lawn mowing usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2875,9 +2919,10 @@
         }
       },
       "medziu-genejimas-pjovimas": {
-        "title": "Tree pruning / felling in Vilnius",
-        "intro": "Tree pruning and felling is safety work, especially near the house or cables. Tall trees need support and proper technique. Give approximate height and whether the tree is dying or interfering with the building. Indicative price in Vilnius: €60–200 for labour (excl. materials). Typical duration: about 2–6 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Tree pruning / felling in Vilnius — indicative €60–200 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
+        "title": "Tree felling and pruning in Vilnius",
+        "metaTitle": "Tree felling and pruning in Vilnius – price €60–200",
+        "intro": "Tree pruning and felling is safety work, especially near the house or cables. Tall trees need support and proper technique. Give approximate height and whether the tree is dying or interfering with the building. Indicative price in Vilnius: €60–200 for labour (excl. materials). Typical duration: about 2–6 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Tree felling and pruning in Vilnius — indicative €60–200 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Prune or fell trees safely near the building / cables",
           "Do the work with the right equipment (€60–200)",
@@ -2885,17 +2930,18 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does tree pruning / felling cost?",
-          "a1": "For tree pruning / felling in Vilnius, the indicative labour price is €60–200. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q1": "How much does tree felling or pruning cost in Vilnius?",
+          "a1": "For tree felling or pruning in Vilnius, the indicative labour price is €60–200. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
-          "a2": "Tree pruning / felling usually takes about 2–6 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Tree felling and pruning usually takes about 2–6 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is tree work a safety issue?",
           "a3": "Branches over the roof, cables or a risk of falling. Tall trees are not DIY without support and gear."
         }
       },
       "apleisto-sklypo-tvarkymas": {
         "title": "Overgrown plot cleanup in Vilnius",
-        "intro": "Clearing an overgrown plot covers tall grass, shrubs and rubbish. It can take a full day. Add a before photo — that helps size the equipment and whether waste removal is needed. Indicative price in Vilnius: €100–350 for labour (excl. materials). Typical duration: about 4–8 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Overgrown plot cleanup in Vilnius – price €100–350",
+        "intro": "Clearing an overgrown plot covers tall grass, shrubs and rubbish. It can take a full day. Add a before photo — that helps size the equipment and whether waste removal is needed. Indicative price in Vilnius: €100–350 for labour (excl. materials). Typical duration: about 4–8 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Overgrown plot cleanup in Vilnius — indicative €100–350 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Clear an overgrown plot: grass, shrubs and rubbish",
@@ -2904,7 +2950,7 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does overgrown plot cleanup cost?",
+          "q1": "How much does overgrown plot cleanup cost in Vilnius?",
           "a1": "For overgrown plot cleanup in Vilnius, the indicative labour price is €100–350. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
           "a2": "Overgrown plot cleanup usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2914,7 +2960,8 @@
       },
       "gyvatvoriu-karpymas": {
         "title": "Hedge trimming in Vilnius",
-        "intro": "Hedge shape and height are set by seasonal cutting. Dense thuja needs stronger tools. Give the length in metres and the desired height after trimming. Indicative price in Vilnius: €50–160 for labour (excl. materials). Typical duration: about 2–5 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Hedge trimming in Vilnius – price €50–160",
+        "intro": "Hedge shape and height are set by seasonal cutting. Dense thuja needs stronger tools. Give the length in metres and the desired height after trimming. Indicative price in Vilnius: €50–160 for labour (excl. materials). Typical duration: about 2–5 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Hedge trimming in Vilnius — indicative €50–160 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Trim the hedge to the height and shape you want",
@@ -2923,7 +2970,7 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does hedge trimming cost?",
+          "q1": "How much does hedge trimming cost in Vilnius?",
           "a1": "For hedge trimming in Vilnius, the indicative labour price is €50–160. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
           "a2": "Hedge trimming usually takes about 2–5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2933,7 +2980,8 @@
       },
       "sniego-valymas": {
         "title": "Snow clearing in Vilnius",
-        "intro": "After snowfall, paths and driveways ice over quickly if snow is not cleared. Submit early — same-morning demand is high. Say whether salting or sanding is needed. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Snow clearing in Vilnius – price €30–80",
+        "intro": "After snowfall, paths and driveways ice over quickly if snow is not cleared. Submit early — same-morning demand is high. Say whether salting or sanding is needed. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Snow clearing in Vilnius — indicative €30–80 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Clear paths and driveways, salt/sand if needed",
@@ -2942,7 +2990,7 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does snow clearing cost?",
+          "q1": "How much does snow clearing cost in Vilnius?",
           "a1": "For snow clearing in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
           "a2": "Snow clearing usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2952,7 +3000,8 @@
       },
       "vaismedziu-genejimas": {
         "title": "Fruit tree pruning in Vilnius",
-        "intro": "Fruit-tree pruning improves yield and air flow in the crown. Timing depends on species and season. Give the number of trees and species if you know them — apple is pruned differently from plum. Indicative price in Vilnius: €40–120 for labour (excl. materials). Typical duration: about 2–4 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Fruit tree pruning in Vilnius – price €40–120",
+        "intro": "Fruit-tree pruning improves yield and air flow in the crown. Timing depends on species and season. Give the number of trees and species if you know them — apple is pruned differently from plum. Indicative price in Vilnius: €40–120 for labour (excl. materials). Typical duration: about 2–4 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Fruit tree pruning in Vilnius — indicative €40–120 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Prune fruit trees for yield and air flow in the crown",
@@ -2961,7 +3010,7 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does fruit tree pruning cost?",
+          "q1": "How much does fruit tree pruning cost in Vilnius?",
           "a1": "For fruit tree pruning in Vilnius, the indicative labour price is €40–120. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
           "a2": "Fruit tree pruning usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
@@ -2971,7 +3020,8 @@
       },
       "kelmu-frezavimas": {
         "title": "Stump grinding in Vilnius",
-        "intro": "Stump grinding removes the stump below ground so the spot can be replanted. Size and root type change duration. Add a photo and approximate diameter. Indicative price in Vilnius: €40–150 for labour (excl. materials). Typical duration: about 1–3 h.  Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaTitle": "Stump grinding in Vilnius – price €40–150",
+        "intro": "Stump grinding removes the stump below ground so the spot can be replanted. Size and root type change duration. Add a photo and approximate diameter. Indicative price in Vilnius: €40–150 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Stump grinding in Vilnius — indicative €40–150 for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Grind the stump below grade for replanting",
@@ -2980,7 +3030,7 @@
           "Brief advice on next-season care"
         ],
         "faq": {
-          "q1": "How much does stump grinding cost?",
+          "q1": "How much does stump grinding cost in Vilnius?",
           "a1": "For stump grinding in Vilnius, the indicative labour price is €40–150. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does the garden work take?",
           "a2": "Stump grinding usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",

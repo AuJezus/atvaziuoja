@@ -86,12 +86,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? tPage("metaDescription")
     : tMeta("description", { title });
 
-  return createPageMetadata({
+  // Search-result title carries the price; the bare title stays the <h1>.
+  const metaTitle = tPage.has("metaTitle") ? tPage("metaTitle") : title;
+  const metadata = createPageMetadata({
     locale,
-    title,
+    title: metaTitle,
     description,
     path: (alternate) => problemHref(categoryId, problemId, alternate),
   });
+
+  // Long titles drop the " | Atvažiuoja.lt" suffix so the price is not cut off.
+  return metaTitle.length > 50
+    ? { ...metadata, title: { absolute: metaTitle } }
+    : metadata;
 }
 
 export default async function ProblemPage({ params }: Props) {
@@ -149,8 +156,7 @@ export default async function ProblemPage({ params }: Props) {
   }));
 
   const siblings = publicProblems(categoryId)
-    .filter((item) => item.id !== problemId)
-    .slice(0, 4);
+    .filter((item) => item.id !== problemId);
 
   const structuredData = [
     {

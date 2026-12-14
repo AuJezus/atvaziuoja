@@ -15,6 +15,13 @@ import {
 } from "./problem-page-blurbs-lt";
 import { en, ru, type LocaleCopy } from "./problem-page-i18n";
 import {
+  problemSeoEn,
+  problemSeoLt,
+  problemSeoRu,
+  resolveSeo,
+  sentence,
+} from "./problem-page-seo";
+import {
   categoryWhatWeDoEn,
   categoryWhatWeDoLt,
   categoryWhatWeDoRu,
@@ -58,6 +65,7 @@ const faqQ2ByCategoryRu: Record<string, string> = {
 
 type ProblemPage = {
   title: string;
+  metaTitle: string;
   intro: string;
   metaDescription: string;
   whatWeDo: string[];
@@ -94,10 +102,10 @@ function durationText(problem: CatalogProblem, copy: LocaleCopy) {
     problem.durationTo == null ||
     problem.durationTo === problem.durationFrom
   ) {
-    return copy.durationAbout(`${problem.durationFrom} ${unit}`);
+    return copy.durationAbout(`${copy.num(problem.durationFrom)} ${unit}`);
   }
   return copy.durationAbout(
-    `${problem.durationFrom}–${problem.durationTo} ${unit}`,
+    `${copy.num(problem.durationFrom)}–${copy.num(problem.durationTo)} ${unit}`,
   );
 }
 
@@ -112,6 +120,7 @@ function buildProblemPage(
   whatWeDoFocus: Record<string, string>,
   faqQ3: Record<string, { q: string; a: string }>,
   faqQ2ByCategory: Record<string, string>,
+  seo: Record<string, { h1: string; job?: string }>,
 ): ProblemPage {
   const price = priceText(problem, copy);
   const duration = durationText(problem, copy);
@@ -122,18 +131,21 @@ function buildProblemPage(
   const focus = whatWeDoFocus[key];
   if (!focus) throw new Error(`Missing whatWeDo focus for ${key}`);
   const q2 = faqQ2ByCategory[categoryId] ?? copy.faq.q2;
+  const { h1, job } = resolveSeo(seo, key, label);
+  label = h1;
 
   return {
     title: `${label}${copy.titleSuffix}`,
+    metaTitle: copy.metaTitle(label, price),
     // Blurb first so unique content dominates; short price/duration/CTA after.
-    intro: `${blurb}${price ? copy.introPrice(price) : ""}${duration ? copy.introDuration(duration) : ""} ${copy.introCta}`,
+    intro: `${blurb}${price ? copy.introPrice(price) : ""}${duration ? copy.introDuration(duration) : ""} ${copy.introCta.trim()}`,
     metaDescription: copy.metaDescription(label, price),
     whatWeDo: [focus, ...whatWeDoFn(price).slice(1)],
     faq: {
-      q1: copy.faq.q1(label),
-      a1: copy.faq.a1(price, label),
+      q1: copy.faq.q1(job),
+      a1: copy.faq.a1(price, job),
       q2,
-      a2: copy.faq.a2(duration, label),
+      a2: copy.faq.a2(duration, label, job),
       q3: q3.q,
       a3: q3.a,
     },
@@ -200,13 +212,14 @@ function buildLtProblemPage(
       ? null
       : (() => {
           const unit = problem.durationUnit === "days" ? "d." : "val.";
+          const num = (n: number) => String(n).replace(".", ",");
           if (
             problem.durationTo == null ||
             problem.durationTo === problem.durationFrom
           ) {
-            return `apie ${problem.durationFrom} ${unit}`;
+            return `apie ${num(problem.durationFrom)} ${unit}`;
           }
-          return `apie ${problem.durationFrom}–${problem.durationTo} ${unit}`;
+          return `apie ${num(problem.durationFrom)}–${num(problem.durationTo)} ${unit}`;
         })();
 
   const q3 = faqQ3Lt[key];
@@ -216,22 +229,27 @@ function buildLtProblemPage(
   const focus = whatWeDoFocusLt[key];
   if (!focus) throw new Error(`Missing LT whatWeDo focus ${key}`);
 
+  const { h1, job } = resolveSeo(problemSeoLt, key, problem.label);
+
   return {
-    title: `${problem.label} Vilniuje`,
-    intro: `${blurb}${price ? ` Orientacinė kaina Vilniuje — ${price} už darbą (be medžiagų).` : ""}${duration ? ` Tipinė trukmė — ${duration}.` : ""} Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.`,
+    title: `${h1} Vilniuje`,
+    metaTitle: price
+      ? `${h1} Vilniuje${h1.includes("–") ? "," : " –"} kaina ${price}`
+      : `${h1} Vilniuje`,
+    intro: `${blurb}${price ? ` Orientacinė kaina Vilniuje — ${price} už darbą (be medžiagų).` : ""}${duration ? ` Tipinė trukmė — ${sentence(duration)}` : ""} Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.`,
     metaDescription: price
-      ? `${problem.label} Vilniuje — orientacinė kaina ${price} už darbą (be medžiagų). Pateikite užklausą internetu: surasime meistrą ir pranešime, kada atvyks.`
-      : `${problem.label} Vilniuje — pateikite užklausą internetu: surasime meistrą ir pranešime apie atvykimą darbo valandomis.`,
+      ? `${h1} Vilniuje — orientacinė kaina ${price} už darbą (be medžiagų). Pateikite užklausą internetu: surasime meistrą ir pranešime, kada atvyks.`
+      : `${h1} Vilniuje — pateikite užklausą internetu: surasime meistrą ir pranešime apie atvykimą darbo valandomis.`,
     whatWeDo: [focus, ...whatWeDoFn(price).slice(1)],
     faq: {
-      q1: `Kiek kainuoja: ${problem.label.toLowerCase()}?`,
+      q1: `Kiek kainuoja ${job} Vilniuje?`,
       a1: price
-        ? `Už „${problem.label.toLowerCase()}“ Vilniuje orientacinė kaina — ${price} tik už darbą. Medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.`
-        : `Kaina už „${problem.label.toLowerCase()}“ priklauso nuo apimties. Aprašykite darbą užklausoje — įvertinsime individualiai, o galutinę sumą meistras patvirtins vietoje.`,
+        ? `Orientacinė kaina už darbą „${job}“ Vilniuje — ${price}. Tai suma tik už darbą: medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.`
+        : `Kaina už darbą „${job}“ priklauso nuo apimties. Aprašykite darbą užklausoje — įvertinsime individualiai, o galutinę sumą meistras patvirtins vietoje.`,
       q2: faqQ2ByCategoryLt[categoryId] ?? "Per kiek laiko sutvarkoma?",
       a2: duration
-        ? `„${problem.label}“ dažniausiai užtrunka ${duration}. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.`
-        : `Trukmė darbui „${problem.label.toLowerCase()}“ priklauso nuo situacijos. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o meistras vietoje pasakys tikslesnį laiką.`,
+        ? `Darbas „${job}“ dažniausiai užtrunka ${sentence(duration)} Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.`
+        : `Trukmė darbui „${job}“ priklauso nuo situacijos. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o meistras vietoje pasakys tikslesnį laiką.`,
       q3: q3.q,
       a3: q3.a,
     },
@@ -347,6 +365,7 @@ function buildForLocale(locale: "lt" | "en" | "ru") {
         whatWeDoFocus,
         faqQ3,
         faqQ2,
+        locale === "en" ? problemSeoEn : problemSeoRu,
       );
     }
   }
