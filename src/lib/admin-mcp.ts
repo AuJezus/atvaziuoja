@@ -256,7 +256,7 @@ export const adminTools: Tool[] = [
       noteToCustomer: z.string().optional(),
     },
     async (args, now) =>
-      summary(await confirmVisit({ ref: args.code, ...args }), now),
+      summary((await confirmVisit({ ref: args.code, ...args })).request, now),
   ),
   tool(
     "run_ai_triage",
@@ -289,7 +289,7 @@ export const adminTools: Tool[] = [
   ),
   tool(
     "update_fixer",
-    "Change a signed-up fixer's status (new, active, paused, rejected) and/or append an internal note.",
+    "Change a signed-up fixer's status (new, active, paused, rejected) and/or append an internal note. Pausing or rejecting signs the fixer out of their dashboard.",
     {
       id: z.string(),
       status: z.enum(["new", "active", "paused", "rejected"]).optional(),

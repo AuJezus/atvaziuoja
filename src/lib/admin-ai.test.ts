@@ -200,3 +200,29 @@ test("an empty or runaway draft is replaced by the safe template", () => {
   const good = "Sveiki, Ona, gavome jūsų užklausą ir ieškome meistro.";
   assert.equal(sanitizeReply(`  ${good} `, request, "lt"), good);
 });
+
+test("admin rules: confirmed needs a fixer and a time", async () => {
+  const { statusChangeProblem, dropsVisit, fixerIsOn, isClosed } =
+    await import("./admin-rules");
+  const bare = { meistrasName: null, arrivalWindow: null };
+  const booked = { meistrasName: "Tomas", arrivalWindow: "Rytoj 14–16" };
+  assert.equal(statusChangeProblem(bare, "confirmed"), "confirm-first");
+  assert.equal(statusChangeProblem(booked, "confirmed"), null);
+  assert.equal(statusChangeProblem(bare, "done"), null);
+  assert.equal(statusChangeProblem(bare, "cancelled"), null);
+
+  assert.equal(dropsVisit("confirmed", "reviewing"), true);
+  assert.equal(dropsVisit("confirmed", "new"), true);
+  assert.equal(dropsVisit("confirmed", "done"), false);
+  assert.equal(dropsVisit("confirmed", "cancelled"), false);
+  assert.equal(dropsVisit("reviewing", "new"), false);
+
+  assert.equal(fixerIsOn("new"), true);
+  assert.equal(fixerIsOn("active"), true);
+  assert.equal(fixerIsOn("paused"), false);
+  assert.equal(fixerIsOn("rejected"), false);
+
+  assert.equal(isClosed("done"), true);
+  assert.equal(isClosed("cancelled"), true);
+  assert.equal(isClosed("confirmed"), false);
+});
