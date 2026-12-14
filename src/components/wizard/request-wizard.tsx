@@ -15,7 +15,12 @@ import type { Locale } from "@/i18n/routing";
 import { needsProblemDescription, type CategoryId } from "@/config/catalog";
 import { createRequestAction } from "@/lib/actions";
 import { getAttribution } from "@/lib/attribution";
-import { aggregateCatalogEstimates } from "@/lib/estimates";
+import {
+  aggregateCatalogEstimates,
+  formatDurationBand,
+  formatPriceBand,
+} from "@/lib/estimates";
+import { useBandLabels } from "@/lib/use-band-labels";
 import {
   createRequestSchema,
   fieldSchemas,
@@ -65,6 +70,8 @@ export function RequestWizard({
   const locale = useLocale() as Locale;
   const t = useTranslations("wizard");
   const tErrors = useTranslations("wizard.errors");
+  const tConfirm = useTranslations("wizard.confirm");
+  const bands = useBandLabels();
   const [step, setStep] = useState(initialDraft?.step ?? 0);
   const [direction, setDirection] = useState(1);
   const [formError, setFormError] = useState<string | null>(null);
@@ -230,6 +237,22 @@ export function RequestWizard({
         : { hasUnknown: false },
     [category, problems],
   );
+
+  // The estimate stays in view after the job is picked, so nobody reaches the
+  // contact form wondering what the visit will cost.
+  const pinnedPrice = formatPriceBand(
+    allValues.aiPriceFrom ?? estimate.priceFrom ?? undefined,
+    allValues.aiPriceTo ?? estimate.priceTo ?? undefined,
+    bands,
+  );
+  const pinnedDuration = formatDurationBand(
+    allValues.aiDurationFrom ?? estimate.durationFrom ?? undefined,
+    allValues.aiDurationTo ?? estimate.durationTo ?? undefined,
+    allValues.aiDurationUnit ?? estimate.durationUnit ?? undefined,
+    bands,
+  );
+  const showPinnedEstimate =
+    hydrated && Boolean(pinnedPrice) && (step === 1 || step === 2 || step === 4);
 
   function translateIssueMessage(key: string) {
     return tErrors.has(key) ? tErrors(key) : key;
@@ -409,6 +432,24 @@ export function RequestWizard({
             </div>
           ))}
         </div>
+
+        {showPinnedEstimate ? (
+          <div className="sticky top-2 z-20 mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 rounded-lg bg-[var(--night)] px-4 py-2.5 text-white shadow-[0_12px_30px_-18px_rgba(23,16,31,0.9)]">
+            <span className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--night-muted)]">
+              {tConfirm("estimateLabel")}
+            </span>
+            <span className="text-sm">
+              <span className="font-heading text-lg font-extrabold text-[var(--hivis)]">
+                {pinnedPrice}
+              </span>
+              {pinnedDuration ? (
+                <span className="ml-2 text-[var(--night-muted)]">
+                  {pinnedDuration}
+                </span>
+              ) : null}
+            </span>
+          </div>
+        ) : null}
 
         <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_20px_60px_-40px_rgba(36,21,54,0.45)] sm:p-8">
           <div className="relative -mx-1 overflow-hidden px-1 py-1">

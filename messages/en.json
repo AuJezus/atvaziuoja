@@ -3067,6 +3067,12 @@
     "lead": "Customers in Vilnius leave requests on Atvažiuoja.lt every day. We need pros to do the work. Sign up in 2 minutes and we will send you jobs that fit.",
     "heroCta": "Sign up for free",
     "heroNote": "No commitment – you can accept or decline every job.",
+    "example": {
+      "title": "An example day",
+      "commission": "Commission (first 3 months)",
+      "keep": "You keep",
+      "note": "Example based on our guide prices for jobs in Vilnius. Not a promise: the number of jobs depends on requests."
+    },
     "benefits": {
       "title": "Why join",
       "b1Title": "Real, paid jobs",

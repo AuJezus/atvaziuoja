@@ -106,16 +106,16 @@ export function SeoContent() {
           </Reveal>
           <ul className="mt-9 flex flex-wrap gap-3">
             {popularJobs.map((job, index) => (
-              <Reveal key={`${job.categoryId}.${job.problemId}`} delay={(index % 5) * 0.05}>
-                <li>
+              <li key={`${job.categoryId}.${job.problemId}`}>
+                <Reveal delay={(index % 5) * 0.05}>
                   <Link
                     href={problemHref(job.categoryId, job.problemId, locale)}
                     className="inline-block rounded-lg border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                   >
                     {tCatalog(`problems.${job.categoryId}.${job.problemId}`)}
                   </Link>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
           </ul>
         </div>
