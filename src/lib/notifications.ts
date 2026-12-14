@@ -9,7 +9,14 @@ import {
 import { getCategory, getProblemLabels, statusLabels } from "@/config/catalog";
 import { getAppUrl, statusUrl } from "@/lib/app-url";
 
-async function sendTelegram(text: string) {
+type TelegramButton = { text: string; url: string };
+
+/** Telegram rejects the whole message if a button URL is not public https. */
+function usableButtons(buttons: TelegramButton[] | undefined) {
+  return (buttons ?? []).filter((button) => button.url.startsWith("https://"));
+}
+
+async function sendTelegram(text: string, buttons?: TelegramButton[]) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) {
@@ -17,18 +24,23 @@ async function sendTelegram(text: string) {
     return;
   }
 
-  const res = await fetch(
-    `https://api.telegram.org/bot${token}/sendMessage`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        disable_web_page_preview: true,
-      }),
-    },
-  );
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      disable_web_page_preview: true,
+      ...(usableButtons(buttons).length
+        ? {
+            reply_markup: {
+              // One button per row so each is a full-width tap target.
+              inline_keyboard: usableButtons(buttons).map((button) => [button]),
+            },
+          }
+        : {}),
+    }),
+  });
 
   if (!res.ok) {
     console.error("[telegram error]", await res.text());
@@ -40,12 +52,13 @@ async function sendEmail(to: string, subject: string, html: string) {
   const from = process.env.RESEND_FROM_EMAIL;
   if (!apiKey || !from) {
     console.info("[email skipped]", subject, to);
-    return;
+    return false;
   }
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({ from, to, subject, html });
   if (error) console.error("[email error]", error);
+  return !error;
 }
 
 /** Twilio expects E.164, e.g. +37061234567 */
@@ -67,20 +80,22 @@ async function sendSms(to: string, body: string) {
   const from = process.env.TWILIO_FROM_NUMBER;
   if (!sid || !token || !from) {
     console.info("[sms skipped]", to, body.slice(0, 80));
-    return;
+    return false;
   }
 
   const destination = normalizePhone(to);
   if (!destination) {
     console.error("[sms error] invalid phone", to);
-    return;
+    return false;
   }
 
   const client = twilio(sid, token);
   try {
     await client.messages.create({ from, to: destination, body });
+    return true;
   } catch (error) {
     console.error("[sms error]", error);
+    return false;
   }
 }
 
@@ -92,27 +107,15 @@ function requestSummary(request: Request) {
   return { category, problems, link: statusUrl(request.publicCode) };
 }
 
+function adminUrl(path = "") {
+  return `${getAppUrl()}/admin${path}`;
+}
+
+/** Customer-facing receipt; goes out immediately on submit. */
 export async function notifyRequestCreated(request: Request) {
   const { category, problems, link } = requestSummary(request);
 
   await Promise.all([
-    sendTelegram(
-      [
-        "🆕 Nauja užklausa",
-        `Kodas: ${request.publicCode}`,
-        `Paslauga: ${category}`,
-        `Problema: ${problems}`,
-        `Skubumas: ${request.urgency}`,
-        `Adresas: ${request.address}, ${request.city}`,
-        `Laikas: ${request.preferredDate ?? "—"} ${request.preferredTimeWindow ?? ""}`.trim(),
-        `Kontaktas: ${request.name}, ${request.phone}, ${request.email}`,
-        request.description ? `Aprašymas: ${request.description}` : null,
-        request.note ? `Pastaba: ${request.note}` : null,
-        link,
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    ),
     sendEmail(
       request.email,
       `Užklausa priimta — ${request.publicCode}`,
@@ -126,6 +129,96 @@ export async function notifyRequestCreated(request: Request) {
       request.phone,
       `Atvažiuoja: užklausa ${request.publicCode} priimta. Stebėkite: ${link}`,
     ),
+  ]);
+}
+
+const priorityMarks = {
+  urgent: "🔴 Skubu",
+  normal: "🟡 Įprasta",
+  low: "⚪ Neskubu",
+};
+
+/**
+ * Ops alert, sent once the admin AI has looked at the request, so the message
+ * already says what to do and the buttons open the matching admin screen.
+ */
+export async function notifyOpsRequestCreated(request: Request) {
+  const { category, problems } = requestSummary(request);
+  const triage = request.aiTriage;
+
+  await sendTelegram(
+    [
+      triage?.spamLikely
+        ? "🚫 Nauja užklausa (panašu į šlamštą)"
+        : "🆕 Nauja užklausa",
+      `${request.publicCode} · ${category} · ${triage ? priorityMarks[triage.priority] : request.urgency}`,
+      `Problema: ${problems}`,
+      `Adresas: ${request.address}, ${request.city}`,
+      `Laikas: ${request.preferredDate ?? "—"} ${request.preferredTimeWindow ?? ""}`.trim(),
+      `Kontaktas: ${request.name}, ${request.phone}`,
+      triage ? `\n🤖 ${triage.summary}` : null,
+      triage?.missing.length ? `Trūksta: ${triage.missing.join("; ")}` : null,
+      triage ? `Kitas žingsnis: ${triage.nextStep}` : null,
+      request.replyDraft
+        ? `\nAtsakymo juodraštis:\n${request.replyDraft}`
+        : null,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    [
+      {
+        text: "✉️ Peržiūrėti ir išsiųsti atsakymą",
+        url: adminUrl(`/${request.id}#reply`),
+      },
+      { text: "🧰 Parinkti meistrą", url: adminUrl(`/${request.id}#confirm`) },
+      { text: "📋 Visos laukiančios", url: adminUrl() },
+    ],
+  );
+}
+
+const replySubjects = {
+  lt: "Dėl jūsų užklausos",
+  en: "About your request",
+  ru: "По вашей заявке",
+};
+
+function escapeHtml(text: string) {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/** A free-text message from the admin; SMS only when asked, as it is billable. */
+export async function sendCustomerReply(
+  request: Request,
+  text: string,
+  options: { sms: boolean },
+) {
+  const { link } = requestSummary(request);
+  const locale =
+    request.locale === "en" || request.locale === "ru" ? request.locale : "lt";
+  const html = escapeHtml(text)
+    .split(/\n{2,}/)
+    .map((paragraph) => `<p>${paragraph.replace(/\n/g, "<br/>")}</p>`)
+    .join("");
+
+  const [email, sms] = await Promise.all([
+    sendEmail(
+      request.email,
+      `${replySubjects[locale]} ${request.publicCode}`,
+      `${html}<p><a href="${link}">${link}</a></p>`,
+    ),
+    options.sms ? sendSms(request.phone, text) : Promise.resolve(false),
+  ]);
+
+  return { email, sms };
+}
+
+/** Morning summary of everything still waiting on the admin. */
+export async function notifyOpsDigest(lines: string[], total: number) {
+  await sendTelegram([`☀️ Laukia jūsų: ${total}`, ...lines].join("\n"), [
+    { text: "📋 Atidaryti sąrašą", url: adminUrl() },
   ]);
 }
 
@@ -154,7 +247,10 @@ export async function notifyVisitConfirmed(request: Request) {
   ]);
 }
 
-export async function notifyCancelled(request: Request, by: "customer" | "admin") {
+export async function notifyCancelled(
+  request: Request,
+  by: "customer" | "admin",
+) {
   const { link } = requestSummary(request);
 
   await Promise.all([
