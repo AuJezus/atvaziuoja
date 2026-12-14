@@ -32,6 +32,24 @@ export type AiFact = {
   value: string;
 };
 
+/** What the admin AI concluded about a request right after it arrived. */
+export type AiTriage = {
+  /** Two short lines for the person running ops, in English. */
+  summary: string;
+  priority: "urgent" | "normal" | "low";
+  /** Looks like a test, a joke or junk rather than a real job. */
+  spamLikely: boolean;
+  /** Details a fixer would still need, in English. */
+  missing: string[];
+  /** One concrete thing to do next, in English. */
+  nextStep: string;
+  /** Best guess of the Vilnius area id from src/config/pro-options.ts. */
+  areaId: string | null;
+  /** "rules" when Gemini was unavailable and the fallback filled this in. */
+  source: "ai" | "rules";
+  at: number;
+};
+
 export const proStatuses = ["new", "active", "paused", "rejected"] as const;
 
 export type ProStatus = (typeof proStatuses)[number];
@@ -162,6 +180,12 @@ export const requests = sqliteTable("requests", {
   status: text("status").$type<RequestStatus>().notNull().default("new"),
   cancelReason: text("cancel_reason"),
   adminNotes: text("admin_notes"),
+  /** Site language the customer used, so replies go out in it. */
+  locale: text("locale").notNull().default("lt"),
+  aiTriage: text("ai_triage", { mode: "json" }).$type<AiTriage | null>(),
+  /** Customer reply written by the admin AI; sent only after an admin tap. */
+  replyDraft: text("reply_draft"),
+  replySentAt: integer("reply_sent_at", { mode: "timestamp_ms" }),
   /** Signed-up pro assigned to the visit; the meistras* fields keep a snapshot. */
   proId: text("pro_id").references(() => pros.id),
   meistrasName: text("meistras_name"),

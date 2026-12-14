@@ -3,6 +3,7 @@
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { nanoid } from "nanoid";
 import { routing, type Locale } from "@/i18n/routing";
 import { localePath } from "@/lib/seo";
@@ -31,10 +32,13 @@ import {
 import { timeWindows } from "@/config/catalog";
 import {
   notifyCancelled,
+  notifyOpsRequestCreated,
   notifyProSignup,
   notifyRequestCreated,
   notifyVisitConfirmed,
+  sendCustomerReply,
 } from "@/lib/notifications";
+import { triageRequest } from "@/lib/triage";
 import {
   checkAdminPassword,
   clearAdminSession,
@@ -75,9 +79,7 @@ const ADMIN_LOGIN_RULES = [
 ];
 
 function isLocale(value: unknown): value is Locale {
-  return (
-    typeof value === "string" && routing.locales.includes(value as Locale)
-  );
+  return typeof value === "string" && routing.locales.includes(value as Locale);
 }
 
 function resolveTimeBounds(data: CreateRequestInput) {
@@ -190,6 +192,7 @@ export async function createRequestAction(
       acceptedPrivacyAt: now,
       marketingConsent: data.marketingConsent ?? false,
       status: "new",
+      locale: isLocale(locale) ? locale : routing.defaultLocale,
       createdAt: now,
       updatedAt: now,
     })
@@ -200,6 +203,12 @@ export async function createRequestAction(
   }
 
   await notifyRequestCreated(row);
+  // The admin AI reads the request after the customer already has their
+  // status page, then alerts ops with its summary and a drafted reply.
+  after(async () => {
+    const triaged = await triageRequest(row);
+    await notifyOpsRequestCreated(triaged);
+  });
   // ?submitted=1 triggers the Google Ads lead-form conversion on the status page.
   redirect(
     `${localePath(isLocale(locale) ? locale : routing.defaultLocale, {
@@ -424,6 +433,79 @@ export async function adminConfirmVisitAction(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
   revalidatePath(STATUS_PAGE_ROUTE, "page");
+}
+
+const MAX_REPLY_CHARS = 1_000;
+
+/**
+ * Sends the (possibly edited) AI draft to the customer. This is the one tap
+ * the admin keeps: nothing reaches a customer without it.
+ */
+export async function adminSendReplyAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const text = String(formData.get("reply") ?? "")
+    .trim()
+    .slice(0, MAX_REPLY_CHARS);
+  const sms = formData.get("sms") === "on";
+
+  const [existing] = await db
+    .select()
+    .from(requests)
+    .where(eq(requests.id, id))
+    .limit(1);
+  if (!existing || !text) return;
+
+  const sent = await sendCustomerReply(existing, text, { sms });
+  const delivered = sent.email || sent.sms;
+  const channels = [sent.email ? "email" : null, sent.sms ? "SMS" : null]
+    .filter(Boolean)
+    .join(" + ");
+  const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+
+  await db
+    .update(requests)
+    .set({
+      replyDraft: text,
+      ...(delivered
+        ? {
+            replySentAt: new Date(),
+            // Replying is the start of working on it.
+            status: existing.status === "new" ? "reviewing" : existing.status,
+            adminNotes: [
+              existing.adminNotes,
+              `[${stamp} UTC] Reply sent by ${channels}: ${text}`,
+            ]
+              .filter(Boolean)
+              .join("\n\n"),
+            updatedAt: new Date(),
+          }
+        : {}),
+    })
+    .where(eq(requests.id, id));
+
+  revalidatePath("/admin");
+  revalidatePath(`/admin/${id}`);
+  revalidatePath(STATUS_PAGE_ROUTE, "page");
+  redirect(`/admin/${id}?reply=${delivered ? "sent" : "failed"}#reply`);
+}
+
+/** Re-reads the request with AI; `fresh` also replaces the reply draft. */
+export async function adminRetriageAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const [existing] = await db
+    .select()
+    .from(requests)
+    .where(eq(requests.id, id))
+    .limit(1);
+  if (!existing) return;
+
+  await triageRequest(existing, {
+    replaceDraft: formData.get("fresh") === "on",
+  });
+  revalidatePath("/admin");
+  revalidatePath(`/admin/${id}`);
 }
 
 export async function adminUpdateProAction(formData: FormData) {
