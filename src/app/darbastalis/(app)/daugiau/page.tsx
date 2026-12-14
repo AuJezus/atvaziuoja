@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import {
   BookOpenText,
   ChevronRight,
@@ -62,10 +63,10 @@ export default async function ProMorePage() {
           </Link>
         ))}
         <form action={proLogoutAction}>
-          <button type="submit" className="pro-btn w-full">
+          <SubmitButton className="pro-btn w-full">
             <LogOut aria-hidden className="size-4" />
             Atsijungti
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </div>

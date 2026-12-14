@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { SubmitButton } from "@/components/pro/pending";
 import { Camera, X } from "lucide-react";
 import { addJournalEntryAction } from "@/lib/pro/document-actions";
 import { fileToCompressedDataUrl } from "@/lib/image-data";
@@ -234,9 +235,9 @@ export function JournalEntryForm({ mode, today, receiptLimit }: Props) {
         </div>
       )}
 
-      <button type="submit" className="pro-btn pro-btn-primary">
+      <SubmitButton className="pro-btn pro-btn-primary">
         {mode === "income" ? "Pridėti pajamas" : "Pridėti išlaidą"}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

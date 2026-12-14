@@ -130,7 +130,9 @@ function legacyUrlRedirects(): Redirect[] {
       const encodePattern = (path: string) =>
         path
           .split("/")
-          .map((part) => (part.startsWith(":") ? part : encodeURIComponent(part)))
+          .map((part) =>
+            part.startsWith(":") ? part : encodeURIComponent(part),
+          )
           .join("/");
 
       redirects.push({
@@ -151,6 +153,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@libsql/client"],
   experimental: {
     inlineCss: true,
+    // A page seen in the last half minute reopens from the browser's memory;
+    // every save (server action) still clears it, so nothing shown is stale.
+    staleTimes: { dynamic: 30 },
     serverActions: {
       // Wizard submit includes inline photo data URLs.
       bodySizeLimit: "6mb",

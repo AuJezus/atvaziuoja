@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { notFound } from "next/navigation";
 import { Check, FileText, MapPin, Pencil, Phone } from "lucide-react";
 import {
@@ -87,13 +88,10 @@ export default async function ProJobPage({ params, searchParams }: Props) {
               placeholder="0"
               className="min-h-14 w-full rounded-2xl border-2 border-[var(--pro-lime-ink)] bg-transparent px-4 text-2xl font-bold text-[var(--pro-lime-ink)] placeholder:text-[var(--pro-lime-ink)]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pro-lime-ink)]"
             />
-            <button
-              type="submit"
-              className="pro-link inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--pro-lime-ink)] px-5 text-base font-bold text-[var(--pro-lime)]"
-            >
+            <SubmitButton className="pro-link inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--pro-lime-ink)] px-5 text-base font-bold text-[var(--pro-lime)]">
               <Check aria-hidden className="size-5" />
               Darbas atliktas
-            </button>
+            </SubmitButton>
           </form>
         </section>
       )}
@@ -218,23 +216,17 @@ export default async function ProJobPage({ params, searchParams }: Props) {
               Negaliu atvykti
             </Link>
           ) : job.status === "scheduled" ? (
-            <button
-              type="submit"
+            <SubmitButton
               name="status"
               value="cancelled"
               className="pro-btn pro-btn-danger"
             >
               Atšaukti darbą
-            </button>
+            </SubmitButton>
           ) : (
-            <button
-              type="submit"
-              name="status"
-              value="scheduled"
-              className="pro-btn"
-            >
+            <SubmitButton name="status" value="scheduled" className="pro-btn">
               Grąžinti į suplanuotus
-            </button>
+            </SubmitButton>
           )}
         </form>
       </div>

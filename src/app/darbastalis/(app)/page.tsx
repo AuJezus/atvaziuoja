@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { EmptyState, JobCard } from "@/components/pro/ui";
 import { DOCS_PATH, isUnpaid, loadDocuments } from "@/lib/pro/documents";

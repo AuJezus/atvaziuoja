@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { notFound, redirect } from "next/navigation";
 import { desc, eq, inArray, or } from "drizzle-orm";
 import { db } from "@/db";
@@ -18,7 +19,7 @@ import {
   isAdminProblem,
   isClosed,
 } from "@/lib/admin-rules";
-import { AdminBackLink, AdminShell } from "@/components/admin/admin-nav";
+import { AdminBackLink } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
 import { getCategory, getProblemLabels } from "@/config/catalog";
 import { attributionLabel, readablePath } from "@/lib/attribution";
@@ -98,7 +99,7 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
   const problems = getProblemLabels(request.category, request.problems);
 
   return (
-    <AdminShell active="requests">
+    <>
       <AdminBackLink href="/admin" label="Requests" />
 
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2 pb-4">
@@ -140,21 +141,18 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
             <form action={adminUpdateStatusAction}>
               <input type="hidden" name="id" value={request.id} />
               <input type="hidden" name="status" value="reviewing" />
-              <button type="submit" className="pro-btn pro-btn-sm">
+              <SubmitButton className="pro-btn pro-btn-sm">
                 Start finding a fixer
-              </button>
+              </SubmitButton>
             </form>
           )}
           {request.status === "confirmed" && (
             <form action={adminUpdateStatusAction}>
               <input type="hidden" name="id" value={request.id} />
               <input type="hidden" name="status" value="done" />
-              <button
-                type="submit"
-                className="pro-btn pro-btn-sm pro-btn-primary"
-              >
+              <SubmitButton className="pro-btn pro-btn-sm pro-btn-primary">
                 Mark done
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>
@@ -252,9 +250,9 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                 <input type="checkbox" name="sms" />
                 Also send as SMS to {request.phone} (costs money)
               </label>
-              <button type="submit" className="pro-btn pro-btn-primary">
+              <SubmitButton className="pro-btn pro-btn-primary">
                 {request.replySentAt ? "Send again" : "Send reply"}
-              </button>
+              </SubmitButton>
             </form>
           )}
 
@@ -263,9 +261,9 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
             className="mt-3 flex flex-wrap items-center gap-3"
           >
             <input type="hidden" name="id" value={request.id} />
-            <button type="submit" className="pro-btn pro-btn-sm pro-btn-quiet">
+            <SubmitButton className="pro-btn pro-btn-sm pro-btn-quiet">
               {triage ? "Ask AI again" : "Ask AI"}
-            </button>
+            </SubmitButton>
             {request.replyDraft && isOpen ? (
               <label className="adm-check">
                 <input type="checkbox" name="fresh" />
@@ -454,14 +452,14 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                       <input type="checkbox" name="renotify" defaultChecked />
                       Tell the customer about the change (SMS and email)
                     </label>
-                    <button type="submit" className="pro-btn pro-btn-primary">
+                    <SubmitButton className="pro-btn pro-btn-primary">
                       Save visit
-                    </button>
+                    </SubmitButton>
                   </>
                 ) : (
-                  <button type="submit" className="pro-btn pro-btn-primary">
+                  <SubmitButton className="pro-btn pro-btn-primary">
                     Confirm and notify customer
-                  </button>
+                  </SubmitButton>
                 )}
               </form>
             </>
@@ -705,12 +703,10 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
               <input type="checkbox" name="quiet" />
               If cancelling, do not email or text the customer
             </label>
-            <button type="submit" className="pro-btn">
-              Update status
-            </button>
+            <SubmitButton className="pro-btn">Update status</SubmitButton>
           </form>
         </section>
       </div>
-    </AdminShell>
+    </>
   );
 }

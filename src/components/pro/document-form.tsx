@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { SubmitButton } from "@/components/pro/pending";
 import { Plus, Trash2 } from "lucide-react";
 import type { ProDocumentLine } from "@/db/schema";
 import { createDocumentAction } from "@/lib/pro/document-actions";
@@ -373,13 +374,12 @@ export function DocumentForm({
         </div>
       </section>
 
-      <button
-        type="submit"
+      <SubmitButton
         disabled={!complete}
         className="pro-btn pro-btn-primary min-h-14 text-base"
       >
         {isQuote ? "Sukurti sąmatą" : "Išrašyti sąskaitą"}
-      </button>
+      </SubmitButton>
       {!complete && (
         <p className="-mt-2 text-center text-sm text-[var(--pro-muted)]">
           Kiekvienai eilutei reikia pavadinimo, kiekio ir kainos.
