@@ -44,7 +44,7 @@ export type Job = {
   /** Reads after "kuriam reikia", e.g. "pakeisti maišytuvą virtuvėje". */
   what: string;
   when: string;
-  /** EUR range, e.g. "40–60", or "" when unknown. */
+  /** EUR range, e.g. "40-60", or "" when unknown. */
   price: string;
   sentTo: string[];
   /** Email of the first fixer who said yes; later ones are told it is gone. */
