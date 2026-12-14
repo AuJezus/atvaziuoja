@@ -106,8 +106,8 @@ export function SeoContent() {
           </h2>
           <div className="mt-7 divide-y divide-[var(--line)]">
             {faqKeys.map((n) => (
-              <details key={n} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-[var(--ink)]">
+              <details key={n} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 font-medium text-[var(--ink)] [&::-webkit-details-marker]:hidden">
                   {t(`faq.q${n}`)}
                   <span
                     aria-hidden
@@ -116,7 +116,7 @@ export function SeoContent() {
                     +
                   </span>
                 </summary>
-                <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
+                <p className="max-w-2xl pb-5 leading-relaxed text-[var(--ink-muted)]">
                   {t(`faq.a${n}`)}
                 </p>
               </details>

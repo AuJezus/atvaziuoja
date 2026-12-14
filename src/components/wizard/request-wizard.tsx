@@ -460,6 +460,7 @@ export function RequestWizard({
               variant="ghost"
               disabled={pending}
               onClick={goBack}
+              className="h-11 rounded-full px-4"
             >
               {t("back")}
             </Button>
@@ -469,7 +470,7 @@ export function RequestWizard({
                 onClick={goNext}
                 disabled={interviewBlocked}
                 variant={showSkipLabel ? "ghost" : "default"}
-                className="rounded-full px-6"
+                className="h-11 rounded-full px-7 text-base"
               >
                 {showSkipLabel ? t("skip") : t("next")}
               </Button>
@@ -478,7 +479,7 @@ export function RequestWizard({
                 type="button"
                 disabled={pending}
                 onClick={onSubmit}
-                className="rounded-full px-6"
+                className="h-11 rounded-full px-7 text-base"
               >
                 {pending ? t("submitting") : t("submit")}
               </Button>

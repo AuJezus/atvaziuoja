@@ -8,11 +8,11 @@ export function SiteHeader() {
   const t = useTranslations("header");
 
   return (
-    <header className="relative z-20 flex items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
+    <header className="relative z-20 flex items-center justify-between gap-2 px-4 py-4 sm:px-6 lg:px-10">
       <Link href="/" className="shrink-0" aria-label="Atvažiuoja.lt">
         <Logo priority />
       </Link>
-      <nav className="flex items-center gap-2 sm:gap-3">
+      <nav className="flex shrink-0 items-center gap-1 min-[400px]:gap-1.5 sm:gap-3">
         <Link
           href="/paslaugos"
           className="hidden text-sm font-medium text-[var(--ink-muted)] transition hover:text-[var(--ink)] sm:inline"
@@ -32,7 +32,7 @@ export function SiteHeader() {
           {t("forPros")}
         </Link>
         <LanguageSwitcher />
-        <Button asChild size="sm" className="rounded-full px-4">
+        <Button asChild className="h-10 rounded-full px-2.5 text-[0.8rem] min-[400px]:px-3 min-[400px]:text-sm sm:px-4">
           <Link href="/uzklausa">{t("cta")}</Link>
         </Button>
       </nav>

@@ -30,7 +30,7 @@ export function SiteFooter() {
               {t("servicesTitle")}
             </Link>
           </h2>
-          <ul className="mt-3 space-y-2 text-sm text-[var(--ink-muted)]">
+          <ul className="mt-2 text-sm text-[var(--ink-muted)]">
             {services.map((service) => (
               <li key={service.id}>
                 <Link
@@ -38,7 +38,7 @@ export function SiteFooter() {
                     pathname: "/paslaugos/[category]",
                     params: { category: categorySlug(service.id, locale) },
                   }}
-                  className="hover:text-[var(--ink)]"
+                  className="inline-block py-2 hover:text-[var(--ink)]"
                 >
                   {tNames(service.id)}
                 </Link>
@@ -54,29 +54,29 @@ export function SiteFooter() {
           >
             {t("companyTitle")}
           </h2>
-          <ul className="mt-3 space-y-2 text-sm text-[var(--ink-muted)]">
+          <ul className="mt-2 text-sm text-[var(--ink-muted)]">
             <li>
-              <Link href="/kaip-veikia" className="hover:text-[var(--ink)]">
+              <Link href="/kaip-veikia" className="inline-block py-2 hover:text-[var(--ink)]">
                 {t("howItWorks")}
               </Link>
             </li>
             <li>
-              <Link href="/meistrams" className="hover:text-[var(--ink)]">
+              <Link href="/meistrams" className="inline-block py-2 hover:text-[var(--ink)]">
                 {t("forPros")}
               </Link>
             </li>
             <li>
-              <Link href="/kontaktai" className="hover:text-[var(--ink)]">
+              <Link href="/kontaktai" className="inline-block py-2 hover:text-[var(--ink)]">
                 {t("contacts")}
               </Link>
             </li>
             <li>
-              <Link href="/salygos" className="hover:text-[var(--ink)]">
+              <Link href="/salygos" className="inline-block py-2 hover:text-[var(--ink)]">
                 {t("terms")}
               </Link>
             </li>
             <li>
-              <Link href="/privatumas" className="hover:text-[var(--ink)]">
+              <Link href="/privatumas" className="inline-block py-2 hover:text-[var(--ink)]">
                 {t("privacy")}
               </Link>
             </li>
