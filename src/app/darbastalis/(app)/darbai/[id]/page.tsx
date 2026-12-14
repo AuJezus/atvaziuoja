@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, MapPin, Pencil, Phone } from "lucide-react";
+import { Check, FileText, MapPin, Pencil, Phone } from "lucide-react";
 import {
   BackLink,
   FormError,
@@ -10,6 +10,13 @@ import {
 import { completeJobAction, setJobStatusAction } from "@/lib/pro/actions";
 import { requirePro } from "@/lib/pro/auth";
 import { loadJob } from "@/lib/pro/data";
+import {
+  DOCS_PATH,
+  KIND_TITLE,
+  docNumber,
+  loadJobDocuments,
+} from "@/lib/pro/documents";
+import { formatMoney } from "@/lib/pro/money";
 import {
   dayKey,
   formatDuration,
@@ -32,6 +39,7 @@ export default async function ProJobPage({ params, searchParams }: Props) {
   const row = await loadJob(pro.id, id);
   if (!row) notFound();
   const { job, client } = row;
+  const documents = await loadJobDocuments(pro.id, job.id);
 
   const startMs = job.startsAt?.getTime();
   const phone = client?.phone;
@@ -137,6 +145,43 @@ export default async function ProJobPage({ params, searchParams }: Props) {
           </div>
         )}
       </section>
+
+      {job.status !== "cancelled" && (
+        <section className="pro-card flex flex-col gap-3">
+          <p className="pro-eyebrow">Sąmata ir sąskaita</p>
+          {documents.map((doc) => (
+            <Link
+              key={doc.id}
+              href={`${DOCS_PATH}/${doc.id}`}
+              className="pro-link flex min-h-11 items-center gap-2 rounded-lg text-[15px] font-bold underline-offset-4 hover:underline"
+            >
+              <FileText
+                aria-hidden
+                className="size-4 shrink-0 text-[var(--pro-muted)]"
+              />
+              <span className="min-w-0 flex-1 truncate">
+                {KIND_TITLE[doc.kind]} {docNumber(doc)}
+                {doc.status === "void" ? " (anuliuota)" : ""}
+              </span>
+              <span>{formatMoney(doc.total)}</span>
+            </Link>
+          ))}
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href={`${DOCS_PATH}/naujas?tipas=samata&darbas=${job.id}`}
+              className="pro-btn"
+            >
+              Sąmata
+            </Link>
+            <Link
+              href={`${DOCS_PATH}/naujas?tipas=saskaita&darbas=${job.id}`}
+              className="pro-btn"
+            >
+              Sąskaita
+            </Link>
+          </div>
+        </section>
+      )}
 
       {job.note && (
         <section className="pro-card">

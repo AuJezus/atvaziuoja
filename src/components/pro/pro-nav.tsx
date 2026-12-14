@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  Ellipsis,
+  FileText,
   House,
   Settings,
   Users,
@@ -12,7 +14,9 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const items: { href: string; label: string; icon: LucideIcon }[] = [
+type Item = { href: string; label: string; icon: LucideIcon };
+
+const main: Item[] = [
   { href: "/darbastalis", label: "Šiandien", icon: House },
   {
     href: "/darbastalis/kalendorius",
@@ -20,13 +24,28 @@ const items: { href: string; label: string; icon: LucideIcon }[] = [
     icon: CalendarDays,
   },
   { href: "/darbastalis/darbai", label: "Darbai", icon: Wrench },
+  { href: "/darbastalis/dokumentai", label: "Sąskaitos", icon: FileText },
+];
+const rest: Item[] = [
   { href: "/darbastalis/klientai", label: "Klientai", icon: Users },
   { href: "/darbastalis/nustatymai", label: "Nustatymai", icon: Settings },
 ];
+const more: Item = {
+  href: "/darbastalis/daugiau",
+  label: "Daugiau",
+  icon: Ellipsis,
+};
+
+const under = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
 
 function isActive(pathname: string, href: string) {
   if (href === "/darbastalis") return pathname === href;
-  return pathname === href || pathname.startsWith(`${href}/`);
+  // On phones the last tab also stands for the pages listed behind it.
+  if (href === more.href) {
+    return [more, ...rest].some((item) => under(pathname, item.href));
+  }
+  return under(pathname, href);
 }
 
 /** Bottom tab bar on phones, left rail from the md breakpoint up. */
@@ -36,7 +55,7 @@ export function ProNav({ variant }: { variant: "bottom" | "side" }) {
   if (variant === "side") {
     return (
       <nav aria-label="Pagrindinis meniu" className="flex flex-col gap-1">
-        {items.map(({ href, label, icon: Icon }) => {
+        {[...main, ...rest].map(({ href, label, icon: Icon }) => {
           const active = isActive(pathname, href);
           return (
             <Link
@@ -64,7 +83,7 @@ export function ProNav({ variant }: { variant: "bottom" | "side" }) {
       aria-label="Pagrindinis meniu"
       className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--pro-line)] bg-[var(--pro-card)]/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
     >
-      {items.map(({ href, label, icon: Icon }) => {
+      {[...main, more].map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <Link

@@ -4,6 +4,7 @@ import {
   integer,
   real,
   index,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const requestStatuses = [
@@ -67,6 +68,23 @@ export type ProWorkHours = {
   to: string;
 };
 
+/**
+ * What a pro prints on quotes, invoices and cash receipts. The dashboard
+ * serves individuali veikla pagal pažymą that is not registered for VAT.
+ */
+export type ProSeller = {
+  legalName: string;
+  /** Individualios veiklos pažymos numeris. */
+  certNo: string;
+  address: string;
+  iban: string | null;
+  bank: string | null;
+  /** Invoice series, e.g. "SF"; the pro may start a new one each year. */
+  invoiceSeries: string;
+  /** Lets a pro carry on the numbering they used before the dashboard. */
+  invoiceStart: number;
+};
+
 /** Fixers who signed up on /meistrams to receive job offers. */
 export const pros = sqliteTable("pros", {
   id: text("id").primaryKey(),
@@ -92,6 +110,8 @@ export const pros = sqliteTable("pros", {
   adminNotes: text("admin_notes"),
   /** Working hours set in the dashboard; null until the pro saves them. */
   workHours: text("work_hours", { mode: "json" }).$type<ProWorkHours | null>(),
+  /** Seller details for documents; null until the pro fills them in. */
+  seller: text("seller", { mode: "json" }).$type<ProSeller | null>(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -207,6 +227,92 @@ export const proBlocks = sqliteTable(
 );
 
 export type ProBlock = typeof proBlocks.$inferSelect;
+
+export const proDocumentKinds = ["quote", "invoice", "receipt"] as const;
+export type ProDocumentKind = (typeof proDocumentKinds)[number];
+
+export type ProDocumentLine = {
+  name: string;
+  unit: string;
+  qty: number;
+  /** Euros per unit. */
+  price: number;
+};
+
+/** Seller as printed on the document, frozen at the moment of issue. */
+export type ProDocumentSeller = {
+  legalName: string;
+  certNo: string;
+  address: string;
+  phone: string | null;
+  email: string | null;
+  iban: string | null;
+  bank: string | null;
+};
+
+export type ProDocumentBuyer = {
+  name: string;
+  /** Company or personal code; optional for private customers. */
+  code: string | null;
+  address: string | null;
+};
+
+/**
+ * Quotes (sąmatos), invoices (sąskaitos faktūros) and cash receipts (pinigų
+ * priėmimo kvitai). A document is never edited after issue: a mistake is
+ * fixed by voiding it and issuing a new one, so numbering stays gap-free.
+ */
+export const proDocuments = sqliteTable(
+  "pro_documents",
+  {
+    id: text("id").primaryKey(),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    kind: text("kind").$type<ProDocumentKind>().notNull(),
+    series: text("series").notNull(),
+    number: integer("number").notNull(),
+    clientId: text("client_id").references(() => proClients.id),
+    jobId: text("job_id").references(() => proJobs.id),
+    /** Invoice made from a quote, or receipt issued for an invoice. */
+    parentId: text("parent_id"),
+    seller: text("seller", { mode: "json" })
+      .$type<ProDocumentSeller>()
+      .notNull(),
+    buyer: text("buyer", { mode: "json" }).$type<ProDocumentBuyer>().notNull(),
+    lines: text("lines", { mode: "json" })
+      .$type<ProDocumentLine[]>()
+      .notNull(),
+    /** Euros. For a receipt: the cash actually taken, after rounding. */
+    total: real("total").notNull(),
+    /** Vilnius calendar dates, "YYYY-MM-DD". */
+    issueDate: text("issue_date").notNull(),
+    /** Pay-by date of an invoice, valid-until date of a quote. */
+    dueDate: text("due_date"),
+    note: text("note"),
+    status: text("status").$type<"issued" | "void">().notNull().default("issued"),
+    paidDate: text("paid_date"),
+    paidMethod: text("paid_method").$type<"cash" | "transfer">(),
+    /** When the customer accepted a quote through the public link. */
+    acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }),
+    /** Random id of the customer link /d/[token]. */
+    publicToken: text("public_token").notNull().unique(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("pro_documents_number_idx").on(
+      table.proId,
+      table.kind,
+      table.series,
+      table.number,
+    ),
+    index("pro_documents_job_idx").on(table.jobId),
+  ],
+);
+
+export type ProDocument = typeof proDocuments.$inferSelect;
 
 export const leads = sqliteTable("leads", {
   id: text("id").primaryKey(),
