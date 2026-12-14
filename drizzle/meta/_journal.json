@@ -43,6 +43,13 @@
       "when": 1797281611484,
       "tag": "0005_pro_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797282365316,
+      "tag": "0006_pro_journal",
+      "breakpoints": true
     }
   ]
 }
