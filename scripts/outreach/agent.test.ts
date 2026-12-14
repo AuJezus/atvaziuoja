@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import "./test-env";
 import path from "node:path";
-import { Agent } from "./agent";
+import { Agent, type Deps } from "./agent";
 import type { Incoming } from "./mail";
 import { manualRequest } from "./requests";
 import { Store } from "./store";
@@ -15,7 +15,8 @@ Jonas santechnikas,Plumber,Žirmūnai,jonas@gmail.com,Person,https://j.lt,Small 
 Petras,Plumber,Antakalnis,petras@gmail.com,Unknown,,,santechnikos
 No Email,Plumber,Vilnius,,Person,,,`;
 
-function setup(mode: Mode, brain: (prompt: string) => unknown) {
+function setup(mode: Mode, brain: (prompt: string) => unknown, discover?: Deps["discover"]) {
+  const clock = { at: new Date("2026-12-15T08:00:00Z") };
   const store = new Store(path.join(process.env.OUTREACH_DATA_DIR!, `${Math.random()}.json`));
   store.importCsv(CSV);
   const sent: { to: string; subject: string; text: string; inReplyTo?: string }[] = [];
@@ -35,9 +36,10 @@ function setup(mode: Mode, brain: (prompt: string) => unknown) {
     },
     notify: async (t) => void alerts.push(t),
     askApproval: async (id, text) => void approvals.push({ id, text }),
-    now: () => new Date("2026-12-15T08:00:00Z"),
+    now: () => clock.at,
+    discover,
   });
-  return { store, agent, sent, alerts, approvals, prompts };
+  return { store, agent, sent, alerts, approvals, prompts, clock };
 }
 
 let n = 0;
@@ -241,4 +243,109 @@ test("job flow: a request the agent judges fake reaches no fixer", async () => {
   assert.equal(await agent.dispatchJob(manualRequest("asdf test", "f1")), 0);
   assert.equal(sent.length, 0);
   assert.match(alerts[0], /no fixer on the list fits[\s\S]+Looks like a test/);
+});
+
+const days = (n: number) => new Date(Date.parse("2026-12-15T08:00:00Z") + n * 24 * 3600 * 1000);
+
+test("silence: one reminder in the same thread after a week, then never again", async () => {
+  const { agent, store, sent, clock } = setup("auto", useTemplate);
+  await agent.runBatch(noPause); // jonas, petras
+  clock.at = days(3);
+  await agent.runBatch(noPause); // the two companies, no reminder yet
+  assert.equal(sent.length, 4);
+  // Petras answers, Jonas stays silent.
+  await agent.onIncoming(mail("petras@gmail.com", "Kiek kainuoja?"));
+  clock.at = days(8);
+  await agent.runBatch(noPause);
+  assert.deepEqual(sent.slice(4).map((m) => m.to), ["jonas@gmail.com"]);
+  const reminder = sent[4];
+  assert.equal(reminder.inReplyTo, "<out-1@test>");
+  assert.match(reminder.subject, /^Re: /);
+  assert.match(reminder.text, /daugiau nebetrukdysiu/);
+  assert.match(reminder.text, /Jei nenorite gauti mūsų laiškų/);
+  assert.doesNotMatch(reminder.text, /\{\{|[—–!]/);
+  assert.equal(store.state.contacts["jonas@gmail.com"].status, "silent");
+  // Weeks later: no third email, not even for a job.
+  clock.at = days(40);
+  await agent.runBatch(noPause);
+  assert.ok(!sent.slice(5).some((m) => m.to === "jonas@gmail.com"));
+});
+
+test("silence: a fixer who never answers is not offered job after job", async () => {
+  let code = 0;
+  const { agent, store, sent, prompts, clock } = setup("auto", (p) =>
+    p.includes("UŽKLAUSA") ? { where: "Žirmūnuose", what: "pakeisti maišytuvą", when: "", price: "", picks: ["jonas@gmail.com"], reason: "fits" } : useTemplate(),
+  );
+  await agent.dispatchJob(manualRequest("Žirmūnai, maišytuvas", `s${++code}`));
+  assert.equal(sent.length, 1);
+  clock.at = days(5);
+  await agent.dispatchJob(manualRequest("Žirmūnai, maišytuvas", `s${++code}`));
+  assert.equal(sent.length, 2);
+  assert.equal(store.state.contacts["jonas@gmail.com"].status, "silent");
+  clock.at = days(20);
+  await agent.dispatchJob(manualRequest("Žirmūnai, maišytuvas", `s${++code}`));
+  assert.equal(sent.length, 2);
+  assert.doesNotMatch(prompts.at(-1)!, /jonas@gmail\.com/);
+  // If they do write one day, the conversation simply opens again.
+  await agent.onIncoming(mail("jonas@gmail.com", "Sveiki, o kaip registruotis?"));
+  assert.notEqual(store.state.contacts["jonas@gmail.com"].status, "silent");
+});
+
+const found = (email: string, name = "Naujas meistras") => ({
+  name, email, trade: "Locksmith", districts: "Vilnius", site: `https://${email.split("@")[1]}/kontaktai`, notes: "Opens doors.",
+});
+
+test("search: a low list is topped up, known addresses are not added twice, and not more often than allowed", async () => {
+  const calls: { hint?: string; knownSites: string[] }[] = [];
+  const { agent, store, alerts, clock } = setup("auto", useTemplate, async (o) => {
+    calls.push(o);
+    return [found("jonas@gmail.com"), found("info@spynos.lt"), found("labas@raktai.lt", "Raktai, MB")];
+  });
+  assert.equal(agent.listIsLow(), true);
+  assert.equal(await agent.findFixers(), 2);
+  assert.ok(calls[0].knownSites.includes("r.lt"));
+  const c = store.state.contacts["info@spynos.lt"];
+  assert.deepEqual([c.status, c.kind, c.tradeWord, c.foundBy], ["new", "person", "spynų keitimo", "agent"]);
+  assert.equal(store.state.contacts["labas@raktai.lt"].kind, "entity");
+  assert.equal(store.state.contacts["jonas@gmail.com"].name, "Jonas santechnikas");
+  assert.match(alerts.at(-1)!, /Added 2 new fixer/);
+  // Straight after a search it does not search again.
+  assert.equal(agent.listIsLow(), false);
+  assert.equal(await agent.findFixers(), 0);
+  assert.equal(calls.length, 1);
+  clock.at = days(1);
+  assert.equal(agent.listIsLow(), true);
+});
+
+test("search: a real job nobody fits triggers a search and the job goes to who was found", async () => {
+  const hints: (string | undefined)[] = [];
+  const { agent, sent } = setup(
+    "auto",
+    (p) =>
+      p.includes("UŽKLAUSA")
+        ? { where: "Vilniuje", what: "atrakinti užtrenktas duris", when: "", price: "", real: true, picks: p.includes("info@spynos.lt") ? ["info@spynos.lt"] : [], reason: "no locksmith" }
+        : useTemplate(),
+    async (o) => {
+      hints.push(o.hint);
+      return [found("info@spynos.lt")];
+    },
+  );
+  assert.equal(await agent.dispatchJob(manualRequest("užtrenkiau duris", "lock1")), 1);
+  assert.deepEqual(hints, ["atrakinti užtrenktas duris"]);
+  assert.deepEqual(sent.map((m) => m.to), ["info@spynos.lt"]);
+});
+
+test("search: a fake request never sends the agent searching", async () => {
+  let searched = 0;
+  const { agent, sent } = setup(
+    "auto",
+    (p) => (p.includes("UŽKLAUSA") ? { where: "Vilniuje", what: "testas", when: "", price: "", real: false, picks: [], reason: "test" } : useTemplate()),
+    async () => {
+      searched++;
+      return [];
+    },
+  );
+  assert.equal(await agent.dispatchJob(manualRequest("asdf test", "fake1")), 0);
+  assert.equal(searched, 0);
+  assert.equal(sent.length, 0);
 });

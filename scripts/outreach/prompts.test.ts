@@ -58,7 +58,7 @@ test("dispatch answer: private address, unknown picks and invented prices are re
   const req: RequestInfo = { code: "A1", category: "santechnikas", problems: ["teka-ciaupas"], description: "", urgency: "", address: "Žirmūnų g. 12-5", preferredDate: "", timeWindow: "", priceFrom: null, priceTo: null };
   const cands = [c, { ...c, email: "b@b.lt" }, { ...c, email: "c@c.lt" }];
   const ok = { where: "Žirmūnuose", what: "sutaisyti lašantį čiaupą", when: "", price: "abc", picks: ["B@b.lt", "stranger@x.lt", "info@a.lt", "b@b.lt", "c@c.lt"], reason: "r" };
-  assert.deepEqual(parseDispatch(ok, req, cands, 2), { where: "Žirmūnuose", what: "sutaisyti lašantį čiaupą", when: "pagal susitarimą", price: "", picks: ["b@b.lt", "info@a.lt"], reason: "r" });
+  assert.deepEqual(parseDispatch(ok, req, cands, 2), { where: "Žirmūnuose", what: "sutaisyti lašantį čiaupą", when: "pagal susitarimą", price: "", picks: ["b@b.lt", "info@a.lt"], real: true, reason: "r" });
   assert.equal(parseDispatch({ ...ok, where: "Žirmūnų g. 12" }, req, cands, 2), null);
   assert.equal(parseDispatch({ ...ok, what: "žr. http://x.lt" }, req, cands, 2), null);
   assert.equal(parseDispatch({ ...ok, what: "" }, req, cands, 2), null);

@@ -87,6 +87,37 @@ street address are never read or sent.
 The program only works while the terminal is open and the computer is awake.
 Mail that arrives while it is off is answered when you start it again.
 
+## People who do not answer
+
+Nobody gets email after email. A fixer who never answers gets two emails
+from us at most: the first one (invitation or a job offer) and one more,
+either a job offer or, after `OUTREACH_FOLLOWUP_DAYS` (7) silent days, a
+short reminder in the same thread (`followup-template.md`). After the
+second unanswered email the contact is marked `silent` and is never written
+to again. If they write to us later, the conversation opens again. A fixer
+who has answered before gets at most three emails in a row without an answer.
+
+## Finding new fixers by itself
+
+When fewer than `OUTREACH_DISCOVER_BELOW` (10) contacts are left to invite,
+or a real customer job fits nobody on the list, the agent starts a Claude
+with web search (and nothing else) to find Vilnius fixers who print an email
+on their own website. Our code then opens the page itself and keeps a fixer
+only if that exact address is printed there, so a made-up address or a page
+trying to trick the agent adds nobody. At most `OUTREACH_DISCOVER_LIMIT`
+(10) are added per search, at most one search every 12 hours, and you get a
+Telegram message listing who was added. They are invited in the normal
+daily round. Listing sites and social networks are never used as a source.
+
+Try it by hand, without saving or sending anything:
+
+```
+pnpm outreach discover
+pnpm outreach discover "atrakinti užtrenktas duris"
+```
+
+Turn it off with `OUTREACH_DISCOVER=false`.
+
 ## Change what it says
 
 - `invite-template.md`: the invitation. The agent may add one sentence about

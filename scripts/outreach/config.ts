@@ -43,6 +43,18 @@ export const config = {
   /** Offer new customer requests from the site's database automatically. */
   watchRequests: env("OUTREACH_WATCH_REQUESTS", "false") === "true",
   jobInboxDir: path.join(dataDir, "jobs-inbox"),
+  /** Days of silence before the one reminder goes out. 0 turns reminders off. */
+  followUpDays: int("OUTREACH_FOLLOWUP_DAYS", 7),
+  /** At most this many reminders per day, on top of the invitations. */
+  followUpLimit: int("OUTREACH_FOLLOWUP_LIMIT", 5),
+  /** Let the agent search the web for new fixers by itself (needs the Claude brain). */
+  discover: env("OUTREACH_DISCOVER", "true") === "true",
+  /** Search when fewer than this many contacts are still waiting for an invitation. */
+  discoverLowWater: int("OUTREACH_DISCOVER_BELOW", 10),
+  /** At most this many new fixers are added per search. */
+  discoverLimit: int("OUTREACH_DISCOVER_LIMIT", 10),
+  /** Hours to wait between two searches. */
+  discoverEveryHours: int("OUTREACH_DISCOVER_EVERY_HOURS", 12),
   sendHour: int("OUTREACH_SEND_HOUR", 9),
   sendUntilHour: int("OUTREACH_SEND_UNTIL_HOUR", 17),
   /** After this many emails from us in one conversation a human takes over. */
@@ -77,6 +89,7 @@ export const config = {
   facts: read("facts.md"),
   inviteTemplate: read("invite-template.md"),
   jobTemplate: read("job-template.md"),
+  followUpTemplate: read("followup-template.md"),
 };
 
 export function requireMail() {

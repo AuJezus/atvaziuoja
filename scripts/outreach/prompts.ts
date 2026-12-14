@@ -1,5 +1,5 @@
 import { config } from "./config";
-import { SIGNUP_URL, transcript } from "./logic";
+import { SIGNUP_URL, replySubject, transcript } from "./logic";
 import type { Contact, Job, ReplyDecision, ReplyIntent, RequestInfo } from "./types";
 
 const RULES = `Tu rašai el. laiškus Atvažiuoja.lt vardu (pasirašo ${config.senderName}). Jei adresatas rašo rusiškai ar angliškai, atsakyk jo kalba, kitaip lietuviškai.
@@ -34,6 +34,14 @@ export function plainInvite(c: Contact) {
   const t = splitTemplate();
   const body = t.body.replace(/\{\{tradeWord\}\}\s*/g, c.tradeWord ? `${c.tradeWord} ` : "");
   return { subject: humanize(t.subject.replace(/\{\{tradeWord\}\}\s*/g, c.tradeWord ? `${c.tradeWord} ` : "")), body };
+}
+
+/** The one reminder, in the same thread. Fixed text: nothing for a model to get wrong. */
+export function followUp(c: Contact) {
+  const body = config.followUpTemplate
+    .trim()
+    .replace(/\{\{tradeWord\}\}\s*/g, c.tradeWord ? `${c.tradeWord} ` : "");
+  return { subject: replySubject(c.messages[0]?.subject ?? ""), body: humanize(body) };
 }
 
 /** Job offers are filled in by code, not rewritten by the model: every word is a fact. */
@@ -87,9 +95,10 @@ Kaip rinkti meistrus:
 - Tik tuos, kurių sritis tikrai tinka šiam darbui. Jei tinkamų nėra – grąžink tuščią sąrašą.
 - Jei užklausa atrodo kaip bandymas, šlamštas, juokas ar iš jos neaišku, kokio darbo reikia - grąžink tuščią "picks" ir "reason" parašyk kodėl. Tikram meistrui siunčiame tik tikrą darbą.
 - Pirmenybė: būsena "agreed" arba "talking" (jau bendraujame), tada dirbantys tame rajone, tada pavieniai meistrai ir mažos įmonės, kuriems toks smulkus darbas aktualus.
+- "real": true, jei tai tikras darbas (net jei tinkamų meistrų sąraše nėra); false, jei bandymas, šlamštas ar neaišku, ko reikia.
 - "reason": 1–2 sakiniai ANGLIŠKAI savininkui, kodėl būtent šie.
 
-Atsakymo forma: {"where": "...", "what": "...", "when": "...", "price": "...", "picks": ["el. paštas", ...], "reason": "..."}`;
+Atsakymo forma: {"where": "...", "what": "...", "when": "...", "price": "...", "real": true, "picks": ["el. paštas", ...], "reason": "..."}`;
 }
 
 export type Dispatch = {
@@ -98,6 +107,8 @@ export type Dispatch = {
   when: string;
   price: string;
   picks: string[];
+  /** False for a test, junk or unclear request: nobody is searched for or written to. */
+  real: boolean;
   reason: string;
 };
 
@@ -109,6 +120,7 @@ export function parseDispatch(
   max: number,
 ): Dispatch | null {
   const d = raw as Partial<Record<keyof Dispatch, unknown>>;
+  if (!d || typeof d !== "object") return null;
   const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const where = str(d?.where);
   const what = str(d?.what);
@@ -127,7 +139,7 @@ export function parseDispatch(
   const picks = Array.isArray(d?.picks)
     ? [...new Set(d.picks.map((p) => str(p).toLowerCase()).filter((p) => known.has(p)))].slice(0, max)
     : [];
-  return { where, what, when, price, picks, reason: str(d?.reason).slice(0, 400) };
+  return { where, what, when, price, picks, real: picks.length > 0 || d.real === true, reason: str(d?.reason).slice(0, 400) };
 }
 
 export function invitePrompt(c: Contact) {

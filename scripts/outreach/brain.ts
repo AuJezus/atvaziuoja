@@ -16,11 +16,25 @@ export async function askBrain(system: string, prompt: string): Promise<unknown>
   return extractJson(text);
 }
 
-function askClaude(system: string, prompt: string): Promise<string> {
+/**
+ * The one exception to "no tools": the fixer search may search and read the
+ * web, and nothing else. What it returns is checked by code before use.
+ */
+export async function askResearcher(system: string, prompt: string): Promise<unknown> {
+  if (config.brain !== "claude") throw new Error("searching for fixers needs OUTREACH_BRAIN=claude");
+  return extractJson(await askClaude(system, prompt, { tools: "WebSearch,WebFetch", minutes: 20 }));
+}
+
+function askClaude(
+  system: string,
+  prompt: string,
+  opts: { tools: string; minutes: number } = { tools: "", minutes: 5 },
+): Promise<string> {
   const args = [
     "-p",
     "--output-format", "json",
-    "--tools", "",
+    "--tools", opts.tools,
+    ...(opts.tools ? ["--allowedTools", opts.tools] : []),
     "--strict-mcp-config",
     "--setting-sources", "",
     "--no-session-persistence",
@@ -38,8 +52,8 @@ function askClaude(system: string, prompt: string): Promise<string> {
     let err = "";
     const timer = setTimeout(() => {
       child.kill();
-      reject(new Error("claude timed out after 5 minutes"));
-    }, 5 * 60_000);
+      reject(new Error(`claude timed out after ${opts.minutes} minutes`));
+    }, opts.minutes * 60_000);
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (err += d));
     child.on("error", (e) => {
