@@ -69,6 +69,7 @@ export default async function NewcomersPage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
+          <div className="site-dark page-band -mt-12 mb-10 pb-10 pt-8 sm:pb-12 sm:pt-12">
           <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
             {copy.title}
           </h1>
@@ -81,6 +82,7 @@ export default async function NewcomersPage({ params }: Props) {
             </Link>
           </Button>
           <p className="mt-3 text-sm text-[var(--ink-muted)]">{copy.ctaNote}</p>
+          </div>
 
           <section className="mt-12">
             <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
@@ -91,7 +93,7 @@ export default async function NewcomersPage({ params }: Props) {
                 <li key={point.title} className="flex gap-4">
                   <span
                     aria-hidden
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--pine-soft)] font-semibold text-[var(--pine)]"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--night)] font-bold text-[var(--hivis)]"
                   >
                     {index + 1}
                   </span>

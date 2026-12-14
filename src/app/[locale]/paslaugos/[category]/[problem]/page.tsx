@@ -238,6 +238,7 @@ export default async function ProblemPage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
+          <div className="site-dark page-band -mt-12 mb-10 pb-10 pt-8 sm:pb-12 sm:pt-12">
           <nav
             aria-label={t("breadcrumbLabel")}
             className="text-sm text-[var(--ink-muted)]"
@@ -320,6 +321,7 @@ export default async function ProblemPage({ params }: Props) {
               {tHero("formMicrocopy")}
             </p>
           </div>
+          </div>
 
           <section className="mt-12">
             <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
@@ -356,7 +358,7 @@ export default async function ProblemPage({ params }: Props) {
             </div>
           </section>
 
-          <section className="mt-12 rounded-xl bg-[var(--pine-soft)] p-6 sm:p-8">
+          <section className="site-dark mt-12 rounded-xl bg-[var(--night)] p-6 sm:p-8">
             <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("needHelpTitle")}
             </h2>

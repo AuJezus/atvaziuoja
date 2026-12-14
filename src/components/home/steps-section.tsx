@@ -27,7 +27,7 @@ export function StepsSection() {
               <Reveal delay={0.06 + index * 0.08}>
                 <span
                   aria-hidden
-                  className="font-heading text-7xl font-extrabold leading-none text-[var(--hivis)]"
+                  className="font-heading text-7xl font-extrabold leading-none text-[var(--ink)]"
                 >
                   {index + 1}
                 </span>

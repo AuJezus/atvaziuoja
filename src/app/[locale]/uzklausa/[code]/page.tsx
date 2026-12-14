@@ -114,6 +114,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
         <PageEnter>
+        <div className="site-dark page-band -mt-10 pb-8 pt-8 sm:pt-10">
         <p className="text-sm font-medium uppercase tracking-[0.14em] text-[var(--pine)]">
           {t("kicker")}
         </p>
@@ -126,6 +127,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
             {request.publicCode}
           </span>
         </p>
+        </div>
 
         <div className="mt-8 space-y-4">
           {request.status === "confirmed" && (

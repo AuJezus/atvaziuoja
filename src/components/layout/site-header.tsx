@@ -10,7 +10,7 @@ export function SiteHeader() {
   const tFooter = useTranslations("footer");
 
   return (
-    <header className="relative z-20 flex items-center justify-between gap-2 bg-[var(--night)] px-4 py-4 sm:px-6 lg:px-10">
+    <header className="site-dark relative z-20 flex items-center justify-between gap-2 bg-[var(--night)] px-4 py-4 sm:px-6 lg:px-10">
       <Link href="/" className="shrink-0" aria-label="Atvažiuoja.lt">
         <Logo priority onDark />
       </Link>

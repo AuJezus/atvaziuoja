@@ -81,6 +81,7 @@ export default async function ServicesHubPage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
+          <div className="site-dark page-band -mt-12 mb-10 pb-10 pt-8 sm:pb-12 sm:pt-12">
           <nav
             aria-label={t("breadcrumbLabel")}
             className="text-sm text-[var(--ink-muted)]"
@@ -100,6 +101,7 @@ export default async function ServicesHubPage({ params }: Props) {
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
             {t("intro")}
           </p>
+          </div>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {publicCategoryIds.map((id) => {
@@ -108,7 +110,7 @@ export default async function ServicesHubPage({ params }: Props) {
               return (
                 <li
                   key={id}
-                  className="flex h-full flex-col rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5"
+                  className="flex h-full flex-col rounded-xl border border-[var(--line)] bg-[var(--popover)] p-5"
                 >
                   <Link
                     href={{
@@ -117,11 +119,11 @@ export default async function ServicesHubPage({ params }: Props) {
                     }}
                     className="group flex items-center gap-4 sm:block"
                   >
-                    <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--pine-soft)] text-[var(--hivis)]">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--night)] text-[var(--hivis)]">
                       <Icon className="size-5" strokeWidth={1.9} />
                     </span>
                     <span className="block">
-                    <h2 className="font-bold text-[var(--ink)] group-hover:text-[var(--hivis)] sm:mt-5">
+                    <h2 className="font-bold text-[var(--ink)] group-hover:text-[var(--pine)] sm:mt-5">
                       {tNames(id)}
                     </h2>
                     <p className="mt-1 text-sm text-[var(--ink-muted)]">
