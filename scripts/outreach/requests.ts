@@ -22,7 +22,7 @@ export async function fetchNewRequests(store: Store): Promise<RequestInfo[]> {
       sql: `SELECT public_code, category, problems, description, ai_summary_lt, urgency,
                    address, city, preferred_date, preferred_time_window, time_from, time_to,
                    ai_price_from, ai_price_to, estimated_price_from, estimated_price_to, created_at
-            FROM requests WHERE status = 'new' AND created_at > ? ORDER BY created_at ASC LIMIT 10`,
+            FROM requests WHERE status IN ('new', 'reviewing') AND created_at > ? ORDER BY created_at ASC LIMIT 10`,
       args: [store.state.lastRequestAt],
     });
     return res.rows.map((row) => {
@@ -32,7 +32,7 @@ export async function fetchNewRequests(store: Store): Promise<RequestInfo[]> {
       try {
         problems = JSON.parse(s("problems") || "[]") as string[];
       } catch {}
-      const window = [s("preferred_time_window"), [s("time_from"), s("time_to")].filter(Boolean).join("–")]
+      const window = [s("preferred_time_window"), [s("time_from"), s("time_to")].filter(Boolean).join("-")]
         .filter(Boolean)
         .join(" ");
       store.state.lastRequestAt = Math.max(store.state.lastRequestAt ?? 0, Number(row.created_at));

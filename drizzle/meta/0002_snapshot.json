@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "769b506c-d91a-4d02-a0c3-2783416fe33f",
+  "id": "3b21131b-93be-4c2d-855e-eb7c39c02a5f",
   "prevId": "cb11e2af-ddb4-46e2-9d4c-b1e16e7dac76",
   "tables": {
     "leads": {
@@ -484,37 +484,31 @@
           "notNull": false,
           "autoincrement": false
         },
-        "source": {
-          "name": "source",
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'lt'"
+        },
+        "ai_triage": {
+          "name": "ai_triage",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "source_medium": {
-          "name": "source_medium",
+        "reply_draft": {
+          "name": "reply_draft",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "source_campaign": {
-          "name": "source_campaign",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "referrer_host": {
-          "name": "referrer_host",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "landing_path": {
-          "name": "landing_path",
-          "type": "text",
+        "reply_sent_at": {
+          "name": "reply_sent_at",
+          "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

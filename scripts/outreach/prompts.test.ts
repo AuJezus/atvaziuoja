@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hasForeignLinks, jobOffer, parseDecision, parseDispatch, parseInvite, plainInvite, withFooter } from "./prompts";
+import { hasForeignLinks, humanize, jobOffer, parseDecision, parseDispatch, parseInvite, plainInvite, withFooter } from "./prompts";
 import type { Contact, RequestInfo } from "./types";
 
 const c: Contact = {
@@ -44,13 +44,13 @@ test("footer adds signature and, for invitations, the opt-out line", () => {
 });
 
 test("job offer fills every field, drops the price sentence when unknown", () => {
-  const job = { where: "Žirmūnuose", what: "pakeisti maišytuvą", when: "trečiadienį 17–19 val.", price: "40–60" };
+  const job = { where: "Žirmūnuose", what: "pakeisti maišytuvą", when: "trečiadienį 17–19 val.", price: "40-60" };
   const o = jobOffer(job);
   assert.equal(o.subject, "Darbas Žirmūnuose: pakeisti maišytuvą");
-  assert.match(o.body, /klientą Žirmūnuose, kuriam reikia pakeisti maišytuvą\. Pageidaujamas laikas: trečiadienį 17–19 val\. Preliminari kaina už darbą: 40–60 €\. Klientas moka/);
+  assert.match(o.body, /klientą Žirmūnuose, kuriam reikia pakeisti maišytuvą\. Laikas: trečiadienį 17-19 val\. Preliminari kaina už darbą: 40-60 €\. Klientas moka/);
   assert.match(o.body, /https:\/\/atvaziuoja\.lt\/meistrams/);
   const noPrice = jobOffer({ ...job, price: "" });
-  assert.match(noPrice.body, /17–19 val\. Klientas moka/);
+  assert.match(noPrice.body, /17-19 val\. Klientas moka/);
   assert.doesNotMatch(o.subject + o.body + noPrice.body, /\{\{/);
 });
 
@@ -63,8 +63,14 @@ test("dispatch answer: private address, unknown picks and invented prices are re
   assert.equal(parseDispatch({ ...ok, what: "žr. http://x.lt" }, req, cands, 2), null);
   assert.equal(parseDispatch({ ...ok, what: "" }, req, cands, 2), null);
   assert.equal(parseDispatch("junk", req, cands, 2), null);
-  assert.equal(parseDispatch({ ...ok, price: "40-60" }, req, cands, 2)?.price, "40–60");
+  assert.equal(parseDispatch({ ...ok, price: "40-60" }, req, cands, 2)?.price, "40-60");
   // The site's own estimate always wins over the model.
-  assert.equal(parseDispatch({ ...ok, price: "5" }, { ...req, priceFrom: 40, priceTo: 80 }, cands, 2)?.price, "40–80");
+  assert.equal(parseDispatch({ ...ok, price: "5" }, { ...req, priceFrom: 40, priceTo: 80 }, cands, 2)?.price, "40-80");
   assert.deepEqual(parseDispatch({ ...ok, picks: "x" }, req, cands, 2)?.picks, []);
+});
+
+test("outgoing text is scrubbed of long dashes, markdown and exclamation marks", () => {
+  assert.equal(humanize("Sveiki! Tai — puiku – tikrai. Kaina 40–60 €, laikas 17 – 19 val."), "Sveiki. Tai - puiku - tikrai. Kaina 40-60 €, laikas 17-19 val.");
+  assert.equal(humanize("**Svarbu:**\n• vienas\n* du\n# Antraštė"), "Svarbu:\n- vienas\n- du\nAntraštė");
+  assert.equal(withFooter("Ačiū!! Iki — greito.", false).split("\n")[0], "Ačiū. Iki - greito.");
 });

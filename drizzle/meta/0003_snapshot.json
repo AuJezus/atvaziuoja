@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "05a3a37e-f8b3-443c-a634-634d5d6517ee",
-  "prevId": "769b506c-d91a-4d02-a0c3-2783416fe33f",
+  "id": "6ba1103f-57bf-4ca4-8e67-b727741b9a6e",
+  "prevId": "3b21131b-93be-4c2d-855e-eb7c39c02a5f",
   "tables": {
     "leads": {
       "name": "leads",
@@ -491,6 +491,27 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'lt'"
+        },
+        "ai_triage": {
+          "name": "ai_triage",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reply_draft": {
+          "name": "reply_draft",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reply_sent_at": {
+          "name": "reply_sent_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "source": {
           "name": "source",
