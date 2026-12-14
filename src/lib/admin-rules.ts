@@ -55,3 +55,19 @@ export function statusChangeProblem(
 export function dropsVisit(from: RequestStatus, to: RequestStatus) {
   return from === "confirmed" && (to === "new" || to === "reviewing");
 }
+
+/**
+ * Internal English texts that older versions stored as the cancel reason.
+ * Customers must not see them on their status page.
+ */
+const INTERNAL_CANCEL_REASONS = new Set([
+  "Closed without contact: no fixer was found in time",
+  "Cancelled by admin",
+]);
+
+/** The cancel reason as a customer may see it, or null to show none. */
+export function customerCancelReason(reason: string | null | undefined) {
+  const text = reason?.trim();
+  if (!text || INTERNAL_CANCEL_REASONS.has(text)) return null;
+  return text;
+}
