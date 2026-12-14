@@ -2,7 +2,7 @@ Tema: Klientai Vilniuje ir patogesnis darbų valdymas
 
 Laba diena,
 
-Čia Augustas iš Atvažiuoja.lt. Kuriame platformą, per kurią Vilniaus gyventojai išsikviečia meistrą į namus, ir kasdien gauname užklausų {{tradeWord}} darbams. Ieškome meistrų, kurie norėtų tuos darbus imti.
+Čia {{sender}} iš Atvažiuoja.lt. Kuriame platformą, per kurią Vilniaus gyventojai išsikviečia meistrą į namus, ir kasdien gauname užklausų {{tradeWord}} darbams. Ieškome meistrų, kurie norėtų tuos darbus imti.
 
 Kiekvieną užklausą perduodame su aprašymu, nuotraukomis ir preliminaria kaina, o jūs pasirenkate, ką imti. Pirmus 3 mėnesius jokio mokesčio, klientas moka tiesiogiai jums. Taip pat kuriame nemokamą įrankį klientams, laikui ir sąskaitoms tvarkyti, kad mažiau laiko eitų popieriams.
 

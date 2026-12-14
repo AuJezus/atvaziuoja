@@ -2,7 +2,7 @@ Tema: Darbas {{where}}: {{what}}
 
 Laba diena,
 
-Čia Augustas iš Atvažiuoja.lt. Turime klientą {{where}}, kuriam reikia {{what}}. Pageidaujamas laikas: {{when}}. {{priceSentence}}Klientas moka tiesiogiai jums, mes mokesčio neimame.
+Čia {{sender}} iš Atvažiuoja.lt. Turime klientą {{where}}, kuriam reikia {{what}}. Pageidaujamas laikas: {{when}}. {{priceSentence}}Klientas moka tiesiogiai jums, mes mokesčio neimame.
 
 Ar galėtumėte paimti šį darbą? Jei taip, tiesiog atsakykite į šį laišką ir atsiųsiu detales.
 

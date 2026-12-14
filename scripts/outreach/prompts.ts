@@ -2,7 +2,7 @@ import { config } from "./config";
 import { SIGNUP_URL, transcript } from "./logic";
 import type { Contact, Job, ReplyDecision, ReplyIntent, RequestInfo } from "./types";
 
-const RULES = `Tu rašai el. laiškus Atvažiuoja.lt vardu (pasirašo Augustas). Rašai lietuviškai, mandagiai, trumpai ir dalykiškai, kaip žmogus žmogui – be reklaminių šūkių, be šauktukų, be jaustukų. Jei adresatas rašo rusiškai ar angliškai, atsakyk jo kalba.
+const RULES = `Tu rašai el. laiškus Atvažiuoja.lt vardu (pasirašo ${config.senderName}). Rašai lietuviškai, mandagiai, trumpai ir dalykiškai, kaip žmogus žmogui – be reklaminių šūkių, be šauktukų, be jaustukų. Jei adresatas rašo rusiškai ar angliškai, atsakyk jo kalba.
 
 Griežtos taisyklės:
 - Remkis TIK žemiau pateiktais faktais. Nieko neišgalvok ir nežadėk: nei užsakymų skaičiaus, nei kainų, nei sąlygų, kurių faktuose nėra.

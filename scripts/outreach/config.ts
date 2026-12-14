@@ -16,6 +16,11 @@ if (!["dry", "approve", "auto"].includes(mode)) {
 }
 
 const here = path.dirname(new URL(import.meta.url).pathname);
+/** The first name the emails are written under. Should match the mailbox owner. */
+const senderName = env("OUTREACH_SENDER_NAME", "Augustas");
+const read = (file: string) =>
+  readFileSync(path.join(here, file), "utf8").replace(/\{\{sender\}\}/g, senderName);
+
 const dataDir = path.resolve(env("OUTREACH_DATA_DIR", "data/outreach"));
 
 export const config = {
@@ -47,8 +52,9 @@ export const config = {
   claudeBin: env("OUTREACH_CLAUDE_BIN", "claude"),
   claudeModel: env("OUTREACH_CLAUDE_MODEL"),
   geminiModel: env("OUTREACH_GEMINI_MODEL", "gemini-2.5-flash"),
-  fromName: env("OUTREACH_FROM_NAME", "Augustas, Atvažiuoja.lt"),
-  signature: env("OUTREACH_SIGNATURE", "Pagarbiai,\nAugustas\nAtvažiuoja.lt").replace(/\\n/g, "\n"),
+  senderName,
+  fromName: env("OUTREACH_FROM_NAME", `${senderName}, Atvažiuoja.lt`),
+  signature: env("OUTREACH_SIGNATURE", `Pagarbiai,\n${senderName}\nAtvažiuoja.lt`).replace(/\\n/g, "\n"),
   optOutLine: env(
     "OUTREACH_OPT_OUT_LINE",
     "Jei nenorite gauti mūsų laiškų, atsakykite „Ne“ ir daugiau nerašysime.",
@@ -66,9 +72,9 @@ export const config = {
     token: env("OUTREACH_TELEGRAM_BOT_TOKEN", env("TELEGRAM_BOT_TOKEN")),
     chatId: env("TELEGRAM_CHAT_ID"),
   },
-  facts: readFileSync(path.join(here, "facts.md"), "utf8"),
-  inviteTemplate: readFileSync(path.join(here, "invite-template.md"), "utf8"),
-  jobTemplate: readFileSync(path.join(here, "job-template.md"), "utf8"),
+  facts: read("facts.md"),
+  inviteTemplate: read("invite-template.md"),
+  jobTemplate: read("job-template.md"),
 };
 
 export function requireMail() {
