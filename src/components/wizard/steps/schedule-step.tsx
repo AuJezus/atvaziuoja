@@ -229,7 +229,7 @@ export function ScheduleStep({
                   }
                 }}
                 className={cn(
-                  "rounded-full border px-3 py-1.5 text-sm transition",
+                  "rounded-lg border px-3 py-1.5 text-sm transition",
                   preferredTimeWindow === tw.id
                     ? "border-[var(--pine)] bg-[var(--pine)] text-white"
                     : "border-[var(--line)] bg-white/80",

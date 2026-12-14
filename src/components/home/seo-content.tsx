@@ -8,6 +8,7 @@ import { categoryIcons } from "@/config/category-icons";
 import { popularJobs } from "@/config/popular-jobs";
 import { Reveal } from "@/components/layout/reveal";
 import { problemHref } from "@/lib/service-hrefs";
+import { formatPriceBand, intlLocale } from "@/lib/estimates";
 
 export function SeoContent() {
   const t = useTranslations("home");
@@ -16,16 +17,31 @@ export function SeoContent() {
   const locale = useLocale() as Locale;
   const services = categories.filter((category) => category.id !== "nezinau");
   const faqKeys = ["1", "2", "3", "4"] as const;
+  const tBands = useTranslations("bands");
+  const bands = {
+    locale: intlLocale(locale),
+    from: tBands("from"),
+    hoursShort: tBands("hoursShort"),
+    daysShort: tBands("daysShort"),
+  };
+  const fromPrice = (problems: { priceFrom?: number }[]) => {
+    const prices = problems.flatMap((p) =>
+      p.priceFrom == null ? [] : [p.priceFrom],
+    );
+    return prices.length
+      ? formatPriceBand(Math.min(...prices), undefined, bands)
+      : null;
+  };
 
   return (
     <>
       <section className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <Reveal className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-[var(--pine)]">
               {t("services.kicker")}
             </p>
-            <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+            <h2 className="mt-2 font-heading text-4xl font-extrabold leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-5xl">
               {t("services.title")}
             </h2>
             <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
@@ -47,12 +63,13 @@ export function SeoContent() {
                       pathname: "/paslaugos/[category]",
                       params: { category: categorySlug(service.id, locale) },
                     }}
-                    className="group block h-full rounded-3xl border border-[var(--line)] bg-white/70 p-5 transition duration-300 hover:-translate-y-1 hover:border-[var(--pine)]/35 hover:shadow-[0_20px_50px_-36px_rgba(65,36,92,0.65)]"
+                    className="group block h-full rounded-lg border border-[var(--line)] bg-white p-5 transition-colors duration-200 hover:border-[var(--ink)]"
                   >
                     <div className="flex items-start justify-between">
-                      <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)] transition group-hover:scale-105">
-                        <Icon className="size-5" strokeWidth={1.9} />
-                      </span>
+                      <Icon
+                        className="size-7 text-[var(--pine)]"
+                        strokeWidth={1.8}
+                      />
                       <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--pine)]" />
                     </div>
                     <h3 className="mt-5 font-semibold text-[var(--ink)]">
@@ -61,6 +78,11 @@ export function SeoContent() {
                     <p className="mt-1 text-sm text-[var(--ink-muted)]">
                       {tCatalog(`categories.${service.id}.description`)}
                     </p>
+                    {fromPrice(service.problems) ? (
+                      <p className="mt-4 font-heading text-xl font-extrabold text-[var(--ink)]">
+                        {fromPrice(service.problems)}
+                      </p>
+                    ) : null}
                   </Link>
                 </Reveal>
               );
@@ -70,12 +92,12 @@ export function SeoContent() {
       </section>
 
       <section className="border-t border-[var(--line)] bg-[var(--background)] px-4 py-20 sm:px-6 lg:px-10">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           <Reveal className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--pine)]">
+            <p className="text-sm font-bold uppercase tracking-[0.12em] text-[var(--pine)]">
               {t("popularJobs.kicker")}
             </p>
-            <h2 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+            <h2 className="mt-2 font-heading text-4xl font-extrabold leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-5xl">
               {t("popularJobs.title")}
             </h2>
             <p className="mt-3 leading-relaxed text-[var(--ink-muted)]">
@@ -88,7 +110,7 @@ export function SeoContent() {
                 <li>
                   <Link
                     href={problemHref(job.categoryId, job.problemId, locale)}
-                    className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink)] transition hover:border-[var(--pine)]/40 hover:text-[var(--pine)]"
+                    className="inline-block rounded-lg border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                   >
                     {tCatalog(`problems.${job.categoryId}.${job.problemId}`)}
                   </Link>
@@ -101,7 +123,7 @@ export function SeoContent() {
 
       <section className="border-t border-[var(--line)] bg-[var(--surface)] px-4 py-20 sm:px-6 lg:px-10">
         <Reveal className="mx-auto max-w-3xl">
-          <h2 className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+          <h2 className="font-heading text-4xl font-extrabold leading-none tracking-[-0.02em] text-[var(--ink)] sm:text-5xl">
             {t("faq.title")}
           </h2>
           <div className="mt-7 divide-y divide-[var(--line)]">

@@ -15,7 +15,7 @@ export default async function ProLoginPage({ searchParams }: Props) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
-        <Logo />
+        <Logo onDark />
         <h1 className="font-heading mt-8 text-3xl leading-tight font-bold tracking-[-0.02em]">
           Meistro darbastalis
         </h1>

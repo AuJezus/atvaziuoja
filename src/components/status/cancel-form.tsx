@@ -39,7 +39,7 @@ export function CancelForm({ publicCode }: { publicCode: string }) {
             type="button"
             onClick={() => setReason(item.id)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-sm",
+              "rounded-lg border px-3 py-1.5 text-sm",
               reason === item.id
                 ? "border-[var(--pine)] bg-[var(--pine)] text-white"
                 : "border-[var(--line)]",
