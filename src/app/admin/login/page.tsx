@@ -11,10 +11,10 @@ export default async function AdminLoginPage() {
   if (await isAdminAuthenticated()) redirect("/admin");
 
   return (
-    <div className="flex min-h-full flex-col items-center justify-center px-4 py-16">
-      <div className="w-full max-w-sm rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6">
-        <Logo className="mb-6" />
-        <h1 className="font-heading text-xl font-semibold">Admin</h1>
+    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-16">
+      <div className="pro-card w-full max-w-sm p-6">
+        <Logo onDark className="mb-6" />
+        <h1 className="font-heading text-2xl font-bold">Admin</h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Enter the password to view requests.
         </p>

@@ -11,12 +11,26 @@ import {
   proTradeLabel,
 } from "@/config/pro-options";
 import { proStatusLabels } from "@/lib/pro-status";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+import { fixerIsOn } from "@/lib/admin-rules";
 import { ProLoginLink } from "@/components/admin/pro-login-link";
-import { AdminNav } from "@/components/admin/admin-nav";
+import {
+  AdminBackLink,
+  AdminHeader,
+  AdminShell,
+} from "@/components/admin/admin-nav";
+import { cn } from "@/lib/utils";
+
+const SECTION = "pro-card md:p-5";
+const H2 = "font-heading text-lg font-bold";
+const MUTED = "text-[var(--pro-muted)]";
+
+const requestStatusLabels: Record<string, string> = {
+  new: "New",
+  reviewing: "Finding fixer",
+  confirmed: "Confirmed",
+  done: "Done",
+  cancelled: "Cancelled",
+};
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -40,150 +54,203 @@ export default async function AdminProDetailPage({ params }: Props) {
     .where(eq(requests.proId, pro.id))
     .orderBy(desc(requests.createdAt));
 
+  const isOn = fixerIsOn(pro.status);
+  const upcoming = jobs.filter((job) => job.status === "confirmed");
+
   return (
-    <>
-      <AdminNav active="pros" />
-      <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
-        <Link
-          href="/admin/pros"
-          className="inline-flex min-h-11 items-center text-sm text-[var(--ink-muted)] hover:text-[var(--ink)]"
-        >
-          ← Fixers
-        </Link>
-
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <h1 className="font-heading text-2xl font-semibold">{pro.name}</h1>
-          <Badge>{proStatusLabels[pro.status]}</Badge>
-        </div>
-
-        <div className="mt-6 space-y-6">
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <h2 className="font-medium">Details</h2>
-            <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-[var(--ink-muted)]">Phone</dt>
-                <dd>
-                  <a className="underline" href={`tel:${pro.phone}`}>
-                    {pro.phone}
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[var(--ink-muted)]">Email</dt>
-                <dd>
-                  {pro.email ? (
-                    <a className="underline" href={`mailto:${pro.email}`}>
-                      {pro.email}
-                    </a>
-                  ) : (
-                    "—"
-                  )}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-[var(--ink-muted)]">Trades</dt>
-                <dd>{pro.trades.map(proTradeLabel).join(", ")}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-[var(--ink-muted)]">Areas</dt>
-                <dd>{pro.areas.map(proAreaLabel).join(", ")}</dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-[var(--ink-muted)]">Availability</dt>
-                <dd>{pro.availability.map(proAvailabilityLabel).join(", ")}</dd>
-              </div>
-              {pro.note && (
-                <div className="sm:col-span-2">
-                  <dt className="text-[var(--ink-muted)]">About</dt>
-                  <dd className="whitespace-pre-wrap">{pro.note}</dd>
-                </div>
-              )}
-              <div>
-                <dt className="text-[var(--ink-muted)]">Language</dt>
-                <dd>{pro.locale}</dd>
-              </div>
-              <div>
-                <dt className="text-[var(--ink-muted)]">
-                  Signed up · consented to offers
-                </dt>
-                <dd>
-                  {pro.createdAt.toLocaleDateString("lt-LT")} ·{" "}
-                  {pro.offersConsentAt.toLocaleDateString("lt-LT")}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <h2 className="font-medium">Status</h2>
-            <p className="mt-1 text-sm text-[var(--ink-muted)]">
-              Only New and Active pros are suggested on requests.
-            </p>
-            <form action={adminUpdateProAction} className="mt-4 grid gap-3">
-              <input type="hidden" name="id" value={pro.id} />
-              <div className="space-y-2">
-                <Label htmlFor="status">Status</Label>
-                {/* key: React resets the form after the action and would
-                  otherwise show the pre-save option. */}
-                <select
-                  key={pro.status}
-                  id="status"
-                  name="status"
-                  defaultValue={pro.status}
-                  className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm"
-                >
-                  {Object.entries(proStatusLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="adminNotes">Admin notes</Label>
-                <Textarea
-                  id="adminNotes"
-                  name="adminNotes"
-                  rows={3}
-                  defaultValue={pro.adminNotes ?? ""}
-                />
-              </div>
-              <Button type="submit" variant="outline" className="rounded-full">
-                Save
-              </Button>
-            </form>
-          </section>
-
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <h2 className="font-medium">Dashboard access</h2>
-            <p className="mt-1 text-sm text-[var(--ink-muted)]">
-              Pros sign in at /darbastalis with a link emailed to them. You can
-              also create a one-time link here and send it yourself (valid 7
-              days). Paused and rejected pros cannot sign in.
-            </p>
-            <ProLoginLink proId={pro.id} />
-          </section>
-
-          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
-            <h2 className="font-medium">Assigned requests</h2>
-            {jobs.length === 0 ? (
-              <p className="mt-2 text-sm text-[var(--ink-muted)]">None yet.</p>
-            ) : (
-              <ul className="mt-3 space-y-2 text-sm">
-                {jobs.map((job) => (
-                  <li key={job.id}>
-                    <Link className="underline" href={`/admin/${job.id}`}>
-                      {job.publicCode}
-                    </Link>{" "}
-                    · {job.status}
-                    {job.arrivalWindow ? ` · ${job.arrivalWindow}` : ""}
-                  </li>
-                ))}
-              </ul>
+    <AdminShell active="pros">
+      <AdminBackLink href="/admin/pros" label="Fixers" />
+      <AdminHeader
+        title={pro.name}
+        action={
+          <span
+            className={cn(
+              "pro-pill",
+              pro.status === "new" && "pro-pill-lime",
+              pro.status === "active" && "pro-pill-violet",
+              pro.status === "paused" && "pro-pill-muted",
+              pro.status === "rejected" && "pro-pill-danger",
             )}
-          </section>
+          >
+            {proStatusLabels[pro.status]}
+          </span>
+        }
+      />
+
+      <div className="pro-rise space-y-4">
+        <div className="flex flex-wrap gap-2">
+          <a href={`tel:${pro.phone}`} className="pro-btn pro-btn-sm">
+            Call {pro.name}
+          </a>
+          {pro.status !== "active" && (
+            <form action={adminUpdateProAction}>
+              <input type="hidden" name="id" value={pro.id} />
+              <input type="hidden" name="status" value="active" />
+              <input
+                type="hidden"
+                name="adminNotes"
+                value={pro.adminNotes ?? ""}
+              />
+              <button
+                type="submit"
+                className="pro-btn pro-btn-sm pro-btn-primary"
+              >
+                {pro.status === "new" ? "Approve" : "Set active again"}
+              </button>
+            </form>
+          )}
         </div>
-      </main>
-    </>
+
+        <section className={SECTION}>
+          <h2 className={H2}>Details</h2>
+          <dl className="adm-dl mt-3 grid gap-3 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-[var(--ink-muted)]">Phone</dt>
+              <dd>
+                <a className="underline" href={`tel:${pro.phone}`}>
+                  {pro.phone}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Email</dt>
+              <dd>
+                {pro.email ? (
+                  <a className="underline" href={`mailto:${pro.email}`}>
+                    {pro.email}
+                  </a>
+                ) : (
+                  "—"
+                )}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-[var(--ink-muted)]">Trades</dt>
+              <dd>{pro.trades.map(proTradeLabel).join(", ")}</dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-[var(--ink-muted)]">Areas</dt>
+              <dd>{pro.areas.map(proAreaLabel).join(", ")}</dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-[var(--ink-muted)]">Availability</dt>
+              <dd>{pro.availability.map(proAvailabilityLabel).join(", ")}</dd>
+            </div>
+            {pro.note && (
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">About</dt>
+                <dd className="whitespace-pre-wrap">{pro.note}</dd>
+              </div>
+            )}
+            <div>
+              <dt className="text-[var(--ink-muted)]">Language</dt>
+              <dd>{pro.locale}</dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">
+                Signed up · consented to offers
+              </dt>
+              <dd>
+                {pro.createdAt.toLocaleDateString("lt-LT")} ·{" "}
+                {pro.offersConsentAt.toLocaleDateString("lt-LT")}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section className={SECTION}>
+          <h2 className={H2}>Status</h2>
+          <p className={cn("mt-1 text-sm", MUTED)}>
+            New and Active fixers are suggested on requests and can use their
+            dashboard. Pausing or rejecting signs them out.
+          </p>
+          {!isOn && upcoming.length > 0 && (
+            <p className="adm-note adm-note-warn mt-3">
+              Still booked on {upcoming.length} confirmed{" "}
+              {upcoming.length === 1 ? "visit" : "visits"} below. Move those to
+              another fixer or cancel them.
+            </p>
+          )}
+          <form action={adminUpdateProAction} className="mt-4 grid gap-3">
+            <input type="hidden" name="id" value={pro.id} />
+            <div>
+              <label className="pro-label" htmlFor="status">
+                Status
+              </label>
+              {/* key: React resets the form after the action and would
+                  otherwise show the pre-save option. */}
+              <select
+                key={pro.status}
+                id="status"
+                name="status"
+                defaultValue={pro.status}
+                className="pro-input"
+              >
+                {Object.entries(proStatusLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="pro-label" htmlFor="adminNotes">
+                Admin notes
+              </label>
+              <textarea
+                key={pro.adminNotes ?? ""}
+                id="adminNotes"
+                name="adminNotes"
+                rows={3}
+                defaultValue={pro.adminNotes ?? ""}
+                className="pro-input"
+              />
+            </div>
+            <button type="submit" className="pro-btn">
+              Save
+            </button>
+          </form>
+        </section>
+
+        <section className={SECTION}>
+          <h2 className={H2}>Dashboard access</h2>
+          {isOn ? (
+            <>
+              <p className={cn("mt-1 text-sm", MUTED)}>
+                Fixers sign in at /darbastalis with a link emailed to them. You
+                can also create a one-time link here and send it yourself (valid
+                7 days).
+              </p>
+              <ProLoginLink proId={pro.id} />
+            </>
+          ) : (
+            <p className={cn("mt-1 text-sm", MUTED)}>
+              {pro.name} is {pro.status}, so they cannot sign in and no login
+              link can be made. Set the status to New or Active to give access
+              again.
+            </p>
+          )}
+        </section>
+
+        <section className={SECTION}>
+          <h2 className={H2}>Assigned requests</h2>
+          {jobs.length === 0 ? (
+            <p className={cn("mt-2 text-sm", MUTED)}>None yet.</p>
+          ) : (
+            <ul className="adm-dl mt-3 space-y-2 text-sm">
+              {jobs.map((job) => (
+                <li key={job.id}>
+                  <Link className="underline" href={`/admin/${job.id}`}>
+                    {job.publicCode}
+                  </Link>{" "}
+                  · {requestStatusLabels[job.status] ?? job.status}
+                  {job.arrivalWindow ? ` · ${job.arrivalWindow}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </AdminShell>
   );
 }

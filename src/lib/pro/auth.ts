@@ -34,6 +34,12 @@ export async function createLoginLink(proId: string, ttlMs: number) {
   return `${getAppUrl()}${PRO_LOGIN_PATH}/${token}`;
 }
 
+/** Signs a fixer out everywhere and cancels login links not yet used. */
+export async function revokeProAccess(proId: string) {
+  await db.delete(proSessions).where(eq(proSessions.proId, proId));
+  await db.delete(proLoginTokens).where(eq(proLoginTokens.proId, proId));
+}
+
 /** How long a link still works after it was first used. */
 const REUSE_GRACE_MS = 10 * 60_000;
 

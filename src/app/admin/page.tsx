@@ -19,7 +19,7 @@ import {
   waitingMs,
 } from "@/lib/admin-queue";
 import { getCategory, getProblemLabels } from "@/config/catalog";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminShell } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
 import { attributionLabel } from "@/lib/attribution";
 
@@ -86,12 +86,7 @@ function QuickStatus({
       {quiet && <input type="hidden" name="quiet" value="on" />}
       <button
         type="submit"
-        className={cn(
-          "inline-flex h-11 items-center rounded-full px-4 text-sm font-medium transition",
-          primary
-            ? "bg-[var(--pine)] text-white hover:bg-[var(--pine)]/90"
-            : "border border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--pine)]/40",
-        )}
+        className={cn("pro-btn pro-btn-sm", primary && "pro-btn-primary")}
       >
         {label}
       </button>
@@ -110,30 +105,32 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
   return (
     <li
       className={cn(
-        "rounded-2xl border bg-[var(--surface)] p-4",
-        stale ? "border-amber-400" : "border-[var(--line)]",
+        "pro-card",
+        stale && "border-[var(--adm-warn)]",
+        group === null && "opacity-80",
       )}
     >
       <Link href={href} className="block">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-heading text-base font-semibold text-[var(--ink)]">
+          <span className="font-heading text-lg font-bold">
             {row.publicCode}
           </span>
-          <span className="text-sm text-[var(--ink)]">
+          <span className="text-sm font-semibold">
             {getCategory(row.category)?.label ?? row.category}
           </span>
           {urgent && !triage?.spamLikely && (
-            <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">
-              Urgent
-            </span>
+            <span className="pro-pill pro-pill-danger">Urgent</span>
           )}
           {triage?.spamLikely && (
-            <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-semibold text-zinc-700">
-              Looks like spam
-            </span>
+            <span className="pro-pill pro-pill-muted">Looks like spam</span>
           )}
           {group === null && (
-            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700">
+            <span
+              className={cn(
+                "pro-pill",
+                row.status === "cancelled" && "pro-pill-muted",
+              )}
+            >
               {statusLabels[row.status]}
             </span>
           )}
@@ -142,8 +139,8 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
               className={cn(
                 "ml-auto text-xs",
                 stale
-                  ? "font-semibold text-amber-800"
-                  : "text-[var(--ink-muted)]",
+                  ? "font-bold text-[var(--adm-warn)]"
+                  : "text-[var(--pro-muted)]",
               )}
             >
               {stale ? "Waiting " : ""}
@@ -166,8 +163,8 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
           </p>
         ) : null}
         {triage && group !== null && (
-          <p className="mt-2 rounded-xl bg-[var(--pine-soft)] px-3 py-2 text-sm text-[var(--ink)]">
-            <span className="font-semibold text-[var(--pine)]">AI: </span>
+          <p className="adm-note mt-3">
+            <span className="font-bold text-[var(--pro-violet)]">AI: </span>
             {triage.summary}{" "}
             <span className="text-[var(--ink-muted)]">{triage.nextStep}</span>
           </p>
@@ -179,7 +176,7 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
           {group === "new" && (
             <Link
               href={`${href}#reply`}
-              className="inline-flex h-11 items-center rounded-full bg-[var(--pine)] px-4 text-sm font-medium text-white hover:bg-[var(--pine)]/90"
+              className="pro-btn pro-btn-sm pro-btn-primary"
             >
               {row.replyDraft ? "Review reply & send" : "Open"}
             </Link>
@@ -195,7 +192,7 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
           {group === "finding" && (
             <Link
               href={`${href}#confirm`}
-              className="inline-flex h-11 items-center rounded-full bg-[var(--pine)] px-4 text-sm font-medium text-white hover:bg-[var(--pine)]/90"
+              className="pro-btn pro-btn-sm pro-btn-primary"
             >
               Confirm visit
             </Link>
@@ -203,10 +200,7 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
           {group === "closeout" && (
             <QuickStatus id={row.id} status="done" label="Mark done" primary />
           )}
-          <a
-            href={`tel:${row.phone}`}
-            className="inline-flex h-11 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-medium text-[var(--ink)] hover:border-[var(--pine)]/40"
-          >
+          <a href={`tel:${row.phone}`} className="pro-btn pro-btn-sm">
             Call customer
           </a>
         </div>
@@ -263,9 +257,8 @@ export default async function AdminPage({ searchParams }: Props) {
   const flat = searched ?? (view === "closed" ? closed : all);
 
   return (
-    <>
-      <AdminNav active="requests" />
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+    <AdminShell active="requests">
+      <div className="pro-rise">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1">
             {views.map((entry) => (
@@ -278,10 +271,10 @@ export default async function AdminPage({ searchParams }: Props) {
                   !searched && view === entry.id ? "page" : undefined
                 }
                 className={cn(
-                  "inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium",
+                  "pro-link inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-bold",
                   !searched && view === entry.id
-                    ? "border-[var(--pine)] bg-[var(--pine)] text-white"
-                    : "border-[var(--line)] bg-white text-[var(--ink)]",
+                    ? "border-[var(--pro-lime)] bg-[var(--pro-lime)] text-[var(--pro-lime-ink)]"
+                    : "border-[var(--pro-line)] text-[var(--pro-muted)] hover:text-[var(--pro-text)]",
                 )}
               >
                 {entry.label}
@@ -299,14 +292,14 @@ export default async function AdminPage({ searchParams }: Props) {
               defaultValue={params.q ?? ""}
               placeholder="Search code, name, phone"
               aria-label="Search requests"
-              className="h-11 w-full rounded-full border border-[var(--line)] bg-white px-4 text-sm sm:w-64"
+              className="pro-input sm:w-64"
             />
           </form>
         </div>
 
         {searched ? (
           <section className="mt-6">
-            <h1 className="font-heading text-lg font-semibold">
+            <h1 className="font-heading text-xl font-bold">
               {searched.length} found for “{params.q}”
             </h1>
             <ul className="mt-3 space-y-3">
@@ -320,10 +313,10 @@ export default async function AdminPage({ searchParams }: Props) {
             {abandoned > 0 && (
               <form
                 action={adminCloseAbandonedAction}
-                className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-amber-400 bg-amber-50 p-4"
+                className="adm-note adm-note-warn mt-6 flex flex-wrap items-center gap-3 p-4"
               >
-                <p className="min-w-0 flex-1 text-sm text-amber-950">
-                  <span className="font-semibold">
+                <p className="min-w-0 flex-1 basis-56 text-sm">
+                  <span className="font-bold text-[var(--adm-warn)]">
                     {abandoned}{" "}
                     {abandoned === 1 ? "request has" : "requests have"} waited
                     more than {ABANDONED_AFTER_DAYS} days.
@@ -331,17 +324,14 @@ export default async function AdminPage({ searchParams }: Props) {
                   Close them without messaging the customers. They stay
                   searchable under Done &amp; cancelled.
                 </p>
-                <button
-                  type="submit"
-                  className="inline-flex h-11 items-center rounded-full bg-amber-900 px-4 text-sm font-medium text-white hover:bg-amber-950"
-                >
+                <button type="submit" className="pro-btn pro-btn-sm">
                   Close {abandoned} quietly
                 </button>
               </form>
             )}
             {queue.length === 0 ? (
-              <div className="mt-6 rounded-3xl border border-dashed border-[var(--line)] p-10 text-center">
-                <h1 className="font-heading text-lg font-semibold">
+              <div className="pro-card mt-6 border-dashed py-8">
+                <h1 className="font-heading text-xl font-bold">
                   Nothing needs you right now
                 </h1>
                 <p className="mt-1 text-sm text-[var(--ink-muted)]">
@@ -355,7 +345,7 @@ export default async function AdminPage({ searchParams }: Props) {
                   {index === 0 && (
                     <h1 className="sr-only">Requests that need you</h1>
                   )}
-                  <h2 className="font-heading text-lg font-semibold">
+                  <h2 className="font-heading text-xl font-bold">
                     {group.title}{" "}
                     <span className="text-[var(--ink-muted)]">
                       {group.rows.length}
@@ -374,7 +364,7 @@ export default async function AdminPage({ searchParams }: Props) {
             )}
           </>
         ) : flat.length === 0 ? (
-          <div className="mt-6 rounded-3xl border border-dashed border-[var(--line)] p-10 text-center text-[var(--ink-muted)]">
+          <div className="pro-card mt-6 border-dashed py-8 text-[var(--pro-muted)]">
             No requests here yet.
           </div>
         ) : (
@@ -393,10 +383,8 @@ export default async function AdminPage({ searchParams }: Props) {
         )}
 
         {sources.length > 0 ? (
-          <section className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
-            <h2 className="text-sm font-medium text-[var(--ink)]">
-              Where requests come from
-            </h2>
+          <section className="pro-card mt-10">
+            <h2 className="pro-eyebrow">Where requests come from</h2>
             <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)]">
               {sources.map(([source, count]) => (
                 <li key={source}>
@@ -407,7 +395,7 @@ export default async function AdminPage({ searchParams }: Props) {
             </ul>
           </section>
         ) : null}
-      </main>
-    </>
+      </div>
+    </AdminShell>
   );
 }

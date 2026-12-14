@@ -21,20 +21,16 @@ export function CopyField({ value, label }: { value: string; label: string }) {
         type={shown ? "text" : "password"}
         value={value}
         onFocus={(event) => event.currentTarget.select()}
-        className="h-11 min-w-0 flex-1 rounded-lg border border-[var(--line)] bg-white px-3 font-mono text-sm"
+        className="pro-input min-w-0 flex-1 basis-48 font-mono text-sm"
       />
       <button
         type="button"
         onClick={() => setShown((current) => !current)}
-        className="inline-flex h-11 items-center rounded-full border border-[var(--line)] bg-white px-4 text-sm font-medium"
+        className="pro-btn"
       >
         {shown ? "Hide" : "Show"}
       </button>
-      <button
-        type="button"
-        onClick={copy}
-        className="inline-flex h-11 items-center rounded-full bg-[var(--pine)] px-5 text-sm font-medium text-white hover:bg-[var(--pine)]/90"
-      >
+      <button type="button" onClick={copy} className="pro-btn pro-btn-primary">
         {copied ? "Copied" : "Copy"}
       </button>
       <span role="status" className="sr-only">

@@ -8,15 +8,7 @@ import { nanoid } from "nanoid";
 import { routing, type Locale } from "@/i18n/routing";
 import { localePath } from "@/lib/seo";
 import { db } from "@/db";
-import {
-  leads,
-  pros,
-  proStatuses,
-  requests,
-  wizardDrafts,
-  type ProStatus,
-  type RequestStatus,
-} from "@/db/schema";
+import { leads, pros, requests, wizardDrafts } from "@/db/schema";
 import {
   normalizeProPhone,
   proSignupSchema,
@@ -35,11 +27,17 @@ import {
   notifyOpsRequestCreated,
   notifyProSignup,
   notifyRequestCreated,
-  notifyVisitConfirmed,
-  sendCustomerReply,
 } from "@/lib/notifications";
 import { triageRequest } from "@/lib/triage";
-import { closeAbandonedRequests } from "@/lib/admin-service";
+import {
+  AdminError,
+  closeAbandonedRequests,
+  confirmVisit,
+  createProLoginLink,
+  sendReply,
+  setRequestStatus,
+  updatePro,
+} from "@/lib/admin-service";
 import {
   checkAdminPassword,
   clearAdminSession,
@@ -49,7 +47,6 @@ import {
 import { rateLimitAction } from "@/lib/rate-limit";
 import { attributionSchema } from "@/lib/attribution";
 import { waitlistSource } from "@/lib/service-area";
-import { ADMIN_LINK_DAYS, createLoginLink } from "@/lib/pro/auth";
 import { syncRequestJob } from "@/lib/pro/request-job";
 
 const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
@@ -354,52 +351,45 @@ async function requireAdmin() {
   }
 }
 
-export async function adminUpdateStatusAction(formData: FormData) {
-  await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  const status = String(formData.get("status") ?? "") as RequestStatus;
-  const adminNotes = String(formData.get("adminNotes") ?? "");
-  // "Quiet" closes the request without the cancellation email and SMS.
-  const quiet = formData.get("quiet") === "on";
-
-  const allowed: RequestStatus[] = [
-    "new",
-    "reviewing",
-    "confirmed",
-    "done",
-    "cancelled",
-  ];
-  if (!allowed.includes(status)) return;
-
-  const [existing] = await db
-    .select()
-    .from(requests)
-    .where(eq(requests.id, id))
-    .limit(1);
-  if (!existing) return;
-
-  const [updated] = await db
-    .update(requests)
-    .set({
-      status,
-      adminNotes: adminNotes || existing.adminNotes,
-      updatedAt: new Date(),
-      cancelReason:
-        status === "cancelled"
-          ? String(formData.get("cancelReason") ?? "Cancelled by admin")
-          : existing.cancelReason,
-    })
-    .where(eq(requests.id, id))
-    .returning();
-
-  if (status === "cancelled" && existing.status !== "cancelled" && !quiet) {
-    await notifyCancelled(updated, "admin");
+/** Sends the admin back to the request with a fixed message when refused. */
+function backWithProblem(path: string, error: unknown, anchor = ""): never {
+  if (error instanceof AdminError && error.problem) {
+    redirect(`${path}?problem=${error.problem}${anchor}`);
   }
-  await syncRequestJob(updated);
+  throw error;
+}
 
+function revalidateRequest(id: string) {
   revalidatePath("/admin");
   revalidatePath(`/admin/${id}`);
   revalidatePath(STATUS_PAGE_ROUTE, "page");
+}
+
+export async function adminUpdateStatusAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  // "Quiet" closes the request without the cancellation email and SMS.
+  const quiet = formData.get("quiet") === "on";
+  if (!id) return;
+
+  try {
+    await setRequestStatus({
+      ref: id,
+      status,
+      // Only the full form on the request screen carries the notes box; the
+      // one-tap buttons must not wipe the notes.
+      adminNotes: formData.has("adminNotes")
+        ? String(formData.get("adminNotes") ?? "")
+        : undefined,
+      cancelReason: String(formData.get("cancelReason") ?? ""),
+      notifyCustomer: !quiet,
+    });
+  } catch (error) {
+    if (error instanceof AdminError && !error.problem) return;
+    backWithProblem(`/admin/${id}`, error, "#status-notes");
+  }
+  revalidateRequest(id);
 }
 
 /** Bulk "close quietly" for requests nobody answered in time. */
@@ -413,13 +403,8 @@ export async function adminCloseAbandonedAction() {
 export async function adminConfirmVisitAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const meistrasName = String(formData.get("meistrasName") ?? "").trim();
-  const meistrasRole = String(formData.get("meistrasRole") ?? "").trim();
-  const meistrasPhone = String(formData.get("meistrasPhone") ?? "").trim();
-  const arrivalWindow = String(formData.get("arrivalWindow") ?? "").trim();
-  const meistrasNote = String(formData.get("meistrasNote") ?? "").trim();
-  const renotify = formData.get("renotify") === "on";
-  const proId = String(formData.get("proId") ?? "").trim();
+  const text = (name: string) => String(formData.get(name) ?? "").trim();
+  const proId = text("proId");
 
   const [existing] = await db
     .select()
@@ -428,43 +413,28 @@ export async function adminConfirmVisitAction(formData: FormData) {
     .limit(1);
   if (!existing) return;
 
-  const [pro] = proId
-    ? await db.select().from(pros).where(eq(pros.id, proId)).limit(1)
-    : [];
-  // Picking a different signed-up pro replaces whatever name/phone was typed
-  // before; otherwise typed values win and the pro only fills the blanks.
-  const switched = Boolean(pro) && pro.id !== existing.proId;
-  const name = switched ? pro.name : meistrasName || pro?.name || "";
-  const phone = switched ? pro.phone : meistrasPhone || pro?.phone || "";
+  // Picking a different signed-up fixer replaces whatever name and phone were
+  // typed before; otherwise typed values win and the fixer fills the blanks.
+  const switched = Boolean(proId) && proId !== existing.proId;
 
-  if (!name || !arrivalWindow) return;
-
-  const [updated] = await db
-    .update(requests)
-    .set({
-      status: "confirmed",
-      proId: pro?.id ?? null,
-      meistrasName: name,
-      meistrasRole: meistrasRole || null,
-      meistrasPhone: phone || null,
-      arrivalWindow,
-      meistrasNote: meistrasNote || null,
-      updatedAt: new Date(),
-    })
-    .where(eq(requests.id, id))
-    .returning();
-
-  if (existing.status !== "confirmed" || renotify) {
-    await notifyVisitConfirmed(updated);
+  try {
+    await confirmVisit({
+      ref: id,
+      arrivalWindow: text("arrivalWindow"),
+      proId: proId || undefined,
+      fixerName: switched ? undefined : text("meistrasName"),
+      fixerPhone: switched ? undefined : text("meistrasPhone"),
+      fixerRole: text("meistrasRole"),
+      noteToCustomer: text("meistrasNote"),
+      notify: formData.get("renotify") === "on",
+    });
+  } catch (error) {
+    if (error instanceof AdminError && !error.problem) return;
+    backWithProblem(`/admin/${id}`, error, "#confirm");
   }
-  await syncRequestJob(updated);
-
-  revalidatePath("/admin");
-  revalidatePath(`/admin/${id}`);
-  revalidatePath(STATUS_PAGE_ROUTE, "page");
+  revalidateRequest(id);
+  redirect(`/admin/${id}?visit=confirmed`);
 }
-
-const MAX_REPLY_CHARS = 1_000;
 
 /**
  * Sends the (possibly edited) AI draft to the customer. This is the one tap
@@ -473,49 +443,23 @@ const MAX_REPLY_CHARS = 1_000;
 export async function adminSendReplyAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const text = String(formData.get("reply") ?? "")
-    .trim()
-    .slice(0, MAX_REPLY_CHARS);
-  const sms = formData.get("sms") === "on";
+  const text = String(formData.get("reply") ?? "").trim();
+  if (!id || !text) return;
 
-  const [existing] = await db
-    .select()
-    .from(requests)
-    .where(eq(requests.id, id))
-    .limit(1);
-  if (!existing || !text) return;
+  let delivered = false;
+  try {
+    const result = await sendReply({
+      ref: id,
+      text,
+      sms: formData.get("sms") === "on",
+    });
+    delivered = result.delivered;
+  } catch (error) {
+    if (error instanceof AdminError && !error.problem) return;
+    backWithProblem(`/admin/${id}`, error, "#reply");
+  }
 
-  const sent = await sendCustomerReply(existing, text, { sms });
-  const delivered = sent.email || sent.sms;
-  const channels = [sent.email ? "email" : null, sent.sms ? "SMS" : null]
-    .filter(Boolean)
-    .join(" + ");
-  const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
-
-  await db
-    .update(requests)
-    .set({
-      replyDraft: text,
-      ...(delivered
-        ? {
-            replySentAt: new Date(),
-            // Replying is the start of working on it.
-            status: existing.status === "new" ? "reviewing" : existing.status,
-            adminNotes: [
-              existing.adminNotes,
-              `[${stamp} UTC] Reply sent by ${channels}: ${text}`,
-            ]
-              .filter(Boolean)
-              .join("\n\n"),
-            updatedAt: new Date(),
-          }
-        : {}),
-    })
-    .where(eq(requests.id, id));
-
-  revalidatePath("/admin");
-  revalidatePath(`/admin/${id}`);
-  revalidatePath(STATUS_PAGE_ROUTE, "page");
+  revalidateRequest(id);
   redirect(`/admin/${id}?reply=${delivered ? "sent" : "failed"}#reply`);
 }
 
@@ -540,39 +484,37 @@ export async function adminRetriageAction(formData: FormData) {
 export async function adminUpdateProAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const status = String(formData.get("status") ?? "") as ProStatus;
-  const adminNotes = String(formData.get("adminNotes") ?? "").trim();
-
-  if (!proStatuses.includes(status)) return;
-
-  await db
-    .update(pros)
-    .set({ status, adminNotes: adminNotes || null, updatedAt: new Date() })
-    .where(eq(pros.id, id));
+  try {
+    await updatePro({
+      id,
+      status: String(formData.get("status") ?? ""),
+      adminNotes: String(formData.get("adminNotes") ?? ""),
+    });
+  } catch (error) {
+    if (error instanceof AdminError) return;
+    throw error;
+  }
 
   revalidatePath("/admin/pros");
   revalidatePath(`/admin/pros/${id}`);
 }
 
-export type ProLoginLinkState = { link?: string };
+export type ProLoginLinkState = { link?: string; error?: string };
 
 /**
- * A one-time dashboard link the admin can hand to a pro over any channel.
+ * A one-time dashboard link the admin can hand to a fixer over any channel.
  * It is returned to the form once and only its hash is stored, so it never
- * lands in a URL or a log.
+ * lands in a URL or a log. Paused and rejected fixers get none.
  */
 export async function adminCreateProLoginLinkAction(
   _prev: ProLoginLinkState,
   formData: FormData,
 ): Promise<ProLoginLinkState> {
   await requireAdmin();
-  const id = String(formData.get("id") ?? "");
-  const [pro] = await db.select().from(pros).where(eq(pros.id, id)).limit(1);
-  if (!pro) return {};
-
-  const link = await createLoginLink(
-    pro.id,
-    ADMIN_LINK_DAYS * 24 * 60 * 60_000,
-  );
-  return { link };
+  try {
+    return { link: await createProLoginLink(String(formData.get("id") ?? "")) };
+  } catch (error) {
+    if (error instanceof AdminError) return { error: error.message };
+    throw error;
+  }
 }

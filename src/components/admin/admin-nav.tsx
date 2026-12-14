@@ -1,16 +1,25 @@
 import Link from "next/link";
 import { inArray, sql } from "drizzle-orm";
+import { Bot, Inbox, LogOut, Users, type LucideIcon } from "lucide-react";
 import { db } from "@/db";
 import { pros, requests } from "@/db/schema";
 import { adminLogoutAction } from "@/lib/actions";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 
-/** One bar on every admin screen, with live counts of what is waiting. */
-export async function AdminNav({
+type TabId = "requests" | "pros" | "connect";
+
+/**
+ * The frame around every admin screen, laid out like the fixer dashboard:
+ * a left rail on desktop and a bottom tab bar on phones, with live counts of
+ * what is waiting.
+ */
+export async function AdminShell({
   active,
+  children,
 }: {
-  active: "requests" | "pros" | "connect";
+  active: TabId;
+  children: React.ReactNode;
 }) {
   const [[open], [newPros]] = await Promise.all([
     db
@@ -23,49 +32,174 @@ export async function AdminNav({
       .where(inArray(pros.status, ["new"])),
   ]);
 
-  const tabs = [
-    { id: "requests", href: "/admin", label: "Requests", count: open.count },
-    { id: "pros", href: "/admin/pros", label: "Fixers", count: newPros.count },
-    { id: "connect", href: "/admin/connect", label: "Claude", count: 0 },
-  ] as const;
+  const tabs: {
+    id: TabId;
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    count: number;
+  }[] = [
+    {
+      id: "requests",
+      href: "/admin",
+      label: "Requests",
+      icon: Inbox,
+      count: open.count,
+    },
+    {
+      id: "pros",
+      href: "/admin/pros",
+      label: "Fixers",
+      icon: Users,
+      count: newPros.count,
+    },
+    {
+      id: "connect",
+      href: "/admin/connect",
+      label: "Claude",
+      icon: Bot,
+      count: 0,
+    },
+  ];
 
   return (
-    <header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--background)]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center gap-1 px-3 py-2 sm:gap-2 sm:px-6">
-        <Link href="/admin" aria-label="Admin home" className="mr-1 shrink-0">
-          <Logo variant="mark" />
+    <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-[var(--pro-line)] px-4 py-6 md:flex">
+        <Link href="/admin" className="pro-link rounded-lg px-2">
+          <Logo onDark />
+          <span className="pro-eyebrow mt-2 block">Admin</span>
         </Link>
-        <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:gap-1">
-          {tabs.map((tab) => (
+        <nav aria-label="Admin menu" className="flex flex-col gap-1">
+          {tabs.map(({ id, href, label, icon: Icon, count }) => (
             <Link
-              key={tab.id}
-              href={tab.href}
-              aria-current={active === tab.id ? "page" : undefined}
+              key={id}
+              href={href}
+              aria-current={active === id ? "page" : undefined}
               className={cn(
-                "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition sm:px-4",
-                active === tab.id
-                  ? "bg-[var(--pine-soft)] text-[var(--pine)]"
-                  : "text-[var(--ink-muted)] hover:text-[var(--ink)]",
+                "pro-link flex min-h-12 items-center gap-3 rounded-2xl px-4 text-[15px] font-semibold transition-colors",
+                active === id
+                  ? "bg-[var(--pro-lime)] text-[var(--pro-lime-ink)]"
+                  : "text-[var(--pro-muted)] hover:bg-[var(--pro-raised)] hover:text-[var(--pro-text)]",
               )}
             >
-              {tab.label}
-              {tab.count > 0 && (
-                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--pine)] px-1.5 text-xs font-semibold text-white">
-                  {tab.count}
+              <Icon aria-hidden className="size-5" />
+              {label}
+              {count > 0 && (
+                <span
+                  className={cn(
+                    "ml-auto inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-xs font-bold",
+                    active === id
+                      ? "bg-[var(--pro-lime-ink)] text-[var(--pro-lime)]"
+                      : "bg-[var(--pro-lime)] text-[var(--pro-lime-ink)]",
+                  )}
+                >
+                  {count}
                 </span>
               )}
             </Link>
           ))}
         </nav>
-        <form action={adminLogoutAction}>
+        <div className="mt-auto border-t border-[var(--pro-line)] pt-4">
+          <form action={adminLogoutAction}>
+            <button
+              type="submit"
+              className="pro-link flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[var(--pro-muted)] hover:text-[var(--pro-text)]"
+            >
+              <LogOut aria-hidden className="size-4" />
+              Log out
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <main className="min-w-0 flex-1 px-4 pt-6 pb-28 md:px-10 md:pt-10 md:pb-12">
+        <div className="mx-auto w-full max-w-3xl">{children}</div>
+      </main>
+
+      <nav
+        aria-label="Admin menu"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[var(--pro-line)] bg-[var(--pro-card)]/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+      >
+        {tabs.map(({ id, href, label, icon: Icon, count }) => (
+          <Link
+            key={id}
+            href={href}
+            aria-current={active === id ? "page" : undefined}
+            className={cn(
+              "pro-link flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold",
+              active === id
+                ? "text-[var(--pro-lime)]"
+                : "text-[var(--pro-muted)]",
+            )}
+          >
+            <span className="relative">
+              <Icon
+                aria-hidden
+                className="size-[22px]"
+                strokeWidth={active === id ? 2.4 : 2}
+              />
+              {count > 0 && (
+                <span className="absolute -top-1.5 left-3.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--pro-lime)] px-1 text-[10px] leading-[18px] font-bold text-[var(--pro-lime-ink)]">
+                  {count}
+                </span>
+              )}
+            </span>
+            {label}
+          </Link>
+        ))}
+        <form action={adminLogoutAction} className="flex">
           <button
             type="submit"
-            className="inline-flex h-11 shrink-0 items-center rounded-full px-2 text-sm whitespace-nowrap text-[var(--ink-muted)] hover:text-[var(--ink)] sm:px-3"
+            className="pro-link flex min-h-12 w-full flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold text-[var(--pro-muted)]"
           >
+            <LogOut aria-hidden className="size-[22px]" />
             Log out
           </button>
         </form>
+      </nav>
+    </div>
+  );
+}
+
+export function AdminHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-3 pb-4">
+      <div className="min-w-0">
+        <h1 className="font-heading text-[28px] leading-tight font-bold tracking-[-0.02em] md:text-4xl">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="mt-1 text-sm text-[var(--pro-muted)] md:text-base">
+            {subtitle}
+          </p>
+        )}
       </div>
+      {action}
     </header>
+  );
+}
+
+export function AdminBackLink({
+  href,
+  label,
+}: {
+  href: string;
+  label: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="pro-link -ml-1 mb-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-semibold text-[var(--pro-muted)] hover:text-[var(--pro-text)]"
+    >
+      ← {label}
+    </Link>
   );
 }
