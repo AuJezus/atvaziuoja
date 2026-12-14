@@ -112,6 +112,11 @@ export const pros = sqliteTable("pros", {
   workHours: text("work_hours", { mode: "json" }).$type<ProWorkHours | null>(),
   /** Seller details for documents; null until the pro fills them in. */
   seller: text("seller", { mode: "json" }).$type<ProSeller | null>(),
+  /**
+   * How the pro counts expenses: "flat" = 30 % of income with no documents,
+   * "actual" = real expenses backed by documents. Null until they choose.
+   */
+  expenseMethod: text("expense_method").$type<"flat" | "actual">(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -337,6 +342,8 @@ export const proJournalEntries = sqliteTable(
     document: text("document").notNull(),
     content: text("content").notNull(),
     amount: real("amount").notNull(),
+    /** Photo of the receipt or invoice, a compressed JPEG data URL. */
+    photo: text("photo"),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
       .$defaultFn(() => new Date()),

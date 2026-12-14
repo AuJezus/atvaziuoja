@@ -269,6 +269,21 @@ export async function markPaidAction(formData: FormData) {
     .set({ paidDate: date, paidMethod: method })
     .where(eq(proDocuments.id, doc.id));
 
+  // Paid work is finished work: close the visit so the pro is not asked again.
+  if (doc.jobId) {
+    const now = new Date();
+    await db
+      .update(proJobs)
+      .set({ status: "done", price: doc.total, doneAt: now, updatedAt: now })
+      .where(
+        and(
+          eq(proJobs.id, doc.jobId),
+          eq(proJobs.proId, pro.id),
+          eq(proJobs.status, "scheduled"),
+        ),
+      );
+  }
+
   if (method === "cash") {
     await insertNumbered(pro, "receipt", {
       clientId: doc.clientId,
@@ -345,7 +360,8 @@ export async function acceptQuoteAction(formData: FormData) {
 const journalSchema = z.object({
   date: z.string().refine(isDayKey),
   kind: z.enum(["income", "goods", "other", "taxes"]),
-  document: z.string().trim().min(2).max(200),
+  docType: z.enum(["receipt", "invoice", "other"]),
+  docNumber: z.string().trim().max(60),
   content: z.string().trim().min(2).max(200),
   amount: z
     .string()
@@ -355,9 +371,24 @@ const journalSchema = z.object({
       (value) => Number.isFinite(value) && value > 0 && value <= 1_000_000,
     )
     .transform((value) => Math.round(value * 100) / 100),
+  // A compressed JPEG made in the browser; anything else is dropped.
+  photo: z
+    .string()
+    .max(1_400_000)
+    .refine(
+      (value) =>
+        value === "" || /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value),
+    )
+    .transform((value) => value || null),
 });
 
 const JOURNAL = "/darbastalis/zurnalas";
+
+const DOC_TYPE_LABEL = {
+  receipt: "kasos kvitas",
+  invoice: "sąskaita faktūra",
+  other: "dokumentas",
+} as const;
 
 export async function addJournalEntryAction(formData: FormData) {
   const pro = await requirePro();
@@ -365,11 +396,29 @@ export async function addJournalEntryAction(formData: FormData) {
   if (!parsed.success || parsed.data.date > dayKey(Date.now())) {
     redirect(`${JOURNAL}?klaida=1#naujas`);
   }
+  const { docType, docNumber, ...entry } = parsed.data;
+  // Column 3 of the journal: the document's date, name and number.
+  const document = `${entry.date} ${DOC_TYPE_LABEL[docType]}${
+    docNumber ? ` Nr. ${docNumber}` : ""
+  }`;
   await db
     .insert(proJournalEntries)
-    .values({ id: nanoid(12), proId: pro.id, ...parsed.data });
+    .values({ id: nanoid(12), proId: pro.id, document, ...entry });
   revalidatePath(JOURNAL);
-  redirect(`${JOURNAL}?m=${parsed.data.date.slice(0, 4)}&issaugota=1`);
+  redirect(`${JOURNAL}?m=${entry.date.slice(0, 4)}&issaugota=1`);
+}
+
+export async function setExpenseMethodAction(formData: FormData) {
+  const pro = await requirePro();
+  const method = formData.get("method");
+  if (method === "flat" || method === "actual") {
+    await db
+      .update(pros)
+      .set({ expenseMethod: method, updatedAt: new Date() })
+      .where(eq(pros.id, pro.id));
+    revalidatePath("/darbastalis", "layout");
+  }
+  redirect(JOURNAL);
 }
 
 export async function deleteJournalEntryAction(formData: FormData) {

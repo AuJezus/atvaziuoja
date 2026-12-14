@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { Download, Trash2 } from "lucide-react";
-import { proJournalKinds } from "@/db/schema";
+import { JournalEntryForm } from "@/components/pro/journal-entry-form";
 import { FormError, PageHeader, SavedNote } from "@/components/pro/ui";
 import { requirePro } from "@/lib/pro/auth";
 import {
-  addJournalEntryAction,
   deleteJournalEntryAction,
+  setExpenseMethodAction,
 } from "@/lib/pro/document-actions";
 import { DOCS_PATH } from "@/lib/pro/documents";
 import {
   JOURNAL_KIND_LABEL,
   JOURNAL_PATH,
+  RECEIPT_ONLY_LIMIT,
   VAT_THRESHOLD,
   incomeLast12Months,
   journalTotals,
@@ -41,6 +42,8 @@ export default async function ProJournalPage({ searchParams }: Props) {
     incomeLast12Months(pro.id, today),
   ]);
   const totals = journalTotals(rows);
+  const method = pro.expenseMethod;
+  const flat = method === "flat";
   const vatShare = Math.min(last12 / VAT_THRESHOLD, 1);
   const vatNear = vatShare >= 0.8;
 
@@ -98,16 +101,85 @@ export default async function ProJournalPage({ searchParams }: Props) {
             </p>
           </div>
           <div>
-            <p className="pro-eyebrow">Išlaidos {year} m.</p>
+            <p className="pro-eyebrow">
+              {flat ? "Išlaidos · 30 % taisyklė" : `Išlaidos ${year} m.`}
+            </p>
             <p className="font-heading mt-1 text-4xl font-bold">
-              {formatMoney(totals.expenses)}
+              {formatMoney(flat ? totals.income * 0.3 : totals.expenses)}
             </p>
             <p className="mt-1 text-sm text-[var(--pro-muted)]">
-              Jei taikote 30 % išlaidų taisyklę, išlaidų rinkti nereikia: 30 %
-              nuo pajamų būtų {formatMoney(totals.income * 0.3)}.
+              {flat
+                ? "Skaičiuojama pati nuo pajamų. Čekių rinkti nereikia."
+                : method === "actual"
+                  ? "Tik išlaidos, kurioms turite dokumentą."
+                  : "Pasirinkite žemiau, kaip skaičiuojate išlaidas."}
             </p>
           </div>
         </section>
+
+        {method ? (
+          <form
+            action={setExpenseMethodAction}
+            className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--pro-muted)]"
+          >
+            <span>
+              {flat
+                ? "Išlaidas skaičiuojate pagal 30 % taisyklę."
+                : "Skaičiuojate tikras išlaidas su dokumentais."}
+            </span>
+            <button
+              type="submit"
+              name="method"
+              value={flat ? "actual" : "flat"}
+              className="pro-link min-h-11 rounded-lg font-bold text-[var(--pro-text)] underline underline-offset-4"
+            >
+              {flat ? "Noriu vesti tikras išlaidas" : "Pereiti prie 30 %"}
+            </button>
+          </form>
+        ) : (
+          <form
+            action={setExpenseMethodAction}
+            className="pro-card flex flex-col gap-3"
+          >
+            <div>
+              <p className="font-heading text-xl font-bold">
+                Kaip skaičiuojate išlaidas?
+              </p>
+              <p className="mt-1 text-sm text-[var(--pro-muted)]">
+                Galėsite pakeisti bet kada. Kurį būdą taikyti, galutinai
+                pasirenkate teikdami metinę deklaraciją.
+              </p>
+            </div>
+            <button
+              type="submit"
+              name="method"
+              value="flat"
+              className="pro-link rounded-2xl bg-[var(--pro-lime)] p-4 text-left text-[var(--pro-lime-ink)]"
+            >
+              <span className="block text-base font-bold">
+                30 % nuo pajamų, be jokių čekių
+              </span>
+              <span className="mt-0.5 block text-sm font-medium">
+                Paprasčiausia. Tinka daugumai meistrų, kurie parduoda savo
+                darbą, o ne medžiagas.
+              </span>
+            </button>
+            <button
+              type="submit"
+              name="method"
+              value="actual"
+              className="pro-link rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-raised)] p-4 text-left"
+            >
+              <span className="block text-base font-bold">
+                Tikros išlaidos su dokumentais
+              </span>
+              <span className="mt-0.5 block text-sm text-[var(--pro-muted)]">
+                Apsimoka, kai išlaidos didesnės nei 30 % pajamų. Kiekvienai
+                reikia čekio arba sąskaitos.
+              </span>
+            </button>
+          </form>
+        )}
 
         <section className="pro-card">
           <div className="flex items-baseline justify-between gap-3">
@@ -202,6 +274,19 @@ export default async function ProJournalPage({ searchParams }: Props) {
                         {row.kind !== "income" && (
                           <p className="text-xs text-[var(--pro-muted)]">
                             {JOURNAL_KIND_LABEL[row.kind]}
+                            {row.hasPhoto && row.entryId && (
+                              <>
+                                {" · "}
+                                <a
+                                  href={`${JOURNAL_PATH}/nuotrauka/${row.entryId}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="pro-link rounded font-bold text-[var(--pro-text)] underline underline-offset-2"
+                                >
+                                  Nuotrauka
+                                </a>
+                              </>
+                            )}
                           </p>
                         )}
                       </div>
@@ -235,102 +320,46 @@ export default async function ProJournalPage({ searchParams }: Props) {
           })
         )}
 
-        <form
-          id="naujas"
-          action={addJournalEntryAction}
-          className="pro-card flex scroll-mt-6 flex-col gap-4"
-        >
-          <div>
-            <p className="pro-eyebrow">Pridėti įrašą ranka</p>
-            <p className="mt-1 text-sm text-[var(--pro-muted)]">
-              Išlaidoms arba pajamoms, kurių sąskaitą išrašėte ne čia.
-            </p>
-          </div>
+        <div id="naujas" className="flex scroll-mt-6 flex-col gap-4">
           <FormError
             show={Boolean(query.klaida)}
-            text="Patikrinkite įrašą: data ne vėlesnė už šiandieną, suma didesnė už nulį, dokumentas ir turinys užpildyti."
+            text="Patikrinkite įrašą: suma didesnė už nulį, data ne vėlesnė už šiandieną, parašyta, už ką."
           />
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="pro-label" htmlFor="entry-kind">
-                Rūšis
-              </label>
-              <select
-                id="entry-kind"
-                name="kind"
-                defaultValue="goods"
-                className="pro-input"
+          {method === "actual" && (
+            <section className="pro-card flex flex-col gap-4">
+              <div>
+                <p className="pro-eyebrow">Pridėti išlaidą</p>
+                <p className="mt-1 text-sm text-[var(--pro-muted)]">
+                  Čekio užtenka iki {RECEIPT_ONLY_LIMIT} €. Brangesniam
+                  pirkiniui reikia sąskaitos faktūros.
+                </p>
+              </div>
+              <JournalEntryForm
+                mode="expense"
+                today={today}
+                receiptLimit={RECEIPT_ONLY_LIMIT}
+              />
+            </section>
+          )}
+          <details className="pro-card group">
+            <summary className="pro-link flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-[15px] font-bold">
+              Pridėti pajamas, kurių sąskaitą išrašėte ne čia
+              <span
+                aria-hidden
+                className="text-xl text-[var(--pro-muted)] group-open:rotate-45"
               >
-                {proJournalKinds.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {JOURNAL_KIND_LABEL[kind]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="pro-label" htmlFor="entry-date">
-                Data
-              </label>
-              <input
-                id="entry-date"
-                name="date"
-                type="date"
-                required
-                defaultValue={today}
-                max={today}
-                className="pro-input"
+                +
+              </span>
+            </summary>
+            <div className="mt-4">
+              <JournalEntryForm
+                mode="income"
+                today={today}
+                receiptLimit={RECEIPT_ONLY_LIMIT}
               />
             </div>
-          </div>
-          <div>
-            <label className="pro-label" htmlFor="entry-document">
-              Dokumentas: data, pavadinimas, numeris
-            </label>
-            <input
-              id="entry-document"
-              name="document"
-              required
-              minLength={2}
-              maxLength={200}
-              placeholder="Pvz., 2026-12-10 kasos kvitas Nr. 123/45"
-              className="pro-input"
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-[1fr_10rem]">
-            <div>
-              <label className="pro-label" htmlFor="entry-content">
-                Už ką
-              </label>
-              <input
-                id="entry-content"
-                name="content"
-                required
-                minLength={2}
-                maxLength={200}
-                placeholder="Pvz., maišytuvas ir žarnelės"
-                className="pro-input"
-              />
-            </div>
-            <div>
-              <label className="pro-label" htmlFor="entry-amount">
-                Suma, €
-              </label>
-              <input
-                id="entry-amount"
-                name="amount"
-                required
-                inputMode="decimal"
-                pattern="[0-9]+([.,][0-9]{1,2})?"
-                placeholder="0"
-                className="pro-input"
-              />
-            </div>
-          </div>
-          <button type="submit" className="pro-btn">
-            Pridėti įrašą
-          </button>
-        </form>
+          </details>
+        </div>
 
         <p className="text-sm text-[var(--pro-muted)]">
           Įrašai žurnale turi atsirasti iki kito mėnesio paskutinės dienos, o

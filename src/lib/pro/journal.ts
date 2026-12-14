@@ -1,4 +1,4 @@
-import { and, eq, gte, isNotNull, lte } from "drizzle-orm";
+import { and, eq, gte, isNotNull, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   proDocuments,
@@ -13,6 +13,12 @@ export const JOURNAL_PATH = "/darbastalis/zurnalas";
 
 /** Registration for VAT is required above this income in 12 months. */
 export const VAT_THRESHOLD = 45_000;
+
+/**
+ * A till receipt alone supports an expense only up to this amount with VAT;
+ * above it the seller's invoice is needed (VMI guidance on expense documents).
+ */
+export const RECEIPT_ONLY_LIMIT = 100;
 
 export const JOURNAL_KIND_LABEL: Record<ProJournalKind, string> = {
   income: "Pajamos",
@@ -30,6 +36,7 @@ export type JournalRow = {
   document: string;
   content: string;
   amount: number;
+  hasPhoto: boolean;
 };
 
 /**
@@ -52,7 +59,17 @@ export async function loadJournal(proId: string, from: string, to: string) {
         ),
       ),
     db
-      .select()
+      // Photos are large; the list only needs to know whether one exists.
+      .select({
+        id: proJournalEntries.id,
+        date: proJournalEntries.date,
+        kind: proJournalEntries.kind,
+        document: proJournalEntries.document,
+        content: proJournalEntries.content,
+        amount: proJournalEntries.amount,
+        createdAt: proJournalEntries.createdAt,
+        hasPhoto: sql<number>`${proJournalEntries.photo} is not null`,
+      })
       .from(proJournalEntries)
       .where(
         and(
@@ -75,6 +92,7 @@ export async function loadJournal(proId: string, from: string, to: string) {
       }, ${doc.buyer.name}`,
       // Cash is rounded to 5 ct, so the receipt amount is what came in.
       amount: doc.paidMethod === "cash" ? roundCash(doc.total) : doc.total,
+      hasPhoto: false,
       order: doc.createdAt.getTime(),
     })),
     ...entries.map((entry) => ({
@@ -85,6 +103,7 @@ export async function loadJournal(proId: string, from: string, to: string) {
       document: entry.document,
       content: entry.content,
       amount: entry.amount,
+      hasPhoto: Boolean(entry.hasPhoto),
       order: entry.createdAt.getTime(),
     })),
   ];
