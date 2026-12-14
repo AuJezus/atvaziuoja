@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { categories, getCategory } from "@/config/catalog";
+import { categories, getCategory, publicProblems } from "@/config/catalog";
 import {
   categoryFromSlug,
   categorySlug,
@@ -63,10 +63,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
   const title = tNames(category.id);
   const details = tCatalog(`categories.${category.id}.description`);
+  // "Santechnikas Vilniuje – kainos nuo 20 €": price in the search result.
+  const prices = publicProblems(category.id)
+    .map((problem) => problem.priceFrom)
+    .filter((price): price is number => price != null);
+  const metaTitle =
+    prices.length > 0
+      ? tMeta("title", { title, price: Math.min(...prices) })
+      : title;
 
   return createPageMetadata({
     locale,
-    title,
+    title: metaTitle,
     description: tMeta("description", {
       title,
       details: details.toLowerCase(),
