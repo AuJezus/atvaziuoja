@@ -6,15 +6,15 @@ import { pros } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { proAreaLabel, proTradeLabel } from "@/config/pro-options";
 import { proStatusLabels } from "@/lib/pro-status";
-import { Badge } from "@/components/ui/badge";
-import { AdminNav } from "@/components/admin/admin-nav";
+import { AdminHeader, AdminShell } from "@/components/admin/admin-nav";
+import { cn } from "@/lib/utils";
 
 // Always read the session cookie and the table at request time; without this
 // a build with no ADMIN_PASSWORD prerenders the login redirect.
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Pros",
+  title: "Fixers",
 };
 
 export default async function AdminProsPage() {
@@ -23,58 +23,57 @@ export default async function AdminProsPage() {
   const rows = await db.select().from(pros).orderBy(desc(pros.createdAt));
 
   return (
-    <>
-      <AdminNav active="pros" />
-      <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
-        <div className="mb-5">
-          <h1 className="font-heading text-xl font-semibold">Fixers</h1>
-          <p className="text-sm text-[var(--ink-muted)]">
-            {rows.length} signed up on /meistrams
-          </p>
-        </div>
+    <AdminShell active="pros">
+      <AdminHeader
+        title="Fixers"
+        subtitle={`${rows.length} signed up on /meistrams`}
+      />
 
-        {rows.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-[var(--line)] p-10 text-center text-[var(--ink-muted)]">
-            No pros yet. Share the /meistrams page to get sign-ups.
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            {rows.map((row) => (
-              <li key={row.id}>
-                <Link
-                  href={`/admin/pros/${row.id}`}
-                  className="block rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--pine)]/40"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <div className="font-medium text-[var(--ink)]">
-                        {row.name} · {row.phone}
-                      </div>
-                      <div className="mt-1 text-sm text-[var(--ink-muted)]">
-                        {row.trades.map(proTradeLabel).join(", ")}
-                      </div>
-                      <div className="mt-0.5 text-sm text-[var(--ink-muted)]">
-                        {row.areas.map(proAreaLabel).join(", ")}
-                      </div>
+      {rows.length === 0 ? (
+        <div className="pro-card border-dashed py-8 text-[var(--pro-muted)]">
+          No fixers yet. Share the /meistrams page to get sign-ups.
+        </div>
+      ) : (
+        <ul className="pro-rise space-y-3">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <Link
+                href={`/admin/pros/${row.id}`}
+                className={cn(
+                  "pro-link pro-card block transition-colors hover:border-[var(--pro-muted)]",
+                  (row.status === "rejected" || row.status === "paused") &&
+                    "opacity-70",
+                )}
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold">
+                      {row.name} · {row.phone}
                     </div>
-                    <Badge
-                      variant={
-                        row.status === "active"
-                          ? "default"
-                          : row.status === "rejected"
-                            ? "destructive"
-                            : "secondary"
-                      }
-                    >
-                      {proStatusLabels[row.status]}
-                    </Badge>
+                    <div className="mt-1 text-sm text-[var(--pro-muted)]">
+                      {row.trades.map(proTradeLabel).join(", ")}
+                    </div>
+                    <div className="mt-0.5 text-sm text-[var(--pro-muted)]">
+                      {row.areas.map(proAreaLabel).join(", ")}
+                    </div>
                   </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
-    </>
+                  <span
+                    className={cn(
+                      "pro-pill",
+                      row.status === "new" && "pro-pill-lime",
+                      row.status === "active" && "pro-pill-violet",
+                      row.status === "paused" && "pro-pill-muted",
+                      row.status === "rejected" && "pro-pill-danger",
+                    )}
+                  >
+                    {proStatusLabels[row.status]}
+                  </span>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AdminShell>
   );
 }

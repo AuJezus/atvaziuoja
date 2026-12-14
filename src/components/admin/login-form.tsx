@@ -3,9 +3,6 @@
 import { useState, useTransition } from "react";
 import { adminLoginAction } from "@/lib/actions";
 import { prepareRateLimitBypass } from "@/lib/rate-limit-bypass";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export function AdminLoginForm() {
   const [error, setError] = useState<string | null>(null);
@@ -29,24 +26,32 @@ export function AdminLoginForm() {
         });
       }}
     >
-      <div className="space-y-2">
-        <Label htmlFor="password">Password</Label>
-        <Input
+      <div>
+        <label className="pro-label" htmlFor="password">
+          Password
+        </label>
+        <input
           id="password"
           name="password"
           type="password"
+          autoComplete="current-password"
           required
           autoFocus
+          className="pro-input"
         />
       </div>
       {error && (
-        <p className="text-sm text-destructive" role="alert">
+        <p className="adm-note adm-note-bad" role="alert">
           {error}
         </p>
       )}
-      <Button type="submit" className="w-full rounded-full" disabled={pending}>
+      <button
+        type="submit"
+        className="pro-btn pro-btn-primary w-full"
+        disabled={pending}
+      >
         {pending ? "Signing in..." : "Sign in"}
-      </Button>
+      </button>
     </form>
   );
 }

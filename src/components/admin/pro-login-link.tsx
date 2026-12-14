@@ -5,7 +5,6 @@ import {
   adminCreateProLoginLinkAction,
   type ProLoginLinkState,
 } from "@/lib/actions";
-import { Button } from "@/components/ui/button";
 
 const initial: ProLoginLinkState = {};
 
@@ -19,14 +18,14 @@ export function ProLoginLink({ proId }: { proId: string }) {
   return (
     <form action={action} className="mt-4 space-y-3">
       <input type="hidden" name="id" value={proId} />
-      <Button
-        type="submit"
-        variant="outline"
-        className="rounded-full"
-        disabled={pending}
-      >
+      <button type="submit" className="pro-btn pro-btn-sm" disabled={pending}>
         {pending ? "Creating..." : "Create login link"}
-      </Button>
+      </button>
+      {state.error && (
+        <p role="alert" className="adm-note adm-note-bad">
+          {state.error}
+        </p>
+      )}
       {state.link && (
         <div className="space-y-2">
           <input
@@ -34,13 +33,11 @@ export function ProLoginLink({ proId }: { proId: string }) {
             aria-label="One-time login link"
             value={state.link}
             onFocus={(event) => event.currentTarget.select()}
-            className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 font-mono text-xs"
+            className="pro-input font-mono text-xs"
           />
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            className="rounded-full"
+            className="pro-btn pro-btn-sm pro-btn-primary"
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(state.link!);
@@ -51,7 +48,7 @@ export function ProLoginLink({ proId }: { proId: string }) {
             }}
           >
             {copied ? "Copied" : "Copy link"}
-          </Button>
+          </button>
           <p className="text-xs text-[var(--ink-muted)]">
             Shown once. Creating another link does not cancel this one.
           </p>

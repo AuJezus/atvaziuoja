@@ -12,6 +12,19 @@ import {
 } from "@/db/schema";
 import { isAbandoned } from "@/lib/admin-queue";
 import {
+  adminProblems,
+  dropsVisit,
+  fixerIsOn,
+  isClosed,
+  statusChangeProblem,
+  type AdminProblem,
+} from "@/lib/admin-rules";
+import {
+  ADMIN_LINK_DAYS,
+  createLoginLink,
+  revokeProAccess,
+} from "@/lib/pro/auth";
+import {
   notifyCancelled,
   notifyVisitConfirmed,
   sendCustomerReply,
@@ -25,7 +38,16 @@ import { triageRequest } from "@/lib/triage";
  * are responsible for checking who is asking.
  */
 
-export class AdminError extends Error {}
+export class AdminError extends Error {
+  /** Set when the admin screens have a fixed message for this refusal. */
+  problem?: AdminProblem;
+}
+
+function refuse(problem: AdminProblem): never {
+  const error = new AdminError(adminProblems[problem]);
+  error.problem = problem;
+  throw error;
+}
 
 const MAX_REPLY_CHARS = 1_000;
 
@@ -100,6 +122,8 @@ export async function setRequestStatus(input: {
   ref: string;
   status: string;
   note?: string;
+  /** Replaces all admin notes (the notes box on the request screen). */
+  adminNotes?: string;
   cancelReason?: string;
   /** Cancelling messages the customer only when this is true. */
   notifyCustomer?: boolean;
@@ -111,16 +135,46 @@ export async function setRequestStatus(input: {
   }
   const status = input.status as RequestStatus;
   const existing = await findRequest(input.ref);
+  const problem = statusChangeProblem(existing, status);
+  if (problem) refuse(problem);
+
+  // The fixer fell through: take the visit off their calendar and clear the
+  // promise, so nobody confirms the old name again by accident.
+  const dropped = dropsVisit(existing.status, status);
+  const baseNotes =
+    input.adminNotes !== undefined
+      ? input.adminNotes.trim() || null
+      : existing.adminNotes;
+  const notes = withNote(
+    dropped
+      ? withNote(
+          baseNotes,
+          `Visit with ${existing.meistrasName ?? "the fixer"} (${existing.arrivalWindow ?? "no time"}) was taken back; customer not messaged.`,
+        )
+      : baseNotes,
+    input.note,
+  );
 
   const [updated] = await db
     .update(requests)
     .set({
       status,
-      adminNotes: withNote(existing.adminNotes, input.note),
+      adminNotes: notes,
       cancelReason:
         status === "cancelled"
-          ? input.cancelReason?.trim() || "Cancelled by admin"
+          ? // Shown to the customer (status page, SMS), so there is no
+            // English default: blank means no reason is shown.
+            input.cancelReason?.trim() || existing.cancelReason || null
           : existing.cancelReason,
+      ...(dropped
+        ? {
+            proId: null,
+            meistrasName: null,
+            meistrasPhone: null,
+            meistrasNote: null,
+            arrivalWindow: null,
+          }
+        : {}),
       updatedAt: new Date(),
     })
     .where(eq(requests.id, existing.id))
@@ -165,6 +219,7 @@ export async function sendReply(input: {
   sms?: boolean;
 }) {
   const existing = await findRequest(input.ref);
+  if (isClosed(existing.status)) refuse("closed");
   const text = (input.text ?? existing.replyDraft ?? "")
     .trim()
     .slice(0, MAX_REPLY_CHARS);
@@ -210,22 +265,27 @@ export async function confirmVisit(input: {
   fixerPhone?: string;
   fixerRole?: string;
   noteToCustomer?: string;
+  /**
+   * A first confirmation always messages the customer. For a visit that is
+   * already confirmed, false saves the change without messaging them again.
+   */
+  notify?: boolean;
 }) {
   const existing = await findRequest(input.ref);
+  if (isClosed(existing.status)) refuse("closed");
   const arrivalWindow = input.arrivalWindow.trim();
   const [pro] = input.proId
     ? await db.select().from(pros).where(eq(pros.id, input.proId)).limit(1)
     : [];
   if (input.proId && !pro)
     throw new AdminError(`No fixer with id "${input.proId}".`);
+  // A fixer paused after being booked may stay on the visit they already have.
+  if (pro && !fixerIsOn(pro.status) && pro.id !== existing.proId)
+    refuse("fixer-off");
 
   const name = input.fixerName?.trim() || pro?.name || "";
   const phone = input.fixerPhone?.trim() || pro?.phone || "";
-  if (!name || !arrivalWindow) {
-    throw new AdminError(
-      "A fixer (proId or fixerName) and an arrival window are required.",
-    );
-  }
+  if (!name || !arrivalWindow) refuse("needs-fixer");
 
   const [updated] = await db
     .update(requests)
@@ -242,9 +302,10 @@ export async function confirmVisit(input: {
     .where(eq(requests.id, existing.id))
     .returning();
 
-  await notifyVisitConfirmed(updated);
+  const notified = existing.status !== "confirmed" || input.notify !== false;
+  if (notified) await notifyVisitConfirmed(updated);
   await syncRequestJob(updated);
-  return updated;
+  return { request: updated, customerNotified: notified };
 }
 
 /**
@@ -264,7 +325,8 @@ export async function closeAbandonedRequests() {
       .update(requests)
       .set({
         status: "cancelled",
-        cancelReason: "Closed without contact: no fixer was found in time",
+        // No reason: the customer's status page would show it.
+        cancelReason: null,
         adminNotes: withNote(
           row.adminNotes,
           `Closed quietly as abandoned (was "${row.status}", customer not messaged).`,
@@ -291,6 +353,8 @@ export async function updatePro(input: {
   id: string;
   status?: string;
   note?: string;
+  /** Replaces all admin notes (the notes box on the fixer screen). */
+  adminNotes?: string;
 }) {
   const [existing] = await db
     .select()
@@ -301,14 +365,31 @@ export async function updatePro(input: {
   if (input.status && !proStatuses.includes(input.status as ProStatus)) {
     throw new AdminError(`Status must be one of: ${proStatuses.join(", ")}.`);
   }
+  const status = (input.status as ProStatus | undefined) ?? existing.status;
   const [updated] = await db
     .update(pros)
     .set({
-      status: (input.status as ProStatus | undefined) ?? existing.status,
-      adminNotes: withNote(existing.adminNotes, input.note),
+      status,
+      adminNotes: withNote(
+        input.adminNotes !== undefined
+          ? input.adminNotes.trim() || null
+          : existing.adminNotes,
+        input.note,
+      ),
       updatedAt: new Date(),
     })
     .where(eq(pros.id, existing.id))
     .returning();
+  // A fixer who is switched off is signed out, and links already handed to
+  // them stop working even if they are switched on again later.
+  if (!fixerIsOn(status)) await revokeProAccess(existing.id);
   return updated;
+}
+
+/** A one-time dashboard link the admin hands to a fixer over any channel. */
+export async function createProLoginLink(id: string) {
+  const [pro] = await db.select().from(pros).where(eq(pros.id, id)).limit(1);
+  if (!pro) throw new AdminError(`No fixer with id "${id}".`);
+  if (!fixerIsOn(pro.status)) refuse("no-link");
+  return createLoginLink(pro.id, ADMIN_LINK_DAYS * 24 * 60 * 60_000);
 }

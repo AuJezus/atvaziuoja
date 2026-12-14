@@ -1,0 +1,71 @@
+/*
+ * Admin additions on top of the fixer dashboard theme (pro.css): a warning
+ * tone for overdue requests, tinted notes, and checkbox/select tweaks.
+ */
+.pro-app {
+  --adm-warn: #ffcf5c;
+}
+
+.pro-pill-warn {
+  background: #3d3013;
+  color: var(--adm-warn);
+}
+.pro-pill-danger {
+  background: #44201f;
+  color: var(--pro-danger);
+}
+
+.adm-note {
+  border-radius: 0.875rem;
+  background: var(--pro-raised);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+}
+.adm-note-ok {
+  color: var(--pro-lime);
+  font-weight: 600;
+}
+.adm-note-bad {
+  background: transparent;
+  border: 1px solid var(--pro-danger);
+  color: var(--pro-danger);
+  font-weight: 600;
+}
+.adm-note-warn {
+  background: #2b2312;
+  border: 1px solid #6b5520;
+  color: var(--pro-text);
+}
+
+.adm-check {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--pro-text);
+  cursor: pointer;
+}
+.adm-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  accent-color: var(--pro-lime);
+}
+
+select.pro-input {
+  appearance: auto;
+}
+
+.adm-dl dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pro-muted);
+}
+.adm-dl dd {
+  overflow-wrap: anywhere;
+}
+.adm-dl a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
