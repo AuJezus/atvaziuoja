@@ -11,6 +11,7 @@ import {
   translatedAreaIds,
 } from "@/config/pro-options";
 import { createProAction } from "@/lib/actions";
+import { track } from "@/lib/analytics";
 import { prepareRateLimitBypass } from "@/lib/rate-limit-bypass";
 import { proSignupSchema } from "@/lib/pro-schema";
 import { Button } from "@/components/ui/button";
@@ -139,6 +140,7 @@ export function ProSignupForm() {
           setErrorKey(result.error ?? "saveFailed");
           return;
         }
+        track("pro_signup_submitted", { trades: trades.join(",") });
         setDone(true);
       } catch {
         setErrorKey("saveFailed");

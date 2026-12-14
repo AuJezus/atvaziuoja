@@ -65,7 +65,8 @@
     "terms": "Terms",
     "servicesTitle": "Services",
     "companyTitle": "About",
-    "forPros": "For pros"
+    "forPros": "For pros",
+    "cookieSettings": "Cookie settings"
   },
   "languageSwitcher": {
     "label": "Language"
@@ -94,7 +95,20 @@
       "formMicrocopy": "The request is free. You only pay the pro for the work.",
       "formCategoryPlaceholder": "Choose a specialist",
       "formEmailHint": "Used only for this request. No spam.",
-      "reassuranceSpeed": "We reply in 30–60 min."
+      "reassuranceSpeed": "We reply in 30–60 min.",
+      "live": "Vilnius · daily {from}–{to}",
+      "pickLead": "Tap what broke. You see the price right away, and we find the pro.",
+      "pickLabel": "Pick a job",
+      "priceNote": "Estimated labour price",
+      "durationLabel": "Duration",
+      "pickCta": "Book a pro",
+      "otherProblem": "Something else",
+      "proofPriceLabel": "small jobs, price clear up front",
+      "proofFree": "€0",
+      "proofFreeLabel": "to request and to cancel",
+      "proofHoursLabel": "every day, all of Vilnius",
+      "proofConfirm": "SMS",
+      "proofConfirmLabel": "confirmation by SMS and email"
     },
     "steps": {
       "kicker": "Simple from start to visit",
@@ -141,6 +155,11 @@
       "kicker": "Most requested",
       "title": "Popular jobs in Vilnius",
       "lead": "Quick links to the jobs people book most — prices and request on the same page."
+    },
+    "pros": {
+      "title": "Are you a tradesperson? Jobs are waiting.",
+      "text": "People in Vilnius leave requests every day. Join for free and pick the jobs that suit you.",
+      "cta": "Become a pro"
     }
   },
   "howItWorks": {
@@ -173,7 +192,7 @@
       "sharing": "We may share data with pros fulfilling your request and processors (email, SMS, storage, AI) as needed to deliver the service.",
       "retention": "We keep request data as long as needed for the service and legitimate interests, unless law requires longer.",
       "rights": "You may request access, correction, deletion, restriction, and object to marketing. Contact us to exercise rights.",
-      "cookies": "We use necessary technical storage for the request flow. Analytics/marketing cookies, if added later, will be disclosed separately.",
+      "cookies": "We use essential technical cookies / storage for the request flow (e.g. resuming the form) and to remember your cookie choice. We measure visits with PostHog (data stored in the EU): without your consent, with no cookies and nothing written to your device; with your consent, with analytics cookies and session recordings (form fields are masked). Google Ads advertising cookies, used to measure ad results, are set only if you consent. You can change your choice at any time via “Cookie settings” at the bottom of the page.",
       "pros": "For pros who sign up on the “For pros” page we process their details (name, phone, email, trades, service areas and availability) on the basis of their consent, in order to offer them jobs. You can withdraw consent at any time by writing to us, and we will delete the data."
     },
     "contactLead": "For deletion or privacy questions, write to"
@@ -3123,5 +3142,12 @@
       "saveFailed": "Could not save. Please try again.",
       "checkForm": "Please check the form fields."
     }
+  },
+  "consent": {
+    "title": "Cookies",
+    "text": "Essential cookies are always on. If you agree, we also use analytics and advertising cookies to improve the site.",
+    "more": "Learn more",
+    "accept": "Accept",
+    "reject": "Essential only"
   }
 }
