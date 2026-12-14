@@ -306,6 +306,12 @@ export const requests = sqliteTable("requests", {
   /** Customer reply written by the admin AI; sent only after an admin tap. */
   replyDraft: text("reply_draft"),
   replySentAt: integer("reply_sent_at", { mode: "timestamp_ms" }),
+  /** Where the customer came from (see src/lib/attribution.ts). */
+  source: text("source"),
+  sourceMedium: text("source_medium"),
+  sourceCampaign: text("source_campaign"),
+  referrerHost: text("referrer_host"),
+  landingPath: text("landing_path"),
   /** Signed-up pro assigned to the visit; the meistras* fields keep a snapshot. */
   proId: text("pro_id").references(() => pros.id),
   meistrasName: text("meistras_name"),

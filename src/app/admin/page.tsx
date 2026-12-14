@@ -16,6 +16,7 @@ import {
 import { getCategory, getProblemLabels } from "@/config/catalog";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
+import { attributionLabel } from "@/lib/attribution";
 
 // Always read the session cookie and the table at request time.
 export const dynamic = "force-dynamic";
@@ -150,6 +151,11 @@ function RequestCard({ row, now }: { row: Request; now: number }) {
             ? ` · ${row.meistrasName}, ${row.arrivalWindow ?? ""}`
             : ""}
         </p>
+        {row.source ? (
+          <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
+            From: {attributionLabel(row)}
+          </p>
+        ) : null}
         {triage && group !== null && (
           <p className="mt-2 rounded-xl bg-[var(--pine-soft)] px-3 py-2 text-sm text-[var(--ink)]">
             <span className="font-semibold text-[var(--pine)]">AI: </span>
@@ -218,6 +224,19 @@ export default async function AdminPage({ searchParams }: Props) {
   const query = (params.q ?? "").trim().toLowerCase();
 
   const { all, now } = await loadRequests();
+
+  // Requests and completed jobs per source, busiest first.
+  const bySource = new Map<string, { total: number; done: number }>();
+  for (const row of all) {
+    const key = row.source ?? "unknown";
+    const entry = bySource.get(key) ?? { total: 0, done: 0 };
+    entry.total += 1;
+    if (row.status === "done") entry.done += 1;
+    bySource.set(key, entry);
+  }
+  const sources = [...bySource.entries()].sort(
+    (a, b) => b[1].total - a[1].total,
+  );
 
   const open = all.filter((row) => groupFor(row.status) !== null);
   const closed = all.filter((row) => groupFor(row.status) === null);
@@ -335,6 +354,22 @@ export default async function AdminPage({ searchParams }: Props) {
             </ul>
           </section>
         )}
+
+        {sources.length > 0 ? (
+          <section className="mt-10 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+            <h2 className="text-sm font-medium text-[var(--ink)]">
+              Where requests come from
+            </h2>
+            <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)]">
+              {sources.map(([source, count]) => (
+                <li key={source}>
+                  <span className="text-[var(--ink)]">{source}</span>:{" "}
+                  {count.total} requests, {count.done} done
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </main>
     </>
   );

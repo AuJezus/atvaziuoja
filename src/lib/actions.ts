@@ -46,6 +46,7 @@ import {
   setAdminSession,
 } from "@/lib/admin-auth";
 import { rateLimitAction } from "@/lib/rate-limit";
+import { attributionSchema } from "@/lib/attribution";
 import { ADMIN_LINK_DAYS, createLoginLink } from "@/lib/pro/auth";
 import { syncRequestJob } from "@/lib/pro/request-job";
 
@@ -132,6 +133,7 @@ export async function createRequestAction(
   input: CreateRequestInput,
   locale?: string,
   draftId?: string,
+  attribution?: unknown,
 ) {
   const parsed = createRequestSchema.safeParse(input);
   if (!parsed.success) {
@@ -149,6 +151,8 @@ export async function createRequestAction(
   const publicCode = createPublicCode();
   const { timeFrom, timeTo } = resolveTimeBounds(data);
   const now = new Date();
+  // Optional and client-supplied: drop it silently if it does not validate.
+  const origin = attributionSchema.safeParse(attribution);
 
   const [row] = await db
     .insert(requests)
@@ -195,6 +199,11 @@ export async function createRequestAction(
       marketingConsent: data.marketingConsent ?? false,
       status: "new",
       locale: isLocale(locale) ? locale : routing.defaultLocale,
+      source: origin.success ? origin.data.source : null,
+      sourceMedium: origin.success ? origin.data.medium : null,
+      sourceCampaign: origin.success ? origin.data.campaign : null,
+      referrerHost: origin.success ? origin.data.referrerHost : null,
+      landingPath: origin.success ? origin.data.landingPath : null,
       createdAt: now,
       updatedAt: now,
     })

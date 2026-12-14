@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { attributionLabel, readablePath } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -546,6 +547,20 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                   <dd>{request.note}</dd>
                 </div>
               )}
+              <div>
+                <dt className="text-[var(--ink-muted)]">Customer language</dt>
+                <dd>{request.locale}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-[var(--ink-muted)]">Came from</dt>
+                <dd>
+                  {attributionLabel(request)}
+                  {request.referrerHost ? ` · via ${request.referrerHost}` : ""}
+                  {request.landingPath
+                    ? ` · landed on ${readablePath(request.landingPath)}`
+                    : ""}
+                </dd>
+              </div>
             </dl>
             <p className="mt-4 text-xs text-[var(--ink-muted)]">
               Status link:{" "}

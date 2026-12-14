@@ -14,6 +14,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { needsProblemDescription, type CategoryId } from "@/config/catalog";
 import { createRequestAction } from "@/lib/actions";
+import { getAttribution } from "@/lib/attribution";
 import { aggregateCatalogEstimates } from "@/lib/estimates";
 import {
   createRequestSchema,
@@ -337,6 +338,7 @@ export function RequestWizard({
           },
           locale,
           draftIdRef.current ?? undefined,
+          getAttribution() ?? undefined,
         );
         if (result && "error" in result) {
           setFormError(translateIssueMessage(result.error));

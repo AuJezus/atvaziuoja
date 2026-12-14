@@ -98,7 +98,7 @@ Schema changes:
 
 1. Create a Turso DB and token.
 2. Set `DATABASE_URL=libsql://...` and `DATABASE_AUTH_TOKEN=...` on Vercel.
-3. Deploy — build runs `pnpm db:migrate` before `next build`.
+3. Deploy — the production build runs `scripts/migrate.mjs` (drizzle migrate plus checks) before `next build`. Preview builds skip migrations because they share the production database.
 
 Use `pnpm db:push` only for throwaway local tinkering.
 

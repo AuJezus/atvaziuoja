@@ -11,9 +11,9 @@ export function getAppUrl() {
   return "http://localhost:3000";
 }
 
-export function statusUrl(publicCode: string) {
+export function statusUrl(publicCode: string, locale?: string | null) {
   const path = getPathname({
-    locale: routing.defaultLocale,
+    locale: routing.locales.find((l) => l === locale) ?? routing.defaultLocale,
     href: { pathname: "/uzklausa/[code]", params: { code: publicCode } },
   });
   return `${getAppUrl()}${path}`;
