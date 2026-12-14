@@ -69,13 +69,13 @@ export default async function NewcomersPage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] sm:text-4xl">
             {copy.title}
           </h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
             {copy.lead}
           </p>
-          <Button asChild className="mt-6 h-11 rounded-full px-6 text-base">
+          <Button asChild className="mt-6 h-13 rounded-lg px-7 text-base font-bold max-sm:w-full">
             <Link prefetch={false} href="/uzklausa">
               {copy.cta}
             </Link>
@@ -83,7 +83,7 @@ export default async function NewcomersPage({ params }: Props) {
           <p className="mt-3 text-sm text-[var(--ink-muted)]">{copy.ctaNote}</p>
 
           <section className="mt-12">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {copy.pointsTitle}
             </h2>
             <ol className="mt-4 space-y-5">
@@ -107,7 +107,7 @@ export default async function NewcomersPage({ params }: Props) {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {copy.servicesTitle}
             </h2>
             <ul className="mt-4 grid gap-x-6 sm:grid-cols-2">
@@ -128,7 +128,7 @@ export default async function NewcomersPage({ params }: Props) {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {copy.faqTitle}
             </h2>
             <div className="mt-4 divide-y divide-[var(--line)]">
@@ -151,7 +151,7 @@ export default async function NewcomersPage({ params }: Props) {
             </div>
           </section>
 
-          <Button asChild className="mt-10 h-11 rounded-full px-6 text-base">
+          <Button asChild className="mt-10 h-13 rounded-lg px-7 text-base font-bold max-sm:w-full">
             <Link prefetch={false} href="/uzklausa">
               {copy.cta}
             </Link>

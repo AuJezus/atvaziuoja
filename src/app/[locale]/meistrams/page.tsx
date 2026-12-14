@@ -133,7 +133,7 @@ export default async function MeistramsPage({ params }: Props) {
                 </p>
               </div>
 
-              <div className="overflow-hidden rounded-2xl bg-[var(--background)] text-[var(--night)] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.9)]">
+              <div className="overflow-hidden rounded-2xl bg-[var(--paper)] text-[var(--night)] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.9)]">
                 <h2 className="px-5 pt-5 font-heading text-xl font-extrabold tracking-tight sm:px-6 sm:pt-6">
                   {t("example.title")}
                 </h2>
@@ -179,7 +179,7 @@ export default async function MeistramsPage({ params }: Props) {
             <div className="mx-auto max-w-2xl">
               <h2
                 id="pros-form"
-                className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)]"
+                className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]"
               >
                 {t("form.title")}
               </h2>
@@ -197,7 +197,7 @@ export default async function MeistramsPage({ params }: Props) {
             <div className="mx-auto max-w-5xl">
               <h2
                 id="pros-benefits"
-                className="text-center font-heading text-3xl font-semibold tracking-tight text-[var(--ink)]"
+                className="text-center font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]"
               >
                 {t("benefits.title")}
               </h2>
@@ -205,7 +205,7 @@ export default async function MeistramsPage({ params }: Props) {
                 {benefits.map(({ key, Icon }) => (
                   <li
                     key={key}
-                    className="rounded-xl border border-[var(--line)] bg-white p-6"
+                    className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-6"
                   >
                     <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)]">
                       <Icon className="size-5" strokeWidth={1.9} />
@@ -229,14 +229,14 @@ export default async function MeistramsPage({ params }: Props) {
             <div className="mx-auto max-w-5xl">
             <h2
               id="pros-steps"
-              className="text-center font-heading text-3xl font-semibold tracking-tight text-[var(--ink)]"
+              className="text-center font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]"
             >
               {t("steps.title")}
             </h2>
             <ol className="mt-8 grid gap-6 md:grid-cols-3">
               {steps.map((key, index) => (
                 <li key={key} className="flex gap-4">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--pine)] font-heading text-sm font-semibold text-white">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--primary)] font-heading text-sm font-extrabold text-[var(--primary-foreground)]">
                     {index + 1}
                   </span>
                   <div>
@@ -259,7 +259,7 @@ export default async function MeistramsPage({ params }: Props) {
           >
             <h2
               id="pros-faq"
-              className="font-heading text-3xl font-semibold tracking-tight text-[var(--ink)]"
+              className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]"
             >
               {t("faq.title")}
             </h2>

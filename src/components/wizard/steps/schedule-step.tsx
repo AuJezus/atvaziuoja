@@ -90,7 +90,7 @@ export function ScheduleStep({
 
   return (
     <section>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+      <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
         {t("schedule.title")}
       </h1>
       <p className="mt-2 text-[var(--ink-muted)]">{t("schedule.lead")}</p>
@@ -154,8 +154,8 @@ export function ScheduleStep({
                 className={cn(
                   "rounded-2xl border px-3 py-3 text-left transition",
                   urgency === option.id
-                    ? "border-[var(--pine)] bg-[var(--pine-soft)]"
-                    : "border-[var(--line)] bg-white/70",
+                    ? "border-[var(--hivis)] bg-[var(--pine-soft)]"
+                    : "border-[var(--line)] bg-[var(--card)]",
                 )}
               >
                 <div className="font-medium">
@@ -231,8 +231,8 @@ export function ScheduleStep({
                 className={cn(
                   "rounded-lg border px-3 py-1.5 text-sm transition",
                   preferredTimeWindow === tw.id
-                    ? "border-[var(--pine)] bg-[var(--pine)] text-white"
-                    : "border-[var(--line)] bg-white/80",
+                    ? "border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]"
+                    : "border-[var(--line)] bg-[var(--card)]",
                 )}
               >
                 {tCatalog(`timeWindows.${tw.id}`)}

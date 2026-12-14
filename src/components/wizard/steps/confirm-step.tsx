@@ -50,12 +50,12 @@ export function ConfirmStep({ values, estimate }: Props) {
       <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-[var(--pine-soft)] text-[var(--pine)]">
         <Search className="size-6" strokeWidth={2} />
       </div>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+      <h1 className="font-heading text-2xl font-extrabold tracking-tight text-[var(--ink)] sm:text-3xl">
         {t("title")}
       </h1>
       <p className="mt-2 text-[var(--ink-muted)]">{t("lead")}</p>
 
-      <div className="mt-6 space-y-3 rounded-2xl border border-[var(--line)] bg-white/80 p-4">
+      <div className="mt-6 space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4">
         {category ? (
           <div>
             <p className="text-xs uppercase tracking-wide text-[var(--ink-muted)]">

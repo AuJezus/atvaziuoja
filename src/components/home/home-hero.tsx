@@ -12,6 +12,7 @@ import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
 import { HeroMap } from "@/components/home/hero-map";
 import {
   ProblemPicker,
+  type PickerGroup,
   type PickerJob,
 } from "@/components/home/problem-picker";
 
@@ -38,19 +39,19 @@ export async function HomeHero() {
 
   // Prices and durations are formatted on the server so the picker ships no
   // catalog or Intl code to the browser.
-  const jobs: PickerJob[] = popularJobs.flatMap((job) => {
+  const toJob = (categoryId: string, problemId: string): PickerJob[] => {
     const problem = categories
-      .find((category) => category.id === job.categoryId)
-      ?.problems.find((item) => item.id === job.problemId);
+      .find((category) => category.id === categoryId)
+      ?.problems.find((item) => item.id === problemId);
     const price = problem
       ? formatPriceBand(problem.priceFrom, problem.priceTo, bands)
       : null;
     if (!problem || !price) return [];
     return [
       {
-        categoryId: job.categoryId as CategoryId,
-        problemId: job.problemId,
-        label: tCatalog(`problems.${job.categoryId}.${job.problemId}`),
+        categoryId: categoryId as CategoryId,
+        problemId,
+        label: tCatalog(`problems.${categoryId}.${problemId}`),
         price,
         duration: formatDurationBand(
           problem.durationFrom,
@@ -60,7 +61,21 @@ export async function HomeHero() {
         ),
       },
     ];
-  });
+  };
+
+  const jobs = popularJobs.flatMap((job) =>
+    toJob(job.categoryId, job.problemId),
+  );
+  const groups: PickerGroup[] = [
+    { id: "popular", label: t("popular"), jobs },
+    ...categories.map((category) => ({
+      id: category.id,
+      label: tCatalog(`categories.${category.id}.label`),
+      jobs: category.problems.flatMap((problem) =>
+        toJob(category.id, problem.id),
+      ),
+    })),
+  ].filter((group) => group.jobs.length > 0);
 
   const proof = [
     {
@@ -135,6 +150,7 @@ export async function HomeHero() {
 
           <ProblemPicker
             jobs={jobs}
+            groups={groups}
             labels={{
               title: t("pickTitle"),
               hours: `${pad(WORK_HOUR_START)}–${pad(WORK_HOUR_END)}`,
@@ -144,6 +160,8 @@ export async function HomeHero() {
               cta: t("pickCta"),
               microcopy: t("formMicrocopy"),
               other: t("otherProblem"),
+              change: t("pickChange"),
+              sheetHint: t("priceNote"),
             }}
           />
         </div>

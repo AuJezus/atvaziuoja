@@ -94,7 +94,7 @@ export default async function ServicesHubPage({ params }: Props) {
             <span>{t("title")}</span>
           </nav>
 
-          <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+          <h1 className="mt-6 font-heading text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
             {t("title")}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
@@ -115,17 +115,19 @@ export default async function ServicesHubPage({ params }: Props) {
                       pathname: "/paslaugos/[category]",
                       params: { category: categorySlug(id, locale) },
                     }}
-                    className="group"
+                    className="group flex items-center gap-4 sm:block"
                   >
-                    <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)]">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--pine-soft)] text-[var(--hivis)]">
                       <Icon className="size-5" strokeWidth={1.9} />
                     </span>
-                    <h2 className="mt-5 font-semibold text-[var(--ink)] group-hover:text-[var(--pine)]">
+                    <span className="block">
+                    <h2 className="font-bold text-[var(--ink)] group-hover:text-[var(--hivis)] sm:mt-5">
                       {tNames(id)}
                     </h2>
                     <p className="mt-1 text-sm text-[var(--ink-muted)]">
                       {tCatalog(`categories.${id}.description`)}
                     </p>
+                    </span>
                   </Link>
                   {problems.length > 0 ? (
                     <ul className="mt-4 border-t border-[var(--line)] pt-2">

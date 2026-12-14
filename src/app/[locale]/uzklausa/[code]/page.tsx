@@ -117,7 +117,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
         <p className="text-sm font-medium uppercase tracking-[0.14em] text-[var(--pine)]">
           {t("kicker")}
         </p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-[var(--ink)]">
+        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">
           {statusLabel}
         </h1>
         <p className="mt-2 text-[var(--ink-muted)]">
@@ -133,7 +133,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
               <p className="text-sm font-medium text-[var(--pine)]">
                 {t("visitConfirmed")}
               </p>
-              <p className="mt-2 font-heading text-xl font-semibold text-[var(--ink)]">
+              <p className="mt-2 font-heading text-xl font-extrabold text-[var(--ink)]">
                 {request.meistrasRole || categoryLabel} {request.meistrasName}
               </p>
               <p className="mt-1 text-[var(--ink)]">

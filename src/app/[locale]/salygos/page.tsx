@@ -56,7 +56,7 @@ export default async function SalygosPage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">
+          <h1 className="font-heading text-3xl font-extrabold tracking-tight">
             {t("title")}
           </h1>
           <p className="mt-2 text-sm text-[var(--ink-muted)]">{t("updated")}</p>

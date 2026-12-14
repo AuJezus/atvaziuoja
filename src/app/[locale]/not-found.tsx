@@ -32,9 +32,9 @@ export default async function NotFound() {
 
   return (
     <div className="flex min-h-full flex-col items-center justify-center px-4 py-20 text-center">
-      <h1 className="font-heading text-3xl font-semibold">{t("title")}</h1>
+      <h1 className="font-heading text-3xl font-extrabold">{t("title")}</h1>
       <p className="mt-2 text-[var(--ink-muted)]">{t("text")}</p>
-      <Button asChild className="mt-6 rounded-full">
+      <Button asChild className="mt-6 rounded-lg">
         <Link href="/">{t("cta")}</Link>
       </Button>
     </div>

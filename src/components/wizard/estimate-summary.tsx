@@ -37,7 +37,7 @@ export function EstimateSummary({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-[var(--line)] bg-white/80 px-4 py-3",
+        "rounded-2xl border border-[var(--line)] bg-[var(--card)] px-4 py-3",
         className,
       )}
     >

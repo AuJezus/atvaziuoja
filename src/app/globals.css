@@ -63,6 +63,7 @@
   --night-line: #4a3b61;
   --night-muted: #cfc6dd;
   --hivis: #d4ff3a;
+  --paper: #f6f4ef;
 
   --background: #f6f4ef;
   --foreground: #17101f;
@@ -96,6 +97,53 @@
   --sidebar-accent-foreground: #17101f;
   --sidebar-border: #ddd8cf;
   --sidebar-ring: #5c3d8a;
+}
+
+/*
+ * Public site theme: the same dark ink + hi-vis lime as the pro dashboard.
+ * Scoped to .site-app so /admin keeps the light palette from :root.
+ */
+.site-app {
+  --ink: #f5f1fa;
+  --ink-muted: #b9aecb;
+  --pine: #c3a8f0;
+  --pine-soft: #2c2038;
+  --surface: #211729;
+  --line: #3a2c49;
+  --night-raised: #211729;
+  --night-line: #3a2c49;
+  --night-muted: #b9aecb;
+
+  --background: #17101f;
+  --foreground: #f5f1fa;
+  --card: #211729;
+  --card-foreground: #f5f1fa;
+  --popover: #211729;
+  --popover-foreground: #f5f1fa;
+  --primary: #d4ff3a;
+  --primary-foreground: #17101f;
+  --secondary: #2c2038;
+  --secondary-foreground: #f5f1fa;
+  --muted: #2c2038;
+  --muted-foreground: #b9aecb;
+  --accent: #2c2038;
+  --accent-foreground: #f5f1fa;
+  --destructive: #ff9b8a;
+  --border: #3a2c49;
+  --input: #3a2c49;
+  --ring: #d4ff3a;
+
+  background: var(--background);
+  color: var(--foreground);
+  color-scheme: dark;
+}
+
+/* Phone-sized fields: 48px tall and 16px text so iOS does not zoom on focus. */
+.site-app [data-slot="input"],
+.site-app [data-slot="textarea"] {
+  min-height: 3rem;
+  font-size: 1rem;
+  background: var(--background);
 }
 
 @layer base {

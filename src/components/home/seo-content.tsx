@@ -63,26 +63,28 @@ export function SeoContent() {
                       pathname: "/paslaugos/[category]",
                       params: { category: categorySlug(service.id, locale) },
                     }}
-                    className="group block h-full rounded-lg border border-[var(--line)] bg-white p-5 transition-colors duration-200 hover:border-[var(--ink)]"
+                    className="group relative grid h-full grid-cols-[auto_1fr_auto] items-center gap-x-4 rounded-lg border border-[var(--line)] bg-[var(--card)] p-4 transition-colors duration-200 hover:border-[var(--ink)] sm:block sm:p-5"
                   >
-                    <div className="flex items-start justify-between">
+                    <span className="grid size-11 place-items-center rounded-lg bg-[var(--pine-soft)] sm:size-auto sm:place-items-start sm:bg-transparent">
                       <Icon
-                        className="size-7 text-[var(--pine)]"
+                        className="size-5 text-[var(--hivis)] sm:size-7"
                         strokeWidth={1.8}
                       />
-                      <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--pine)]" />
-                    </div>
-                    <h3 className="mt-5 font-semibold text-[var(--ink)]">
-                      {tNames(service.id)}
-                    </h3>
-                    <p className="mt-1 text-sm text-[var(--ink-muted)]">
-                      {tCatalog(`categories.${service.id}.description`)}
-                    </p>
-                    {fromPrice(service.problems) ? (
-                      <p className="mt-4 font-heading text-xl font-extrabold text-[var(--ink)]">
-                        {fromPrice(service.problems)}
+                    </span>
+                    <div className="min-w-0 sm:mt-5">
+                      <h3 className="font-bold leading-tight text-[var(--ink)]">
+                        {tNames(service.id)}
+                      </h3>
+                      <p className="mt-1 hidden text-sm text-[var(--ink-muted)] sm:block">
+                        {tCatalog(`categories.${service.id}.description`)}
                       </p>
-                    ) : null}
+                      {fromPrice(service.problems) ? (
+                        <p className="mt-0.5 text-sm font-bold text-[var(--ink-muted)] sm:mt-4 sm:font-heading sm:text-xl sm:font-extrabold sm:text-[var(--ink)]">
+                          {fromPrice(service.problems)}
+                        </p>
+                      ) : null}
+                    </div>
+                    <ArrowUpRight className="size-5 text-[var(--ink-muted)] transition group-hover:text-[var(--hivis)] sm:absolute sm:right-5 sm:top-5" />
                   </Link>
                 </Reveal>
               );
@@ -110,7 +112,7 @@ export function SeoContent() {
                 <Reveal delay={(index % 5) * 0.05}>
                   <Link
                     href={problemHref(job.categoryId, job.problemId, locale)}
-                    className="inline-block rounded-lg border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
+                    className="inline-block rounded-lg border border-[var(--line)] bg-[var(--card)] px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink)]"
                   >
                     {tCatalog(`problems.${job.categoryId}.${job.problemId}`)}
                   </Link>

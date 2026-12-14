@@ -125,7 +125,7 @@ export default async function RootLayout({ children, params }: Props) {
       lang={locale}
       className={`${manrope.variable} ${bricolage.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
+      <body className="site-app min-h-full flex flex-col font-sans">
         <NextIntlClientProvider messages={messages}>
           {children}
           <CookieConsent />

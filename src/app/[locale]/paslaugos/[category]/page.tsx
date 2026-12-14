@@ -244,7 +244,7 @@ export default async function ServicePage({ params }: Props) {
             <span>{title}</span>
           </nav>
 
-          <h1 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-[var(--ink)] sm:text-5xl">
+          <h1 className="mt-6 font-heading text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
             {title}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
@@ -272,7 +272,7 @@ export default async function ServicePage({ params }: Props) {
           </div>
 
           <section className="mt-10">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("calloutTitle")}
             </h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
@@ -281,7 +281,7 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="mt-10">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("pricesTitle")}
             </h2>
             <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--line)]">
@@ -336,7 +336,7 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="mt-10">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("pricingTitle")}
             </h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
@@ -345,7 +345,7 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="mt-10">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("prepareTitle")}
             </h2>
             <p className="mt-3 max-w-2xl leading-relaxed text-[var(--ink-muted)]">
@@ -354,7 +354,7 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("faqTitle")}
             </h2>
             <div className="mt-4 divide-y divide-[var(--line)]">
@@ -378,7 +378,7 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="mt-12 rounded-xl bg-[var(--pine-soft)] p-6 sm:p-8">
-            <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
               {t("needHelpTitle")}
             </h2>
             <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
@@ -396,7 +396,7 @@ export default async function ServicePage({ params }: Props) {
           </section>
 
           <section className="mt-12">
-            <h2 className="font-heading text-xl font-semibold text-[var(--ink)]">
+            <h2 className="font-heading text-xl font-extrabold text-[var(--ink)]">
               {t("relatedTitle")}
             </h2>
             <ul className="mt-4 flex flex-wrap gap-3">
