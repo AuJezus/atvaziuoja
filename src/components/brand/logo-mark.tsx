@@ -1,6 +1,3 @@
-"use client";
-
-import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 type LogoMarkProps = {
@@ -8,10 +5,8 @@ type LogoMarkProps = {
   labeled?: boolean;
 };
 
-/** Clean 3D house — front and side share one baseline. */
+/** Map pin with a house inside: hi-vis lime on ink. */
 export function LogoMark({ className, labeled = true }: LogoMarkProps) {
-  const gid = useId().replace(/:/g, "");
-
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -22,33 +17,12 @@ export function LogoMark({ className, labeled = true }: LogoMarkProps) {
       aria-label={labeled ? "Atvažiuoja" : undefined}
       aria-hidden={labeled ? undefined : true}
     >
-      <defs>
-        <linearGradient
-          id={`${gid}-bg`}
-          x1="8"
-          y1="4"
-          x2="56"
-          y2="60"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="#6B4A9E" />
-          <stop offset="1" stopColor="#3D2663" />
-        </linearGradient>
-      </defs>
-
-      <rect width="64" height="64" rx="16" fill={`url(#${gid}-bg)`} />
-
-      {/* Side wall — same y=48 baseline as front */}
-      <path fill="#C9A0FF" d="M36 26H50V48H36V26Z" />
-
-      {/* Roof (right plane) — diagonal ridge kept */}
-      <path fill="#A87BE8" d="M32 12L50 26H36L32 12Z" />
-
-      {/* Front — lower center seam is vertical (x=36) */}
-      <path fill="#FAF8FC" d="M32 12L18 26V48H36V26L32 12Z" />
-
-      {/* Door */}
-      <rect x="24" y="36" width="6.5" height="12" rx="1" fill="#5C3D8A" />
+      <rect width="64" height="64" rx="15" fill="#17101F" />
+      <path
+        fill="#D4FF3A"
+        d="M32 9c-10.5 0-19 8.3-19 18.6C13 41 27 52.5 30.3 55.4a2.6 2.6 0 0 0 3.4 0C37 52.5 51 41 51 27.6 51 17.3 42.5 9 32 9Z"
+      />
+      <path fill="#17101F" d="M32 17.5 22 26.2V37h7v-6.5h6V37h7V26.2Z" />
     </svg>
   );
 }
