@@ -42,6 +42,7 @@ import {
   setAdminSession,
 } from "@/lib/admin-auth";
 import { rateLimitAction } from "@/lib/rate-limit";
+import { attributionSchema } from "@/lib/attribution";
 
 const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
 
@@ -128,6 +129,7 @@ export async function createRequestAction(
   input: CreateRequestInput,
   locale?: string,
   draftId?: string,
+  attribution?: unknown,
 ) {
   const parsed = createRequestSchema.safeParse(input);
   if (!parsed.success) {
@@ -145,6 +147,8 @@ export async function createRequestAction(
   const publicCode = createPublicCode();
   const { timeFrom, timeTo } = resolveTimeBounds(data);
   const now = new Date();
+  // Optional and client-supplied: drop it silently if it does not validate.
+  const origin = attributionSchema.safeParse(attribution);
 
   const [row] = await db
     .insert(requests)
@@ -190,6 +194,11 @@ export async function createRequestAction(
       acceptedPrivacyAt: now,
       marketingConsent: data.marketingConsent ?? false,
       status: "new",
+      source: origin.success ? origin.data.source : null,
+      sourceMedium: origin.success ? origin.data.medium : null,
+      sourceCampaign: origin.success ? origin.data.campaign : null,
+      referrerHost: origin.success ? origin.data.referrerHost : null,
+      landingPath: origin.success ? origin.data.landingPath : null,
       createdAt: now,
       updatedAt: now,
     })

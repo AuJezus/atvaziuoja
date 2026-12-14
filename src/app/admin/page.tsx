@@ -9,6 +9,7 @@ import { getCategory } from "@/config/catalog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/brand/logo";
+import { attributionLabel } from "@/lib/attribution";
 
 const statusLabels: Record<string, string> = {
   new: "Received",
@@ -29,6 +30,19 @@ export default async function AdminPage() {
     .select()
     .from(requests)
     .orderBy(desc(requests.createdAt));
+
+  // Requests and completed jobs per source, busiest first.
+  const bySource = new Map<string, { total: number; done: number }>();
+  for (const row of rows) {
+    const key = row.source ?? "unknown";
+    const entry = bySource.get(key) ?? { total: 0, done: 0 };
+    entry.total += 1;
+    if (row.status === "done") entry.done += 1;
+    bySource.set(key, entry);
+  }
+  const sources = [...bySource.entries()].sort(
+    (a, b) => b[1].total - a[1].total,
+  );
 
   return (
     <div className="mx-auto min-h-full max-w-5xl px-4 py-8 sm:px-6">
@@ -59,39 +73,57 @@ export default async function AdminPage() {
           No requests yet.
         </div>
       ) : (
-        <ul className="space-y-3">
-          {rows.map((row) => (
-            <li key={row.id}>
-              <Link
-                href={`/admin/${row.id}`}
-                className="block rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--pine)]/40"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <div className="font-medium text-[var(--ink)]">
-                      {row.publicCode} ·{" "}
-                      {getCategory(row.category)?.label ?? row.category}
+        <>
+          <div className="mb-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4">
+            <h2 className="text-sm font-medium text-[var(--ink)]">
+              Where requests come from
+            </h2>
+            <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--ink-muted)]">
+              {sources.map(([source, count]) => (
+                <li key={source}>
+                  <span className="text-[var(--ink)]">{source}</span>:{" "}
+                  {count.total} requests, {count.done} done
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ul className="space-y-3">
+            {rows.map((row) => (
+              <li key={row.id}>
+                <Link
+                  href={`/admin/${row.id}`}
+                  className="block rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-[var(--pine)]/40"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="font-medium text-[var(--ink)]">
+                        {row.publicCode} ·{" "}
+                        {getCategory(row.category)?.label ?? row.category}
+                      </div>
+                      <div className="mt-1 text-sm text-[var(--ink-muted)]">
+                        {row.name} · {row.phone} · {row.address}
+                      </div>
+                      <div className="mt-1 text-xs text-[var(--ink-muted)]">
+                        From: {attributionLabel(row)}
+                      </div>
                     </div>
-                    <div className="mt-1 text-sm text-[var(--ink-muted)]">
-                      {row.name} · {row.phone} · {row.address}
-                    </div>
+                    <Badge
+                      variant={
+                        row.status === "confirmed"
+                          ? "default"
+                          : row.status === "cancelled"
+                            ? "destructive"
+                            : "secondary"
+                      }
+                    >
+                      {statusLabels[row.status] ?? row.status}
+                    </Badge>
                   </div>
-                  <Badge
-                    variant={
-                      row.status === "confirmed"
-                        ? "default"
-                        : row.status === "cancelled"
-                          ? "destructive"
-                          : "secondary"
-                    }
-                  >
-                    {statusLabels[row.status] ?? row.status}
-                  </Badge>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );
