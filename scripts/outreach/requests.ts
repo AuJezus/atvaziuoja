@@ -8,9 +8,16 @@ import type { RequestInfo } from "./types";
  * never leave the database.
  */
 export async function fetchNewRequests(store: Store): Promise<RequestInfo[]> {
-  const url = process.env.DATABASE_URL?.trim();
-  if (!url) throw new Error("OUTREACH_WATCH_REQUESTS needs DATABASE_URL in .env");
-  const db = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN });
+  // Its own pair of settings, so the agent can read the live database while
+  // local site development keeps using the local one. A read-only token is enough.
+  const url = (process.env.OUTREACH_DATABASE_URL || process.env.DATABASE_URL)?.trim();
+  if (!url) throw new Error("OUTREACH_WATCH_REQUESTS needs OUTREACH_DATABASE_URL (or DATABASE_URL) in .env");
+  const db = createClient({
+    url,
+    authToken: process.env.OUTREACH_DATABASE_URL
+      ? process.env.OUTREACH_DATABASE_AUTH_TOKEN
+      : process.env.DATABASE_AUTH_TOKEN,
+  });
   try {
     if (store.state.lastRequestAt === null) {
       // First run: start from now, older requests are not offered again.
