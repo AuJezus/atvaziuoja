@@ -682,7 +682,7 @@ export function InterviewStep({
             </h1>
             <p className="mt-2 text-[var(--ink-muted)]">{t("lead")}</p>
 
-            <div className="mt-5 overflow-hidden rounded-3xl border border-[var(--line)] bg-white shadow-[0_18px_50px_-38px_rgba(36,21,54,0.5)]">
+            <div className="mt-5 overflow-hidden rounded-xl border border-[var(--line)] bg-white shadow-[0_18px_50px_-38px_rgba(36,21,54,0.5)]">
               <div className="relative">
                 <div
                   className="pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b from-white to-transparent"
@@ -817,7 +817,7 @@ export function InterviewStep({
                         type="button"
                         variants={reduce ? undefined : chipItem}
                         onClick={() => void send(reply)}
-                        className="rounded-full border border-[var(--pine)]/25 bg-white px-3.5 py-1.5 text-sm font-medium text-[var(--pine)] transition hover:border-[var(--pine)]/60 hover:bg-[var(--pine-soft)]"
+                        className="rounded-lg border border-[var(--pine)]/25 bg-white px-3.5 py-1.5 text-sm font-medium text-[var(--pine)] transition hover:border-[var(--pine)]/60 hover:bg-[var(--pine-soft)]"
                       >
                         {reply}
                       </m.button>

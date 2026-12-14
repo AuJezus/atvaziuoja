@@ -52,9 +52,8 @@ export default async function OpenGraphImage({ params }: Props) {
           display: "flex",
           position: "relative",
           overflow: "hidden",
-          background:
-            "linear-gradient(135deg, #f8f5fc 0%, #eee6f6 55%, #e4d5f3 100%)",
-          color: "#241536",
+          background: "#17101f",
+          color: "#ffffff",
           fontFamily: "Arial, sans-serif",
           padding: "74px 82px",
         }}
@@ -65,7 +64,7 @@ export default async function OpenGraphImage({ params }: Props) {
             width: 430,
             height: 430,
             borderRadius: 999,
-            background: "rgba(212, 168, 255, 0.24)",
+            background: "rgba(212, 255, 58, 0.12)",
             right: -80,
             top: -120,
           }}
@@ -94,7 +93,7 @@ export default async function OpenGraphImage({ params }: Props) {
               <span style={{ fontSize: 42, fontWeight: 800, letterSpacing: -1 }}>
                 ATVAŽIUOJA
               </span>
-              <span style={{ fontSize: 42, fontWeight: 800, color: "#6b4a9e" }}>
+              <span style={{ fontSize: 42, fontWeight: 800, color: "#d4ff3a" }}>
                 .lt
               </span>
             </div>
@@ -118,7 +117,7 @@ export default async function OpenGraphImage({ params }: Props) {
             >
               {copy.title}
             </div>
-            <div style={{ fontSize: 29, color: "#6b5f7a" }}>
+            <div style={{ fontSize: 29, color: "#cfc6dd" }}>
               {copy.tagline}
             </div>
           </div>

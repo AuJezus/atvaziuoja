@@ -129,7 +129,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
 
         <div className="mt-8 space-y-4">
           {request.status === "confirmed" && (
-            <div className="rounded-3xl border border-[var(--pine)]/30 bg-[var(--pine-soft)] p-5 sm:p-6">
+            <div className="rounded-xl border border-[var(--pine)]/30 bg-[var(--pine-soft)] p-5 sm:p-6">
               <p className="text-sm font-medium text-[var(--pine)]">
                 {t("visitConfirmed")}
               </p>
@@ -153,7 +153,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
           )}
 
           {(request.status === "new" || request.status === "reviewing") && (
-            <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
               <p className="text-[var(--ink)]">{t("acceptedText")}</p>
               <p className="mt-2 text-sm text-[var(--ink-muted)]">
                 {t("acceptedHint")}
@@ -162,7 +162,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
           )}
 
           {request.status === "cancelled" && (
-            <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5">
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
               <p className="text-[var(--ink)]">{t("cancelledText")}</p>
               {request.cancelReason && (
                 <p className="mt-1 text-sm text-[var(--ink-muted)]">
@@ -172,7 +172,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
+          <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{categoryLabel}</Badge>
               <Badge variant="outline">{urgency}</Badge>

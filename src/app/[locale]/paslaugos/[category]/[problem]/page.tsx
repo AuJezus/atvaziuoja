@@ -16,6 +16,7 @@ import {
 } from "@/config/category-slugs";
 import { problemFromSlug, problemSlug } from "@/config/problem-slugs";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { StickyCta } from "@/components/layout/sticky-cta";
 import { SiteHeader } from "@/components/layout/site-header";
 import { PageEnter } from "@/components/layout/page-enter";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -117,6 +118,7 @@ export default async function ProblemPage({ params }: Props) {
   setRequestLocale(locale);
 
   const t = await getTranslations({ locale, namespace: "problemPage" });
+  const tHeader = await getTranslations({ locale, namespace: "header" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
   const tHub = await getTranslations({ locale, namespace: "servicesHub" });
   const tMeta = await getTranslations({ locale, namespace: "meta.problem" });
@@ -302,7 +304,7 @@ export default async function ProblemPage({ params }: Props) {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
             <Button
               asChild
-              className="h-12 w-full rounded-full px-7 text-base font-semibold sm:w-auto"
+              className="h-12 w-full rounded-lg px-7 text-base font-semibold sm:w-auto"
             >
               <Link
                 prefetch={false}
@@ -354,12 +356,12 @@ export default async function ProblemPage({ params }: Props) {
             </div>
           </section>
 
-          <section className="mt-12 rounded-3xl bg-[var(--pine-soft)] p-6 sm:p-8">
+          <section className="mt-12 rounded-xl bg-[var(--pine-soft)] p-6 sm:p-8">
             <h2 className="font-heading text-2xl font-semibold text-[var(--ink)]">
               {t("needHelpTitle")}
             </h2>
             <p className="mt-2 text-[var(--ink-muted)]">{t("needHelpText")}</p>
-            <Button asChild className="mt-6 h-11 rounded-full px-6 text-base">
+            <Button asChild className="mt-6 h-11 rounded-lg px-6 text-base">
               <Link
                 prefetch={false}
                 href={{
@@ -382,7 +384,7 @@ export default async function ProblemPage({ params }: Props) {
                   <li key={sibling.id}>
                     <Link
                       href={problemHref(categoryId, sibling.id, locale)}
-                      className="inline-block rounded-full border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink)] transition hover:border-[var(--pine)]/40 hover:text-[var(--pine)]"
+                      className="inline-block rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 py-2 text-sm text-[var(--ink)] transition hover:border-[var(--pine)]/40 hover:text-[var(--pine)]"
                     >
                       {tCatalog(`problems.${categoryId}.${sibling.id}`)}
                     </Link>
@@ -394,6 +396,12 @@ export default async function ProblemPage({ params }: Props) {
         </PageEnter>
       </main>
       <SiteFooter />
+      {/* Room for the phone request bar so it never covers the footer. */}
+      <div aria-hidden className="h-20 bg-[var(--night)] lg:hidden" />
+      <StickyCta
+        label={tHeader("cta")}
+        query={{ category: categoryId, problems: problemId }}
+      />
     </div>
   );
 }

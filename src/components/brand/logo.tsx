@@ -23,7 +23,11 @@ export function Logo({ className, variant = "full", onDark }: LogoProps) {
         className,
       )}
     >
-      <LogoMark className="h-8 w-8 sm:h-9 sm:w-9" labeled={false} />
+      <LogoMark
+        className="h-8 w-8 sm:h-9 sm:w-9"
+        labeled={false}
+        onDark={onDark}
+      />
       <span className="font-heading text-lg font-semibold min-[400px]:text-xl tracking-[-0.03em] sm:text-2xl">
         Atvažiuoja
         <span className={onDark ? "text-[var(--hivis)]" : "text-[var(--pine)]"}>
