@@ -30,6 +30,7 @@ import { softSpring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
+import { track } from "@/lib/analytics";
 import { ProblemsStep } from "@/components/wizard/steps/problems-step";
 import { InterviewStep } from "@/components/wizard/steps/interview-step";
 import { ScheduleStep } from "@/components/wizard/steps/schedule-step";
@@ -42,6 +43,15 @@ type Props = {
   initialProblems?: string[];
   initialDraft?: WizardDraftSnapshot | null;
 };
+
+/** Analytics names for the wizard steps, in order. */
+const WIZARD_STEP_NAMES = [
+  "problems",
+  "interview",
+  "schedule",
+  "confirm",
+  "contacts",
+] as const;
 
 export function RequestWizard({
   initialCategory,
@@ -200,6 +210,16 @@ export function RequestWizard({
   // Soft gate: the interview normally ends itself, but the customer can bail
   // out after a few answers, and a dead AI must never block the wizard.
   const canSkipInterview = answeredCount >= 3 || aiUnavailable;
+  // Funnel analytics: one "viewed" event per step the visitor actually sees.
+  useEffect(() => {
+    if (!hydrated) return;
+    track("wizard_step_viewed", {
+      step,
+      step_name: WIZARD_STEP_NAMES[step],
+      category: getValues("category") || null,
+    });
+  }, [step, hydrated, getValues]);
+
   const interviewBlocked = step === 1 && !aiDone && !canSkipInterview;
   const showSkipLabel = step === 1 && !aiDone && !aiUnavailable && canSkipInterview;
 
@@ -266,6 +286,11 @@ export function RequestWizard({
       setValue("estimatedDurationUnit", band.durationUnit ?? null);
     }
     setDirection(1);
+    track("wizard_step_completed", {
+      step,
+      step_name: WIZARD_STEP_NAMES[step],
+      category,
+    });
     setStep((s) => s + 1);
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { track } from "@/lib/analytics";
 
 declare global {
   interface Window {
@@ -24,6 +25,12 @@ export function GoogleAdsLeadConversion({ code }: { code: string }) {
     const clean =
       url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : "");
     window.history.replaceState({}, "", clean);
+
+    const trackedKey = `atv:tracked:request:${code}`;
+    if (!sessionStorage.getItem(trackedKey)) {
+      sessionStorage.setItem(trackedKey, "1");
+      track("request_submitted");
+    }
 
     const storageKey = `gtag:lead:${code}`;
     if (sessionStorage.getItem(storageKey)) return;

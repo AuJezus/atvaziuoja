@@ -5,6 +5,7 @@ import { categories } from "@/config/catalog";
 import { categorySlug } from "@/config/category-slugs";
 import { newcomersCopy } from "@/config/newcomers-page";
 import { Logo } from "@/components/brand/logo";
+import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 
 export function SiteFooter() {
   const t = useTranslations("footer");
@@ -13,11 +14,11 @@ export function SiteFooter() {
   const services = categories.filter((category) => category.id !== "nezinau");
 
   return (
-    <footer className="mt-auto border-t border-[var(--line)] bg-[var(--surface)] px-4 py-10 sm:px-6 lg:px-10">
-      <div className="mx-auto grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-auto bg-[var(--night)] px-4 py-12 text-white sm:px-6 lg:px-10">
+      <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3 lg:col-span-2">
-          <Logo />
-          <p className="max-w-sm text-sm text-[var(--ink-muted)]">
+          <Logo onDark />
+          <p className="max-w-sm text-sm text-[var(--night-muted)]">
             {t("tagline")}
           </p>
         </div>
@@ -25,13 +26,13 @@ export function SiteFooter() {
         <nav aria-labelledby="footer-services">
           <h2
             id="footer-services"
-            className="text-sm font-semibold text-[var(--ink)]"
+            className="text-sm font-bold text-white"
           >
-            <Link href="/paslaugos" className="hover:text-[var(--pine)]">
+            <Link href="/paslaugos" className="hover:text-[var(--hivis)]">
               {t("servicesTitle")}
             </Link>
           </h2>
-          <ul className="mt-2 text-sm text-[var(--ink-muted)]">
+          <ul className="mt-2 text-sm text-[var(--night-muted)]">
             {services.map((service) => (
               <li key={service.id}>
                 <Link
@@ -39,7 +40,7 @@ export function SiteFooter() {
                     pathname: "/paslaugos/[category]",
                     params: { category: categorySlug(service.id, locale) },
                   }}
-                  className="inline-block py-2 hover:text-[var(--ink)]"
+                  className="inline-block py-2 hover:text-white"
                 >
                   {tNames(service.id)}
                 </Link>
@@ -51,40 +52,43 @@ export function SiteFooter() {
         <nav aria-labelledby="footer-company">
           <h2
             id="footer-company"
-            className="text-sm font-semibold text-[var(--ink)]"
+            className="text-sm font-bold text-white"
           >
             {t("companyTitle")}
           </h2>
-          <ul className="mt-2 text-sm text-[var(--ink-muted)]">
+          <ul className="mt-2 text-sm text-[var(--night-muted)]">
             <li>
-              <Link href="/kaip-veikia" className="inline-block py-2 hover:text-[var(--ink)]">
+              <Link href="/kaip-veikia" className="inline-block py-2 hover:text-white">
                 {t("howItWorks")}
               </Link>
             </li>
             <li>
-              <Link href="/uzsienieciams" className="inline-block py-2 hover:text-[var(--ink)]">
+              <Link href="/uzsienieciams" className="inline-block py-2 hover:text-white">
                 {newcomersCopy[locale].breadcrumb}
               </Link>
             </li>
             <li>
-              <Link href="/meistrams" className="inline-block py-2 hover:text-[var(--ink)]">
+              <Link href="/meistrams" className="inline-block py-2 hover:text-white">
                 {t("forPros")}
               </Link>
             </li>
             <li>
-              <Link href="/kontaktai" className="inline-block py-2 hover:text-[var(--ink)]">
+              <Link href="/kontaktai" className="inline-block py-2 hover:text-white">
                 {t("contacts")}
               </Link>
             </li>
             <li>
-              <Link href="/salygos" className="inline-block py-2 hover:text-[var(--ink)]">
+              <Link href="/salygos" className="inline-block py-2 hover:text-white">
                 {t("terms")}
               </Link>
             </li>
             <li>
-              <Link href="/privatumas" className="inline-block py-2 hover:text-[var(--ink)]">
+              <Link href="/privatumas" className="inline-block py-2 hover:text-white">
                 {t("privacy")}
               </Link>
+            </li>
+            <li>
+              <CookieSettingsButton label={t("cookieSettings")} />
             </li>
           </ul>
         </nav>
