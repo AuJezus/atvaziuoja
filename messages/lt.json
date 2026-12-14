@@ -65,7 +65,8 @@
     "terms": "Sąlygos",
     "servicesTitle": "Paslaugos",
     "companyTitle": "Apie",
-    "forPros": "Meistrams"
+    "forPros": "Meistrams",
+    "cookieSettings": "Slapukų nustatymai"
   },
   "languageSwitcher": {
     "label": "Kalba"
@@ -94,7 +95,20 @@
       "formMicrocopy": "Užklausa nemokama. Mokate tik meistrui už darbą.",
       "formCategoryPlaceholder": "Pasirinkite specialistą",
       "formEmailHint": "Naudosime tik šiai užklausai. Jokio šlamšto.",
-      "reassuranceSpeed": "Atsakome per 30–60 min."
+      "reassuranceSpeed": "Atsakome per 30–60 min.",
+      "live": "Vilnius · kasdien {from}–{to}",
+      "pickLead": "Bakstelėkite, kas sugedo. Kainą matysite iškart, o meistrą surasime mes.",
+      "pickLabel": "Pasirinkite darbą",
+      "priceNote": "Orientacinė darbo kaina",
+      "durationLabel": "Trukmė",
+      "pickCta": "Kviesti meistrą",
+      "otherProblem": "Kita problema",
+      "proofPriceLabel": "smulkūs darbai, kaina aiški iš anksto",
+      "proofFree": "0 €",
+      "proofFreeLabel": "užklausa ir atšaukimas",
+      "proofHoursLabel": "kasdien, visame Vilniuje",
+      "proofConfirm": "SMS",
+      "proofConfirmLabel": "patvirtinimas SMS ir el. paštu"
     },
     "steps": {
       "kicker": "Paprasta nuo pradžios iki vizito",
@@ -141,6 +155,11 @@
       "kicker": "Dažniausios užklausos",
       "title": "Populiariausi darbai Vilniuje",
       "lead": "Greitos nuorodos į dažniausiai užsakomus darbus — kainos ir užklausa tame pačiame puslapyje."
+    },
+    "pros": {
+      "title": "Esate meistras? Užsakymai jau laukia.",
+      "text": "Vilniečiai kasdien palieka užklausas. Prisijunkite nemokamai ir rinkitės darbus, kurie jums tinka.",
+      "cta": "Tapti meistru"
     }
   },
   "howItWorks": {
@@ -173,7 +192,7 @@
       "sharing": "Duomenis galime perduoti meistrams, vykdantiems užklausą, bei paslaugų teikėjams (el. paštas, SMS, talpykla, AI infrastruktūra), tiek, kiek reikia paslaugai.",
       "retention": "Užklausas ir susijusius duomenis saugome tiek, kiek reikia paslaugai ir teisėtiems interesams (pvz. ginčams), paprastai ne ilgiau nei reikia veiklai vykdyti, nebent teisė reikalauja kitaip.",
       "rights": "Turite teisę prašyti prieigos, pataisymo, ištrynimo, tvarkymo apribojimo ir nesutikti su rinkodara. Dėl ištrynimo ar klausimų rašykite mums.",
-      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui). Analitiniai ar rinkodaros slapukai, jei būtų naudojami vėliau, bus atskirai paaiškinti.",
+      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui) ir jūsų slapukų pasirinkimui įsiminti. Lankomumą skaičiuojame su „PostHog“ (duomenys saugomi ES): be jūsų sutikimo – be slapukų ir nieko neįrašant į jūsų įrenginį; jei sutinkate – su analitikos slapukais ir naršymo sesijos įrašais (formų laukai juose paslepiami). „Google Ads“ reklamos slapukai, skirti reklamos rezultatams matuoti, naudojami tik jums sutikus. Pasirinkimą bet kada galite pakeisti puslapio apačioje paspaudę „Slapukų nustatymai“.",
       "pros": "Meistrų, užsiregistravusių puslapyje „Meistrams“, duomenis (vardą, telefoną, el. paštą, specializaciją, aptarnaujamus rajonus ir užimtumą) tvarkome jų sutikimo pagrindu, kad galėtume siūlyti darbus. Sutikimą galite bet kada atšaukti parašę mums – tada duomenis ištrinsime."
     },
     "contactLead": "Dėl duomenų ištrynimo ar klausimų rašykite"
@@ -3123,5 +3142,12 @@
       "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą.",
       "checkForm": "Patikrinkite formos laukus."
     }
+  },
+  "consent": {
+    "title": "Slapukai",
+    "text": "Būtini slapukai veikia visada. Jei sutiksite, naudosime ir analitikos bei reklamos slapukus, kad tobulintume svetainę.",
+    "more": "Plačiau",
+    "accept": "Sutinku",
+    "reject": "Tik būtinieji"
   }
 }

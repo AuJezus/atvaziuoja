@@ -10,7 +10,8 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeHero } from "@/components/home/home-hero";
 import { StepsSection } from "@/components/home/steps-section";
-import { ConversionSection } from "@/components/home/conversion-section";
+import { ProsBand } from "@/components/home/pros-band";
+import { StickyCta } from "@/components/layout/sticky-cta";
 import { SeoContent } from "@/components/home/seo-content";
 import { GoogleAds } from "@/components/seo/google-ads";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -49,6 +50,7 @@ export default async function HomePage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "home.faq" });
   const tMeta = await getTranslations({ locale, namespace: "meta" });
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
+  const tHeader = await getTranslations({ locale, namespace: "header" });
 
   const faqs = (["1", "2", "3", "4"] as const).map((n) => ({
     question: t(`q${n}`),
@@ -149,10 +151,13 @@ export default async function HomePage({ params }: Props) {
       <main>
         <HomeHero />
         <StepsSection />
-        <ConversionSection />
         <SeoContent />
+        <ProsBand />
       </main>
       <SiteFooter />
+      {/* Room for the phone request bar so it never covers the footer. */}
+      <div aria-hidden className="h-20 bg-[var(--night)] lg:hidden" />
+      <StickyCta label={tHeader("cta")} />
     </div>
   );
 }
