@@ -1,4 +1,5 @@
 import { LogOut } from "lucide-react";
+import { SubmitButton } from "@/components/pro/pending";
 import { FormError, PageHeader, SavedNote } from "@/components/pro/ui";
 import { proLogoutAction, saveWorkHoursAction } from "@/lib/pro/actions";
 import { saveSellerAction } from "@/lib/pro/document-actions";
@@ -85,9 +86,9 @@ export default async function ProSettingsPage({ searchParams }: Props) {
               />
             </div>
           </div>
-          <button type="submit" className="pro-btn pro-btn-primary">
+          <SubmitButton className="pro-btn pro-btn-primary">
             Išsaugoti darbo laiką
-          </button>
+          </SubmitButton>
         </form>
 
         <form
@@ -220,9 +221,9 @@ export default async function ProSettingsPage({ searchParams }: Props) {
             Jau išrašinėjote sąskaitas kitur? Įrašykite tą pačią seriją ir kitą
             laisvą numerį, kad numeracija tęstųsi.
           </p>
-          <button type="submit" className="pro-btn pro-btn-primary">
+          <SubmitButton className="pro-btn pro-btn-primary">
             Išsaugoti rekvizitus
-          </button>
+          </SubmitButton>
         </form>
 
         <section className="pro-card">
@@ -249,10 +250,10 @@ export default async function ProSettingsPage({ searchParams }: Props) {
         </section>
 
         <form action={proLogoutAction}>
-          <button type="submit" className="pro-btn w-full">
+          <SubmitButton className="pro-btn w-full">
             <LogOut aria-hidden className="size-4" />
             Atsijungti
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </div>

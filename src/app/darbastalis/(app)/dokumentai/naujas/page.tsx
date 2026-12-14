@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
 import type { ProDocumentLine } from "@/db/schema";
 import { DocumentForm } from "@/components/pro/document-form";
 import { BackLink, FormError, PageHeader } from "@/components/pro/ui";

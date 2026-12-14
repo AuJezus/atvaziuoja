@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { FormError, PageHeader, SourcePill } from "@/components/pro/ui";
 import { addBlockAction, deleteBlockAction } from "@/lib/pro/actions";
@@ -246,13 +247,12 @@ export default async function ProCalendarPage({ searchParams }: Props) {
                   <form action={deleteBlockAction}>
                     <input type="hidden" name="id" value={entry.block.id} />
                     <input type="hidden" name="day" value={day} />
-                    <button
-                      type="submit"
+                    <SubmitButton
                       aria-label={`Pašalinti užimtą laiką ${time}`}
                       className="pro-btn pro-btn-sm pro-btn-quiet px-3"
                     >
                       <Trash2 aria-hidden className="size-4" />
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               );
@@ -332,9 +332,9 @@ export default async function ProCalendarPage({ searchParams }: Props) {
                   className="pro-input"
                 />
               </div>
-              <button type="submit" className="pro-btn col-span-2">
+              <SubmitButton className="pro-btn col-span-2">
                 Išsaugoti užimtą laiką
-              </button>
+              </SubmitButton>
             </form>
           </details>
         </section>

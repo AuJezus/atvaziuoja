@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
 import { ChevronRight, Plus } from "lucide-react";
 import type { ProDocument } from "@/db/schema";
 import { DocStatePill } from "@/components/pro/document-ui";

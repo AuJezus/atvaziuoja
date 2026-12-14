@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import {
@@ -149,24 +150,22 @@ export default async function ProDocumentPage({ params, searchParams }: Props) {
               style={{ colorScheme: "light" }}
             />
             <div className="grid grid-cols-2 gap-3">
-              <button
-                type="submit"
+              <SubmitButton
                 name="method"
                 value="cash"
                 className="pro-link inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--pro-lime-ink)] px-3 text-[15px] font-bold text-[var(--pro-lime)]"
               >
                 <Banknote aria-hidden className="size-5" />
                 Grynaisiais
-              </button>
-              <button
-                type="submit"
+              </SubmitButton>
+              <SubmitButton
                 name="method"
                 value="transfer"
                 className="pro-link inline-flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-[var(--pro-lime-ink)] px-3 text-[15px] font-bold text-[var(--pro-lime)]"
               >
                 <Landmark aria-hidden className="size-5" />
                 Pavedimu
-              </button>
+              </SubmitButton>
             </div>
             <p className="text-sm font-medium">
               Grynaisiais: iš karto sukursime pinigų priėmimo kvitą
@@ -241,16 +240,16 @@ export default async function ProDocumentPage({ params, searchParams }: Props) {
           {live && doc.paidDate ? (
             <form action={markUnpaidAction} className="contents">
               <input type="hidden" name="id" value={doc.id} />
-              <button type="submit" className="pro-btn pro-btn-danger">
+              <SubmitButton className="pro-btn pro-btn-danger">
                 Atšaukti apmokėjimą
-              </button>
+              </SubmitButton>
             </form>
           ) : live ? (
             <form action={voidDocumentAction} className="contents">
               <input type="hidden" name="id" value={doc.id} />
-              <button type="submit" className="pro-btn pro-btn-danger">
+              <SubmitButton className="pro-btn pro-btn-danger">
                 Anuliuoti
-              </button>
+              </SubmitButton>
             </form>
           ) : null}
         </section>

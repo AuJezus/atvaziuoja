@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { redirect } from "next/navigation";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
@@ -19,7 +20,6 @@ import {
   waitingMs,
 } from "@/lib/admin-queue";
 import { getCategory, getProblemLabels } from "@/config/catalog";
-import { AdminShell } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
 import { attributionLabel } from "@/lib/attribution";
 
@@ -84,12 +84,11 @@ function QuickStatus({
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="status" value={status} />
       {quiet && <input type="hidden" name="quiet" value="on" />}
-      <button
-        type="submit"
+      <SubmitButton
         className={cn("pro-btn pro-btn-sm", primary && "pro-btn-primary")}
       >
         {label}
-      </button>
+      </SubmitButton>
     </form>
   );
 }
@@ -257,7 +256,7 @@ export default async function AdminPage({ searchParams }: Props) {
   const flat = searched ?? (view === "closed" ? closed : all);
 
   return (
-    <AdminShell active="requests">
+    <>
       <div className="pro-rise">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1">
@@ -324,9 +323,9 @@ export default async function AdminPage({ searchParams }: Props) {
                   Close them without messaging the customers. They stay
                   searchable under Done &amp; cancelled.
                 </p>
-                <button type="submit" className="pro-btn pro-btn-sm">
+                <SubmitButton className="pro-btn pro-btn-sm">
                   Close {abandoned} quietly
-                </button>
+                </SubmitButton>
               </form>
             )}
             {queue.length === 0 ? (
@@ -396,6 +395,6 @@ export default async function AdminPage({ searchParams }: Props) {
           </section>
         ) : null}
       </div>
-    </AdminShell>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 import type { ProClient, ProJob } from "@/db/schema";
+import { SubmitButton } from "@/components/pro/pending";
 import { saveJobAction } from "@/lib/pro/actions";
 import { dayKey, timeValue } from "@/lib/pro/time";
 
@@ -192,9 +193,9 @@ export function JobForm({ clients, job, day, time, clientId, back }: Props) {
         </div>
       </section>
 
-      <button type="submit" className="pro-btn pro-btn-primary">
+      <SubmitButton className="pro-btn pro-btn-primary">
         {job ? "Išsaugoti pakeitimus" : "Išsaugoti darbą"}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { notFound, redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -13,11 +14,7 @@ import {
 import { proStatusLabels } from "@/lib/pro-status";
 import { fixerIsOn } from "@/lib/admin-rules";
 import { ProLoginLink } from "@/components/admin/pro-login-link";
-import {
-  AdminBackLink,
-  AdminHeader,
-  AdminShell,
-} from "@/components/admin/admin-nav";
+import { AdminBackLink, AdminHeader } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
 
 const SECTION = "pro-card md:p-5";
@@ -58,7 +55,7 @@ export default async function AdminProDetailPage({ params }: Props) {
   const upcoming = jobs.filter((job) => job.status === "confirmed");
 
   return (
-    <AdminShell active="pros">
+    <>
       <AdminBackLink href="/admin/pros" label="Fixers" />
       <AdminHeader
         title={pro.name}
@@ -91,12 +88,9 @@ export default async function AdminProDetailPage({ params }: Props) {
                 name="adminNotes"
                 value={pro.adminNotes ?? ""}
               />
-              <button
-                type="submit"
-                className="pro-btn pro-btn-sm pro-btn-primary"
-              >
+              <SubmitButton className="pro-btn pro-btn-sm pro-btn-primary">
                 {pro.status === "new" ? "Approve" : "Set active again"}
-              </button>
+              </SubmitButton>
             </form>
           )}
         </div>
@@ -206,9 +200,7 @@ export default async function AdminProDetailPage({ params }: Props) {
                 className="pro-input"
               />
             </div>
-            <button type="submit" className="pro-btn">
-              Save
-            </button>
+            <SubmitButton className="pro-btn">Save</SubmitButton>
           </form>
         </section>
 
@@ -251,6 +243,6 @@ export default async function AdminProDetailPage({ params }: Props) {
           )}
         </section>
       </div>
-    </AdminShell>
+    </>
   );
 }

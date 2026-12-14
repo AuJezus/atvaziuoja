@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpenText,

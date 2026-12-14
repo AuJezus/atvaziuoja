@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
@@ -113,7 +114,8 @@ export async function consumeLoginToken(token: string) {
   return true;
 }
 
-export async function getCurrentPro(): Promise<Pro | null> {
+/** Cached per request: the layout and the page ask, the database answers once. */
+export const getCurrentPro = cache(async (): Promise<Pro | null> => {
   const jar = await cookies();
   const token = jar.get(COOKIE_NAME)?.value;
   if (!token) return null;
@@ -131,7 +133,7 @@ export async function getCurrentPro(): Promise<Pro | null> {
     .limit(1);
   if (!row || !canUseDashboard(row.pro)) return null;
   return row.pro;
-}
+});
 
 export async function requirePro() {
   const pro = await getCurrentPro();

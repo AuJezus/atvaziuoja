@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { Download, Trash2 } from "lucide-react";
 import { JournalEntryForm } from "@/components/pro/journal-entry-form";
 import { FormError, PageHeader, SavedNote } from "@/components/pro/ui";
@@ -127,14 +128,13 @@ export default async function ProJournalPage({ searchParams }: Props) {
                 ? "Išlaidas skaičiuojate pagal 30 % taisyklę."
                 : "Skaičiuojate tikras išlaidas su dokumentais."}
             </span>
-            <button
-              type="submit"
+            <SubmitButton
               name="method"
               value={flat ? "actual" : "flat"}
               className="pro-link min-h-11 rounded-lg font-bold text-[var(--pro-text)] underline underline-offset-4"
             >
               {flat ? "Noriu vesti tikras išlaidas" : "Pereiti prie 30 %"}
-            </button>
+            </SubmitButton>
           </form>
         ) : (
           <form
@@ -150,8 +150,7 @@ export default async function ProJournalPage({ searchParams }: Props) {
                 pasirenkate teikdami metinę deklaraciją.
               </p>
             </div>
-            <button
-              type="submit"
+            <SubmitButton
               name="method"
               value="flat"
               className="pro-link rounded-2xl bg-[var(--pro-lime)] p-4 text-left text-[var(--pro-lime-ink)]"
@@ -163,9 +162,8 @@ export default async function ProJournalPage({ searchParams }: Props) {
                 Paprasčiausia. Tinka daugumai meistrų, kurie parduoda savo
                 darbą, o ne medžiagas.
               </span>
-            </button>
-            <button
-              type="submit"
+            </SubmitButton>
+            <SubmitButton
               name="method"
               value="actual"
               className="pro-link rounded-2xl border border-[var(--pro-line)] bg-[var(--pro-raised)] p-4 text-left"
@@ -177,7 +175,7 @@ export default async function ProJournalPage({ searchParams }: Props) {
                 Apsimoka, kai išlaidos didesnės nei 30 % pajamų. Kiekvienai
                 reikia čekio arba sąskaitos.
               </span>
-            </button>
+            </SubmitButton>
           </form>
         )}
 
@@ -303,13 +301,12 @@ export default async function ProJournalPage({ searchParams }: Props) {
                         <form action={deleteJournalEntryAction}>
                           <input type="hidden" name="id" value={row.entryId} />
                           <input type="hidden" name="year" value={year} />
-                          <button
-                            type="submit"
+                          <SubmitButton
                             aria-label={`Ištrinti įrašą: ${row.content}`}
                             className="pro-btn pro-btn-quiet pro-btn-sm px-3"
                           >
                             <Trash2 aria-hidden className="size-4" />
-                          </button>
+                          </SubmitButton>
                         </form>
                       )}
                     </li>

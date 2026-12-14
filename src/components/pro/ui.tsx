@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
 import { ChevronRight, MapPin } from "lucide-react";
 import type { JobRow } from "@/lib/pro/data";
 import {

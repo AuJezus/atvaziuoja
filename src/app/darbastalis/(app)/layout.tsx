@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { LogOut, Plus } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ProNav } from "@/components/pro/pro-nav";
@@ -27,13 +28,10 @@ export default async function ProAppLayout({
         <div className="mt-auto border-t border-[var(--pro-line)] pt-4">
           <p className="truncate px-2 text-sm font-bold">{pro.name}</p>
           <form action={proLogoutAction}>
-            <button
-              type="submit"
-              className="pro-link mt-1 flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[var(--pro-muted)] hover:text-[var(--pro-text)]"
-            >
+            <SubmitButton className="pro-link mt-1 flex min-h-11 w-full items-center gap-2 rounded-xl px-2 text-sm font-semibold text-[var(--pro-muted)] hover:text-[var(--pro-text)]">
               <LogOut aria-hidden className="size-4" />
               Atsijungti
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </aside>

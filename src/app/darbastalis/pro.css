@@ -259,3 +259,95 @@ textarea.pro-input {
     animation: none;
   }
 }
+
+/* ── Instant feedback ─────────────────────────────────────────────── */
+
+/* Top bar while a pressed link's page is on its way. The short delay keeps
+   it invisible for pages that arrive at once. */
+.pro-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--pro-lime);
+  transform-origin: left;
+  pointer-events: none;
+  animation: pro-progress 6s cubic-bezier(0.1, 0.7, 0.1, 1) 120ms both;
+}
+@keyframes pro-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.92);
+  }
+}
+a:has(> .pro-progress) {
+  opacity: 0.6;
+  transition: opacity 120ms ease 120ms;
+}
+
+/* A pressed submit button: label swaps for a spinner, size stays the same. */
+.pro-app button[data-locked] {
+  cursor: default;
+}
+.pro-app button[data-locked]:not([data-pending]) {
+  opacity: 0.6;
+}
+.pro-app button[data-pending] {
+  position: relative;
+  -webkit-text-fill-color: transparent;
+}
+.pro-app button[data-pending] > * {
+  opacity: 0;
+}
+.pro-app button[data-pending]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: pro-spin 0.6s linear infinite;
+}
+@keyframes pro-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Placeholder blocks shown the moment a page is opened. */
+.pro-skel {
+  border-radius: 0.875rem;
+  background: linear-gradient(
+    100deg,
+    var(--pro-raised) 40%,
+    color-mix(in srgb, var(--pro-raised) 70%, var(--pro-muted)) 50%,
+    var(--pro-raised) 60%
+  );
+  background-size: 200% 100%;
+  animation: pro-shimmer 1.4s linear infinite;
+}
+@keyframes pro-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pro-skel,
+  .pro-progress,
+  .pro-app button[data-pending]::after {
+    animation-duration: 0s;
+    animation-iteration-count: 1;
+  }
+  .pro-app button[data-pending]::after {
+    border-right-color: currentColor;
+    opacity: 0.6;
+  }
+}

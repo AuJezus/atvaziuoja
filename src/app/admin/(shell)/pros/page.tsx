@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
 import { redirect } from "next/navigation";
 import { desc } from "drizzle-orm";
 import { db } from "@/db";
@@ -6,7 +6,7 @@ import { pros } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { proAreaLabel, proTradeLabel } from "@/config/pro-options";
 import { proStatusLabels } from "@/lib/pro-status";
-import { AdminHeader, AdminShell } from "@/components/admin/admin-nav";
+import { AdminHeader } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
 
 // Always read the session cookie and the table at request time; without this
@@ -23,7 +23,7 @@ export default async function AdminProsPage() {
   const rows = await db.select().from(pros).orderBy(desc(pros.createdAt));
 
   return (
-    <AdminShell active="pros">
+    <>
       <AdminHeader
         title="Fixers"
         subtitle={`${rows.length} signed up on /meistrams`}
@@ -74,6 +74,6 @@ export default async function AdminProsPage() {
           ))}
         </ul>
       )}
-    </AdminShell>
+    </>
   );
 }

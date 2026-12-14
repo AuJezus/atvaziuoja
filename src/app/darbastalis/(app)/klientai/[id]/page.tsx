@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { ProLink as Link } from "@/components/pro/link";
+import { SubmitButton } from "@/components/pro/pending";
 import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { Phone, Plus } from "lucide-react";
@@ -159,9 +160,7 @@ export default async function ProClientPage({ params, searchParams }: Props) {
               className="pro-input"
             />
           </div>
-          <button type="submit" className="pro-btn">
-            Išsaugoti
-          </button>
+          <SubmitButton className="pro-btn">Išsaugoti</SubmitButton>
         </form>
       </div>
     </div>

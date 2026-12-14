@@ -3,7 +3,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { adminApiToken } from "@/lib/admin-service";
 import { adminTools } from "@/lib/admin-mcp";
 import { getAppUrl } from "@/lib/app-url";
-import { AdminHeader, AdminShell } from "@/components/admin/admin-nav";
+import { AdminHeader } from "@/components/admin/admin-nav";
 import { CopyField } from "@/components/admin/copy-field";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function AdminConnectPage() {
   const url = token ? `${getAppUrl()}/api/mcp/${token}` : null;
 
   return (
-    <AdminShell active="connect">
+    <>
       <AdminHeader
         title="Connect Claude"
         subtitle="Lets Claude read and manage this admin without you logging in."
@@ -84,6 +84,6 @@ export default async function AdminConnectPage() {
           </ul>
         </section>
       </div>
-    </AdminShell>
+    </>
   );
 }
