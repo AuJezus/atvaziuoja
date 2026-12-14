@@ -1,4 +1,10 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import {
+  sqliteTable,
+  text,
+  integer,
+  real,
+  index,
+} from "drizzle-orm/sqlite-core";
 
 export const requestStatuses = [
   "new",
@@ -54,6 +60,13 @@ export const proStatuses = ["new", "active", "paused", "rejected"] as const;
 
 export type ProStatus = (typeof proStatuses)[number];
 
+/** Weekdays use ISO numbers (1 = Monday); times are "HH:mm" in Vilnius time. */
+export type ProWorkHours = {
+  days: number[];
+  from: string;
+  to: string;
+};
+
 /** Fixers who signed up on /meistrams to receive job offers. */
 export const pros = sqliteTable("pros", {
   id: text("id").primaryKey(),
@@ -77,6 +90,8 @@ export const pros = sqliteTable("pros", {
   }).notNull(),
   status: text("status").$type<ProStatus>().notNull().default("new"),
   adminNotes: text("admin_notes"),
+  /** Working hours set in the dashboard; null until the pro saves them. */
+  workHours: text("work_hours", { mode: "json" }).$type<ProWorkHours | null>(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -87,6 +102,111 @@ export const pros = sqliteTable("pros", {
 
 export type Pro = typeof pros.$inferSelect;
 export type NewPro = typeof pros.$inferInsert;
+
+/** One-time dashboard login links. Only the SHA-256 of the token is stored. */
+export const proLoginTokens = sqliteTable("pro_login_tokens", {
+  tokenHash: text("token_hash").primaryKey(),
+  proId: text("pro_id")
+    .notNull()
+    .references(() => pros.id),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  usedAt: integer("used_at", { mode: "timestamp_ms" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+/** Dashboard sessions; the cookie holds the raw token, the row its hash. */
+export const proSessions = sqliteTable("pro_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  proId: text("pro_id")
+    .notNull()
+    .references(() => pros.id),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+/** A pro's own customer book. Atvažiuoja customers are added on assignment. */
+export const proClients = sqliteTable(
+  "pro_clients",
+  {
+    id: text("id").primaryKey(),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    name: text("name").notNull(),
+    phone: text("phone"),
+    email: text("email"),
+    address: text("address"),
+    note: text("note"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("pro_clients_pro_idx").on(table.proId)],
+);
+
+export type ProClient = typeof proClients.$inferSelect;
+
+export const proJobStatuses = ["scheduled", "done", "cancelled"] as const;
+export type ProJobStatus = (typeof proJobStatuses)[number];
+
+/** A visit in the pro's calendar: their own customer or an Atvažiuoja request. */
+export const proJobs = sqliteTable(
+  "pro_jobs",
+  {
+    id: text("id").primaryKey(),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    clientId: text("client_id").references(() => proClients.id),
+    /** Set when the job came from an Atvažiuoja request; one job per request. */
+    requestId: text("request_id")
+      .unique()
+      .references(() => requests.id),
+    title: text("title").notNull(),
+    note: text("note"),
+    address: text("address"),
+    /** Null while the visit time is not agreed yet. */
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }),
+    durationMin: integer("duration_min").notNull().default(60),
+    status: text("status").$type<ProJobStatus>().notNull().default("scheduled"),
+    /** Euros. Planned price while scheduled, earned amount once done. */
+    price: real("price"),
+    doneAt: integer("done_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("pro_jobs_pro_starts_idx").on(table.proId, table.startsAt)],
+);
+
+export type ProJob = typeof proJobs.$inferSelect;
+
+/** Time the pro marked as taken (holiday, own errands) so it is not offered. */
+export const proBlocks = sqliteTable(
+  "pro_blocks",
+  {
+    id: text("id").primaryKey(),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    startsAt: integer("starts_at", { mode: "timestamp_ms" }).notNull(),
+    endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+    note: text("note"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("pro_blocks_pro_starts_idx").on(table.proId, table.startsAt)],
+);
+
+export type ProBlock = typeof proBlocks.$inferSelect;
 
 export const leads = sqliteTable("leads", {
   id: text("id").primaryKey(),

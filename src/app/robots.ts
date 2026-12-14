@@ -18,7 +18,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: ["/"],
       // Wizard is a conversion UI (noindex); status codes are private.
-      disallow: ["/admin", ...wizardPaths, ...statusPrefixes],
+      disallow: ["/admin", "/darbastalis", ...wizardPaths, ...statusPrefixes],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

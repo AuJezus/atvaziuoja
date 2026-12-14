@@ -1,0 +1,121 @@
+import { LogOut } from "lucide-react";
+import { FormError, PageHeader, SavedNote } from "@/components/pro/ui";
+import { proLogoutAction, saveWorkHoursAction } from "@/lib/pro/actions";
+import { requirePro } from "@/lib/pro/auth";
+import { workHoursOf } from "@/lib/pro/data";
+import { WEEKDAY_LONG, WEEKDAY_SHORT } from "@/lib/pro/time";
+
+export const metadata = { title: "Nustatymai" };
+
+type Props = {
+  searchParams: Promise<{ klaida?: string; issaugota?: string }>;
+};
+
+export default async function ProSettingsPage({ searchParams }: Props) {
+  const pro = await requirePro();
+  const query = await searchParams;
+  const hours = workHoursOf(pro);
+
+  return (
+    <div className="pro-rise mx-auto max-w-2xl">
+      <PageHeader title="Nustatymai" />
+      <div className="flex flex-col gap-4">
+        <SavedNote show={Boolean(query.issaugota)} />
+        <FormError
+          show={Boolean(query.klaida)}
+          text="Pasirinkite bent vieną dieną ir patikrinkite, kad pabaiga vėliau nei pradžia."
+        />
+
+        <form
+          action={saveWorkHoursAction}
+          className="pro-card flex flex-col gap-4"
+        >
+          <div>
+            <p className="pro-eyebrow">Darbo laikas</p>
+            <p className="mt-1 text-sm text-[var(--pro-muted)]">
+              Pagal jį kalendorius skaičiuoja laisvus laikus.
+            </p>
+          </div>
+          <fieldset>
+            <legend className="pro-label">Darbo dienos</legend>
+            <div className="flex gap-1.5">
+              {WEEKDAY_SHORT.map((label, index) => (
+                <label key={label} className="pro-day-check">
+                  <input
+                    type="checkbox"
+                    name="days"
+                    value={index + 1}
+                    defaultChecked={hours.days.includes(index + 1)}
+                    aria-label={WEEKDAY_LONG[index]}
+                  />
+                  <span aria-hidden>{label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="pro-label" htmlFor="hours-from">
+                Pradžia
+              </label>
+              <input
+                id="hours-from"
+                name="from"
+                type="time"
+                required
+                defaultValue={hours.from}
+                className="pro-input"
+              />
+            </div>
+            <div>
+              <label className="pro-label" htmlFor="hours-to">
+                Pabaiga
+              </label>
+              <input
+                id="hours-to"
+                name="to"
+                type="time"
+                required
+                defaultValue={hours.to}
+                className="pro-input"
+              />
+            </div>
+          </div>
+          <button type="submit" className="pro-btn pro-btn-primary">
+            Išsaugoti darbo laiką
+          </button>
+        </form>
+
+        <section className="pro-card">
+          <p className="pro-eyebrow">Paskyra</p>
+          <dl className="mt-3 grid gap-3 text-[15px] sm:grid-cols-2">
+            <div>
+              <dt className="text-sm text-[var(--pro-muted)]">Vardas</dt>
+              <dd className="font-bold">{pro.name}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-[var(--pro-muted)]">Telefonas</dt>
+              <dd className="font-bold">{pro.phone}</dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-sm text-[var(--pro-muted)]">El. paštas</dt>
+              <dd className="font-bold break-all">
+                {pro.email ?? "Nenurodytas"}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-sm text-[var(--pro-muted)]">
+            Norite pakeisti šiuos duomenis? Parašykite mums ir pakeisime.
+          </p>
+        </section>
+
+        <form action={proLogoutAction}>
+          <button type="submit" className="pro-btn w-full">
+            <LogOut aria-hidden className="size-4" />
+            Atsijungti
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

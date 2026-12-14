@@ -302,3 +302,24 @@ export async function notifyProSignup(pro: Pro, kind: "new" | "updated") {
       .join("\n"),
   );
 }
+
+/** One-time sign-in link for the pro dashboard. */
+export async function notifyProLoginLink(pro: Pro, email: string, link: string) {
+  if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) {
+    // Local development has no mail provider: the link is the only way in.
+    if (process.env.NODE_ENV !== "production") {
+      console.info("[pro login link]", email, link);
+    } else {
+      console.error("[pro login link] email is not configured");
+    }
+    return;
+  }
+  await sendEmail(
+    email,
+    "Prisijungimas prie Atvažiuoja darbastalio",
+    `<p>Sveiki, ${escapeHtml(pro.name)},</p>
+<p>Paspauskite nuorodą ir prisijunkite prie savo darbastalio. Nuoroda galioja 30 minučių ir veikia vieną kartą.</p>
+<p><a href="${link}">Prisijungti prie darbastalio</a></p>
+<p>Jei prisijungimo neprašėte, šį laišką tiesiog ignoruokite.</p>`,
+  );
+}

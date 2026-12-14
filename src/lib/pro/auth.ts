@@ -1,0 +1,131 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { createHash, randomBytes } from "node:crypto";
+import { and, eq, gt, isNull, lt } from "drizzle-orm";
+import { db } from "@/db";
+import { pros, proLoginTokens, proSessions, type Pro } from "@/db/schema";
+import { getAppUrl } from "@/lib/app-url";
+
+const COOKIE_NAME = "atv_pro";
+const SESSION_DAYS = 60;
+export const PRO_LOGIN_PATH = "/darbastalis/prisijungti";
+
+/** Emailed links are short-lived; links an admin hands over last a week. */
+export const EMAIL_LINK_MINUTES = 30;
+export const ADMIN_LINK_DAYS = 7;
+
+const hash = (token: string) =>
+  createHash("sha256").update(token).digest("hex");
+
+const newToken = () => randomBytes(32).toString("base64url");
+
+/** Paused and rejected pros cannot sign in. */
+export function canUseDashboard(pro: Pick<Pro, "status">) {
+  return pro.status === "new" || pro.status === "active";
+}
+
+export async function createLoginLink(proId: string, ttlMs: number) {
+  const token = newToken();
+  await db.insert(proLoginTokens).values({
+    tokenHash: hash(token),
+    proId,
+    expiresAt: new Date(Date.now() + ttlMs),
+  });
+  return `${getAppUrl()}${PRO_LOGIN_PATH}/${token}`;
+}
+
+export async function isLoginTokenValid(token: string) {
+  const [row] = await db
+    .select({ proId: proLoginTokens.proId })
+    .from(proLoginTokens)
+    .where(
+      and(
+        eq(proLoginTokens.tokenHash, hash(token)),
+        isNull(proLoginTokens.usedAt),
+        gt(proLoginTokens.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/**
+ * Burn a login token and start a session. The update is conditional on the
+ * token still being unused, so two racing requests cannot both get in.
+ */
+export async function consumeLoginToken(token: string) {
+  const now = new Date();
+  const [used] = await db
+    .update(proLoginTokens)
+    .set({ usedAt: now })
+    .where(
+      and(
+        eq(proLoginTokens.tokenHash, hash(token)),
+        isNull(proLoginTokens.usedAt),
+        gt(proLoginTokens.expiresAt, now),
+      ),
+    )
+    .returning({ proId: proLoginTokens.proId });
+  if (!used) return false;
+
+  const [pro] = await db
+    .select()
+    .from(pros)
+    .where(eq(pros.id, used.proId))
+    .limit(1);
+  if (!pro || !canUseDashboard(pro)) return false;
+
+  const sessionToken = newToken();
+  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60_000);
+  await db
+    .insert(proSessions)
+    .values({ tokenHash: hash(sessionToken), proId: pro.id, expiresAt });
+  // Opportunistic cleanup keeps both tables small without a cron job.
+  await db.delete(proSessions).where(lt(proSessions.expiresAt, now));
+  await db.delete(proLoginTokens).where(lt(proLoginTokens.expiresAt, now));
+
+  const jar = await cookies();
+  jar.set(COOKIE_NAME, sessionToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: expiresAt,
+  });
+  return true;
+}
+
+export async function getCurrentPro(): Promise<Pro | null> {
+  const jar = await cookies();
+  const token = jar.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+
+  const [row] = await db
+    .select({ pro: pros })
+    .from(proSessions)
+    .innerJoin(pros, eq(pros.id, proSessions.proId))
+    .where(
+      and(
+        eq(proSessions.tokenHash, hash(token)),
+        gt(proSessions.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  if (!row || !canUseDashboard(row.pro)) return null;
+  return row.pro;
+}
+
+export async function requirePro() {
+  const pro = await getCurrentPro();
+  if (!pro) redirect(PRO_LOGIN_PATH);
+  return pro;
+}
+
+export async function endProSession() {
+  const jar = await cookies();
+  const token = jar.get(COOKIE_NAME)?.value;
+  if (token) {
+    await db.delete(proSessions).where(eq(proSessions.tokenHash, hash(token)));
+  }
+  jar.delete(COOKIE_NAME);
+}

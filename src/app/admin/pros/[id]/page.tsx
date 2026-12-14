@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { ProLoginLink } from "@/components/admin/pro-login-link";
 import { AdminNav } from "@/components/admin/admin-nav";
 
 type Props = {
@@ -151,6 +152,16 @@ export default async function AdminProDetailPage({ params }: Props) {
                 Save
               </Button>
             </form>
+          </section>
+
+          <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
+            <h2 className="font-medium">Dashboard access</h2>
+            <p className="mt-1 text-sm text-[var(--ink-muted)]">
+              Pros sign in at /darbastalis with a link emailed to them. You can
+              also create a one-time link here and send it yourself (valid 7
+              days). Paused and rejected pros cannot sign in.
+            </p>
+            <ProLoginLink proId={pro.id} />
           </section>
 
           <section className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5">
