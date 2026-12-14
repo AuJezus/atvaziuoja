@@ -19,7 +19,8 @@
     "outreach:test": "tsx --test scripts/outreach/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:push": "drizzle-kit push"
+    "db:push": "drizzle-kit push",
+    "demo:pro": "tsx scripts/seed-pro-demo.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.39",
