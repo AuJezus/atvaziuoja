@@ -75,6 +75,10 @@ export default async function HomePage({ params }: Props) {
       url: absoluteUrl("/"),
       logo: absoluteUrl("/brand/atvaziuoja-mark.svg"),
       image: absoluteUrl("/brand/atvaziuoja-mark.svg"),
+      sameAs: [
+        "https://www.facebook.com/atvaziuoja.lt",
+        "https://www.instagram.com/atvaziuoja.lt/",
+      ],
       email: "labas@atvaziuoja.lt",
       priceRange: "€€",
       address: {

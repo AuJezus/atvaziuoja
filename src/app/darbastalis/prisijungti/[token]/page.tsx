@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { loginWithTokenAction } from "@/lib/pro/actions";
+import { AutoLogin } from "@/components/pro/auto-login";
 import { PRO_LOGIN_PATH, isLoginTokenValid } from "@/lib/pro/auth";
 
 export const metadata = { title: "Prisijungimas" };
@@ -8,8 +8,9 @@ export const metadata = { title: "Prisijungimas" };
 type Props = { params: Promise<{ token: string }> };
 
 /**
- * Opening the link only shows a button. The token is spent by the POST, so
- * mail scanners and link previews that fetch the URL cannot burn it.
+ * The page signs the pro in by itself once it runs in a browser. A plain
+ * fetch of the URL (link previews, most mail scanners) changes nothing,
+ * because the token is only used by the POST the page sends.
  */
 export default async function ProLoginTokenPage({ params }: Props) {
   const { token } = await params;
@@ -22,17 +23,9 @@ export default async function ProLoginTokenPage({ params }: Props) {
       <div className="w-full max-w-sm">
         <Logo onDark />
         <h1 className="font-heading mt-8 text-3xl leading-tight font-bold tracking-[-0.02em]">
-          Beveik viduje
+          Sveiki sugrįžę
         </h1>
-        <p className="mt-2 text-[15px] text-[var(--pro-muted)]">
-          Paspauskite mygtuką ir šiame įrenginyje liksite prisijungę.
-        </p>
-        <form action={loginWithTokenAction} className="mt-6">
-          <input type="hidden" name="token" value={token} />
-          <button type="submit" className="pro-btn pro-btn-primary w-full">
-            Prisijungti prie darbastalio
-          </button>
-        </form>
+        <AutoLogin token={token} />
       </div>
     </div>
   );
