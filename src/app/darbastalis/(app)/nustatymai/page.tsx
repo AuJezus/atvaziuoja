@@ -1,6 +1,8 @@
 import { LogOut } from "lucide-react";
 import { FormError, PageHeader, SavedNote } from "@/components/pro/ui";
 import { proLogoutAction, saveWorkHoursAction } from "@/lib/pro/actions";
+import { saveSellerAction } from "@/lib/pro/document-actions";
+import { DEFAULT_INVOICE_SERIES } from "@/lib/pro/documents";
 import { requirePro } from "@/lib/pro/auth";
 import { workHoursOf } from "@/lib/pro/data";
 import { WEEKDAY_LONG, WEEKDAY_SHORT } from "@/lib/pro/time";
@@ -8,13 +10,15 @@ import { WEEKDAY_LONG, WEEKDAY_SHORT } from "@/lib/pro/time";
 export const metadata = { title: "Nustatymai" };
 
 type Props = {
-  searchParams: Promise<{ klaida?: string; issaugota?: string }>;
+  searchParams: Promise<{ klaida?: string; issaugota?: string; po?: string }>;
 };
 
 export default async function ProSettingsPage({ searchParams }: Props) {
   const pro = await requirePro();
   const query = await searchParams;
   const hours = workHoursOf(pro);
+  const seller = pro.seller;
+  const sellerError = query.klaida === "rekvizitai";
 
   return (
     <div className="pro-rise mx-auto max-w-2xl">
@@ -22,7 +26,7 @@ export default async function ProSettingsPage({ searchParams }: Props) {
       <div className="flex flex-col gap-4">
         <SavedNote show={Boolean(query.issaugota)} />
         <FormError
-          show={Boolean(query.klaida)}
+          show={Boolean(query.klaida) && !sellerError}
           text="Pasirinkite bent vieną dieną ir patikrinkite, kad pabaiga vėliau nei pradžia."
         />
 
@@ -83,6 +87,141 @@ export default async function ProSettingsPage({ searchParams }: Props) {
           </div>
           <button type="submit" className="pro-btn pro-btn-primary">
             Išsaugoti darbo laiką
+          </button>
+        </form>
+
+        <form
+          id="rekvizitai"
+          action={saveSellerAction}
+          className="pro-card flex scroll-mt-6 flex-col gap-4"
+        >
+          <div>
+            <p className="pro-eyebrow">Sąskaitų rekvizitai</p>
+            <p className="mt-1 text-sm text-[var(--pro-muted)]">
+              Tai, kas spausdinama sąmatose, sąskaitose ir kvituose. Skirta
+              dirbantiems pagal individualios veiklos pažymą ir nesantiems PVM
+              mokėtojais.
+            </p>
+          </div>
+          <FormError
+            show={sellerError}
+            text="Patikrinkite rekvizitus: vardas, pažymos numeris ir adresas būtini, sąskaitos numeris turi būti IBAN formato (LT...)."
+          />
+          {query.po && <input type="hidden" name="back" value={query.po} />}
+          <div>
+            <label className="pro-label" htmlFor="seller-name">
+              Vardas ir pavardė
+            </label>
+            <input
+              id="seller-name"
+              name="legalName"
+              required
+              minLength={3}
+              maxLength={120}
+              defaultValue={seller?.legalName ?? pro.name}
+              autoComplete="name"
+              className="pro-input"
+            />
+          </div>
+          <div>
+            <label className="pro-label" htmlFor="seller-cert">
+              Individualios veiklos pažymos numeris
+            </label>
+            <input
+              id="seller-cert"
+              name="certNo"
+              required
+              minLength={3}
+              maxLength={40}
+              defaultValue={seller?.certNo}
+              autoComplete="off"
+              className="pro-input"
+            />
+            <p className="mt-1.5 text-sm text-[var(--pro-muted)]">
+              Rasite „Mano VMI“ prie išduotų pažymų.
+            </p>
+          </div>
+          <div>
+            <label className="pro-label" htmlFor="seller-address">
+              Adresas
+            </label>
+            <input
+              id="seller-address"
+              name="address"
+              required
+              minLength={3}
+              maxLength={200}
+              defaultValue={seller?.address}
+              autoComplete="street-address"
+              placeholder="Gatvė, namas, miestas"
+              className="pro-input"
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="pro-label" htmlFor="seller-iban">
+                Banko sąskaita (IBAN)
+              </label>
+              <input
+                id="seller-iban"
+                name="iban"
+                maxLength={42}
+                defaultValue={seller?.iban ?? ""}
+                autoComplete="off"
+                placeholder="LT00 0000 0000 0000 0000"
+                className="pro-input"
+              />
+            </div>
+            <div>
+              <label className="pro-label" htmlFor="seller-bank">
+                Bankas
+              </label>
+              <input
+                id="seller-bank"
+                name="bank"
+                maxLength={80}
+                defaultValue={seller?.bank ?? ""}
+                autoComplete="off"
+                placeholder="Pvz., Swedbank"
+                className="pro-input"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="pro-label" htmlFor="seller-series">
+                Sąskaitų serija
+              </label>
+              <input
+                id="seller-series"
+                name="invoiceSeries"
+                maxLength={10}
+                defaultValue={seller?.invoiceSeries ?? DEFAULT_INVOICE_SERIES}
+                autoComplete="off"
+                className="pro-input"
+              />
+            </div>
+            <div>
+              <label className="pro-label" htmlFor="seller-start">
+                Pradėti nuo numerio
+              </label>
+              <input
+                id="seller-start"
+                name="invoiceStart"
+                inputMode="numeric"
+                pattern="[0-9]{1,6}"
+                defaultValue={seller?.invoiceStart ?? 1}
+                autoComplete="off"
+                className="pro-input"
+              />
+            </div>
+          </div>
+          <p className="-mt-1 text-sm text-[var(--pro-muted)]">
+            Jau išrašinėjote sąskaitas kitur? Įrašykite tą pačią seriją ir kitą
+            laisvą numerį, kad numeracija tęstųsi.
+          </p>
+          <button type="submit" className="pro-btn pro-btn-primary">
+            Išsaugoti rekvizitus
           </button>
         </form>
 

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { EmptyState, JobCard } from "@/components/pro/ui";
+import { DOCS_PATH, isUnpaid, loadDocuments } from "@/lib/pro/documents";
+import { formatMoney } from "@/lib/pro/money";
 import { requirePro } from "@/lib/pro/auth";
 import {
   busyIntervals,
@@ -36,10 +38,14 @@ export default async function ProTodayPage() {
   const todayBounds = dayBounds(today);
   const tomorrowEnd = dayBounds(tomorrow).end;
 
-  const [jobs, blocks] = await Promise.all([
+  const [jobs, blocks, documents] = await Promise.all([
     loadJobs(pro.id),
     loadBlocks(pro.id, todayBounds.start, tomorrowEnd),
+    loadDocuments(pro.id),
   ]);
+  const unpaid = documents.filter(isUnpaid);
+  const unpaidTotal = unpaid.reduce((sum, doc) => sum + doc.total, 0);
+  const overdue = unpaid.filter((doc) => doc.dueDate && doc.dueDate < today);
 
   // Income = finished jobs, counted in the month they were finished.
   const thisMonth = monthKey(nowMs);
@@ -254,6 +260,28 @@ export default async function ProTodayPage() {
           </section>
         </div>
       </div>
+
+      {unpaid.length > 0 && (
+        <Link
+          href={DOCS_PATH}
+          className="pro-link pro-card flex items-center gap-3 transition-colors hover:border-[var(--pro-muted)]"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="pro-eyebrow">Laukia apmokėjimo</p>
+            <p className="font-heading mt-1 text-2xl font-bold">
+              {formatMoney(unpaidTotal)}
+            </p>
+            <p className="mt-0.5 text-sm text-[var(--pro-muted)]">
+              Neapmokėtų sąskaitų: {unpaid.length}
+              {overdue.length > 0 ? ` · vėluoja: ${overdue.length}` : ""}
+            </p>
+          </div>
+          <ArrowUpRight
+            aria-hidden
+            className="size-5 text-[var(--pro-muted)]"
+          />
+        </Link>
+      )}
 
       {toClose.length > 0 && (
         <section aria-labelledby="to-close">

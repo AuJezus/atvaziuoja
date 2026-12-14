@@ -235,3 +235,27 @@ textarea.pro-input {
     transition: none;
   }
 }
+
+/* Documents print as the white sheet alone, without the dashboard around. */
+@media print {
+  .pro-app {
+    background: #fff;
+    color-scheme: light;
+  }
+  .pro-app aside,
+  .pro-app nav,
+  .no-print {
+    display: none !important;
+  }
+  .pro-app main {
+    padding: 0 !important;
+  }
+  .doc-sheet {
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .pro-rise > * {
+    animation: none;
+  }
+}
