@@ -11,6 +11,7 @@ import {
   proClients,
   proDocuments,
   proJobs,
+  proJournalEntries,
   type Pro,
   type ProDocument,
   type ProDocumentKind,
@@ -339,4 +340,49 @@ export async function acceptQuoteAction(formData: FormData) {
     revalidatePath(`${DOCS_PATH}/${doc.id}`);
   }
   redirect(`/d/${token}`);
+}
+
+const journalSchema = z.object({
+  date: z.string().refine(isDayKey),
+  kind: z.enum(["income", "goods", "other", "taxes"]),
+  document: z.string().trim().min(2).max(200),
+  content: z.string().trim().min(2).max(200),
+  amount: z
+    .string()
+    .trim()
+    .transform((value) => Number(value.replace(",", ".")))
+    .refine(
+      (value) => Number.isFinite(value) && value > 0 && value <= 1_000_000,
+    )
+    .transform((value) => Math.round(value * 100) / 100),
+});
+
+const JOURNAL = "/darbastalis/zurnalas";
+
+export async function addJournalEntryAction(formData: FormData) {
+  const pro = await requirePro();
+  const parsed = journalSchema.safeParse(formObject(formData));
+  if (!parsed.success || parsed.data.date > dayKey(Date.now())) {
+    redirect(`${JOURNAL}?klaida=1#naujas`);
+  }
+  await db
+    .insert(proJournalEntries)
+    .values({ id: nanoid(12), proId: pro.id, ...parsed.data });
+  revalidatePath(JOURNAL);
+  redirect(`${JOURNAL}?m=${parsed.data.date.slice(0, 4)}&issaugota=1`);
+}
+
+export async function deleteJournalEntryAction(formData: FormData) {
+  const pro = await requirePro();
+  const year = String(formData.get("year") ?? "");
+  await db
+    .delete(proJournalEntries)
+    .where(
+      and(
+        eq(proJournalEntries.id, String(formData.get("id") ?? "")),
+        eq(proJournalEntries.proId, pro.id),
+      ),
+    );
+  revalidatePath(JOURNAL);
+  redirect(/^\d{4}$/.test(year) ? `${JOURNAL}?m=${year}` : JOURNAL);
 }

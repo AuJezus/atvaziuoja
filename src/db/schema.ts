@@ -314,6 +314,38 @@ export const proDocuments = sqliteTable(
 
 export type ProDocument = typeof proDocuments.$inferSelect;
 
+export const proJournalKinds = ["income", "goods", "other", "taxes"] as const;
+export type ProJournalKind = (typeof proJournalKinds)[number];
+
+/**
+ * Hand-entered lines of the income and expense journal (pajamų ir išlaidų
+ * apskaitos žurnalas). Paid invoices are not stored here: the journal reads
+ * them straight from pro_documents, so the two can never disagree.
+ */
+export const proJournalEntries = sqliteTable(
+  "pro_journal_entries",
+  {
+    id: text("id").primaryKey(),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    /** Vilnius date the money came in or went out, "YYYY-MM-DD". */
+    date: text("date").notNull(),
+    /** income, or the expense column: goods (6), other (7), taxes (8). */
+    kind: text("kind").$type<ProJournalKind>().notNull(),
+    /** Date, name and number of the supporting document, as one text. */
+    document: text("document").notNull(),
+    content: text("content").notNull(),
+    amount: real("amount").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("pro_journal_pro_date_idx").on(table.proId, table.date)],
+);
+
+export type ProJournalEntry = typeof proJournalEntries.$inferSelect;
+
 export const leads = sqliteTable("leads", {
   id: text("id").primaryKey(),
   email: text("email").notNull(),

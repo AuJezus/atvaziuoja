@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { ChevronRight, LogOut, Settings, Users } from "lucide-react";
+import {
+  BookOpenText,
+  ChevronRight,
+  LogOut,
+  Settings,
+  Users,
+} from "lucide-react";
 import { PageHeader } from "@/components/pro/ui";
 import { proLogoutAction } from "@/lib/pro/actions";
 import { requirePro } from "@/lib/pro/auth";
@@ -7,6 +13,12 @@ import { requirePro } from "@/lib/pro/auth";
 export const metadata = { title: "Daugiau" };
 
 const links = [
+  {
+    href: "/darbastalis/zurnalas",
+    label: "Pajamų žurnalas",
+    text: "Pajamos, išlaidos ir failas VMI",
+    icon: BookOpenText,
+  },
   {
     href: "/darbastalis/klientai",
     label: "Klientai",

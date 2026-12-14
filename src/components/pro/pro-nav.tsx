@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpenText,
   CalendarDays,
   Ellipsis,
   FileText,
@@ -27,6 +28,7 @@ const main: Item[] = [
   { href: "/darbastalis/dokumentai", label: "Sąskaitos", icon: FileText },
 ];
 const rest: Item[] = [
+  { href: "/darbastalis/zurnalas", label: "Žurnalas", icon: BookOpenText },
   { href: "/darbastalis/klientai", label: "Klientai", icon: Users },
   { href: "/darbastalis/nustatymai", label: "Nustatymai", icon: Settings },
 ];
