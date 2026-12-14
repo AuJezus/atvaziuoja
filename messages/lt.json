@@ -3067,6 +3067,12 @@
     "lead": "Klientai Vilniuje kasdien palieka užklausas Atvažiuoja.lt. Mums reikia meistrų, kurie jas atliktų. Užsiregistruokite per 2 minutes ir siųsime jums tinkamus darbus.",
     "heroCta": "Registruotis nemokamai",
     "heroNote": "Jokių įsipareigojimų – kiekvieną darbą galite priimti arba atmesti.",
+    "example": {
+      "title": "Pavyzdinė darbo diena",
+      "commission": "Komisinis (pirmus 3 mėn.)",
+      "keep": "Lieka jums",
+      "note": "Pavyzdys pagal mūsų orientacines darbų kainas Vilniuje. Tai ne pažadas: darbų skaičius priklauso nuo užklausų."
+    },
     "benefits": {
       "title": "Kodėl verta",
       "b1Title": "Tikri, apmokami darbai",
