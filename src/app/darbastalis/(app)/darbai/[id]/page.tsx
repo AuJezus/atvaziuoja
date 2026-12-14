@@ -40,6 +40,9 @@ export default async function ProJobPage({ params, searchParams }: Props) {
   if (!row) notFound();
   const { job, client } = row;
   const documents = await loadJobDocuments(pro.id, job.id);
+  const hasInvoice = documents.some(
+    (doc) => doc.kind === "invoice" && doc.status === "issued",
+  );
 
   const startMs = job.startsAt?.getTime();
   const phone = client?.phone;
@@ -106,6 +109,15 @@ export default async function ProJobPage({ params, searchParams }: Props) {
               Užbaigta{" "}
               {formatLongDay(dayKey(job.doneAt.getTime())).toLowerCase()}
             </p>
+          )}
+          {!hasInvoice && (
+            <Link
+              href={`${DOCS_PATH}/naujas?tipas=saskaita&darbas=${job.id}`}
+              className="pro-btn pro-btn-primary mt-4 w-full"
+            >
+              <FileText aria-hidden className="size-4" />
+              Išrašyti sąskaitą
+            </Link>
           )}
         </section>
       )}

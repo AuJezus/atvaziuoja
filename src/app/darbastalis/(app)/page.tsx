@@ -214,6 +214,27 @@ export default async function ProTodayPage() {
                     Įrašykite pirmą darbą
                   </Link>
                 </li>
+                <li className="flex items-center gap-3">
+                  <span
+                    className={
+                      pro.seller
+                        ? "flex size-7 items-center justify-center rounded-full bg-[var(--pro-lime)] text-[var(--pro-lime-ink)]"
+                        : "flex size-7 items-center justify-center rounded-full border border-[var(--pro-line)] text-sm"
+                    }
+                  >
+                    {pro.seller ? (
+                      <Check aria-hidden className="size-4" />
+                    ) : (
+                      "3"
+                    )}
+                  </span>
+                  <Link
+                    href="/darbastalis/nustatymai#rekvizitai"
+                    className="pro-link underline-offset-4 hover:underline"
+                  >
+                    Įrašykite sąskaitų rekvizitus
+                  </Link>
+                </li>
               </ol>
               <p className="mt-3 text-sm text-[var(--pro-muted)]">
                 Užbaigus darbą, pajamos atsiranda čia pačios.
