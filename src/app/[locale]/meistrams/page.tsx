@@ -84,7 +84,7 @@ export default async function MeistramsPage({ params }: Props) {
             <p className="mx-auto mt-5 max-w-2xl text-lg text-[var(--ink-muted)]">
               {t("lead")}
             </p>
-            <Button asChild size="lg" className="mt-8 h-12 rounded-full px-7 text-base">
+            <Button asChild size="lg" className="mt-8 h-12 rounded-lg px-7 text-base">
               <a href={`#${FORM_ID}`}>{t("heroCta")}</a>
             </Button>
             <p className="mt-3 text-sm text-[var(--ink-muted)]">
@@ -107,7 +107,7 @@ export default async function MeistramsPage({ params }: Props) {
                 {benefits.map(({ key, Icon }) => (
                   <li
                     key={key}
-                    className="rounded-3xl border border-[var(--line)] bg-white p-6"
+                    className="rounded-xl border border-[var(--line)] bg-white p-6"
                   >
                     <span className="grid size-11 place-items-center rounded-2xl bg-[var(--pine-soft)] text-[var(--pine)]">
                       <Icon className="size-5" strokeWidth={1.9} />

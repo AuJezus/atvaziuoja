@@ -408,7 +408,7 @@ export function RequestWizard({
           ))}
         </div>
 
-        <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_20px_60px_-40px_rgba(36,21,54,0.45)] sm:p-8">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-[0_20px_60px_-40px_rgba(36,21,54,0.45)] sm:p-8">
           <div className="relative -mx-1 overflow-hidden px-1 py-1">
             <AnimatePresence mode="wait" custom={direction}>
               <m.div
@@ -485,7 +485,7 @@ export function RequestWizard({
               variant="ghost"
               disabled={pending}
               onClick={goBack}
-              className="h-11 rounded-full px-4"
+              className="h-11 rounded-lg px-4"
             >
               {t("back")}
             </Button>
@@ -495,7 +495,7 @@ export function RequestWizard({
                 onClick={goNext}
                 disabled={interviewBlocked}
                 variant={showSkipLabel ? "ghost" : "default"}
-                className="h-11 rounded-full px-7 text-base"
+                className="h-11 rounded-lg px-7 text-base"
               >
                 {showSkipLabel ? t("skip") : t("next")}
               </Button>
@@ -504,7 +504,7 @@ export function RequestWizard({
                 type="button"
                 disabled={pending}
                 onClick={onSubmit}
-                className="h-11 rounded-full px-7 text-base"
+                className="h-11 rounded-lg px-7 text-base"
               >
                 {pending ? t("submitting") : t("submit")}
               </Button>

@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Patikimi namų ir sodo meistrai Vilniuje vienoje vietoje.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f4fb",
-    theme_color: "#5c3d8a",
+    background_color: "#17101f",
+    theme_color: "#17101f",
     lang: "lt",
     categories: ["business", "lifestyle", "utilities"],
     icons: [

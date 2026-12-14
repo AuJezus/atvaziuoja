@@ -108,7 +108,7 @@ export default async function ServicesHubPage({ params }: Props) {
               return (
                 <li
                   key={id}
-                  className="flex h-full flex-col rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-5"
+                  className="flex h-full flex-col rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5"
                 >
                   <Link
                     href={{

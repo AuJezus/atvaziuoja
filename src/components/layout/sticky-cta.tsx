@@ -9,7 +9,14 @@ import { track } from "@/lib/analytics";
  * Phone-only request bar that appears once the hero has scrolled away, so the
  * main action is always one tap from anywhere on a long page.
  */
-export function StickyCta({ label }: { label: string }) {
+export function StickyCta({
+  label,
+  query,
+}: {
+  label: string;
+  /** Prefills the wizard, e.g. the category of the page being read. */
+  query?: { category: string; problems?: string };
+}) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -28,8 +35,9 @@ export function StickyCta({ label }: { label: string }) {
       inert={!visible}
     >
       <Link
-        href="/uzklausa"
-        onClick={() => track("hero_cta_clicked", { target: "sticky" })}
+        prefetch={false}
+        href={query ? { pathname: "/uzklausa", query } : "/uzklausa"}
+        onClick={() => track("hero_cta_clicked", { target: "sticky", ...query })}
         className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[var(--hivis)] text-base font-bold text-[var(--night)]"
       >
         {label}

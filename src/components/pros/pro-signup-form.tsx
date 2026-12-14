@@ -49,7 +49,7 @@ function ChipGroup({
             <label
               key={option.id}
               className={cn(
-                "cursor-pointer select-none rounded-full border px-3.5 py-2 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--pine)]/25",
+                "cursor-pointer select-none rounded-lg border px-3.5 py-2 text-sm transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-[var(--pine)]/25",
                 checked
                   ? "border-[var(--pine)] bg-[var(--pine)] text-white"
                   : "border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--pine)]/50",
@@ -152,7 +152,7 @@ export function ProSignupForm() {
     return (
       <div
         role="status"
-        className="rounded-3xl border border-[var(--line)] bg-white p-8 text-center"
+        className="rounded-xl border border-[var(--line)] bg-white p-8 text-center"
       >
         <CheckCircle2 className="mx-auto size-10 text-[var(--pine)]" />
         <h3 className="mt-4 font-heading text-2xl font-semibold text-[var(--ink)]">
@@ -180,7 +180,7 @@ export function ProSignupForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="grid gap-6 rounded-3xl border border-[var(--line)] bg-white p-5 shadow-[0_28px_64px_-48px_rgba(36,21,54,0.7)] sm:p-8"
+      className="grid gap-6 rounded-xl border border-[var(--line)] bg-white p-5 shadow-[0_28px_64px_-48px_rgba(36,21,54,0.7)] sm:p-8"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-1.5">

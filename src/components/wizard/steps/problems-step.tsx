@@ -95,7 +95,7 @@ export function ProblemsStep({
                 clearErrors(["category", "problems"]);
               }}
               className={cn(
-                "rounded-full border px-3.5 py-2.5 text-sm font-medium transition",
+                "rounded-lg border px-3.5 py-2.5 text-sm font-medium transition",
                 category === item.id
                   ? "border-[var(--pine)] bg-[var(--pine)] text-white"
                   : "border-[var(--line)] bg-white/80 text-[var(--ink)] hover:border-[var(--pine)]/50",
