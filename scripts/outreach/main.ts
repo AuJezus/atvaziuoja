@@ -7,7 +7,7 @@ import { discoverPrompt, parseFound, researcherSystem, siteHost, verify } from "
 import { batchIsDue, normalizeEmail } from "./logic";
 import { sendMail, watchInbox } from "./mail";
 import { parseDecision, replyPrompt, system } from "./prompts";
-import { fetchNewRequests, manualRequest } from "./requests";
+import { fetchNewRequests, fetchSignedUpEmails, manualRequest } from "./requests";
 import { Store } from "./store";
 import { askApproval, notify, watchButtons } from "./telegram";
 
@@ -22,6 +22,7 @@ const discover: NonNullable<ConstructorParameters<typeof Agent>[0]["discover"]> 
 function makeAgent(store: Store) {
   return new Agent({
     discover: config.brain === "claude" ? discover : undefined,
+    signedUp: fetchSignedUpEmails,
     store,
     ask: askBrain,
     send: sendMail,

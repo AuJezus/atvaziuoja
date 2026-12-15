@@ -44,6 +44,8 @@ export type Deps = {
   askApproval: (draftId: string, text: string) => Promise<void>;
   now: () => Date;
   mode: typeof config.mode;
+  /** Emails of fixers signed up on the site: the site offers them jobs itself, so we do not. Absent: nobody. */
+  signedUp?: () => Promise<Set<string>>;
   /** Searches the web for fixers and returns only ones whose address was checked on their page. Absent: no searching. */
   discover?: (opts: { limit: number; knownSites: string[]; known: Set<string>; hint?: string; trades?: string[] }) => Promise<Found[]>;
 };
@@ -93,7 +95,11 @@ export class Agent {
   async dispatchJob(r: RequestInfo, maySearch = true): Promise<number> {
     if (this.state.jobs.some((j) => j.code === r.code)) return 0;
     const now = this.d.now();
-    const candidates = this.d.store.contacts().filter((c) => eligibleForJob(c, now));
+    // Signed-up fixers get this job from the site itself: one job, one email.
+    const signedUp = (await this.d.signedUp?.()) ?? new Set<string>();
+    const candidates = this.d.store
+      .contacts()
+      .filter((c) => eligibleForJob(c, now) && ![c.email, ...c.aliases].some((e) => signedUp.has(e)));
     const tell = (text: string) => this.d.notify(`🧰 Job ${r.code}: ${text}`);
     const today = vilniusNow(now).date;
     const offeredToday = this.state.jobs.filter((j) => vilniusNow(new Date(j.createdAt)).date === today).length;
@@ -235,6 +241,18 @@ export class Agent {
     this.state.lastBatchDate = vilniusNow(this.d.now()).date;
     this.d.store.save();
     const pending = new Set(Object.values(this.state.drafts).map((d) => d.email));
+    // Whoever already signed up on the site needs no invitation and no reminder.
+    try {
+      for (const e of (await this.d.signedUp?.()) ?? []) {
+        const c = this.d.store.contacts().find((x) => x.email === e || x.aliases.includes(e));
+        if (!c) continue;
+        pending.add(c.email);
+        if (c.status === "new" || c.status === "contacted") c.status = "agreed";
+      }
+      this.d.store.save();
+    } catch (e) {
+      console.error("[batch] could not read sign-ups:", (e as Error).message);
+    }
     const batch = pickBatch(
       this.d.store.contacts().filter((c) => !pending.has(c.email)),
       { limit: config.dailyLimit, target: config.target },
