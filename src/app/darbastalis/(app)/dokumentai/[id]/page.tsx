@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { db } from "@/db";
 import { proClients } from "@/db/schema";
-import { DocumentSheet } from "@/components/pro/document-sheet";
+import { DocumentSheet, payTarget } from "@/components/pro/document-sheet";
 import { CopyLinkButton, PrintButton } from "@/components/pro/document-tools";
 import { DocStatePill } from "@/components/pro/document-ui";
 import { BackLink, FormError } from "@/components/pro/ui";
@@ -79,6 +79,7 @@ export default async function ProDocumentPage({ params, searchParams }: Props) {
   );
   const invoices = children.filter((child) => child.kind === "invoice");
   const cashTotal = roundCash(doc.total);
+  const payTo = payTarget(doc, pro.seller);
 
   return (
     <div className="pro-rise mx-auto flex max-w-3xl flex-col gap-4">
@@ -220,9 +221,24 @@ export default async function ProDocumentPage({ params, searchParams }: Props) {
         </section>
       )}
 
+      {doc.kind === "invoice" && live && !doc.paidDate && !payTo && (
+        <p className="no-print pro-card text-sm">
+          <span className="font-bold">Klientas nemato, kur mokėti.</span>{" "}
+          Sąskaitoje nėra jūsų banko sąskaitos.{" "}
+          <Link
+            href="/darbastalis/nustatymai#rekvizitai"
+            className="pro-link font-bold text-[var(--pro-lime)] underline"
+          >
+            Pridėti banko sąskaitą
+          </Link>
+          : ji atsiras ir šioje sąskaitoje.
+        </p>
+      )}
+
       <DocumentSheet
         doc={doc}
         invoice={doc.kind === "receipt" ? parent : null}
+        payTo={payTo}
       />
 
       <p className="no-print text-sm break-all text-[var(--pro-muted)]">

@@ -3,10 +3,14 @@ import { notFound } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { Check, Phone } from "lucide-react";
 import { db } from "@/db";
-import { proDocuments } from "@/db/schema";
+import { proDocuments, pros } from "@/db/schema";
 import { Logo } from "@/components/brand/logo";
-import { DocumentSheet } from "@/components/pro/document-sheet";
-import { PrintButton } from "@/components/pro/document-tools";
+import {
+  DocumentSheet,
+  formatIban,
+  payTarget,
+} from "@/components/pro/document-sheet";
+import { CopyValue, PrintButton } from "@/components/pro/document-tools";
 import { acceptQuoteAction } from "@/lib/pro/document-actions";
 import {
   KIND_TITLE,
@@ -37,6 +41,16 @@ export default async function PublicDocumentPage({ params }: Props) {
         .limit(1)
     : [];
   const live = doc.status === "issued";
+  const [owner] =
+    doc.kind === "invoice" && !doc.seller.iban
+      ? await db
+          .select({ seller: pros.seller })
+          .from(pros)
+          .where(eq(pros.id, doc.proId))
+          .limit(1)
+      : [];
+  const payTo = payTarget(doc, owner?.seller);
+  const unpaid = live && doc.kind === "invoice" && !doc.paidDate;
   const phone = doc.seller.phone?.replace(/\s/g, "");
 
   return (
@@ -83,9 +97,33 @@ export default async function PublicDocumentPage({ params }: Props) {
         </section>
       )}
 
+      {unpaid && payTo && (
+        <section className="no-print pro-card">
+          <h2 className="font-heading text-lg font-bold">Kaip apmokėti</h2>
+          <p className="mt-1 text-sm text-[var(--pro-muted)]">
+            Padarykite pavedimą savo banke. Duomenis galite nukopijuoti.
+          </p>
+          <div className="mt-2 divide-y divide-[var(--pro-line)]">
+            <CopyValue label="Gavėjas" value={payTo.name} />
+            <CopyValue
+              label={payTo.bank ? `Sąskaita · ${payTo.bank}` : "Sąskaita"}
+              value={formatIban(payTo.iban)}
+              copy={payTo.iban.replace(/\s/g, "")}
+            />
+            <CopyValue
+              label="Suma"
+              value={formatMoney(doc.total)}
+              copy={doc.total.toFixed(2)}
+            />
+            <CopyValue label="Mokėjimo paskirtis" value={payTo.purpose} />
+          </div>
+        </section>
+      )}
+
       <DocumentSheet
         doc={doc}
         invoice={doc.kind === "receipt" ? parent : null}
+        payTo={payTo}
       />
 
       <section className="no-print grid grid-cols-2 gap-3">

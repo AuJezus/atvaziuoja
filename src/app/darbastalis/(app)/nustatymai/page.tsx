@@ -172,6 +172,9 @@ export default async function ProSettingsPage({ searchParams }: Props) {
                 placeholder="LT00 0000 0000 0000 0000"
                 className="pro-input"
               />
+              <p className="mt-1 text-xs text-[var(--pro-muted)]">
+                Rodoma sąskaitose, kad klientas žinotų, kur pervesti pinigus.
+              </p>
             </div>
             <div>
               <label className="pro-label" htmlFor="seller-bank">
