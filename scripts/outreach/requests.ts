@@ -2,6 +2,34 @@ import { createClient } from "@libsql/client";
 import type { Store } from "./store";
 import type { RequestInfo } from "./types";
 
+const dbUrl = () => (process.env.OUTREACH_DATABASE_URL || process.env.DATABASE_URL)?.trim();
+
+function openDb(url: string) {
+  return createClient({
+    url,
+    authToken: process.env.OUTREACH_DATABASE_URL
+      ? process.env.OUTREACH_DATABASE_AUTH_TOKEN
+      : process.env.DATABASE_AUTH_TOKEN,
+  });
+}
+
+/**
+ * Emails of fixers who have signed up on the site. The site itself emails
+ * them matching jobs, so the agent must not offer them the same job again.
+ * Only the email column is read. No database set: nobody is signed up.
+ */
+export async function fetchSignedUpEmails(): Promise<Set<string>> {
+  const url = dbUrl();
+  if (!url) return new Set();
+  const db = openDb(url);
+  try {
+    const res = await db.execute("SELECT email FROM pros WHERE email IS NOT NULL AND status != 'rejected'");
+    return new Set(res.rows.map((row) => String(row.email).trim().toLowerCase()).filter(Boolean));
+  } finally {
+    db.close();
+  }
+}
+
 /**
  * New customer requests from the site's database, oldest first. Only the
  * columns a fixer needs are read: the customer's name, phone and email
@@ -10,14 +38,9 @@ import type { RequestInfo } from "./types";
 export async function fetchNewRequests(store: Store): Promise<RequestInfo[]> {
   // Its own pair of settings, so the agent can read the live database while
   // local site development keeps using the local one. A read-only token is enough.
-  const url = (process.env.OUTREACH_DATABASE_URL || process.env.DATABASE_URL)?.trim();
+  const url = dbUrl();
   if (!url) throw new Error("OUTREACH_WATCH_REQUESTS needs OUTREACH_DATABASE_URL (or DATABASE_URL) in .env");
-  const db = createClient({
-    url,
-    authToken: process.env.OUTREACH_DATABASE_URL
-      ? process.env.OUTREACH_DATABASE_AUTH_TOKEN
-      : process.env.DATABASE_AUTH_TOKEN,
-  });
+  const db = openDb(url);
   try {
     if (store.state.lastRequestAt === null) {
       // First run: start from now, older requests are not offered again.

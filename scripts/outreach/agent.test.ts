@@ -15,7 +15,7 @@ Jonas santechnikas,Plumber,Žirmūnai,jonas@gmail.com,Person,https://j.lt,Small 
 Petras,Plumber,Antakalnis,petras@gmail.com,Unknown,,,santechnikos
 No Email,Plumber,Vilnius,,Person,,,`;
 
-function setup(mode: Mode, brain: (prompt: string) => unknown, discover?: Deps["discover"]) {
+function setup(mode: Mode, brain: (prompt: string) => unknown, discover?: Deps["discover"], signedUp?: Deps["signedUp"]) {
   const clock = { at: new Date("2026-12-15T08:00:00Z") };
   const store = new Store(path.join(process.env.OUTREACH_DATA_DIR!, `${Math.random()}.json`));
   store.importCsv(CSV);
@@ -38,6 +38,7 @@ function setup(mode: Mode, brain: (prompt: string) => unknown, discover?: Deps["
     askApproval: async (id, text) => void approvals.push({ id, text }),
     now: () => clock.at,
     discover,
+    signedUp,
   });
   return { store, agent, sent, alerts, approvals, prompts, clock };
 }
@@ -348,4 +349,20 @@ test("search: a fake request never sends the agent searching", async () => {
   assert.equal(await agent.dispatchJob(manualRequest("asdf test", "fake1")), 0);
   assert.equal(searched, 0);
   assert.equal(sent.length, 0);
+});
+
+test("job flow: a fixer signed up on the site is not offered the job by the agent too", async () => {
+  const { agent, sent, prompts, store } = setup(
+    "auto",
+    (p) => (p.includes("UŽKLAUSA") ? { where: "Žirmūnuose", what: "pakeisti maišytuvą", when: "", price: "", picks: ["jonas@gmail.com", "petras@gmail.com"], reason: "plumbers" } : useTemplate()),
+    undefined,
+    async () => new Set(["jonas@gmail.com"]),
+  );
+  assert.equal(await agent.dispatchJob(manualRequest("Žirmūnai, maišytuvas", "dup1")), 1);
+  assert.deepEqual(sent.map((m) => m.to), ["petras@gmail.com"]);
+  assert.doesNotMatch(prompts[0], /jonas@gmail\.com/);
+  // Already signed up: no invitation either, and they count as agreed.
+  await agent.runBatch(noPause);
+  assert.ok(!sent.some((m) => m.to === "jonas@gmail.com"));
+  assert.equal(store.state.contacts["jonas@gmail.com"].status, "agreed");
 });

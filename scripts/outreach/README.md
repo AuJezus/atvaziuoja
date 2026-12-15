@@ -97,6 +97,14 @@ second unanswered email the contact is marked `silent` and is never written
 to again. If they write to us later, the conversation opens again. A fixer
 who has answered before gets at most three emails in a row without an answer.
 
+## Fixers who already signed up
+
+A fixer who has signed up on the site (a row in `pros`, not rejected) gets
+matching jobs by email from the site itself. The agent reads those emails
+from the database before every job and leaves them out, so nobody gets two
+emails about one job. They also get no invitation or reminder, and count
+as agreed.
+
 ## Finding new fixers by itself
 
 When fewer than `OUTREACH_DISCOVER_BELOW` (10) contacts are left to invite,
