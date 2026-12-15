@@ -366,3 +366,12 @@ test("job flow: a fixer signed up on the site is not offered the job by the agen
   assert.ok(!sent.some((m) => m.to === "jonas@gmail.com"));
   assert.equal(store.state.contacts["jonas@gmail.com"].status, "agreed");
 });
+
+test("auto mode: the owner gets one Telegram note when the daily round is done", async () => {
+  const { agent, alerts } = setup("auto", useTemplate);
+  await agent.runBatch(noPause);
+  assert.equal(alerts.length, 1);
+  assert.match(alerts[0], /2 of 2 sent/);
+  assert.match(alerts[0], /Jonas santechnikas/);
+  assert.match(alerts[0], /2 fixer\(s\) still waiting/);
+});

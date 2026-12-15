@@ -268,14 +268,24 @@ export class Agent {
       ...batch.map((c) => ({ c, build: () => this.buildInvite(c) })),
       ...reminders.map((c) => ({ c, build: async () => this.reminder(c) })),
     ];
+    const sent: string[] = [];
     for (const [i, { c, build }] of todo.entries()) {
       try {
+        const before = outCount(c);
         await this.deliver(await build());
+        if (outCount(c) > before) sent.push(c.name);
       } catch (e) {
         console.error(`[batch] ${c.email}:`, (e as Error).message);
         await this.d.notify(`⚠️ Could not send to ${label(c)}: ${(e as Error).message}`);
       }
       if (this.d.mode === "auto" && i < todo.length - 1) await pause(config.sendGapSeconds);
+    }
+    // Nobody presses Send in auto mode, so say that the round happened.
+    if (this.d.mode === "auto" && todo.length) {
+      const left = pickBatch(this.d.store.contacts(), { limit: Infinity, target: config.target }).length;
+      await this.d.notify(
+        `📬 Today's round is done: ${sent.length} of ${todo.length} sent (${batch.length} invitation(s), ${reminders.length} reminder(s)).\n${sent.map((n) => `- ${n}`).join("\n")}\n${left} fixer(s) still waiting for an invitation.`,
+      );
     }
     return todo.length;
   }
