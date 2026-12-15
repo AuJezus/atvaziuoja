@@ -9,6 +9,39 @@ import {
   toCents,
 } from "@/lib/pro/money";
 
+export type PayTarget = {
+  name: string;
+  iban: string;
+  bank: string | null;
+  /** What the customer types as the payment purpose. */
+  purpose: string;
+};
+
+/** "LT12 7300 0101 2345 6789": easier to read and to compare by eye. */
+export function formatIban(iban: string) {
+  return iban.replace(/\s/g, "").replace(/(.{4})(?=.)/g, "$1 ");
+}
+
+/**
+ * Bank details for paying an invoice. The details frozen on the invoice win;
+ * an invoice issued before the fixer added a bank account falls back to the
+ * account they have now, because that is where the money has to go.
+ */
+export function payTarget(
+  doc: ProDocument,
+  current?: { iban: string | null; bank: string | null } | null,
+): PayTarget | null {
+  if (doc.kind !== "invoice") return null;
+  const source = doc.seller.iban ? doc.seller : current;
+  if (!source?.iban) return null;
+  return {
+    name: doc.seller.legalName,
+    iban: source.iban,
+    bank: source.bank,
+    purpose: `Sąskaita ${docNumber(doc)}`,
+  };
+}
+
 function Party({
   label,
   children,
@@ -44,9 +77,12 @@ function Signature({ label, name }: { label: string; name: string }) {
 export function DocumentSheet({
   doc,
   invoice,
+  payTo,
 }: {
   doc: ProDocument;
   invoice?: ProDocument | null;
+  /** Where to pay an invoice; see payTarget. */
+  payTo?: PayTarget | null;
 }) {
   const { seller, buyer } = doc;
   const isReceipt = doc.kind === "receipt";
@@ -98,12 +134,6 @@ export function DocumentSheet({
           <p>{seller.address}</p>
           {!isReceipt && seller.phone && <p>Tel. {seller.phone}</p>}
           {!isReceipt && seller.email && <p>{seller.email}</p>}
-          {doc.kind === "invoice" && seller.iban && (
-            <p className="mt-1">
-              A. s. <span className="font-semibold">{seller.iban}</span>
-              {seller.bank ? `, ${seller.bank}` : ""}
-            </p>
-          )}
         </Party>
         <Party label={isReceipt ? "Pinigus sumokėjo" : "Pirkėjas"}>
           <p className="font-bold">{buyer.name}</p>
@@ -211,6 +241,47 @@ export function DocumentSheet({
           {doc.note}
         </p>
       )}
+
+      {doc.kind === "invoice" && doc.status === "issued" && doc.paidDate && (
+        <p className="mt-5 rounded-lg border border-neutral-300 p-3 text-sm font-semibold">
+          Apmokėta {doc.paidDate}
+          {doc.paidMethod === "cash" ? ", grynaisiais" : ", banko pavedimu"}.
+        </p>
+      )}
+      {doc.kind === "invoice" &&
+        doc.status === "issued" &&
+        !doc.paidDate &&
+        payTo && (
+          <section className="mt-5 rounded-lg border border-neutral-300 p-3 sm:p-4">
+            <h3 className="text-[11px] font-bold tracking-[0.08em] text-neutral-500 uppercase">
+              Apmokėjimas banko pavedimu
+            </h3>
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              <dt className="text-neutral-500">Gavėjas</dt>
+              <dd className="font-semibold break-words">{payTo.name}</dd>
+              <dt className="text-neutral-500">Sąskaita</dt>
+              <dd className="font-semibold break-all">
+                {formatIban(payTo.iban)}
+              </dd>
+              {payTo.bank && (
+                <>
+                  <dt className="text-neutral-500">Bankas</dt>
+                  <dd className="font-semibold">{payTo.bank}</dd>
+                </>
+              )}
+              <dt className="text-neutral-500">Suma</dt>
+              <dd className="font-semibold">{formatMoney(doc.total)}</dd>
+              <dt className="text-neutral-500">Paskirtis</dt>
+              <dd className="font-semibold">{payTo.purpose}</dd>
+              {doc.dueDate && (
+                <>
+                  <dt className="text-neutral-500">Apmokėti iki</dt>
+                  <dd className="font-semibold">{doc.dueDate}</dd>
+                </>
+              )}
+            </dl>
+          </section>
+        )}
 
       {doc.kind === "invoice" && (
         <div className="mt-8 grid gap-5 sm:grid-cols-2">
