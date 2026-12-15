@@ -64,7 +64,7 @@ export const problemBlurbsLt: Record<string, string> = {
   "meistras.duru-remontas":
     "Klibančios, brėžiančios ar nesandarčios durys dažnai sutvarkomos reguliavimu arba vyrių keitimu be naujų durų pirkimo. Jei varčia kreiva — kartais reikia perstatyti staktą. Aprašykite simptomą ir ar durys lauko, ar vidaus.",
   "meistras.langu-reguliavimas":
-    "Langų varstymo problemos žiemą reiškia skersvėjį ir didesnes šildymo sąskaitas. Reguliavimas ir tarpinių keitimas dažnai grąžina sandarumą. Nurodykite langu skaičių ir ar langai plastikiniai, ar mediniai.",
+    "Langų varstymo problemos žiemą reiškia skersvėjį ir didesnes šildymo sąskaitas. Reguliavimas ir tarpinių keitimas dažnai grąžina sandarumą. Nurodykite langų skaičių ir ar langai plastikiniai, ar mediniai.",
   "meistras.spynu-keitimas":
     "Spynos keitimas — greitas saugumo darbas po raktų praradimo ar įsilaužimo. Meistras pritaiko spyną prie esamos durų storio. Jei keičiate įcilindrą, turėkite naują modelį arba paprašykite meistro atvežti tipinį.",
   "meistras.tv-montavimas":

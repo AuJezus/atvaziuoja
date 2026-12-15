@@ -153,6 +153,9 @@ export default async function ProblemPage({ params }: Props) {
   );
 
   const whatWeDo = tPage.raw("whatWeDo") as string[];
+  const guide = tPage.has("guide")
+    ? (tPage.raw("guide") as { heading: string; paragraphs: string[] }[])
+    : [];
   const faq = FAQ_KEYS.map((n) => ({
     question: tPage(`faq.q${n}`),
     answer: tPage(`faq.a${n}`),
@@ -333,6 +336,22 @@ export default async function ProblemPage({ params }: Props) {
               ))}
             </ul>
           </section>
+
+          {guide.map((section) => (
+            <section key={section.heading} className="mt-12">
+              <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">
+                {section.heading}
+              </h2>
+              {section.paragraphs.map((paragraph) => (
+                <p
+                  key={paragraph}
+                  className="mt-4 max-w-2xl leading-relaxed text-[var(--ink-muted)]"
+                >
+                  {paragraph}
+                </p>
+              ))}
+            </section>
+          ))}
 
           <section className="mt-12">
             <h2 className="font-heading text-2xl font-extrabold text-[var(--ink)]">

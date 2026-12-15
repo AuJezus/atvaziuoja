@@ -62,8 +62,8 @@ export const en: LocaleCopy = {
       : `${label} in Vilnius`,
   metaDescription: (label, price) =>
     price
-      ? `${label} in Vilnius — indicative ${price} for labour (excl. materials). Submit a request online; we find a pro and confirm when they arrive.`
-      : `${label} in Vilnius — submit a request online; we find a pro and confirm when they arrive during working hours.`,
+      ? `${label} in Vilnius: labour ${price}, materials extra. Request online and we find a pro and confirm when they arrive.`
+      : `${label} in Vilnius. Request online and we find a pro and confirm when they arrive during working hours.`,
   faq: {
     q1: (job) => `How much does ${job} cost in Vilnius?`,
     a1: (price, job) =>
@@ -303,8 +303,8 @@ export const ru: LocaleCopy = {
       : `${label} в Вильнюсе`,
   metaDescription: (label, price) =>
     price
-      ? `${label} в Вильнюсе — ориентир ${price} за работу (без материалов). Оставьте заявку онлайн: найдём мастера и сообщим о приезде.`
-      : `${label} в Вильнюсе — оставьте заявку онлайн: найдём мастера и сообщим о приезде в рабочие часы.`,
+      ? `${label} в Вильнюсе: работа ${price}, материалы отдельно. Заявка онлайн — найдём мастера и сообщим о приезде.`
+      : `${label} в Вильнюсе. Заявка онлайн — найдём мастера и сообщим о приезде в рабочие часы.`,
   faq: {
     q1: (job) => `Сколько стоит ${job} в Вильнюсе?`,
     a1: (price, job) =>
