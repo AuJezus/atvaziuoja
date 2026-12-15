@@ -66,7 +66,10 @@ export function consume(key: string, rules: RateRule[]): RateVerdict {
     }
   }
   if (blockedForMs > 0) {
-    return { ok: false, retryAfterSec: Math.max(1, Math.ceil(blockedForMs / 1000)) };
+    return {
+      ok: false,
+      retryAfterSec: Math.max(1, Math.ceil(blockedForMs / 1000)),
+    };
   }
 
   for (const rule of rules) {

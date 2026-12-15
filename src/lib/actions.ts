@@ -28,6 +28,7 @@ import {
   notifyProSignup,
   notifyRequestCreated,
 } from "@/lib/notifications";
+import { offerRequestToPros } from "@/lib/pro/offers";
 import { triageRequest } from "@/lib/triage";
 import {
   AdminError,
@@ -221,6 +222,12 @@ export async function createRequestAction(
   after(async () => {
     const triaged = await triageRequest(row);
     await notifyOpsRequestCreated(triaged);
+    // Signed-up fixers of that trade hear about the job by email at once.
+    try {
+      await offerRequestToPros(triaged);
+    } catch (error) {
+      console.error("offerRequestToPros failed", error);
+    }
   });
   // ?submitted=1 triggers the Google Ads lead-form conversion on the status page.
   redirect(

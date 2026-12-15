@@ -134,7 +134,12 @@ function customerLocale(request: Request): CustomerLocale {
 const customerTexts = {
   lt: {
     createdSubject: (code: string) => `Užklausa priimta — ${code}`,
-    createdHtml: (r: Request, category: string, problems: string, link: string) =>
+    createdHtml: (
+      r: Request,
+      category: string,
+      problems: string,
+      link: string,
+    ) =>
       `<p>Sveiki, ${r.name},</p>
        <p>Jūsų užklausa <strong>${r.publicCode}</strong> priimta. Ieškome meistro Vilniuje.</p>
        <p>Paslauga: ${category}<br/>Problema: ${problems}</p>
@@ -143,7 +148,13 @@ const customerTexts = {
     createdSms: (code: string, link: string) =>
       `Atvažiuoja: užklausa ${code} priimta. Stebėkite: ${link}`,
     confirmedSubject: (code: string) => `Užklausa patvirtinta — ${code}`,
-    confirmedHtml: (r: Request, role: string, who: string, when: string, link: string) =>
+    confirmedHtml: (
+      r: Request,
+      role: string,
+      who: string,
+      when: string,
+      link: string,
+    ) =>
       `<p>Sveiki, ${r.name},</p>
        <p>Jūsų užklausa <strong>${r.publicCode}</strong> patvirtinta.</p>
        <p><strong>${role} ${who}</strong> atvyks <strong>${when}</strong> adresu ${r.address}, ${r.city}.</p>
@@ -167,7 +178,12 @@ const customerTexts = {
   },
   en: {
     createdSubject: (code: string) => `Request received — ${code}`,
-    createdHtml: (r: Request, _category: string, _problems: string, link: string) =>
+    createdHtml: (
+      r: Request,
+      _category: string,
+      _problems: string,
+      link: string,
+    ) =>
       `<p>Hello ${r.name},</p>
        <p>We have received your request <strong>${r.publicCode}</strong> and are looking for a pro in Vilnius.</p>
        <p>You can follow the status here: <a href="${link}">${link}</a></p>
@@ -175,7 +191,13 @@ const customerTexts = {
     createdSms: (code: string, link: string) =>
       `Atvaziuoja: request ${code} received. Track it: ${link}`,
     confirmedSubject: (code: string) => `Request confirmed — ${code}`,
-    confirmedHtml: (r: Request, _role: string, who: string, when: string, link: string) =>
+    confirmedHtml: (
+      r: Request,
+      _role: string,
+      who: string,
+      when: string,
+      link: string,
+    ) =>
       `<p>Hello ${r.name},</p>
        <p>Your request <strong>${r.publicCode}</strong> is confirmed.</p>
        <p>Your pro: <strong>${who}</strong><br/>Arrival: <strong>${when}</strong><br/>Address: ${r.address}, ${r.city}</p>
@@ -199,7 +221,12 @@ const customerTexts = {
   },
   ru: {
     createdSubject: (code: string) => `Заявка принята — ${code}`,
-    createdHtml: (r: Request, _category: string, _problems: string, link: string) =>
+    createdHtml: (
+      r: Request,
+      _category: string,
+      _problems: string,
+      link: string,
+    ) =>
       `<p>Здравствуйте, ${r.name}!</p>
        <p>Ваша заявка <strong>${r.publicCode}</strong> принята. Ищем мастера в Вильнюсе.</p>
        <p>Статус можно отслеживать здесь: <a href="${link}">${link}</a></p>
@@ -207,7 +234,13 @@ const customerTexts = {
     createdSms: (code: string, link: string) =>
       `Atvaziuoja: заявка ${code} принята. Статус: ${link}`,
     confirmedSubject: (code: string) => `Заявка подтверждена — ${code}`,
-    confirmedHtml: (r: Request, _role: string, who: string, when: string, link: string) =>
+    confirmedHtml: (
+      r: Request,
+      _role: string,
+      who: string,
+      when: string,
+      link: string,
+    ) =>
       `<p>Здравствуйте, ${r.name}!</p>
        <p>Ваша заявка <strong>${r.publicCode}</strong> подтверждена.</p>
        <p>Мастер: <strong>${who}</strong><br/>Время приезда: <strong>${when}</strong><br/>Адрес: ${r.address}, ${r.city}</p>
@@ -407,7 +440,11 @@ export async function notifyProSignup(pro: Pro, kind: "new" | "updated") {
 }
 
 /** One-time sign-in link for the pro dashboard. */
-export async function notifyProLoginLink(pro: Pro, email: string, link: string) {
+export async function notifyProLoginLink(
+  pro: Pro,
+  email: string,
+  link: string,
+) {
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) {
     // Local development has no mail provider: the link is the only way in.
     if (process.env.NODE_ENV !== "production") {
@@ -424,5 +461,71 @@ export async function notifyProLoginLink(pro: Pro, email: string, link: string) 
 <p>Paspauskite nuorodą ir prisijunkite prie savo darbastalio. Nuoroda galioja 30 minučių ir veikia vieną kartą.</p>
 <p><a href="${link}">Prisijungti prie darbastalio</a></p>
 <p>Jei prisijungimo neprašėte, šį laišką tiesiog ignoruokite.</p>`,
+  );
+}
+
+/** A new customer request offered to a signed-up fixer; they answer by link. */
+export async function notifyProOffer(
+  pro: Pro,
+  job: {
+    category: string;
+    problems: string;
+    description: string | null;
+    area: string;
+    when: string;
+    urgent: boolean;
+    price: string | null;
+  },
+  link: string,
+) {
+  if (!pro.email) return false;
+  const rows = [
+    ["Darbas", [job.category, job.problems].filter(Boolean).join(": ")],
+    ["Vieta", job.area],
+    ["Kada", job.when],
+    job.price ? ["Orientacinė kaina", job.price] : null,
+  ].filter((row): row is string[] => Boolean(row));
+
+  return sendEmail(
+    pro.email,
+    `${job.urgent ? "Skubus darbas" : "Naujas darbas"}: ${job.category}, ${job.area}`,
+    `<p>Sveiki, ${escapeHtml(pro.name.split(" ")[0])},</p>
+<p>Atvažiuoja.lt klientas ieško meistro. Ar imtumėte šį darbą?</p>
+<table cellpadding="4" style="border-collapse:collapse">
+${rows
+  .map(
+    ([label, value]) =>
+      `<tr><td style="color:#666">${label}</td><td><strong>${escapeHtml(value)}</strong></td></tr>`,
+  )
+  .join("\n")}
+</table>
+${job.description ? `<p style="color:#444">Klientas rašo: „${escapeHtml(job.description)}“</p>` : ""}
+<p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#17101f;color:#d4ff3a;border-radius:10px;font-weight:bold;text-decoration:none">Peržiūrėti ir atsakyti</a></p>
+<p style="color:#666;font-size:13px">Atsakyti užtrunka kelias sekundes. Kliento adresą ir telefoną gausite, kai patvirtinsime vizitą. Jei darbas netinka, paspauskite „Netinka“ arba tiesiog ignoruokite laišką.</p>`,
+  );
+}
+
+/** Ops alert when a fixer answers an offer. */
+export async function notifyOpsOfferAnswer(
+  pro: Pro,
+  request: Request,
+  accepted: boolean,
+) {
+  const { category } = requestSummary(request);
+  await sendTelegram(
+    [
+      accepted
+        ? `✅ ${pro.name} nori darbo ${request.publicCode}`
+        : `➖ ${pro.name} atsisakė darbo ${request.publicCode}`,
+      `${category} · ${pro.phone}`,
+    ].join("\n"),
+    accepted
+      ? [
+          {
+            text: "🧰 Patvirtinti vizitą",
+            url: adminUrl(`/${request.id}#confirm`),
+          },
+        ]
+      : undefined,
   );
 }

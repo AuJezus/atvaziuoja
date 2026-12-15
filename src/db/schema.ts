@@ -228,7 +228,9 @@ export const proBlocks = sqliteTable(
       .notNull()
       .$defaultFn(() => new Date()),
   },
-  (table) => [index("pro_blocks_pro_starts_idx").on(table.proId, table.startsAt)],
+  (table) => [
+    index("pro_blocks_pro_starts_idx").on(table.proId, table.startsAt),
+  ],
 );
 
 export type ProBlock = typeof proBlocks.$inferSelect;
@@ -285,9 +287,7 @@ export const proDocuments = sqliteTable(
       .$type<ProDocumentSeller>()
       .notNull(),
     buyer: text("buyer", { mode: "json" }).$type<ProDocumentBuyer>().notNull(),
-    lines: text("lines", { mode: "json" })
-      .$type<ProDocumentLine[]>()
-      .notNull(),
+    lines: text("lines", { mode: "json" }).$type<ProDocumentLine[]>().notNull(),
     /** Euros. For a receipt: the cash actually taken, after rounding. */
     total: real("total").notNull(),
     /** Vilnius calendar dates, "YYYY-MM-DD". */
@@ -295,7 +295,10 @@ export const proDocuments = sqliteTable(
     /** Pay-by date of an invoice, valid-until date of a quote. */
     dueDate: text("due_date"),
     note: text("note"),
-    status: text("status").$type<"issued" | "void">().notNull().default("issued"),
+    status: text("status")
+      .$type<"issued" | "void">()
+      .notNull()
+      .default("issued"),
     paidDate: text("paid_date"),
     paidMethod: text("paid_method").$type<"cash" | "transfer">(),
     /** When the customer accepted a quote through the public link. */
@@ -404,9 +407,9 @@ export const requests = sqliteTable("requests", {
   urgency: text("urgency").notNull(),
   address: text("address").notNull(),
   city: text("city").notNull().default("Vilnius"),
-  addressStructured: text("address_structured", { mode: "json" }).$type<
-    AddressStructured | null
-  >(),
+  addressStructured: text("address_structured", {
+    mode: "json",
+  }).$type<AddressStructured | null>(),
   lat: real("lat"),
   lon: real("lon"),
   entranceCode: text("entrance_code"),
@@ -471,6 +474,42 @@ export const requests = sqliteTable("requests", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+export const proOfferStatuses = ["sent", "accepted", "declined"] as const;
+export type ProOfferStatus = (typeof proOfferStatuses)[number];
+
+/**
+ * A customer's request offered to a signed-up fixer by email. The fixer
+ * answers on /p/[token]; the admin then confirms the visit with one of those
+ * who said yes.
+ */
+export const proOffers = sqliteTable(
+  "pro_offers",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => requests.id),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    /** Random id of the fixer's answer link /p/[token]. */
+    token: text("token").notNull().unique(),
+    status: text("status").$type<ProOfferStatus>().notNull().default("sent"),
+    /** False when the email could not be handed to the mail provider. */
+    emailed: integer("emailed", { mode: "boolean" }).notNull().default(false),
+    respondedAt: integer("responded_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("pro_offers_request_pro_idx").on(table.requestId, table.proId),
+    index("pro_offers_pro_idx").on(table.proId, table.createdAt),
+  ],
+);
+
+export type ProOffer = typeof proOffers.$inferSelect;
 
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;
