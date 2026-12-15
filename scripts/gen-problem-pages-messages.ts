@@ -14,6 +14,7 @@ import {
   problemBlurbsLt,
 } from "./problem-page-blurbs-lt";
 import { en, ru, type LocaleCopy } from "./problem-page-i18n";
+import { problemGuidesLt, type GuideSection } from "./problem-page-guides-lt";
 import {
   problemSeoEn,
   problemSeoLt,
@@ -70,6 +71,8 @@ type ProblemPage = {
   metaDescription: string;
   whatWeDo: string[];
   faq: { q1: string; a1: string; q2: string; a2: string; q3: string; a3: string };
+  /** Optional long-form sections (high-demand pages only). */
+  guide?: GuideSection[];
 };
 
 const dir = new URL("..", import.meta.url).pathname;
@@ -238,8 +241,8 @@ function buildLtProblemPage(
       : `${h1} Vilniuje`,
     intro: `${blurb}${price ? ` Orientacinė kaina Vilniuje — ${price} už darbą (be medžiagų).` : ""}${duration ? ` Tipinė trukmė — ${sentence(duration)}` : ""} Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.`,
     metaDescription: price
-      ? `${h1} Vilniuje — orientacinė kaina ${price} už darbą (be medžiagų). Pateikite užklausą internetu: surasime meistrą ir pranešime, kada atvyks.`
-      : `${h1} Vilniuje — pateikite užklausą internetu: surasime meistrą ir pranešime apie atvykimą darbo valandomis.`,
+      ? `${h1} Vilniuje: darbas ${price}, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.`
+      : `${h1} Vilniuje. Užklausa internetu – surasime meistrą ir pranešime apie atvykimą darbo valandomis.`,
     whatWeDo: [focus, ...whatWeDoFn(price).slice(1)],
     faq: {
       q1: `Kiek kainuoja ${job} Vilniuje?`,
@@ -253,6 +256,7 @@ function buildLtProblemPage(
       q3: q3.q,
       a3: q3.a,
     },
+    ...(problemGuidesLt[key] ? { guide: problemGuidesLt[key] } : {}),
   };
 }
 

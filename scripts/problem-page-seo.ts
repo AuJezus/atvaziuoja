@@ -36,11 +36,11 @@ export const problemSeoLt: Record<string, ProblemSeo> = {
     h1: "Skalbimo mašinos pajungimas",
   },
   "elektrikas.nera-sroves": {
-    h1: "Dingo elektra – gedimo paieška ir šalinimas",
+    h1: "Dingo elektra – gedimo šalinimas",
     job: "elektros gedimo šalinimas",
   },
   "elektrikas.kistukinis-lizdas": {
-    h1: "Rozetės (kištukinio lizdo) keitimas ir montavimas",
+    h1: "Rozetės keitimas ir montavimas",
     job: "rozetės keitimas",
   },
   "elektrikas.sviestuvas": {
@@ -174,7 +174,7 @@ export const problemSeoEn: Record<string, ProblemSeo> = {
   },
   "elektrikas.sviestuvas": { h1: "Light fixture installation" },
   "elektrikas.jungiklis": {
-    h1: "Light switch replacement and installation",
+    h1: "Light switch replacement",
     job: "light switch replacement",
   },
   "elektrikas.saugikliai-skydelis": {
@@ -196,7 +196,7 @@ export const problemSeoEn: Record<string, ProblemSeo> = {
   },
   "baldininkas.virtuves-montavimas": { h1: "Kitchen furniture installation" },
   "baldininkas.isardymas-kraustymas": {
-    h1: "Furniture dismantling and reassembly for moving",
+    h1: "Furniture dismantling for moving",
     job: "furniture dismantling",
   },
   "baldininkas.lentynu-kabinimas": {
@@ -260,7 +260,7 @@ export const problemSeoRu: Record<string, ProblemSeo> = {
     job: "ремонт радиатора",
   },
   "elektrikas.nera-sroves": {
-    h1: "Нет электричества – поиск и устранение неисправности",
+    h1: "Нет электричества – поиск неисправности",
     job: "устранение неисправности электрики",
   },
   "elektrikas.kistukinis-lizdas": {
