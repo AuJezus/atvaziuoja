@@ -18,6 +18,7 @@ import {
   fixerIsOn,
   isAdminProblem,
   isClosed,
+  isTestPro,
 } from "@/lib/admin-rules";
 import { AdminBackLink } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
@@ -78,11 +79,15 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
     .orderBy(desc(pros.createdAt));
   const triage = request.aiTriage;
   // Best fit first: same trade, then same area, approved, takes urgent calls.
-  const ranked = rankPros(availablePros, {
-    category: request.category,
-    areaId: triage?.areaId ?? null,
-    urgent: priorityOf(request) === "urgent",
-  });
+  // Our own test account is never offered a customer's job.
+  const ranked = rankPros(
+    availablePros.filter((pro) => !isTestPro(pro)),
+    {
+      category: request.category,
+      areaId: triage?.areaId ?? null,
+      urgent: priorityOf(request) === "urgent",
+    },
+  );
   const matchingPros = ranked.filter((entry) => entry.tradeMatch);
   const otherPros = ranked.filter((entry) => !entry.tradeMatch);
   const suggestedPro = matchingPros[0]?.pro ?? null;

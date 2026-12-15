@@ -241,3 +241,10 @@ test("customers never see internal cancel reasons", async () => {
     "Radau kitą meistrą",
   );
 });
+
+test("a fixer named TESTAS… is our test account, others are not", async () => {
+  const { isTestPro } = await import("./admin-rules");
+  assert.equal(isTestPro({ name: "TESTAS Augustas" }), true);
+  assert.equal(isTestPro({ name: " testas meistras" }), true);
+  assert.equal(isTestPro({ name: "Tomas Testauskas" }), false);
+});

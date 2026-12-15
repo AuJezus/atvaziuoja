@@ -1,3 +1,4 @@
+import { isTestPro } from "@/lib/admin-rules";
 import { z } from "zod";
 import type { Pro, Request } from "@/db/schema";
 import { getCategory, getProblemLabels } from "@/config/catalog";
@@ -71,6 +72,8 @@ function proSummary(pro: Pro) {
   return {
     id: pro.id,
     name: pro.name,
+    // Our own test account: never offer it a customer's job.
+    test: isTestPro(pro) || undefined,
     phone: pro.phone,
     email: pro.email,
     status: pro.status,
@@ -85,7 +88,8 @@ function proSummary(pro: Pro) {
 async function detail(row: Request, now: number) {
   const ranked = rankPros(
     (await listPros()).filter(
-      (pro) => pro.status === "new" || pro.status === "active",
+      (pro) =>
+        (pro.status === "new" || pro.status === "active") && !isTestPro(pro),
     ),
     {
       category: row.category,

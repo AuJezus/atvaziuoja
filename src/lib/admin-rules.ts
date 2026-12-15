@@ -29,6 +29,17 @@ export function isClosed(status: RequestStatus) {
   return status === "done" || status === "cancelled";
 }
 
+/**
+ * A fixer whose name starts with this is our own test account: it can use
+ * the dashboard like anyone, but is never suggested for or booked on a
+ * customer's request and is left out of the counts.
+ */
+export const TEST_PRO_PREFIX = "TESTAS";
+
+export function isTestPro(pro: { name: string }) {
+  return pro.name.trim().toUpperCase().startsWith(TEST_PRO_PREFIX);
+}
+
 /** Only new and approved fixers get jobs and dashboard access. */
 export function fixerIsOn(status: ProStatus) {
   return status === "new" || status === "active";

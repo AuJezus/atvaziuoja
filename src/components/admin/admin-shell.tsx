@@ -1,4 +1,5 @@
-import { inArray, sql } from "drizzle-orm";
+import { and, inArray, notLike, sql } from "drizzle-orm";
+import { TEST_PRO_PREFIX } from "@/lib/admin-rules";
 import { LogOut } from "lucide-react";
 import { db } from "@/db";
 import { pros, requests } from "@/db/schema";
@@ -22,7 +23,12 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
     db
       .select({ count: sql<number>`count(*)` })
       .from(pros)
-      .where(inArray(pros.status, ["new"])),
+      .where(
+        and(
+          inArray(pros.status, ["new"]),
+          notLike(pros.name, `${TEST_PRO_PREFIX}%`),
+        ),
+      ),
   ]);
   const counts = { requests: open.count, pros: newPros.count, connect: 0 };
 

@@ -19,6 +19,7 @@ import {
   isClosed,
   statusChangeProblem,
   type AdminProblem,
+  isTestPro,
 } from "@/lib/admin-rules";
 import {
   ADMIN_LINK_DAYS,
@@ -282,6 +283,10 @@ export async function confirmVisit(input: {
     : [];
   if (input.proId && !pro)
     throw new AdminError(`No fixer with id "${input.proId}".`);
+  if (pro && isTestPro(pro))
+    throw new AdminError(
+      "This is a test fixer and cannot be booked on a customer's request.",
+    );
   // A fixer paused after being booked may stay on the visit they already have.
   if (pro && !fixerIsOn(pro.status) && pro.id !== existing.proId)
     refuse("fixer-off");
@@ -375,7 +380,9 @@ export async function getWaitlist(): Promise<{
       .from(leads)
       .where(like(leads.source, "waitlist:%"))
       .orderBy(desc(leads.createdAt)),
-    db.select({ areas: pros.areas, status: pros.status }).from(pros),
+    db
+      .select({ name: pros.name, areas: pros.areas, status: pros.status })
+      .from(pros),
   ]);
 
   const byCity = new Map<string, { emails: Set<string>; fixers: number }>();
@@ -392,7 +399,7 @@ export async function getWaitlist(): Promise<{
     bucket(cityFromWaitlistSource(lead.source) || "?").emails.add(lead.email);
   }
   for (const pro of proRows) {
-    if (pro.status === "rejected") continue;
+    if (pro.status === "rejected" || isTestPro(pro)) continue;
     for (const area of proWaitlistAreas) {
       if (pro.areas.includes(area.id)) bucket(proAreaLabel(area.id)).fixers++;
     }
