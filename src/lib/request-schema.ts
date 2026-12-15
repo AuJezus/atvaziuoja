@@ -90,19 +90,14 @@ function parseMinutes(value: string): number | null {
 function isWithinWorkingHours(value: string): boolean {
   const minutes = parseMinutes(value);
   if (minutes == null) return false;
-  return (
-    minutes >= WORK_HOUR_START * 60 && minutes <= WORK_HOUR_END * 60
-  );
+  return minutes >= WORK_HOUR_START * 60 && minutes <= WORK_HOUR_END * 60;
 }
 
 const timeOfDaySchema = z
   .string()
   .optional()
   .or(z.literal(""))
-  .refine(
-    (value) => !value || isWithinWorkingHours(value),
-    "timeOutOfHours",
-  );
+  .refine((value) => !value || isWithinWorkingHours(value), "timeOutOfHours");
 
 const addressStructuredSchema = z
   .object({
@@ -206,7 +201,12 @@ const scheduleStepSchema = wizardBaseSchema
     preferredTimeWindow: timeWindowSchema,
     timeFrom: timeOfDaySchema,
     timeTo: timeOfDaySchema,
-    entranceCode: z.string().trim().max(40, "entranceCodeTooLong").optional().or(z.literal("")),
+    entranceCode: z
+      .string()
+      .trim()
+      .max(40, "entranceCodeTooLong")
+      .optional()
+      .or(z.literal("")),
     entryInstructions: z
       .string()
       .trim()
@@ -260,15 +260,14 @@ const scheduleStepSchema = wizardBaseSchema
 
 const confirmStepSchema = wizardBaseSchema;
 
-const contactStepSchema = wizardBaseSchema
-  .extend({
-    name: nameSchema,
-    phone: phoneSchema,
-    email: emailSchema,
-    note: noteSchema,
-    acceptedTerms: z.literal(true, { message: "termsRequired" }),
-    acceptedPrivacy: z.literal(true, { message: "privacyRequired" }),
-  });
+const contactStepSchema = wizardBaseSchema.extend({
+  name: nameSchema,
+  phone: phoneSchema,
+  email: emailSchema,
+  note: noteSchema,
+  acceptedTerms: z.literal(true, { message: "termsRequired" }),
+  acceptedPrivacy: z.literal(true, { message: "privacyRequired" }),
+});
 
 export const wizardStepSchemas = [
   problemsStepSchema,
@@ -306,12 +305,7 @@ export const createRequestSchema = z
     lon: z.number().optional().nullable(),
     addressVerified: z.boolean(),
     entranceCode: z.string().trim().max(40).optional().or(z.literal("")),
-    entryInstructions: z
-      .string()
-      .trim()
-      .max(500)
-      .optional()
-      .or(z.literal("")),
+    entryInstructions: z.string().trim().max(500).optional().or(z.literal("")),
     preferredDate: preferredDateSchema,
     preferredTimeWindow: timeWindowSchema,
     timeFrom: timeOfDaySchema,

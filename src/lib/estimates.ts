@@ -1,8 +1,4 @@
-import {
-  getCategory,
-  getProblem,
-  type DurationUnit,
-} from "@/config/catalog";
+import { getCategory, getProblem, type DurationUnit } from "@/config/catalog";
 
 export type EstimateBand = {
   priceFrom?: number;
@@ -66,8 +62,7 @@ export function aggregateCatalogEstimates(
   const durationUnit: DurationUnit =
     from.unit === "days" || to.unit === "days" ? "days" : "hours";
 
-  const normalizedFrom =
-    durationUnit === "days" ? hoursFrom / 8 : hoursFrom;
+  const normalizedFrom = durationUnit === "days" ? hoursFrom / 8 : hoursFrom;
   const normalizedTo = durationUnit === "days" ? hoursTo / 8 : hoursTo;
 
   return {
@@ -129,9 +124,7 @@ export function formatDurationBand(
 
 export function categoryHasEstimates(categoryId: string): boolean {
   const category = getCategory(categoryId);
-  return Boolean(
-    category?.problems.some((p) => p.priceFrom != null),
-  );
+  return Boolean(category?.problems.some((p) => p.priceFrom != null));
 }
 
 /**
@@ -181,11 +174,7 @@ export function mergeEstimateWithCatalog(
   let durationTo = ai.durationTo ?? ai.durationFrom ?? catalog.durationTo;
   let durationUnit = ai.durationUnit ?? catalog.durationUnit;
 
-  if (
-    underCounted &&
-    catalog.durationFrom != null &&
-    catalog.durationUnit
-  ) {
+  if (underCounted && catalog.durationFrom != null && catalog.durationUnit) {
     durationFrom = catalog.durationFrom;
     durationTo = catalog.durationTo ?? catalog.durationFrom;
     durationUnit = catalog.durationUnit;

@@ -1,3 +1,4 @@
+import { loadOpenOffersForPro, offerView } from "@/lib/pro/offers";
 import { ProLink as Link } from "@/components/pro/link";
 import { ArrowUpRight, Check, Plus } from "lucide-react";
 import { EmptyState, JobCard } from "@/components/pro/ui";
@@ -38,10 +39,11 @@ export default async function ProTodayPage() {
   const todayBounds = dayBounds(today);
   const tomorrowEnd = dayBounds(tomorrow).end;
 
-  const [jobs, blocks, documents] = await Promise.all([
+  const [jobs, blocks, documents, offers] = await Promise.all([
     loadJobs(pro.id),
     loadBlocks(pro.id, todayBounds.start, tomorrowEnd),
     loadDocuments(pro.id),
+    loadOpenOffersForPro(pro.id),
   ]);
   const unpaid = documents.filter(isUnpaid);
   const unpaidTotal = unpaid.reduce((sum, doc) => sum + doc.total, 0);
@@ -178,6 +180,40 @@ export default async function ProTodayPage() {
         </section>
 
         <div className="flex flex-col gap-4">
+          {offers.length > 0 && (
+            <section className="pro-card border-[var(--pro-lime)]">
+              <p className="pro-eyebrow">
+                Nauji darbo pasiūlymai · {offers.length}
+              </p>
+              <ul className="mt-2 flex flex-col divide-y divide-[var(--pro-line)]">
+                {offers.map(({ offer, request }) => {
+                  const job = offerView(request);
+                  return (
+                    <li key={offer.id}>
+                      <Link
+                        href={`/p/${offer.token}`}
+                        className="pro-link flex items-center justify-between gap-3 rounded-lg py-3"
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-bold">
+                            {job.category}
+                            {job.problems ? `: ${job.problems}` : ""}
+                          </span>
+                          <span className="block truncate text-sm text-[var(--pro-muted)]">
+                            {job.area} · {job.when}
+                            {job.price ? ` · ${job.price}` : ""}
+                          </span>
+                        </span>
+                        <span className="pro-pill pro-pill-lime shrink-0">
+                          Atsakyti
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
           {isNew && (
             <section className="pro-card">
               <p className="pro-eyebrow">Pradžia per 2 minutes</p>

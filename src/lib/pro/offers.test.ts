@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Pro, Request } from "../../db/schema";
+import { offerView, pickProsForOffer } from "./offers";
+
+const pro = (id: string, over: Partial<Pro> = {}) =>
+  ({
+    id,
+    name: `Meistras ${id}`,
+    phone: `+3706000${id}`,
+    email: `${id}@example.com`,
+    trades: ["santechnikas"],
+    areas: ["all"],
+    availability: [],
+    status: "active",
+    ...over,
+  }) as Pro;
+
+const request = {
+  id: "r1",
+  publicCode: "ATV-1",
+  category: "santechnikas",
+  problems: ["teka-ciaupas"],
+  description: "Laša virtuvėje",
+  urgency: "skubu",
+  address: "Slapta g. 5-12",
+  city: "Vilnius",
+  name: "Ona Onaitė",
+  phone: "+37061111111",
+  email: "ona@example.com",
+  status: "new",
+  preferredDate: "2026-12-16",
+  preferredTimeWindow: "rytas",
+  estimatedPriceFrom: 30,
+  estimatedPriceTo: 60,
+  aiTriage: { areaId: "zirmunai", priority: "urgent", spamLikely: false },
+} as unknown as Request;
+
+test("offers go to switched-on fixers of that trade who have an email", () => {
+  const picked = pickProsForOffer(
+    [
+      pro("a"),
+      pro("noemail", { email: null }),
+      pro("paused", { status: "paused" }),
+      pro("rejected", { status: "rejected" }),
+      pro("electric", { trades: ["elektrikas"] }),
+      pro("test", { name: "TESTAS Claude" }),
+      pro("b", { status: "new" }),
+    ],
+    request,
+  ).map((entry) => entry.id);
+  assert.deepEqual(picked.sort(), ["a", "b"]);
+});
+
+test("at most five fixers hear about one request", () => {
+  const many = Array.from({ length: 9 }, (_, index) => pro(`p${index}`));
+  assert.equal(pickProsForOffer(many, request).length, 5);
+});
+
+test("the offer shows the job but not who or exactly where", () => {
+  const view = offerView(request);
+  const text = JSON.stringify(view);
+  assert.match(view.area, /Žirmūnai, Vilnius/);
+  assert.equal(view.price, "30–60 €");
+  assert.equal(view.urgent, true);
+  for (const secret of ["Slapta", "Ona", "61111111", "ona@"]) {
+    assert.equal(text.includes(secret), false, secret);
+  }
+});

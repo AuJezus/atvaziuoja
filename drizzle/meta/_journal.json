@@ -57,6 +57,13 @@
       "when": 1797283345841,
       "tag": "0007_pro_expenses",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1797294306730,
+      "tag": "0008_pro_offers",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { loadOffersForRequest } from "@/lib/pro/offers";
 import { ProLink as Link } from "@/components/pro/link";
 import { SubmitButton } from "@/components/pro/pending";
 import { notFound, redirect } from "next/navigation";
@@ -77,6 +78,7 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
         : inArray(pros.status, ["new", "active"]),
     )
     .orderBy(desc(pros.createdAt));
+  const offers = await loadOffersForRequest(request.id);
   const triage = request.aiTriage;
   // Best fit first: same trade, then same area, approved, takes urgent calls.
   // Our own test account is never offered a customer's job.
@@ -317,6 +319,43 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
             </ul>
           )}
         </section>
+
+        {offers.length > 0 && (
+          <section className={SECTION}>
+            <h2 className={H2}>Offered to fixers by email</h2>
+            <ul className="mt-2 flex flex-col divide-y divide-[var(--pro-line)] text-sm">
+              {offers.map(({ offer, pro }) => (
+                <li
+                  key={offer.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2"
+                >
+                  <Link
+                    href={`/admin/pros/${pro.id}`}
+                    className="pro-link font-bold underline-offset-4 hover:underline"
+                  >
+                    {pro.name} · {pro.phone}
+                  </Link>
+                  <span
+                    className={cn(
+                      "pro-pill",
+                      offer.status === "accepted"
+                        ? "pro-pill-lime"
+                        : "pro-pill-muted",
+                    )}
+                  >
+                    {offer.status === "accepted"
+                      ? "Wants the job"
+                      : offer.status === "declined"
+                        ? "Declined"
+                        : offer.emailed
+                          ? "No answer yet"
+                          : "Email failed"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section id="confirm" className={SECTION}>
           <h2 className={H2}>

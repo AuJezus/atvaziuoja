@@ -80,7 +80,10 @@ export function createWizardDefaults(options?: {
     problems: (options.draft.values.problems as string[]) ?? base.problems,
     email: (options.draft.values.email as string) || base.email,
     imageUrls: (options.draft.values.imageUrls as string[]) ?? [],
-    aiTranscript: (options.draft.values.aiTranscript as WizardFormValues["aiTranscript"]) ?? [],
-    aiFacts: (options.draft.values.aiFacts as WizardFormValues["aiFacts"]) ?? [],
+    aiTranscript:
+      (options.draft.values.aiTranscript as WizardFormValues["aiTranscript"]) ??
+      [],
+    aiFacts:
+      (options.draft.values.aiFacts as WizardFormValues["aiFacts"]) ?? [],
   };
 }
