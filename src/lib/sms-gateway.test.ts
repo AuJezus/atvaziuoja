@@ -72,3 +72,43 @@ test("stop replies are recognised, normal answers are not", () => {
     assert.equal(isStopMessage(text), false, text);
   }
 });
+
+test("webhook is registered once and left alone afterwards", async () => {
+  const env = {
+    SMS_GATEWAY_USER: "u",
+    SMS_GATEWAY_PASSWORD: "p",
+    SMS_INBOUND_SECRET: "s e",
+  };
+  const { ensureInboundWebhook } = await import("./sms-gateway");
+  const hooks: { id: string; url: string }[] = [];
+  const posts: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+    if (init?.method === "POST") {
+      posts.push(String(init.body));
+      hooks.push(JSON.parse(String(init.body)));
+    }
+    return new Response(JSON.stringify(hooks), { status: 200 });
+  }) as typeof fetch;
+  try {
+    assert.equal(
+      await ensureInboundWebhook("http://localhost:3000", env),
+      "skipped",
+    );
+    assert.equal(
+      await ensureInboundWebhook("https://atvaziuoja.lt", env),
+      "registered",
+    );
+    assert.equal(
+      await ensureInboundWebhook("https://atvaziuoja.lt", env),
+      "present",
+    );
+    assert.equal(posts.length, 1);
+    assert.equal(
+      JSON.parse(posts[0]).url,
+      "https://atvaziuoja.lt/api/sms/inbound?key=s%20e",
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
