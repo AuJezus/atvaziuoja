@@ -184,16 +184,19 @@ const customerTexts = {
       who: string,
       when: string,
       link: string,
+      price: string,
     ) =>
       `<p>Sveiki, ${r.name},</p>
        <p>Jūsų užklausa <strong>${r.publicCode}</strong> patvirtinta.</p>
        <p><strong>${role} ${who}</strong> atvyks <strong>${when}</strong> adresu ${r.address}, ${r.city}.</p>
        ${r.meistrasPhone ? `<p>Meistro tel.: ${r.meistrasPhone}</p>` : ""}
+       ${price}
        ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
        <p>Detalės: <a href="${link}">${link}</a></p>
        <p>Atvažiuoja.lt</p>`,
     confirmedSms: (role: string, who: string, when: string, link: string) =>
       `Atvažiuoja: užklausa patvirtinta. ${role} ${who} atvyks ${when}. ${link}`,
+    priceLabel: "Meistro kaina",
     fallbackWho: "meistras",
     fallbackWhen: "sutartu laiku",
     cancelledSubject: (code: string) => `Užklausa atšaukta — ${code}`,
@@ -227,16 +230,19 @@ const customerTexts = {
       who: string,
       when: string,
       link: string,
+      price: string,
     ) =>
       `<p>Hello ${r.name},</p>
        <p>Your request <strong>${r.publicCode}</strong> is confirmed.</p>
        <p>Your pro: <strong>${who}</strong><br/>Arrival: <strong>${when}</strong><br/>Address: ${r.address}, ${r.city}</p>
        ${r.meistrasPhone ? `<p>Pro's phone: ${r.meistrasPhone}</p>` : ""}
+       ${price}
        ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
        <p>Details: <a href="${link}">${link}</a></p>
        <p>Atvažiuoja.lt</p>`,
     confirmedSms: (_role: string, who: string, when: string, link: string) =>
       `Atvaziuoja: request confirmed. Pro: ${who}. Arrival: ${when}. ${link}`,
+    priceLabel: "Pro's price",
     fallbackWho: "a pro",
     fallbackWhen: "at the agreed time",
     cancelledSubject: (code: string) => `Request cancelled — ${code}`,
@@ -270,16 +276,19 @@ const customerTexts = {
       who: string,
       when: string,
       link: string,
+      price: string,
     ) =>
       `<p>Здравствуйте, ${r.name}!</p>
        <p>Ваша заявка <strong>${r.publicCode}</strong> подтверждена.</p>
        <p>Мастер: <strong>${who}</strong><br/>Время приезда: <strong>${when}</strong><br/>Адрес: ${r.address}, ${r.city}</p>
        ${r.meistrasPhone ? `<p>Телефон мастера: ${r.meistrasPhone}</p>` : ""}
+       ${price}
        ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
        <p>Подробности: <a href="${link}">${link}</a></p>
        <p>Atvažiuoja.lt</p>`,
     confirmedSms: (_role: string, who: string, when: string, link: string) =>
       `Atvaziuoja: заявка подтверждена. Мастер: ${who}. Приезд: ${when}. ${link}`,
+    priceLabel: "Цена мастера",
     fallbackWho: "мастер",
     fallbackWhen: "в согласованное время",
     cancelledSubject: (code: string) => `Заявка отменена — ${code}`,
@@ -400,20 +409,35 @@ export async function notifyOpsDigest(lines: string[], total: number) {
   ]);
 }
 
-export async function notifyVisitConfirmed(request: Request) {
+/** `quote` is the booked fixer's own price, when they gave one. */
+export async function notifyVisitConfirmed(
+  request: Request,
+  quote: string | null = null,
+) {
   const { category, customerLink } = requestSummary(request);
   const texts = customerTexts[customerLocale(request)];
   const role = request.meistrasRole || category;
   const when = request.arrivalWindow ?? texts.fallbackWhen;
   const who = request.meistrasName ?? texts.fallbackWho;
+  const priceHtml = quote
+    ? `<p>${texts.priceLabel}: <strong>${escapeHtml(quote)}</strong></p>`
+    : "";
+  // A long free-text price would add a paid SMS part; the link shows it anyway.
+  const priceSms =
+    quote && quote.length <= 24 ? ` ${texts.priceLabel}: ${quote}.` : "";
 
   await Promise.all([
     sendEmail(
       request.email,
       texts.confirmedSubject(request.publicCode),
-      texts.confirmedHtml(request, role, who, when, customerLink),
+      texts.confirmedHtml(request, role, who, when, customerLink, priceHtml),
     ),
-    sendSms(request.phone, texts.confirmedSms(role, who, when, customerLink)),
+    sendSms(
+      request.phone,
+      texts
+        .confirmedSms(role, who, when, customerLink)
+        .replace(` ${customerLink}`, `${priceSms} ${customerLink}`),
+    ),
   ]);
 }
 
