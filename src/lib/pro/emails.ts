@@ -81,6 +81,9 @@ ${note ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:${MUTED
 </html>`;
 }
 
+/** Where a fixer signs in later; a real link so it can be tapped. */
+const SIGN_IN_LINK = `<a href="https://atvaziuoja.lt/paskyra" style="color:${INK};font-weight:600;text-decoration:underline">atvaziuoja.lt/paskyra</a>`;
+
 const p = (html: string) => `<p style="margin:0 0 12px">${html}</p>`;
 
 const firstName = (name: string) => escapeHtml(name.trim().split(/\s+/)[0]);
@@ -93,39 +96,39 @@ const welcomeText = {
     preheader: "Jūsų anketa gauta. Štai kas bus toliau.",
     heading: (name: string) => `Sveiki, ${name}`,
     intro: "Ačiū, kad užsiregistravote. Jūsų anketa gauta.",
-    jobs: "Kai klientas pateiks jums tinkamą užklausą, atsiųsime ją el. paštu. Atsakysite vienu paspaudimu, o imti kiekvieno darbo neprivalote. Pirmus 3 mėnesius komisinio netaikome.",
+    jobs: "Kai klientas pateiks jums tinkamą užklausą, atsiųsime ją el. paštu. Atsakysite vienu paspaudimu, o imti kiekvieno darbo neprivalote.",
     waitlist:
       "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą. Parašysime, kai tik pradėsime ten dirbti.",
     dashboard:
       "Jau dabar turite nemokamą paskyrą: kalendorių, klientus ir sąskaitas vienoje vietoje. Slaptažodžio nereikia.",
     button: "Atidaryti paskyrą",
-    note: "Mygtukas veikia 7 dienas. Vėliau prisijungsite įvedę savo el. paštą adresu atvaziuoja.lt/paskyra.",
+    note: `Mygtukas veikia 7 dienas. Norėdami prisijungti vėliau, atidarykite ${SIGN_IN_LINK} ir įveskite savo el. paštą: atsiųsime naują prisijungimo nuorodą.`,
   },
   en: {
     subject: "Welcome to Atvažiuoja.lt",
     preheader: "We have your details. Here is what happens next.",
     heading: (name: string) => `Welcome, ${name}`,
     intro: "Thanks for signing up. We have your details.",
-    jobs: "When a customer sends a request that fits you, we email it to you. You answer in one tap, and you never have to take a job. There is no commission for the first 3 months.",
+    jobs: "When a customer sends a request that fits you, we email it to you. You answer in one tap, and you never have to take a job.",
     waitlist:
       "We have no jobs in your city yet, so you are on the waitlist. We will write as soon as we start there.",
     dashboard:
       "You already have a free dashboard: calendar, clients and invoices in one place. No password needed. For now it is in Lithuanian.",
     button: "Open my dashboard",
-    note: "The button works for 7 days. After that, sign in with your email at atvaziuoja.lt/paskyra.",
+    note: `The button works for 7 days. To sign in later, open ${SIGN_IN_LINK} and enter your email: we send you a fresh sign-in link.`,
   },
   ru: {
     subject: "Добро пожаловать в Atvažiuoja.lt",
     preheader: "Анкета получена. Вот что будет дальше.",
     heading: (name: string) => `Здравствуйте, ${name}`,
     intro: "Спасибо за регистрацию. Ваша анкета получена.",
-    jobs: "Когда клиент оставит подходящую вам заявку, мы пришлём её на email. Ответить можно одним нажатием, брать каждый заказ не нужно. Первые 3 месяца комиссии нет.",
+    jobs: "Когда клиент оставит подходящую вам заявку, мы пришлём её на email. Ответить можно одним нажатием, брать каждый заказ не нужно.",
     waitlist:
       "В вашем городе заказов пока нет, поэтому вы в списке ожидания. Напишем, как только начнём там работать.",
     dashboard:
       "У вас уже есть бесплатный рабочий кабинет: календарь, клиенты и счета в одном месте. Пароль не нужен. Пока кабинет на литовском языке.",
     button: "Открыть кабинет",
-    note: "Кнопка действует 7 дней. Позже войдите по своему email на atvaziuoja.lt/paskyra.",
+    note: `Кнопка действует 7 дней. Чтобы войти позже, откройте ${SIGN_IN_LINK} и введите свой email: мы пришлём новую ссылку для входа.`,
   },
 } satisfies Record<ProEmailLocale, unknown>;
 

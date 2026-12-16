@@ -12,7 +12,11 @@ test("welcome email follows the fixer's language", () => {
   assert.match(lt.html, /Sveiki, Jonas</);
   assert.match(ru.html, /Здравствуйте, Иван</);
   assert.match(en.html, /Welcome, John</);
-  for (const mail of [lt, ru, en]) assert.ok(mail.html.includes(link));
+  for (const mail of [lt, ru, en]) {
+    assert.ok(mail.html.includes(link));
+    // The address to come back to later must be a real, tappable link.
+    assert.ok(mail.html.includes('href="https://atvaziuoja.lt/paskyra"'));
+  }
 });
 
 test("an unknown language falls back to Lithuanian", () => {
