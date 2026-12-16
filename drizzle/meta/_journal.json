@@ -85,6 +85,13 @@
       "when": 1797453439789,
       "tag": "0011_lead_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797461430655,
+      "tag": "0012_sms_log",
+      "breakpoints": true
     }
   ]
 }

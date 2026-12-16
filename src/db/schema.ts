@@ -575,5 +575,20 @@ export const leadOffers = sqliteTable(
 
 export type LeadOffer = typeof leadOffers.$inferSelect;
 
+/**
+ * One row per text handed to the business phone. Only the time is kept: it
+ * exists to count texts against the SIM plan's allowance.
+ */
+export const smsLog = sqliteTable(
+  "sms_log",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("sms_log_created_idx").on(table.createdAt)],
+);
+
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;

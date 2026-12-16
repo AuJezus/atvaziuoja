@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import twilio from "twilio";
+import { countSentSms } from "@/lib/sms-allowance";
 import { sendViaGateway, smsGatewayConfig } from "@/lib/sms-gateway";
 import type { Pro, Request } from "@/db/schema";
 import {
@@ -124,7 +125,16 @@ async function sendSms(to: string, body: string) {
 
   try {
     // The business phone's own SIM comes first: real number, no per-text bill.
-    if (gateway) return await sendViaGateway(gateway, destination, body);
+    if (gateway) {
+      await sendViaGateway(gateway, destination, body);
+      try {
+        const warning = await countSentSms();
+        if (warning) await sendTelegram(warning);
+      } catch (countError) {
+        console.error("[sms count failed]", countError);
+      }
+      return true;
+    }
     await twilio(sid!, token!).messages.create({ from, to: destination, body });
     return true;
   } catch (error) {
