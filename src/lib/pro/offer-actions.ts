@@ -6,6 +6,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { proOffers } from "@/db/schema";
 import { notifyOpsOfferAnswer } from "@/lib/notifications";
+import { trackPro } from "@/lib/server-analytics";
 import { loadOfferByToken, requestIsOpenForOffers } from "@/lib/pro/offers";
 
 /** The fixer's yes or no on /p/[token]; the emailed link is the key. */
@@ -28,6 +29,15 @@ export async function answerOfferAction(formData: FormData) {
       .update(proOffers)
       .set({ status, respondedAt: new Date() })
       .where(and(eq(proOffers.id, row.offer.id)));
+    trackPro(row.pro, "offer_answered", {
+      kind: "pro",
+      answer: status,
+      request_id: row.request.id,
+      category: row.request.category,
+      minutes_to_answer: Math.round(
+        (Date.now() - row.offer.createdAt.getTime()) / 60_000,
+      ),
+    });
     try {
       await notifyOpsOfferAnswer(row.pro, row.request, status === "accepted");
     } catch (error) {

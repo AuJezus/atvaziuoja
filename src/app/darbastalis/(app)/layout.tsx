@@ -5,6 +5,8 @@ import { Logo } from "@/components/brand/logo";
 import { ProNav } from "@/components/pro/pro-nav";
 import { proLogoutAction } from "@/lib/pro/actions";
 import { requirePro } from "@/lib/pro/auth";
+import { Analytics } from "@/components/analytics/analytics";
+import { isTestPro } from "@/lib/admin-rules";
 
 export default async function ProAppLayout({
   children,
@@ -13,6 +15,7 @@ export default async function ProAppLayout({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
+      <Analytics dashboard={{ proId: pro.id, isTest: isTestPro(pro) }} />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-[var(--pro-line)] px-4 py-6 md:flex">
         <Link href="/darbastalis" className="pro-link rounded-lg px-2">
           <Logo onDark />

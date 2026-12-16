@@ -9,6 +9,7 @@ import { db } from "@/db";
 import { pros, proBlocks, proClients, proJobs } from "@/db/schema";
 import { notifyProLoginLink } from "@/lib/notifications";
 import { rateLimitAction } from "@/lib/rate-limit";
+import { trackPro } from "@/lib/server-analytics";
 import {
   EMAIL_LINK_MINUTES,
   PRO_LOGIN_PATH,
@@ -16,6 +17,7 @@ import {
   consumeLoginToken,
   createLoginLink,
   endProSession,
+  getCurrentPro,
   requirePro,
 } from "@/lib/pro/auth";
 import { isDayKey, isTimeValue, vilniusToMs } from "@/lib/pro/time";
@@ -60,6 +62,7 @@ export async function requestLoginLinkAction(
   if (pro && canUseDashboard(pro)) {
     const link = await createLoginLink(pro.id, EMAIL_LINK_MINUTES * 60_000);
     await notifyProLoginLink(pro, email, link);
+    trackPro(pro, "pro_login_link_requested");
   }
   // Same answer either way, so the form does not reveal who is registered.
   return { status: "sent" };
@@ -72,6 +75,8 @@ export async function loginWithTokenAction(formData: FormData) {
 }
 
 export async function proLogoutAction() {
+  const pro = await getCurrentPro();
+  if (pro) trackPro(pro, "pro_logged_out");
   await endProSession();
   redirect(PRO_LOGIN_PATH);
 }
@@ -194,6 +199,12 @@ export async function saveJobAction(formData: FormData) {
     await db.insert(proJobs).values({ id, proId: pro.id, ...values });
   }
 
+  trackPro(pro, "pro_job_saved", {
+    new: !data.id,
+    scheduled: Boolean(startsAt),
+    has_price: data.price !== null,
+    has_client: Boolean(clientId),
+  });
   revalidateDashboard();
   redirect(`${HOME}/darbai/${id}`);
 }
@@ -219,6 +230,10 @@ export async function completeJobAction(formData: FormData) {
     .update(proJobs)
     .set({ status: "done", price, doneAt: now, updatedAt: now })
     .where(eq(proJobs.id, job.id));
+  trackPro(pro, "pro_job_completed", {
+    from_request: Boolean(job.requestId),
+    has_price: price !== null,
+  });
   revalidateDashboard();
   redirect(`${HOME}/darbai/${job.id}`);
 }
@@ -238,6 +253,7 @@ export async function setJobStatusAction(formData: FormData) {
     .update(proJobs)
     .set({ status, doneAt: null, updatedAt: new Date() })
     .where(eq(proJobs.id, job.id));
+  trackPro(pro, "pro_job_status_set", { status });
   revalidateDashboard();
   redirect(`${HOME}/darbai/${job.id}`);
 }
@@ -267,6 +283,10 @@ export async function saveWorkHoursAction(formData: FormData) {
       updatedAt: new Date(),
     })
     .where(eq(pros.id, pro.id));
+  trackPro(pro, "pro_work_hours_saved", {
+    first_time: !pro.workHours,
+    days: days.length,
+  });
   revalidateDashboard();
   redirect(`${HOME}/nustatymai?issaugota=1`);
 }
@@ -292,6 +312,7 @@ export async function addBlockAction(formData: FormData) {
     endsAt: new Date(vilniusToMs(day, to)),
     note: note || null,
   });
+  trackPro(pro, "pro_block_added");
   revalidateDashboard();
   redirect(back);
 }
@@ -303,6 +324,7 @@ export async function deleteBlockAction(formData: FormData) {
   await db
     .delete(proBlocks)
     .where(and(eq(proBlocks.id, id), eq(proBlocks.proId, pro.id)));
+  trackPro(pro, "pro_block_deleted");
   revalidateDashboard();
   redirect(`${HOME}/kalendorius${isDayKey(day) ? `?d=${day}` : ""}`);
 }
@@ -327,6 +349,7 @@ export async function saveClientAction(formData: FormData) {
     .update(proClients)
     .set(values)
     .where(and(eq(proClients.id, id), eq(proClients.proId, pro.id)));
+  trackPro(pro, "pro_client_saved");
   revalidateDashboard();
   redirect(`${HOME}/klientai/${id}?issaugota=1`);
 }

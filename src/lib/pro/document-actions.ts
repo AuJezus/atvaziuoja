@@ -17,6 +17,7 @@ import {
   type ProDocumentKind,
 } from "@/db/schema";
 import { requirePro } from "@/lib/pro/auth";
+import { serverTrack, trackPro } from "@/lib/server-analytics";
 import {
   DEFAULT_INVOICE_SERIES,
   DOCS_PATH,
@@ -92,6 +93,7 @@ export async function saveSellerAction(formData: FormData) {
     .update(pros)
     .set({ seller: parsed.data, updatedAt: new Date() })
     .where(eq(pros.id, pro.id));
+  trackPro(pro, "pro_seller_saved", { first_time: !pro.seller });
   revalidatePath("/darbastalis", "layout");
   redirect(back);
 }
@@ -235,6 +237,12 @@ export async function createDocumentAction(formData: FormData) {
     note: data.note,
   });
 
+  trackPro(pro, "pro_document_created", {
+    kind: data.kind,
+    lines: data.lines.length,
+    from_job: Boolean(jobId),
+    from_quote: parent?.kind === "quote",
+  });
   revalidatePath("/darbastalis", "layout");
   redirect(`${DOCS_PATH}/${id}?sukurta=1`);
 }
@@ -297,14 +305,16 @@ export async function markPaidAction(formData: FormData) {
       issueDate: date,
     });
   }
+  trackPro(pro, "pro_document_paid", { kind: doc.kind, method });
   revalidatePath("/darbastalis", "layout");
   redirect(page);
 }
 
 /** Undo a mistaken "paid": the receipt, if any, is voided, never deleted. */
 export async function markUnpaidAction(formData: FormData) {
-  const { doc } = await ownDocument(formData);
+  const { pro, doc } = await ownDocument(formData);
   if (doc.kind === "invoice" && doc.paidDate) {
+    trackPro(pro, "pro_document_unpaid", { kind: doc.kind });
     await voidReceipts(doc);
     await db
       .update(proDocuments)
@@ -329,9 +339,10 @@ function voidReceipts(invoice: ProDocument) {
 }
 
 export async function voidDocumentAction(formData: FormData) {
-  const { doc } = await ownDocument(formData);
+  const { pro, doc } = await ownDocument(formData);
   // A receipt goes together with its invoice's payment, not on its own.
   if (doc.kind !== "receipt" && doc.status === "issued") {
+    trackPro(pro, "pro_document_voided", { kind: doc.kind });
     if (doc.kind === "invoice") await voidReceipts(doc);
     await db
       .update(proDocuments)
@@ -352,6 +363,10 @@ export async function acceptQuoteAction(formData: FormData) {
       .update(proDocuments)
       .set({ acceptedAt: new Date() })
       .where(eq(proDocuments.id, doc.id));
+    serverTrack(`pro:${doc.proId}`, "quote_accepted", {
+      actor: "customer",
+      pro_id: doc.proId,
+    });
     revalidatePath(`${DOCS_PATH}/${doc.id}`);
   }
   redirect(`/d/${token}`);
@@ -404,6 +419,10 @@ export async function addJournalEntryAction(formData: FormData) {
   await db
     .insert(proJournalEntries)
     .values({ id: nanoid(12), proId: pro.id, document, ...entry });
+  trackPro(pro, "pro_journal_entry_added", {
+    type: entry.kind,
+    has_photo: Boolean(entry.photo),
+  });
   revalidatePath(JOURNAL);
   redirect(`${JOURNAL}?m=${entry.date.slice(0, 4)}&issaugota=1`);
 }
@@ -416,6 +435,7 @@ export async function setExpenseMethodAction(formData: FormData) {
       .update(pros)
       .set({ expenseMethod: method, updatedAt: new Date() })
       .where(eq(pros.id, pro.id));
+    trackPro(pro, "pro_expense_method_set", { method });
     revalidatePath("/darbastalis", "layout");
   }
   redirect(JOURNAL);
@@ -432,6 +452,7 @@ export async function deleteJournalEntryAction(formData: FormData) {
         eq(proJournalEntries.proId, pro.id),
       ),
     );
+  trackPro(pro, "pro_journal_entry_deleted");
   revalidatePath(JOURNAL);
   redirect(/^\d{4}$/.test(year) ? `${JOURNAL}?m=${year}` : JOURNAL);
 }

@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import { getAppUrl } from "@/lib/app-url";
 import { notifyOpsLeadOffers, sendLeadOfferSms } from "@/lib/notifications";
+import { trackLead, trackPro } from "@/lib/server-analytics";
 import {
   offerView,
   requestIsOpenForOffers,
@@ -198,6 +199,12 @@ export async function offerRequestToLeads(request: Request, now = Date.now()) {
       .update(fixerLeads)
       .set({ unanswered: lead.unanswered + 1, lastSmsAt: new Date(now) })
       .where(eq(fixerLeads.id, lead.id));
+    trackLead(lead.id, "offer_sent", {
+      channel: "sms",
+      delivered: true,
+      request_id: request.id,
+      category: request.category,
+    });
     sent += 1;
   }
   if (sent > 0) {
@@ -279,6 +286,11 @@ export async function acceptLeadOffer(
         status: "new",
       })
       .returning();
+    trackPro(pro, "pro_signed_up", {
+      kind: "from_sms_offer",
+      trades: pro.trades,
+      areas: pro.areas,
+    });
   }
   await db
     .insert(proOffers)
