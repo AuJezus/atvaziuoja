@@ -38,6 +38,7 @@ import {
   closeAbandonedRequests,
   confirmVisit,
   createProLoginLink,
+  sendProWelcome,
   sendReply,
   setRequestStatus,
   updatePro,
@@ -557,6 +558,25 @@ export async function adminUpdateProAction(formData: FormData) {
 
   revalidatePath("/admin/pros");
   revalidatePath(`/admin/pros/${id}`);
+}
+
+export type ProWelcomeState = { sent?: boolean; error?: string };
+
+/** Re-sends the welcome email with a fresh dashboard link. */
+export async function adminSendProWelcomeAction(
+  _prev: ProWelcomeState,
+  formData: FormData,
+): Promise<ProWelcomeState> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  try {
+    await sendProWelcome(id);
+  } catch (error) {
+    if (error instanceof AdminError) return { error: error.message };
+    throw error;
+  }
+  revalidatePath(`/admin/pros/${id}`);
+  return { sent: true };
 }
 
 export type ProLoginLinkState = { link?: string; error?: string };
