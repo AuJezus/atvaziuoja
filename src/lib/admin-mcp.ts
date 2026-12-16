@@ -22,6 +22,8 @@ import {
   confirmVisit,
   findRequest,
   getWaitlist,
+  importFixerLeads,
+  listFixerLeads,
   listPros,
   listRequests,
   retriage,
@@ -308,6 +310,47 @@ export const adminTools: Tool[] = [
       };
     },
     true,
+  ),
+  tool(
+    "list_fixer_leads",
+    "Fixers found from public listings who have not signed up. Each new customer request is texted (SMS, costs money) to a few matching leads; a lead who accepts becomes a signed-up fixer. Shows every lead with status (new, joined, stopped), how many texts in a row they ignored, and SMS totals.",
+    {},
+    async () => {
+      const { leads, sms } = await listFixerLeads();
+      return {
+        sms,
+        leads: leads.map((lead) => ({
+          name: lead.name,
+          phone: lead.phone,
+          trades: lead.trades.map(proTradeLabel),
+          onlyProblems: lead.onlyProblems ?? undefined,
+          status: lead.status,
+          ignoredInARow: lead.unanswered,
+          lastSmsAt: lead.lastSmsAt?.toISOString() ?? null,
+          source: lead.source,
+        })),
+      };
+    },
+    true,
+  ),
+  tool(
+    "import_fixer_leads",
+    "Add fixers as SMS leads. Only use business phone numbers the fixer publishes for customers. trades are category ids (santechnikas, elektrikas, baldininkas, dazytojas, meistras, valymas, sodas); onlyProblems optionally limits a specialist to certain job ids (e.g. a locksmith: trades [meistras], onlyProblems [spynu-keitimas]). Known phones are skipped. Nothing is texted by this call.",
+    {
+      leads: z
+        .array(
+          z.object({
+            name: z.string(),
+            phone: z.string(),
+            trades: z.array(z.string()),
+            onlyProblems: z.array(z.string()).optional(),
+            source: z.string().optional(),
+          }),
+        )
+        .min(1)
+        .max(200),
+    },
+    async (args) => importFixerLeads(args.leads),
   ),
   tool(
     "update_fixer",

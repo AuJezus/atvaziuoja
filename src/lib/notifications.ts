@@ -525,6 +525,19 @@ ${photoCount ? `<p style="color:#444">Klientas pridėjo nuotraukų (${photoCount
   );
 }
 
+/** A job offer texted to a fixer who has not signed up. */
+export function sendLeadOfferSms(phone: string, text: string) {
+  return sendSms(phone, text);
+}
+
+/** Ops note that a request went out to unsigned fixers by SMS. */
+export async function notifyOpsLeadOffers(request: Request, count: number) {
+  const { category } = requestSummary(request);
+  await sendTelegram(
+    `📲 ${request.publicCode} (${category}): SMS pasiūlymas išsiųstas ${count} meistrams`,
+  );
+}
+
 /** Ops alert when a fixer answers an offer. */
 export async function notifyOpsOfferAnswer(
   pro: Pro,
