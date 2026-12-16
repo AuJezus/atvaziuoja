@@ -1,7 +1,7 @@
 # Faktai apie Atvažiuoja.lt (vienintelis leidžiamas informacijos šaltinis)
 
 - Atvažiuoja.lt - Vilniaus platforma, per kurią gyventojai internetu išsikviečia meistrą į namus: santechniką, elektriką, namų meistrą, baldų surinkėją, apdailininką, spynų meistrą, buitinės technikos jungėją, valytoją, aplinkos tvarkytoją.
-- Kasdien gauname gyventojų užklausų ir ieškome patikimų partnerių - įmonių ir meistrų, kurie tuos darbus atliktų.
+- Platforma nauja: gyventojų užklausų jau gauname, bet jų dar nedaug, kiekio nežadame. Ieškome patikimų partnerių - įmonių ir meistrų, kurie tuos darbus atliktų.
 - Kiekviena užklausa partneriui perduodama su darbo aprašymu, adresu (rajonu), pageidaujamu laiku ir orientacine kaina; dažnai ir su nuotraukomis.
 - Partneris pats pasirenka, kuriuos darbus imti. Jokių įsipareigojimų, minimalaus darbų kiekio ar išskirtinumo nėra.
 - Pirmus 3 mėnesius - jokio mokesčio ir 0 % komisinio. Klientas už darbą moka tiesiogiai partneriui.

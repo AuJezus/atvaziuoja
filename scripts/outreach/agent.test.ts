@@ -375,3 +375,67 @@ test("auto mode: the owner gets one Telegram note when the daily round is done",
   assert.match(alerts[0], /Jonas santechnikas/);
   assert.match(alerts[0], /2 fixer\(s\) still waiting/);
 });
+
+const partner = (email: string, name: string, trade = "Rental administrator") => ({
+  name, email, trade, districts: "Vilnius", site: `https://${email.split("@")[1]}/kontaktai`, notes: "Manages flats.",
+});
+
+test("partners: off by default; companies only; one fixed email with the tagged link; replies go to the owner", async () => {
+  const { config } = await import("./config");
+  const { agent, store, sent, alerts, prompts, clock } = setup("auto", useTemplate, undefined, undefined);
+  const { toContact } = await import("./discover");
+  for (const f of [partner("info@butai.lt", "Butų nuoma, UAB"), partner("jonas.nuoma@gmail.com", "Jonas nuomoja butus")]) {
+    const c = toContact(f, "partner");
+    store.state.contacts[c.email] = c;
+  }
+  // Limit 0: nobody from the partner list is written to, and fixers' rounds never pick them.
+  await agent.runBatch(noPause);
+  assert.ok(!sent.some((m) => /butai\.lt|jonas\.nuoma/.test(m.to)));
+  config.partnerLimit = 5;
+  try {
+    clock.at = days(1);
+    await agent.runBatch(noPause);
+    const pm = sent.find((m) => m.to === "info@butai.lt")!;
+    assert.ok(pm, "the company got the partner email");
+    assert.ok(!sent.some((m) => m.to === "jonas.nuoma@gmail.com"), "a private person never does");
+    assert.match(pm.subject, /^Meistras jūsų nuomojamiems butams Vilniuje$/);
+    assert.match(pm.text, /https:\/\/atvaziuoja\.lt\/uzklausa\?utm_source=partner&utm_medium=email/);
+    assert.match(pm.text, /Jei nenorite gauti mūsų laiškų/);
+    assert.doesNotMatch(pm.text, /\{\{|[—–!]|meistrams/);
+    // No reminder later, no job offers, and a reply is the owner's to answer: no model call.
+    clock.at = days(12);
+    const before = sent.length;
+    await agent.runBatch(noPause);
+    assert.ok(!sent.slice(before).some((m) => m.to === "info@butai.lt"));
+    const asked = prompts.length;
+    await agent.onIncoming(mail("info@butai.lt", "Įdomu, paskambinkite."));
+    assert.equal(prompts.length, asked);
+    assert.equal(store.state.contacts["info@butai.lt"].status, "handoff");
+    assert.match(alerts.at(-1)!, /partner company answered/);
+  } finally {
+    config.partnerLimit = 0;
+  }
+});
+
+test("partners: the search adds registered companies as partners, only when the audience is on", async () => {
+  const { config } = await import("./config");
+  let calls = 0;
+  const { agent, store } = setup("auto", useTemplate);
+  agent["d"].discoverPartners = async () => {
+    calls++;
+    return [partner("info@nt.lt", "NT namai, UAB", "Real estate agency"), partner("a@b.lt", "Tiesiog Jonas")];
+  };
+  assert.equal(agent.partnersLow(), false);
+  assert.equal(await agent.findPartners(), 0);
+  config.partnerLimit = 5;
+  try {
+    assert.equal(await agent.findPartners(), 1);
+    assert.equal(calls, 1);
+    const c = store.state.contacts["info@nt.lt"];
+    assert.deepEqual([c.audience, c.kind, c.status, c.foundBy], ["partner", "entity", "new", "agent"]);
+    assert.equal(store.state.contacts["a@b.lt"], undefined);
+    assert.equal(agent.partnersLow(), false); // just searched
+  } finally {
+    config.partnerLimit = 0;
+  }
+});

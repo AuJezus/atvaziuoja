@@ -67,6 +67,8 @@ export type Contact = {
   site: string;
   notes: string;
   status: ContactStatus;
+  /** "partner": a company that can send us customers, not a fixer. Absent: a fixer. */
+  audience?: "partner";
   /** Set when the agent found this contact on the web by itself. */
   foundBy?: "agent";
   /** The last job we offered this contact. */
@@ -96,6 +98,7 @@ export type State = {
   lastRequestAt: number | null;
   /** When the agent last searched the web for new fixers (ms). */
   lastDiscoveryAt?: number | null;
+  lastPartnerDiscoveryAt?: number | null;
   lastUid: number;
   uidValidity: string | null;
   telegramOffset: number;

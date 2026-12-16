@@ -126,6 +126,25 @@ pnpm outreach discover "atrakinti užtrenktas duris"
 
 Turn it off with `OUTREACH_DISCOVER=false`.
 
+## Partner companies (customers, not fixers)
+
+A second audience, off until `OUTREACH_PARTNER_LIMIT` is above 0: Vilnius
+companies whose tenants, guests or buyers keep needing small jobs
+(short-term and long-term rental managers, estate agencies, interior
+designers, furniture, kitchen, electronics and appliance shops). Each gets
+one short email (`partner-template.md`, fixed text per kind of company, no
+model) pointing to `atvaziuoja.lt/uzklausa?utm_source=partner&utm_medium=email`.
+
+- Registered companies only (UAB, MB, IĮ, AB): the legal form must be in the
+  name and printed on the page where the email was found. Private persons
+  are never written to as partners.
+- One email, no reminder, never a job offer. The opt-out line is on it.
+- A reply is not answered by the agent: you get it on Telegram and take over.
+- The agent finds them itself, the same way it finds fixers, when fewer than
+  three days' worth are waiting.
+
+Try the search without saving or sending: `pnpm outreach discover partners`.
+
 ## Change what it says
 
 - `invite-template.md`: the invitation. The agent may add one sentence about

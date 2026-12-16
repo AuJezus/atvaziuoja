@@ -5,6 +5,7 @@ import { askBrain, askResearcher } from "./brain";
 import { config, requireMail } from "./config";
 import { discoverPrompt, parseFound, researcherSystem, siteHost, verify } from "./discover";
 import { batchIsDue, normalizeEmail } from "./logic";
+import { SEGMENTS, partnerInvite, partnerPrompt } from "./partners";
 import { sendMail, watchInbox } from "./mail";
 import { parseDecision, replyPrompt, system } from "./prompts";
 import { fetchNewRequests, fetchSignedUpEmails, manualRequest } from "./requests";
@@ -19,9 +20,16 @@ const discover: NonNullable<ConstructorParameters<typeof Agent>[0]["discover"]> 
   return verify(parseFound(raw, o.limit), o.known, o.limit);
 };
 
+/** The same, for companies that can send us customers: registered companies only. */
+const discoverPartners: NonNullable<ConstructorParameters<typeof Agent>[0]["discoverPartners"]> = async (o) => {
+  const raw = await askResearcher(researcherSystem, partnerPrompt(o));
+  return verify(parseFound(raw, o.limit, SEGMENTS), o.known, o.limit, undefined, true);
+};
+
 function makeAgent(store: Store) {
   return new Agent({
     discover: config.brain === "claude" ? discover : undefined,
+    discoverPartners: config.brain === "claude" ? discoverPartners : undefined,
     signedUp: fetchSignedUpEmails,
     store,
     ask: askBrain,
@@ -36,7 +44,7 @@ function makeAgent(store: Store) {
 function status(store: Store) {
   const counts: Record<string, number> = {};
   for (const c of store.contacts()) {
-    const key = `${c.status} (${c.kind === "person" ? "individual" : c.legalForm})`;
+    const key = `${c.audience === "partner" ? "partner " : ""}${c.status} (${c.kind === "person" ? "individual" : c.legalForm})`;
     counts[key] = (counts[key] ?? 0) + 1;
   }
   console.log(`Mode: ${config.mode} | daily invitations: ${config.dailyLimit} | target: ${config.target}`);
@@ -95,6 +103,7 @@ async function run(store: Store) {
         }
       }
       if (agent.listIsLow()) await agent.findFixers();
+      if (agent.partnersLow()) await agent.findPartners();
       store.save();
     } catch (e) {
       console.error("[loop]", (e as Error).message);
@@ -155,14 +164,21 @@ async function main() {
     case "discover": {
       // Try the fixer search by hand. Prints what it would add; saves nothing, emails nobody.
       const contacts = store.contacts();
-      const found = await discover({
+      const base = {
         limit: config.discoverLimit,
         known: new Set(contacts.flatMap((c) => [c.email, ...c.aliases])),
         knownSites: [...new Set(contacts.map((c) => siteHost(c.site)).filter(Boolean))],
-        hint: args.join(" ").trim() || undefined,
-      });
-      console.log(`Would add ${found.length} fixer(s):`);
+      };
+      const partners = args[0] === "partners";
+      const found = partners
+        ? await discoverPartners(base)
+        : await discover({ ...base, hint: args.join(" ").trim() || undefined });
+      console.log(`Would add ${found.length} ${partners ? "partner company(ies)" : "fixer(s)"}:`);
       for (const f of found) console.log(`- ${f.name} | ${f.trade} | ${f.email} | ${f.site}\n  ${f.notes}`);
+      if (partners && found[0]) {
+        const mail = partnerInvite({ ...found[0], tradeWord: "" } as never);
+        console.log(`\nThe email the first one would get:\n\nSubject: ${mail.subject}\n\n${mail.body}`);
+      }
       return;
     }
 

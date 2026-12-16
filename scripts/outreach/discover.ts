@@ -77,7 +77,7 @@ export function publicUrl(raw: string): URL | null {
 }
 
 /** Shape check only. Unknown trades, listing sites and odd text are dropped. */
-export function parseFound(raw: unknown, limit: number): Found[] {
+export function parseFound(raw: unknown, limit: number, kinds: Record<string, unknown> = TRADES): Found[] {
   const list = (raw as { fixers?: unknown })?.fixers;
   if (!Array.isArray(list)) return [];
   const clean = (v: unknown, max: number) =>
@@ -90,7 +90,7 @@ export function parseFound(raw: unknown, limit: number): Found[] {
     const trade = clean(f?.trade, 40);
     const url = publicUrl(clean(f?.site, 300));
     if (!name || /https?:|@/.test(name) || !classify({ name, email }) || NOT_A_PERSON.test(email)) continue;
-    if (!TRADES[trade] || !url || NOT_OWN_SITE.test(url.hostname) || seen.has(email)) continue;
+    if (!(trade in kinds) || !url || NOT_OWN_SITE.test(url.hostname) || seen.has(email)) continue;
     if (/@(.+\.)?atvaziuoja\.lt$/.test(email)) continue;
     seen.add(email);
     out.push({
@@ -152,14 +152,29 @@ export const fetchPage: FetchPage = async (url) => {
  * printed there. Anything else is dropped. That stops made-up addresses
  * and any page that tries to talk the agent into adding one.
  */
-export async function verify(found: Found[], known: Set<string>, limit: number, fetcher: FetchPage = fetchPage) {
+export async function verify(
+  found: Found[],
+  known: Set<string>,
+  limit: number,
+  fetcher: FetchPage = fetchPage,
+  /** Partner companies: the name must carry a legal form and the page must print it too. */
+  companiesOnly = false,
+) {
   const ok: Found[] = [];
   for (const f of found) {
     if (ok.length >= limit) break;
     if (known.has(f.email)) continue;
+    const form = legalForm(f.name);
+    if (companiesOnly && !form) {
+      console.log(`[discover] dropped ${f.email}: "${f.name}" is not a registered company name`);
+      continue;
+    }
     try {
-      if (pageShowsEmail(await fetcher(f.site), f.email)) ok.push(f);
-      else console.log(`[discover] dropped ${f.email}: not printed on ${f.site}`);
+      const html = await fetcher(f.site);
+      if (!pageShowsEmail(html, f.email)) console.log(`[discover] dropped ${f.email}: not printed on ${f.site}`);
+      else if (companiesOnly && !new RegExp(`(^|[^\\p{L}])${form}([^\\p{L}]|$)`, "u").test(html))
+        console.log(`[discover] dropped ${f.email}: ${f.site} does not show a company (${form})`);
+      else ok.push(f);
     } catch (e) {
       console.log(`[discover] dropped ${f.email}: ${f.site} could not be read (${(e as Error).message})`);
     }
@@ -167,15 +182,16 @@ export async function verify(found: Found[], known: Set<string>, limit: number, 
   return ok;
 }
 
-export function toContact(f: Found): Contact {
+export function toContact(f: Found, audience?: "partner"): Contact {
   return {
+    ...(audience ? { audience } : {}),
     email: f.email,
     kind: classify(f)!,
     legalForm: legalForm(f.name),
     aliases: [],
     name: f.name,
     trade: f.trade,
-    tradeWord: TRADES[f.trade],
+    tradeWord: TRADES[f.trade] ?? "",
     districts: f.districts,
     site: f.site,
     notes: f.notes,
