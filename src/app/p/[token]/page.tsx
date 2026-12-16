@@ -97,10 +97,59 @@ export default async function OfferPage({ params }: Props) {
             Netrukus paskambinsime numeriu {pro.phone} ir suderinsime laiką.
             Tada gausite kliento adresą ir telefoną.
           </p>
+          {offer.quote && (
+            <p className="mt-3 text-[15px] font-bold">
+              Jūsų kaina: {offer.quote}
+            </p>
+          )}
+          <form
+            action={answerOfferAction}
+            className="mt-3 flex flex-wrap items-end gap-2"
+          >
+            <input type="hidden" name="token" value={token} />
+            <div className="min-w-40 flex-1">
+              <label
+                htmlFor="quote"
+                className="pro-label"
+                style={{ color: "var(--pro-lime-ink)" }}
+              >
+                {offer.quote ? "Pakeisti kainą" : "Jūsų kaina už šį darbą"}
+              </label>
+              <input
+                id="quote"
+                name="quote"
+                className="pro-input"
+                maxLength={60}
+                autoComplete="off"
+                required
+                placeholder="Pvz. 50 € arba 40–60 €"
+              />
+            </div>
+            <SubmitButton name="answer" value="accepted" className="pro-btn">
+              Išsaugoti
+            </SubmitButton>
+          </form>
         </section>
       ) : (
         <form action={answerOfferAction} className="grid grid-cols-2 gap-3">
           <input type="hidden" name="token" value={token} />
+          <div className="col-span-2">
+            <label htmlFor="quote" className="pro-label">
+              Jūsų kaina už šį darbą
+            </label>
+            <input
+              id="quote"
+              name="quote"
+              className="pro-input"
+              maxLength={60}
+              autoComplete="off"
+              placeholder="Pvz. 50 € arba 40–60 €"
+            />
+            <p className="mt-1.5 text-sm text-[var(--pro-muted)]">
+              Kainą nustatote jūs. Jei ją pasakysite tik apžiūrėję darbą,
+              palikite tuščią.
+            </p>
+          </div>
           <SubmitButton
             name="answer"
             value="accepted"

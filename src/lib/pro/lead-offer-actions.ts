@@ -10,7 +10,7 @@ import {
   loadLeadOfferByToken,
   stopLead,
 } from "@/lib/pro/lead-offers";
-import { requestIsOpenForOffers } from "@/lib/pro/offers";
+import { cleanQuote, requestIsOpenForOffers } from "@/lib/pro/offers";
 
 /** An unsigned fixer's answer on /p/[token]; the texted link is the key. */
 export async function answerLeadOfferAction(formData: FormData) {
@@ -39,10 +39,11 @@ export async function answerLeadOfferAction(formData: FormData) {
   }
 
   if (answer === "accepted" && requestIsOpenForOffers(row.request)) {
-    const { pro, token: proToken } = await acceptLeadOffer(row);
+    const quote = cleanQuote(formData.get("quote"));
+    const { pro, token: proToken } = await acceptLeadOffer(row, quote);
     answered("accepted");
     try {
-      await notifyOpsOfferAnswer(pro, row.request, true);
+      await notifyOpsOfferAnswer(pro, row.request, true, quote);
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }

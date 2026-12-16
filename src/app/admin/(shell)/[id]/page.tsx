@@ -344,7 +344,9 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                     )}
                   >
                     {offer.status === "accepted"
-                      ? "Wants the job"
+                      ? offer.quote
+                        ? `Wants the job · their price: ${offer.quote}`
+                        : "Wants the job · no price given"
                       : offer.status === "declined"
                         ? "Declined"
                         : offer.emailed

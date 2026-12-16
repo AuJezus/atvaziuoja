@@ -40,6 +40,23 @@ export function LeadOffer({ token, row }: { token: string; row: Row }) {
       ) : (
         <form action={answerLeadOfferAction} className="grid gap-3">
           <input type="hidden" name="token" value={token} />
+          <div>
+            <label htmlFor="quote" className="pro-label">
+              Jūsų kaina už šį darbą
+            </label>
+            <input
+              id="quote"
+              name="quote"
+              className="pro-input"
+              maxLength={60}
+              autoComplete="off"
+              placeholder="Pvz. 50 € arba 40–60 €"
+            />
+            <p className="mt-1.5 text-sm text-[var(--pro-muted)]">
+              Kainą nustatote jūs. Jei ją pasakysite tik apžiūrėję darbą,
+              palikite tuščią.
+            </p>
+          </div>
           <SubmitButton
             name="answer"
             value="accepted"

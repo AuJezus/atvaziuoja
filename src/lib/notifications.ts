@@ -504,11 +504,7 @@ export async function notifyProLoginLink(
 }
 
 /** A new customer request offered to a signed-up fixer; they answer by link. */
-export async function notifyProOffer(
-  pro: Pro,
-  job: ProOfferJob,
-  link: string,
-) {
+export async function notifyProOffer(pro: Pro, job: ProOfferJob, link: string) {
   if (!pro.email) return false;
   const { subject, html } = proOfferEmail(pro, job, link);
   return sendEmail(pro.email, subject, html);
@@ -532,6 +528,7 @@ export async function notifyOpsOfferAnswer(
   pro: Pro,
   request: Request,
   accepted: boolean,
+  quote: string | null = null,
 ) {
   const { category } = requestSummary(request);
   await sendTelegram(
@@ -540,7 +537,10 @@ export async function notifyOpsOfferAnswer(
         ? `✅ ${pro.name} nori darbo ${request.publicCode}`
         : `➖ ${pro.name} atsisakė darbo ${request.publicCode}`,
       `${category} · ${pro.phone}`,
-    ].join("\n"),
+      accepted ? `Meistro kaina: ${quote ?? "nenurodė"}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n"),
     accepted
       ? [
           {
