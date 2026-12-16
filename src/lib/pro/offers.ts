@@ -195,6 +195,26 @@ export async function loadOfferByToken(token: string) {
   return row ?? null;
 }
 
+/**
+ * The booked fixer's own price for a request, if they gave one when accepting.
+ * This is what the customer is shown once the visit is confirmed.
+ */
+export async function quoteForRequest(request: Pick<Request, "id" | "proId">) {
+  if (!request.proId) return null;
+  const [row] = await db
+    .select({ quote: proOffers.quote })
+    .from(proOffers)
+    .where(
+      and(
+        eq(proOffers.requestId, request.id),
+        eq(proOffers.proId, request.proId),
+        eq(proOffers.status, "accepted"),
+      ),
+    )
+    .limit(1);
+  return row?.quote ?? null;
+}
+
 /** Offers on one request with the fixers' names, for the admin screen. */
 export function loadOffersForRequest(requestId: string) {
   return db

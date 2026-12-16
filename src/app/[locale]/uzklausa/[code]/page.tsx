@@ -2,6 +2,7 @@ import { customerCancelReason } from "@/lib/admin-rules";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
+import { quoteForRequest } from "@/lib/pro/offers";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { db } from "@/db";
@@ -62,6 +63,8 @@ export default async function StatusPage({ params, searchParams }: Props) {
     .limit(1);
 
   if (!request) notFound();
+  const quote =
+    request.status === "confirmed" ? await quoteForRequest(request) : null;
 
   const t = await getTranslations({ locale, namespace: "status" });
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
@@ -141,6 +144,11 @@ export default async function StatusPage({ params, searchParams }: Props) {
                 {request.meistrasPhone && (
                   <p className="mt-1 text-sm text-[var(--ink-muted)]">
                     {t("phoneShort")} {request.meistrasPhone}
+                  </p>
+                )}
+                {quote && (
+                  <p className="mt-1 text-[var(--ink)]">
+                    {t("price")} <strong>{quote}</strong>
                   </p>
                 )}
                 {request.meistrasNote && (

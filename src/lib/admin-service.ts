@@ -38,6 +38,7 @@ import {
   notifyVisitConfirmed,
   sendCustomerReply,
 } from "@/lib/notifications";
+import { quoteForRequest } from "@/lib/pro/offers";
 import { syncRequestJob } from "@/lib/pro/request-job";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
 import { triageRequest } from "@/lib/triage";
@@ -331,7 +332,8 @@ export async function confirmVisit(input: {
     .returning();
 
   const notified = existing.status !== "confirmed" || input.notify !== false;
-  if (notified) await notifyVisitConfirmed(updated);
+  if (notified)
+    await notifyVisitConfirmed(updated, await quoteForRequest(updated));
   if (existing.status !== "confirmed") {
     trackRequest(updated, "visit_confirmed", {
       with_signed_up_fixer: Boolean(pro),
