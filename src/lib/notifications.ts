@@ -471,6 +471,9 @@ export async function notifyProOffer(
     category: string;
     problems: string;
     description: string | null;
+    summary?: string | null;
+    facts?: { label: string; value: string }[];
+    photos?: string[];
     area: string;
     when: string;
     urgent: boolean;
@@ -485,6 +488,8 @@ export async function notifyProOffer(
     ["Kada", job.when],
     job.price ? ["Orientacinė kaina", job.price] : null,
   ].filter((row): row is string[] => Boolean(row));
+  const facts = job.facts ?? [];
+  const photoCount = job.photos?.length ?? 0;
 
   return sendEmail(
     pro.email,
@@ -499,7 +504,22 @@ ${rows
   )
   .join("\n")}
 </table>
+${job.summary ? `<p>${escapeHtml(job.summary)}</p>` : ""}
+${
+  facts.length
+    ? `<p style="margin-bottom:4px;color:#666">Kliento atsakymai:</p>
+<ul style="margin-top:0;padding-left:18px">
+${facts
+  .map(
+    (fact) =>
+      `<li>${escapeHtml(fact.label)}: <strong>${escapeHtml(fact.value)}</strong></li>`,
+  )
+  .join("\n")}
+</ul>`
+    : ""
+}
 ${job.description ? `<p style="color:#444">Klientas rašo: „${escapeHtml(job.description)}“</p>` : ""}
+${photoCount ? `<p style="color:#444">Klientas pridėjo nuotraukų (${photoCount}). Jas rasite paspaudę mygtuką.</p>` : ""}
 <p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#17101f;color:#d4ff3a;border-radius:10px;font-weight:bold;text-decoration:none">Peržiūrėti ir atsakyti</a></p>
 <p style="color:#666;font-size:13px">Atsakyti užtrunka kelias sekundes. Kliento adresą ir telefoną gausite, kai patvirtinsime vizitą. Jei darbas netinka, paspauskite „Netinka“ arba tiesiog ignoruokite laišką.</p>`,
   );

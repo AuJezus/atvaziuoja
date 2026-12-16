@@ -34,6 +34,12 @@ const request = {
   estimatedPriceFrom: 30,
   estimatedPriceTo: 60,
   aiTriage: { areaId: "zirmunai", priority: "urgent", spamLikely: false },
+  aiSummaryLt: "Laša virtuvės maišytuvas iš snapelio, reikia sutaisyti.",
+  aiFacts: [
+    { key: "teka-ciaupas.vieta", label: "Which room is the tap in", value: "Virtuvė" },
+    { key: "teka-ciaupas.kur-teka", label: "Iš kur teka", value: " " },
+  ],
+  imageUrls: ["data:image/jpeg;base64,AAAA"],
 } as unknown as Request;
 
 test("offers go to switched-on fixers of that trade who have an email", () => {
@@ -66,4 +72,14 @@ test("the offer shows the job but not who or exactly where", () => {
   for (const secret of ["Slapta", "Ona", "61111111", "ona@"]) {
     assert.equal(text.includes(secret), false, secret);
   }
+});
+
+test("the offer carries the brief, the interview answers and the photos", () => {
+  const view = offerView(request);
+  assert.match(view.summary ?? "", /maišytuvas/);
+  // Labels come from the Lithuanian checklist, blank answers are dropped.
+  assert.deepEqual(view.facts, [
+    { label: "Kurioje patalpoje čiaupas", value: "Virtuvė" },
+  ]);
+  assert.equal(view.photos.length, 1);
 });

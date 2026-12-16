@@ -723,6 +723,15 @@
               "Hallway"
             ]
           },
+          "irenginys": {
+            "label": "What exactly is blocked",
+            "suggestions": [
+              "Sink",
+              "Toilet",
+              "Bath or shower",
+              "Several at once"
+            ]
+          },
           "mastas": {
             "label": "Is the water fully blocked or draining slowly",
             "suggestions": [
@@ -872,6 +881,14 @@
               "Somewhere else"
             ]
           },
+          "tipas": {
+            "label": "Is the washing machine freestanding or built into furniture",
+            "suggestions": [
+              "Freestanding",
+              "Built-in",
+              "Not sure"
+            ]
+          },
           "isvadai": {
             "label": "Are the water and drain connections already in place",
             "suggestions": [
@@ -885,6 +902,14 @@
             "suggestions": [
               "Yes",
               "No"
+            ]
+          },
+          "pristatyta": {
+            "label": "Is the new machine already in that room",
+            "suggestions": [
+              "Already in place",
+              "Needs carrying in",
+              "Not delivered yet"
             ]
           }
         }
@@ -968,6 +993,14 @@
               "Wall-hung",
               "Chandelier",
               "Spotlights"
+            ]
+          },
+          "laidai": {
+            "label": "Are the wires already in place where it will be fitted",
+            "suggestions": [
+              "Wiring is there",
+              "No wires",
+              "Not sure"
             ]
           },
           "lubos": {
@@ -1451,9 +1484,25 @@
               "Yes",
               "No"
             ]
+          },
+          "turi-preke": {
+            "label": "Have the new doors already been bought",
+            "suggestions": [
+              "I have it",
+              "Not bought yet"
+            ]
           }
         },
         "duru-remontas": {
+          "duru-tipas": {
+            "label": "What kind of door",
+            "suggestions": [
+              "Internal",
+              "Armoured",
+              "Balcony / PVC",
+              "Sliding"
+            ]
+          },
           "simptomas": {
             "label": "What is wrong — will not close, scrapes the floor, squeaks, dropped",
             "suggestions": [
@@ -1508,6 +1557,14 @@
               "External wooden"
             ]
           },
+          "apimtis": {
+            "label": "What needs replacing",
+            "suggestions": [
+              "Cylinder only",
+              "The whole lock",
+              "Not sure"
+            ]
+          },
           "situacija": {
             "label": "Does the door open, or is the lock jammed / the key lost",
             "suggestions": [
@@ -1535,6 +1592,14 @@
               "Not sure"
             ]
           },
+          "kiekis": {
+            "label": "How many TVs to mount",
+            "suggestions": [
+              "1",
+              "2",
+              "3 or more"
+            ]
+          },
           "istrizaine": {
             "label": "TV screen size in inches",
             "suggestions": [
@@ -1550,6 +1615,14 @@
               "I have a fixed one",
               "I have a swivel one",
               "I don't have any"
+            ]
+          },
+          "rozete": {
+            "label": "Is there a socket at that spot",
+            "suggestions": [
+              "Yes, behind the TV",
+              "Yes, nearby",
+              "No, there isn't"
             ]
           },
           "laidai": {
@@ -1605,6 +1678,14 @@
               "Dishwasher",
               "Tumble dryer",
               "Oven"
+            ]
+          },
+          "tipas": {
+            "label": "Is the appliance freestanding or built into furniture",
+            "suggestions": [
+              "Freestanding",
+              "Built-in",
+              "Not sure"
             ]
           },
           "isvadai": {
