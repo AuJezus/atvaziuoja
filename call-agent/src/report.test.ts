@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { type CallReport, callerNumber, sendReport, transcriptOf } from './report.ts';
+
+const report: CallReport = {
+  caller: '+37061234567',
+  seconds: 90,
+  job: { problem: 'Laša čiaupas' },
+  transcript: [],
+  problem: null,
+};
+
+test('the caller number is read from the SIP attributes', () => {
+  assert.equal(callerNumber({ 'sip.phoneNumber': '+370 612 34567' }), '+37061234567');
+  assert.equal(callerNumber({ 'sip.phoneNumber': 'anonymous' }), null);
+  assert.equal(callerNumber(undefined), null);
+});
+
+test('the transcript keeps only what was said', () => {
+  assert.deepEqual(
+    transcriptOf([
+      { type: 'message', role: 'assistant', textContent: ' Laba diena ' },
+      { type: 'function_call' },
+      { type: 'message', role: 'user', textContent: 'Laša čiaupas' },
+      { type: 'message', role: 'user', textContent: '' },
+      { type: 'message', role: 'system', textContent: 'hidden' },
+    ]),
+    [
+      { who: 'ai', text: 'Laba diena' },
+      { who: 'caller', text: 'Laša čiaupas' },
+    ],
+  );
+});
+
+test('the report goes to the site with the shared secret', async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const ok = await sendReport(
+    report,
+    { SITE_URL: 'https://atvaziuoja.lt/', AI_CALL_SECRET: 's3cret' },
+    async (url, init) => {
+      calls.push({ url, init });
+      return { ok: true, status: 200 };
+    },
+  );
+  assert.ok(ok);
+  assert.equal(calls[0]?.url, 'https://atvaziuoja.lt/api/calls/result');
+  assert.equal((calls[0]?.init.headers as Record<string, string>).Authorization, 'Bearer s3cret');
+  assert.deepEqual(JSON.parse(String(calls[0]?.init.body)), report);
+});
+
+test('a server error is retried once, a refusal is not, and nothing throws', async () => {
+  let tries = 0;
+  const env = { SITE_URL: 'https://atvaziuoja.lt', AI_CALL_SECRET: 's' };
+  assert.equal(await sendReport(report, env, async () => (tries++, { ok: false, status: 502 })), false);
+  assert.equal(tries, 2);
+  tries = 0;
+  assert.equal(await sendReport(report, env, async () => (tries++, { ok: false, status: 401 })), false);
+  assert.equal(tries, 1);
+  assert.equal(
+    await sendReport(report, env, async () => {
+      throw new Error('offline');
+    }),
+    false,
+  );
+  assert.equal(await sendReport(report, {}), false);
+});

@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { callSummary, type CallResult } from "@/lib/ai-calls";
 import twilio from "twilio";
 import { countSentSms } from "@/lib/sms-allowance";
 import { sendViaGateway, smsGatewayConfig } from "@/lib/sms-gateway";
@@ -580,6 +581,11 @@ export async function notifyOpsInboundSms(
       .filter(Boolean)
       .join("\n"),
   );
+}
+
+/** What the AI learned on a call it answered, passed on to ops. */
+export async function notifyOpsAiCall(result: CallResult) {
+  await sendTelegram(callSummary(result));
 }
 
 /** Ops note that a request went out to unsigned fixers by SMS. */
