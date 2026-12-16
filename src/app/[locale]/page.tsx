@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import {
-  categories,
-  WORK_HOUR_END,
-  WORK_HOUR_START,
-} from "@/config/catalog";
+import { categories, WORK_HOUR_END, WORK_HOUR_START } from "@/config/catalog";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeHero } from "@/components/home/home-hero";
@@ -21,6 +17,7 @@ import {
   HREFLANG,
   localePath,
   SITE_NAME,
+  SITE_PHONE,
 } from "@/lib/seo";
 
 type Props = {
@@ -80,6 +77,7 @@ export default async function HomePage({ params }: Props) {
         "https://www.instagram.com/atvaziuoja.lt/",
       ],
       email: "labas@atvaziuoja.lt",
+      telephone: SITE_PHONE,
       priceRange: "€€",
       address: {
         "@type": "PostalAddress",

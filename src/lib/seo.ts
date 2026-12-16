@@ -3,6 +3,9 @@ import { getPathname } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 
 export const SITE_NAME = "Atvažiuoja.lt";
+/** The business line: shown on the contact page and to Google. */
+export const SITE_PHONE = "+37069539300";
+export const SITE_PHONE_DISPLAY = "+370 695 39300";
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL ?? "https://atvaziuoja.lt"
 ).replace(/\/$/, "");
