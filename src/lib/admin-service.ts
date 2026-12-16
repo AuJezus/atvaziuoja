@@ -1,7 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { desc, eq, inArray, like } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { proTradeIds } from "@/config/pro-options";
 import { db } from "@/db";
 import {
+  fixerLeads,
+  leadOffers,
   leads,
   pros,
   proStatuses,
@@ -355,6 +359,87 @@ export async function retriage(ref: string, replaceDraft: boolean) {
 
 export async function listPros() {
   return db.select().from(pros).orderBy(desc(pros.createdAt));
+}
+
+const LT_MOBILE = /^(?:\+370|370|8|0)6\d{7}$/;
+
+export type FixerLeadInput = {
+  name: string;
+  phone: string;
+  trades: string[];
+  onlyProblems?: string[];
+  source?: string;
+};
+
+/**
+ * Adds fixers found from public listings as SMS leads. Only Lithuanian
+ * mobile numbers are kept; known phones (leads or signed-up fixers) and
+ * unknown trades are skipped.
+ */
+export async function importFixerLeads(rows: FixerLeadInput[]) {
+  const tradeIds = new Set<string>(proTradeIds);
+  const known = new Set([
+    ...(await db.select({ phone: fixerLeads.phone }).from(fixerLeads)).map(
+      (row) => row.phone,
+    ),
+    ...(await db.select({ phone: pros.phone }).from(pros)).map(
+      (row) => row.phone,
+    ),
+  ]);
+  const skipped: { name: string; reason: string }[] = [];
+  let added = 0;
+  for (const row of rows) {
+    const name = row.name?.trim().slice(0, 120);
+    const compact = String(row.phone ?? "").replace(/[\s\-()]/g, "");
+    const trades = [...new Set(row.trades ?? [])].filter((id) =>
+      tradeIds.has(id),
+    );
+    if (!name || !LT_MOBILE.test(compact)) {
+      skipped.push({ name: name || "?", reason: "not a Lithuanian mobile" });
+      continue;
+    }
+    if (trades.length === 0) {
+      skipped.push({ name, reason: "no known trade" });
+      continue;
+    }
+    const phone = `+370${compact.slice(-8)}`;
+    if (known.has(phone)) {
+      skipped.push({ name, reason: "phone already known" });
+      continue;
+    }
+    known.add(phone);
+    await db.insert(fixerLeads).values({
+      id: nanoid(12),
+      name,
+      phone,
+      trades,
+      onlyProblems: row.onlyProblems?.length ? row.onlyProblems : null,
+      source: row.source?.trim().slice(0, 300) || null,
+    });
+    added += 1;
+  }
+  return { added, skipped };
+}
+
+export async function listFixerLeads() {
+  const rows = await db
+    .select()
+    .from(fixerLeads)
+    .orderBy(desc(fixerLeads.createdAt));
+  const offers = await db
+    .select({ status: leadOffers.status, createdAt: leadOffers.createdAt })
+    .from(leadOffers);
+  const monthAgo = Date.now() - 30 * 24 * 60 * 60_000;
+  return {
+    leads: rows,
+    sms: {
+      total: offers.length,
+      last30Days: offers.filter((row) => row.createdAt.getTime() >= monthAgo)
+        .length,
+      accepted: offers.filter((row) => row.status === "accepted").length,
+      declined: offers.filter((row) => row.status === "declined").length,
+    },
+  };
 }
 
 export type WaitlistCity = {

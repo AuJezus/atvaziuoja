@@ -6,6 +6,7 @@ import { requests } from "@/db/schema";
 import { ageLabel, buildQueue, isStale, waitingMs } from "@/lib/admin-queue";
 import { getCategory } from "@/config/catalog";
 import { notifyOpsDigest } from "@/lib/notifications";
+import { offerWaitingRequestsToLeads } from "@/lib/pro/lead-offers";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,13 @@ function authorized(request: Request) {
 export async function GET(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  // Requests that came in overnight could not be texted to fixers then.
+  try {
+    await offerWaitingRequestsToLeads();
+  } catch (error) {
+    console.error("offerWaitingRequestsToLeads failed", error);
   }
 
   const open = await db

@@ -28,6 +28,7 @@ import {
   notifyProSignup,
   notifyRequestCreated,
 } from "@/lib/notifications";
+import { offerRequestToLeads } from "@/lib/pro/lead-offers";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { triageRequest } from "@/lib/triage";
 import {
@@ -227,6 +228,12 @@ export async function createRequestAction(
       await offerRequestToPros(triaged);
     } catch (error) {
       console.error("offerRequestToPros failed", error);
+    }
+    // Fixers who have not signed up yet get the same job by SMS.
+    try {
+      await offerRequestToLeads(triaged);
+    } catch (error) {
+      console.error("offerRequestToLeads failed", error);
     }
   });
   // ?submitted=1 triggers the Google Ads lead-form conversion on the status page.

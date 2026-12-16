@@ -1,0 +1,328 @@
+import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { nanoid } from "nanoid";
+import { db } from "@/db";
+import {
+  fixerLeads,
+  leadOffers,
+  proOffers,
+  pros,
+  requests,
+  type FixerLead,
+  type Request,
+} from "@/db/schema";
+import { getAppUrl } from "@/lib/app-url";
+import { notifyOpsLeadOffers, sendLeadOfferSms } from "@/lib/notifications";
+import {
+  offerView,
+  requestIsOpenForOffers,
+  type OfferView,
+} from "@/lib/pro/offers";
+import { PRO_TZ } from "@/lib/pro/time";
+
+/**
+ * Job offers by SMS to fixers who have not signed up yet. A lead only hears
+ * from us when a real customer needs their trade, never more often than the
+ * limits below, and can stop the texts from the link in every message.
+ */
+
+const HOUR = 60 * 60_000;
+
+/** Leave a lead alone for two days after a text. */
+export const LEAD_REST_MS = 48 * HOUR;
+/** After this many ignored texts in a row we stop writing. */
+export const LEAD_MAX_UNANSWERED = 3;
+/** Texts go out only inside these Vilnius hours. */
+export const LEAD_SMS_FROM_HOUR = 8;
+export const LEAD_SMS_TO_HOUR = 20;
+/** A request older than this is not worth a fixer's attention any more. */
+const REQUEST_FRESH_MS = 48 * HOUR;
+
+function envInt(name: string, fallback: number) {
+  const value = Number(process.env[name]);
+  return Number.isFinite(value) && value >= 0 ? Math.floor(value) : fallback;
+}
+
+/** How many leads are texted about one request. 0 switches the texts off. */
+export const leadsPerRequest = () => envInt("LEAD_SMS_PER_REQUEST", 8);
+/** Hard ceiling on texts in any 30 days, so the bill cannot run away. */
+export const leadSmsMonthlyCap = () => envInt("LEAD_SMS_MONTHLY_CAP", 300);
+
+export function vilniusHour(now: number) {
+  return Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: PRO_TZ,
+      hourCycle: "h23",
+      hour: "2-digit",
+    }).format(new Date(now)),
+  );
+}
+
+export function withinSmsHours(now: number) {
+  const hour = vilniusHour(now);
+  return hour >= LEAD_SMS_FROM_HOUR && hour < LEAD_SMS_TO_HOUR;
+}
+
+function leadFitsJob(lead: FixerLead, request: Request) {
+  if (!lead.trades.includes(request.category)) return false;
+  if (!lead.onlyProblems?.length) return true;
+  return (request.problems ?? []).some((id) => lead.onlyProblems!.includes(id));
+}
+
+/**
+ * Leads to text about this request: right trade, not stopped or joined, not
+ * texted in the last two days, not ignoring us. The least-bothered go first.
+ */
+export function pickLeadsForOffer(
+  all: FixerLead[],
+  request: Request,
+  now: number,
+  limit: number,
+) {
+  return all
+    .filter(
+      (lead) =>
+        lead.status === "new" &&
+        lead.unanswered < LEAD_MAX_UNANSWERED &&
+        (!lead.lastSmsAt || now - lead.lastSmsAt.getTime() >= LEAD_REST_MS) &&
+        leadFitsJob(lead, request),
+    )
+    .sort(
+      (a, b) =>
+        a.unanswered - b.unanswered ||
+        (a.lastSmsAt?.getTime() ?? 0) - (b.lastSmsAt?.getTime() ?? 0) ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, Math.max(0, limit));
+}
+
+/** One SMS segment is 160 plain characters; accents would halve that. */
+export const SMS_SEGMENT = 160;
+
+function plain(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[–—]/g, "-")
+    .replace(/€/g, "EUR")
+    .replace(/[„“”]/g, '"')
+    .replace(/[^\x20-\x7e]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The whole offer in one plain SMS segment; the job text gives way first. */
+export function leadSmsText(view: OfferView, link: string) {
+  const head = "Atvaziuoja.lt: klientas iesko meistro. ";
+  const tail = ` Ar imtumete? ${link.replace(/^https?:\/\//, "")}`;
+  const details = [
+    view.area.replace(/, Vilnius$/, ""),
+    view.when,
+    view.price ? `~${view.price}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const job = plain(view.problems || view.category);
+  const rest = plain(details ? `, ${details}.` : ".");
+  const room = SMS_SEGMENT - head.length - tail.length - rest.length;
+  const shown =
+    job.length <= room ? job : `${job.slice(0, Math.max(0, room - 2))}..`;
+  return `${head}${shown}${rest}${tail}`;
+}
+
+export function leadOfferUrl(token: string) {
+  return `${getAppUrl()}/p/${token}`;
+}
+
+/**
+ * Texts a new request to matching leads. Safe to call again: a lead hears
+ * about a request once. Returns how many texts were handed to the provider.
+ */
+export async function offerRequestToLeads(request: Request, now = Date.now()) {
+  const perRequest = leadsPerRequest();
+  if (
+    perRequest === 0 ||
+    request.aiTriage?.spamLikely ||
+    !requestIsOpenForOffers(request) ||
+    now - request.createdAt.getTime() > REQUEST_FRESH_MS ||
+    !withinSmsHours(now)
+  ) {
+    return 0;
+  }
+
+  const [{ sentLately }] = await db
+    .select({ sentLately: sql<number>`count(*)` })
+    .from(leadOffers)
+    .where(gte(leadOffers.createdAt, new Date(now - 30 * 24 * HOUR)));
+  const budget = leadSmsMonthlyCap() - Number(sentLately);
+  if (budget <= 0) return 0;
+
+  const all = await db
+    .select()
+    .from(fixerLeads)
+    .where(eq(fixerLeads.status, "new"));
+  // Someone who signed up since is reached as a fixer, not as a lead.
+  const signedUp = new Set(
+    (await db.select({ phone: pros.phone }).from(pros)).map((row) => row.phone),
+  );
+  const chosen = pickLeadsForOffer(
+    all.filter((lead) => !signedUp.has(lead.phone)),
+    request,
+    now,
+    Math.min(perRequest, budget),
+  );
+  const view = offerView(request);
+
+  let sent = 0;
+  for (const lead of chosen) {
+    const [offer] = await db
+      .insert(leadOffers)
+      .values({
+        id: nanoid(12),
+        requestId: request.id,
+        leadId: lead.id,
+        token: nanoid(12),
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (!offer) continue;
+    const delivered = await sendLeadOfferSms(
+      lead.phone,
+      leadSmsText(view, leadOfferUrl(offer.token)),
+    );
+    if (!delivered) {
+      // Not sent (no provider, bad number): do not count it against the lead.
+      await db.delete(leadOffers).where(eq(leadOffers.id, offer.id));
+      continue;
+    }
+    await db
+      .update(fixerLeads)
+      .set({ unanswered: lead.unanswered + 1, lastSmsAt: new Date(now) })
+      .where(eq(fixerLeads.id, lead.id));
+    sent += 1;
+  }
+  if (sent > 0) {
+    try {
+      await notifyOpsLeadOffers(request, sent);
+    } catch (error) {
+      console.error("notifyOpsLeadOffers failed", error);
+    }
+  }
+  return sent;
+}
+
+/**
+ * Morning catch-up: requests that arrived outside texting hours and are
+ * still waiting get their texts now.
+ */
+export async function offerWaitingRequestsToLeads(now = Date.now()) {
+  if (leadsPerRequest() === 0 || !withinSmsHours(now)) return 0;
+  const waiting = await db
+    .select()
+    .from(requests)
+    .where(
+      and(
+        inArray(requests.status, ["new", "reviewing"]),
+        gte(requests.createdAt, new Date(now - REQUEST_FRESH_MS)),
+      ),
+    );
+  let sent = 0;
+  for (const request of waiting) {
+    const [already] = await db
+      .select({ id: leadOffers.id })
+      .from(leadOffers)
+      .where(eq(leadOffers.requestId, request.id))
+      .limit(1);
+    if (already) continue;
+    sent += await offerRequestToLeads(request, now);
+  }
+  return sent;
+}
+
+export async function loadLeadOfferByToken(token: string) {
+  const [row] = await db
+    .select({ offer: leadOffers, request: requests, lead: fixerLeads })
+    .from(leadOffers)
+    .innerJoin(requests, eq(requests.id, leadOffers.requestId))
+    .innerJoin(fixerLeads, eq(fixerLeads.id, leadOffers.leadId))
+    .where(eq(leadOffers.token, token))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * A lead said yes: they become a fixer (their tap is the consent to job
+ * offers) with an accepted offer on this request. Returns the token of that
+ * fixer offer, whose page takes over from here.
+ */
+export async function acceptLeadOffer(
+  row: NonNullable<Awaited<ReturnType<typeof loadLeadOfferByToken>>>,
+) {
+  const { lead, offer, request } = row;
+  const now = new Date();
+  let [pro] = await db
+    .select()
+    .from(pros)
+    .where(eq(pros.phone, lead.phone))
+    .limit(1);
+  if (!pro) {
+    [pro] = await db
+      .insert(pros)
+      .values({
+        id: nanoid(),
+        name: lead.name,
+        phone: lead.phone,
+        trades: lead.trades,
+        areas: ["all"],
+        availability: [],
+        note: "Prisijungė priėmęs darbo pasiūlymą SMS žinute.",
+        offersConsentAt: now,
+        status: "new",
+      })
+      .returning();
+  }
+  await db
+    .insert(proOffers)
+    .values({
+      id: nanoid(12),
+      requestId: request.id,
+      proId: pro.id,
+      token: nanoid(28),
+      status: "accepted",
+      respondedAt: now,
+    })
+    .onConflictDoNothing();
+  const [proOffer] = await db
+    .select()
+    .from(proOffers)
+    .where(
+      and(eq(proOffers.requestId, request.id), eq(proOffers.proId, pro.id)),
+    )
+    .limit(1);
+  await db
+    .update(leadOffers)
+    .set({ status: "accepted", respondedAt: now })
+    .where(eq(leadOffers.id, offer.id));
+  await db
+    .update(fixerLeads)
+    .set({ status: "joined", unanswered: 0 })
+    .where(eq(fixerLeads.id, lead.id));
+  return { pro, token: proOffer.token };
+}
+
+export async function declineLeadOffer(offerId: string, leadId: string) {
+  await db
+    .update(leadOffers)
+    .set({ status: "declined", respondedAt: new Date() })
+    .where(eq(leadOffers.id, offerId));
+  await db
+    .update(fixerLeads)
+    .set({ unanswered: 0 })
+    .where(eq(fixerLeads.id, leadId));
+}
+
+export async function stopLead(leadId: string) {
+  await db
+    .update(fixerLeads)
+    .set({ status: "stopped" })
+    .where(eq(fixerLeads.id, leadId));
+}

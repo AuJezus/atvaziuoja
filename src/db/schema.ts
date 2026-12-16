@@ -511,5 +511,65 @@ export const proOffers = sqliteTable(
 
 export type ProOffer = typeof proOffers.$inferSelect;
 
+export const fixerLeadStatuses = ["new", "joined", "stopped"] as const;
+export type FixerLeadStatus = (typeof fixerLeadStatuses)[number];
+
+/**
+ * A fixer we found ourselves (public business phone) who has not signed up.
+ * They only ever hear from us about a real customer job, by SMS. Saying yes
+ * to one turns them into a `pros` row; "stop" silences them for good.
+ */
+export const fixerLeads = sqliteTable("fixer_leads", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  /** E.164 (+3706XXXXXXX). */
+  phone: text("phone").notNull().unique(),
+  /** Category ids from the catalog. */
+  trades: text("trades", { mode: "json" }).$type<string[]>().notNull(),
+  /** When set, only these problem ids are offered (e.g. a locksmith). */
+  onlyProblems: text("only_problems", { mode: "json" }).$type<
+    string[] | null
+  >(),
+  source: text("source"),
+  status: text("status").$type<FixerLeadStatus>().notNull().default("new"),
+  /** Texts in a row with no tap on the link; reset by any answer. */
+  unanswered: integer("unanswered").notNull().default(0),
+  lastSmsAt: integer("last_sms_at", { mode: "timestamp_ms" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type FixerLead = typeof fixerLeads.$inferSelect;
+
+/** One request texted to one lead; they answer on /p/[token]. */
+export const leadOffers = sqliteTable(
+  "lead_offers",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => requests.id),
+    leadId: text("lead_id")
+      .notNull()
+      .references(() => fixerLeads.id),
+    token: text("token").notNull().unique(),
+    status: text("status").$type<ProOfferStatus>().notNull().default("sent"),
+    respondedAt: integer("responded_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    uniqueIndex("lead_offers_request_lead_idx").on(
+      table.requestId,
+      table.leadId,
+    ),
+    index("lead_offers_created_idx").on(table.createdAt),
+  ],
+);
+
+export type LeadOffer = typeof leadOffers.$inferSelect;
+
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;
