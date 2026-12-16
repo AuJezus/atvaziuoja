@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FixerLead } from "@/db/schema";
-import { LEAD_INVITE_TEXT, pickLeadsToInvite } from "./lead-invites";
+import {
+  isQuietDay,
+  LEAD_INVITE_TEXT,
+  pickLeadsToInvite,
+} from "./lead-invites";
 
 function lead(id: string, over: Partial<FixerLead> = {}): FixerLead {
   return {
@@ -42,4 +46,13 @@ test("only fresh leads are invited, once, up to the daily limit", () => {
     picked.map((l) => l.id),
     ["1", "6"],
   );
+});
+
+test("no invitations over Christmas and New Year, Vilnius time", () => {
+  assert.equal(isQuietDay(Date.UTC(2026, 11, 23, 8, 30)), false);
+  assert.equal(isQuietDay(Date.UTC(2026, 11, 24, 8, 30)), true);
+  assert.equal(isQuietDay(Date.UTC(2026, 11, 26, 8, 30)), true);
+  assert.equal(isQuietDay(Date.UTC(2026, 11, 28, 8, 30)), false);
+  // 23:30 UTC on the 23rd is already the 24th in Vilnius.
+  assert.equal(isQuietDay(Date.UTC(2026, 11, 23, 23, 30)), true);
 });
