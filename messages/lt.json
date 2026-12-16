@@ -199,6 +199,7 @@
   "contacts": {
     "title": "Kontaktai",
     "lead": "Klausimams apie užklausą — atsakome darbo metu.",
+    "phoneLabel": "Telefonas:",
     "emailLabel": "El. paštas:",
     "cityLabel": "Miestas: Vilnius"
   },

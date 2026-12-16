@@ -199,6 +199,7 @@
   "contacts": {
     "title": "Contacts",
     "lead": "Questions about a request — we reply during working hours.",
+    "phoneLabel": "Phone:",
     "emailLabel": "Email:",
     "cityLabel": "City: Vilnius"
   },

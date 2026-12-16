@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
+  SITE_PHONE,
+  SITE_PHONE_DISPLAY,
   absoluteUrl,
   breadcrumbList,
   createPageMetadata,
@@ -67,6 +69,12 @@ export default async function KontaktaiPage({ params }: Props) {
           <p className="mt-4 text-[var(--ink-muted)]">{t("lead")}</p>
           </div>
           <ul className="mt-6 space-y-2 text-[var(--ink)]">
+            <li>
+              {t("phoneLabel")}{" "}
+              <a className="underline" href={`tel:${SITE_PHONE}`}>
+                {SITE_PHONE_DISPLAY}
+              </a>
+            </li>
             <li>
               {t("emailLabel")}{" "}
               <a className="underline" href="mailto:labas@atvaziuoja.lt">
