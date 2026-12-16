@@ -82,9 +82,13 @@ test("webhook is registered once and left alone afterwards", async () => {
   const { ensureInboundWebhook } = await import("./sms-gateway");
   const hooks: { id: string; url: string }[] = [];
   const posts: string[] = [];
+  const texts: string[] = [];
+  const self = { to: "+37060000000", text: "ok" };
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (_url: string, init?: RequestInit) => {
-    if (init?.method === "POST") {
+    if (init?.method === "POST" && String(_url).endsWith("/message")) {
+      texts.push(String(init.body));
+    } else if (init?.method === "POST") {
       posts.push(String(init.body));
       hooks.push(JSON.parse(String(init.body)));
     }
@@ -96,14 +100,16 @@ test("webhook is registered once and left alone afterwards", async () => {
       "skipped",
     );
     assert.equal(
-      await ensureInboundWebhook("https://atvaziuoja.lt", env),
+      await ensureInboundWebhook("https://atvaziuoja.lt", env, self),
       "registered",
     );
     assert.equal(
-      await ensureInboundWebhook("https://atvaziuoja.lt", env),
+      await ensureInboundWebhook("https://atvaziuoja.lt", env, self),
       "present",
     );
     assert.equal(posts.length, 1);
+    assert.equal(texts.length, 1);
+    assert.deepEqual(JSON.parse(texts[0]).phoneNumbers, ["+37060000000"]);
     assert.equal(
       JSON.parse(posts[0]).url,
       "https://atvaziuoja.lt/api/sms/inbound?key=s%20e",

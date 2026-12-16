@@ -9,6 +9,7 @@ import { notifyOpsDigest } from "@/lib/notifications";
 import { offerWaitingRequestsToLeads } from "@/lib/pro/lead-offers";
 
 import { getAppUrl } from "@/lib/app-url";
+import { SITE_PHONE } from "@/lib/seo";
 import { ensureInboundWebhook } from "@/lib/sms-gateway";
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    await ensureInboundWebhook(getAppUrl());
+    await ensureInboundWebhook(getAppUrl(), process.env, {
+      to: SITE_PHONE,
+      text: "Atvaziuoja.lt: telefonas prijungtas, SMS siuntimas veikia.",
+    });
   } catch (error) {
     console.error("ensureInboundWebhook failed", error);
   }
