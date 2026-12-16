@@ -11,11 +11,11 @@ import type { Contact } from "./types";
 export const SEGMENTS: Record<string, { people: string; line: string }> = {
   "Short-term rental manager": {
     people: "jūsų nuomojamiems butams",
-    line: "Jei jūsų prižiūrimuose butuose reikia greitai ką nors sutaisyti ar sumontuoti, užklausą galite palikti čia.",
+    line: "Jei jūsų prižiūrimuose butuose reikia greitai ką nors sutaisyti ar sumontuoti, užklausą galite palikti internetu.",
   },
   "Rental administrator": {
     people: "jūsų nuomojamiems butams",
-    line: "Jei jūsų administruojamuose butuose reikia ką nors sutaisyti ar sumontuoti, užklausą galite palikti čia arba duoti nuorodą nuomininkams.",
+    line: "Jei jūsų administruojamuose butuose reikia ką nors sutaisyti ar sumontuoti, užklausą galite palikti internetu arba duoti nuorodą nuomininkams.",
   },
   "Real estate agency": {
     people: "jūsų klientams",
@@ -23,7 +23,7 @@ export const SEGMENTS: Record<string, { people: string; line: string }> = {
   },
   "Interior designer": {
     people: "jūsų projektams",
-    line: "Jei jūsų projektuose reikia rankų smulkiems montavimo darbams, užklausą galite palikti čia.",
+    line: "Jei jūsų projektuose reikia rankų smulkiems montavimo darbams, užklausą galite palikti internetu.",
   },
   "Furniture or kitchen shop": {
     people: "jūsų pirkėjams",

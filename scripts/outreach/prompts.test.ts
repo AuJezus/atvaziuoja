@@ -10,9 +10,9 @@ const c: Contact = {
 
 test("plain invite fills the trade and keeps the sign-up link", () => {
   const p = plainInvite(c);
-  assert.match(p.body, /užklausų santechnikos darbams/);
+  assert.match(p.body, /užklausas santechnikos darbams/);
   assert.match(p.body, /https:\/\/atvaziuoja\.lt\/meistrams/);
-  assert.match(plainInvite({ ...c, tradeWord: "" }).body, /užklausų darbams/);
+  assert.match(plainInvite({ ...c, tradeWord: "" }).body, /užklausas darbams/);
 });
 
 test("a tailored invite is rejected if it drops the link or adds an outside one", () => {
