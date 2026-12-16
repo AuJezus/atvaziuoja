@@ -1,10 +1,10 @@
-import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { requests } from "@/db/schema";
 import { ageLabel, buildQueue, isStale, waitingMs } from "@/lib/admin-queue";
 import { getCategory } from "@/config/catalog";
+import { cronAuthorized } from "@/lib/cron-auth";
 import { notifyOpsDigest } from "@/lib/notifications";
 import { offerWaitingRequestsToLeads } from "@/lib/pro/lead-offers";
 
@@ -18,22 +18,13 @@ const groupTitles = {
 
 const MAX_LINES_PER_GROUP = 8;
 
-/** Vercel Cron sends `Authorization: Bearer $CRON_SECRET`. */
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) return false;
-  const given = Buffer.from(request.headers.get("authorization") ?? "");
-  const expected = Buffer.from(`Bearer ${secret}`);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
 /**
  * Daily Telegram summary of every request still waiting on the admin, so
  * nothing goes stale even on a day the admin never opens the panel. Sends
  * nothing when the queue is empty.
  */
 export async function GET(request: Request) {
-  if (!authorized(request)) {
+  if (!cronAuthorized(request)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

@@ -537,6 +537,8 @@ export const fixerLeads = sqliteTable("fixer_leads", {
   /** Texts in a row with no tap on the link; reset by any answer. */
   unanswered: integer("unanswered").notNull().default(0),
   lastSmsAt: integer("last_sms_at", { mode: "timestamp_ms" }),
+  /** When the one-off "join us" text went out; never sent twice. */
+  invitedAt: integer("invited_at", { mode: "timestamp_ms" }),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
