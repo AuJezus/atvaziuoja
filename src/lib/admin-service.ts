@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { desc, eq, inArray, like } from "drizzle-orm";
+import { desc, eq, inArray, like, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { proTradeIds } from "@/config/pro-options";
 import { db } from "@/db";
@@ -8,6 +8,7 @@ import {
   leadOffers,
   leads,
   pros,
+  proSessions,
   proStatuses,
   requests,
   requestStatuses,
@@ -384,6 +385,21 @@ export async function retriage(ref: string, replaceDraft: boolean) {
 
 export async function listPros() {
   return db.select().from(pros).orderBy(desc(pros.createdAt));
+}
+
+/**
+ * When each fixer last signed in to the dashboard, by fixer id. Read from
+ * live sessions, so a fixer who signed out or was away 60 days is missing.
+ */
+export async function proLastSignIns() {
+  const rows = await db
+    .select({
+      proId: proSessions.proId,
+      last: sql<number>`max(${proSessions.createdAt})`,
+    })
+    .from(proSessions)
+    .groupBy(proSessions.proId);
+  return new Map(rows.map((row) => [row.proId, new Date(row.last)]));
 }
 
 const LT_MOBILE = /^(?:\+370|370|8|0)6\d{7}$/;

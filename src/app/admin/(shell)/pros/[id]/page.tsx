@@ -3,7 +3,7 @@ import { SubmitButton } from "@/components/pro/pending";
 import { notFound, redirect } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { pros, requests } from "@/db/schema";
+import { pros, proSessions, requests } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { adminUpdateProAction } from "@/lib/actions";
 import {
@@ -50,6 +50,17 @@ export default async function AdminProDetailPage({ params }: Props) {
     .from(requests)
     .where(eq(requests.proId, pro.id))
     .orderBy(desc(requests.createdAt));
+
+  const [lastSession] = await db
+    .select({ createdAt: proSessions.createdAt })
+    .from(proSessions)
+    .where(eq(proSessions.proId, pro.id))
+    .orderBy(desc(proSessions.createdAt))
+    .limit(1);
+  const setUp = [
+    pro.workHours ? "working hours set" : "no working hours yet",
+    pro.seller ? "invoice details filled" : "no invoice details yet",
+  ].join(", ");
 
   const isOn = fixerIsOn(pro.status);
   const upcoming = jobs.filter((job) => job.status === "confirmed");
@@ -116,6 +127,22 @@ export default async function AdminProDetailPage({ params }: Props) {
                 ) : (
                   "—"
                 )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Language</dt>
+              <dd>{pro.locale.toUpperCase()}</dd>
+            </div>
+            <div>
+              <dt className="text-[var(--ink-muted)]">Dashboard</dt>
+              <dd>
+                {lastSession
+                  ? `Last signed in ${lastSession.createdAt.toLocaleDateString(
+                      "lt-LT",
+                      { timeZone: "Europe/Vilnius" },
+                    )}`
+                  : "Has not signed in"}
+                <span className="block text-[var(--ink-muted)]">{setUp}</span>
               </dd>
             </div>
             <div className="sm:col-span-2">

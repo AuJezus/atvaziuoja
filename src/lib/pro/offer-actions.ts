@@ -6,6 +6,13 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { proOffers } from "@/db/schema";
 import { notifyOpsOfferAnswer } from "@/lib/notifications";
+import {
+  canUseDashboard,
+  getCurrentPro,
+  offerCanSignIn,
+  PRO_LOGIN_PATH,
+  startProSession,
+} from "@/lib/pro/auth";
 import { trackPro } from "@/lib/server-analytics";
 import { loadOfferByToken, requestIsOpenForOffers } from "@/lib/pro/offers";
 
@@ -47,4 +54,27 @@ export async function answerOfferAction(formData: FormData) {
     revalidatePath(`/admin/${row.request.id}`);
   }
   redirect(`/p/${token}`);
+}
+
+/**
+ * "Open dashboard" on the offer page. The emailed offer link proves the fixer
+ * the same way an emailed login link does, so a fresh one signs them in.
+ * An old link falls back to the normal login page.
+ */
+export async function openDashboardFromOfferAction(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const row = /^[\w-]{20,40}$/.test(token)
+    ? await loadOfferByToken(token)
+    : null;
+  if (!row) redirect(PRO_LOGIN_PATH);
+
+  const current = await getCurrentPro();
+  if (current?.id !== row.pro.id) {
+    if (!canUseDashboard(row.pro) || !offerCanSignIn(row.offer.createdAt)) {
+      redirect(PRO_LOGIN_PATH);
+    }
+    await startProSession(row.pro.id);
+    trackPro(row.pro, "pro_logged_in", { via: "offer_link" });
+  }
+  redirect("/darbastalis");
 }

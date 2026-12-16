@@ -26,8 +26,10 @@ import {
   notifyCancelled,
   notifyOpsRequestCreated,
   notifyProSignup,
+  notifyProWelcome,
   notifyRequestCreated,
 } from "@/lib/notifications";
+import { createLoginLink, WELCOME_LINK_DAYS } from "@/lib/pro/auth";
 import { offerRequestToLeads } from "@/lib/pro/lead-offers";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { triageRequest } from "@/lib/triage";
@@ -319,6 +321,18 @@ export async function createProAction(input: ProSignupInput, locale?: string) {
     } catch (error) {
       // The row is saved; a Telegram hiccup must not fail the sign-up.
       console.error("notifyProSignup failed", error);
+    }
+    // Welcome only a first sign-up: a re-submit is the fixer editing details.
+    if (!existing && row.email) {
+      try {
+        const link = await createLoginLink(
+          row.id,
+          WELCOME_LINK_DAYS * 24 * 60 * 60_000,
+        );
+        await notifyProWelcome(row, link);
+      } catch (error) {
+        console.error("notifyProWelcome failed", error);
+      }
     }
   } catch (error) {
     console.error("createProAction failed", error);

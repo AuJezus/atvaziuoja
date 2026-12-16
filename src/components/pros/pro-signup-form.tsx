@@ -242,10 +242,7 @@ export function ProSignupForm() {
 
       <div className="grid gap-1.5">
         <label htmlFor={`${uid}-email`} className={labelClass}>
-          {t("email")}{" "}
-          <span className="font-normal text-[var(--ink-muted)]">
-            ({t("optional")})
-          </span>
+          {t("email")}
         </label>
         <Input
           id={`${uid}-email`}
@@ -253,9 +250,14 @@ export function ProSignupForm() {
           type="email"
           inputMode="email"
           autoComplete="email"
+          required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          aria-invalid={errorKey === "emailInvalid" || undefined}
+          aria-invalid={
+            errorKey === "emailInvalid" ||
+            errorKey === "emailRequired" ||
+            undefined
+          }
           className={inputClass}
         />
       </div>

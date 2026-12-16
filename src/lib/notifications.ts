@@ -9,6 +9,13 @@ import {
 } from "@/config/pro-options";
 import { getCategory, getProblemLabels, statusLabels } from "@/config/catalog";
 import { getAppUrl, statusUrl } from "@/lib/app-url";
+import {
+  proLoginEmail,
+  proOfferEmail,
+  proWelcomeEmail,
+  type ProOfferJob,
+} from "@/lib/pro/emails";
+import { EMAIL_LINK_MINUTES } from "@/lib/pro/auth";
 
 type TelegramButton = { text: string; url: string };
 
@@ -439,6 +446,21 @@ export async function notifyProSignup(pro: Pro, kind: "new" | "updated") {
   );
 }
 
+/**
+ * Sent once when a fixer signs up: what happens next and a button that opens
+ * their dashboard signed in. Returns false when there is nobody to email.
+ */
+export async function notifyProWelcome(pro: Pro, link: string) {
+  if (!pro.email) return false;
+  const { subject, html } = proWelcomeEmail(pro, link, {
+    waitlist: isWaitlistOnly(pro.areas),
+  });
+  if (!process.env.RESEND_API_KEY && process.env.NODE_ENV !== "production") {
+    console.info("[pro welcome link]", pro.email, link);
+  }
+  return sendEmail(pro.email, subject, html);
+}
+
 /** One-time sign-in link for the pro dashboard. */
 export async function notifyProLoginLink(
   pro: Pro,
@@ -454,75 +476,19 @@ export async function notifyProLoginLink(
     }
     return;
   }
-  await sendEmail(
-    email,
-    "Prisijungimas prie Atvažiuoja darbastalio",
-    `<p>Sveiki, ${escapeHtml(pro.name)},</p>
-<p>Paspauskite nuorodą ir prisijunkite prie savo darbastalio. Nuoroda galioja 30 minučių ir veikia vieną kartą.</p>
-<p><a href="${link}">Prisijungti prie darbastalio</a></p>
-<p>Jei prisijungimo neprašėte, šį laišką tiesiog ignoruokite.</p>`,
-  );
+  const { subject, html } = proLoginEmail(pro, link, EMAIL_LINK_MINUTES);
+  await sendEmail(email, subject, html);
 }
 
 /** A new customer request offered to a signed-up fixer; they answer by link. */
 export async function notifyProOffer(
   pro: Pro,
-  job: {
-    category: string;
-    problems: string;
-    description: string | null;
-    summary?: string | null;
-    facts?: { label: string; value: string }[];
-    photos?: string[];
-    area: string;
-    when: string;
-    urgent: boolean;
-    price: string | null;
-  },
+  job: ProOfferJob,
   link: string,
 ) {
   if (!pro.email) return false;
-  const rows = [
-    ["Darbas", [job.category, job.problems].filter(Boolean).join(": ")],
-    ["Vieta", job.area],
-    ["Kada", job.when],
-    job.price ? ["Orientacinė kaina", job.price] : null,
-  ].filter((row): row is string[] => Boolean(row));
-  const facts = job.facts ?? [];
-  const photoCount = job.photos?.length ?? 0;
-
-  return sendEmail(
-    pro.email,
-    `${job.urgent ? "Skubus darbas" : "Naujas darbas"}: ${job.category}, ${job.area}`,
-    `<p>Sveiki, ${escapeHtml(pro.name.split(" ")[0])},</p>
-<p>Atvažiuoja.lt klientas ieško meistro. Ar imtumėte šį darbą?</p>
-<table cellpadding="4" style="border-collapse:collapse">
-${rows
-  .map(
-    ([label, value]) =>
-      `<tr><td style="color:#666">${label}</td><td><strong>${escapeHtml(value)}</strong></td></tr>`,
-  )
-  .join("\n")}
-</table>
-${job.summary ? `<p>${escapeHtml(job.summary)}</p>` : ""}
-${
-  facts.length
-    ? `<p style="margin-bottom:4px;color:#666">Kliento atsakymai:</p>
-<ul style="margin-top:0;padding-left:18px">
-${facts
-  .map(
-    (fact) =>
-      `<li>${escapeHtml(fact.label)}: <strong>${escapeHtml(fact.value)}</strong></li>`,
-  )
-  .join("\n")}
-</ul>`
-    : ""
-}
-${job.description ? `<p style="color:#444">Klientas rašo: „${escapeHtml(job.description)}“</p>` : ""}
-${photoCount ? `<p style="color:#444">Klientas pridėjo nuotraukų (${photoCount}). Jas rasite paspaudę mygtuką.</p>` : ""}
-<p><a href="${link}" style="display:inline-block;padding:12px 20px;background:#17101f;color:#d4ff3a;border-radius:10px;font-weight:bold;text-decoration:none">Peržiūrėti ir atsakyti</a></p>
-<p style="color:#666;font-size:13px">Atsakyti užtrunka kelias sekundes. Kliento adresą ir telefoną gausite, kai patvirtinsime vizitą. Jei darbas netinka, paspauskite „Netinka“ arba tiesiog ignoruokite laišką.</p>`,
-  );
+  const { subject, html } = proOfferEmail(pro, job, link);
+  return sendEmail(pro.email, subject, html);
 }
 
 /** A job offer texted to a fixer who has not signed up. */
