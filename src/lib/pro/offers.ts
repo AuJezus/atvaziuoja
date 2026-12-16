@@ -6,6 +6,7 @@ import {
   timeWindows,
   urgencyOptions,
 } from "@/config/catalog";
+import { getRequiredFacts } from "@/config/job-questions";
 import { proAreaLabel } from "@/config/pro-options";
 import { db } from "@/db";
 import {
@@ -33,11 +34,37 @@ export type OfferView = {
   category: string;
   problems: string;
   description: string | null;
+  /** The interview's Lithuanian brief, written for the fixer. */
+  summary: string | null;
+  /** The customer's interview answers, labelled in Lithuanian. */
+  facts: { label: string; value: string }[];
+  /** Photos the customer attached (inline data URLs). */
+  photos: string[];
   area: string;
   when: string;
   urgent: boolean;
   price: string | null;
 };
+
+/**
+ * Interview answers as the fixer should read them. Labels are stored in the
+ * customer's language, so the Lithuanian originals are looked up by key.
+ */
+function offerFacts(request: Request) {
+  const source = new Map(
+    getRequiredFacts(request.category, request.problems ?? []).map((fact) => [
+      fact.id,
+      fact.label,
+    ]),
+  );
+  return (request.aiFacts ?? [])
+    .filter((fact) => fact.value?.trim())
+    .slice(0, 20)
+    .map((fact) => ({
+      label: (source.get(fact.key) ?? fact.label).slice(0, 160),
+      value: fact.value.trim().slice(0, 300),
+    }));
+}
 
 export function offerView(request: Request): OfferView {
   const window = timeWindows.find(
@@ -59,6 +86,9 @@ export function offerView(request: Request): OfferView {
     category: getCategory(request.category)?.label ?? request.category,
     problems: getProblemLabels(request.category, request.problems).join(", "),
     description: request.description?.trim().slice(0, 600) || null,
+    summary: request.aiSummaryLt?.trim().slice(0, 800) || null,
+    facts: offerFacts(request),
+    photos: (request.imageUrls ?? []).slice(0, 5),
     area: request.aiTriage?.areaId
       ? `${proAreaLabel(request.aiTriage.areaId)}, ${request.city}`
       : request.city,

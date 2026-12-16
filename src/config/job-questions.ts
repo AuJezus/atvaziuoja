@@ -53,6 +53,11 @@ export const jobFacts: Record<string, JobFact[]> = {
   "santechnikas:uzsikimusi-kanalizacija": [
     { id: "vieta", label: "Kurioje vietoje užsikimšę", suggestions: ROOMS },
     {
+      id: "irenginys",
+      label: "Kas būtent užsikimšę",
+      suggestions: ["Kriauklė", "Klozetas", "Vonia ar dušas", "Keli iš karto"],
+    },
+    {
       id: "mastas",
       label: "Vanduo visai nebėga ar bėga lėtai",
       suggestions: ["Visai nebėga", "Bėga lėtai", "Kartais užsikemša"],
@@ -149,6 +154,11 @@ export const jobFacts: Record<string, JobFact[]> = {
       suggestions: ["Vonioje", "Virtuvėje", "Kitur"],
     },
     {
+      id: "tipas",
+      label: "Skalbimo mašina laisvai pastatoma ar įmontuojama į baldus",
+      suggestions: ["Laisvai pastatoma", "Įmontuojama", "Nežinau"],
+    },
+    {
       id: "isvadai",
       label: "Ar vandens ir nuotekų išvadai jau paruošti",
       suggestions: ["Paruošti", "Nėra išvadų", "Nežinau"],
@@ -157,6 +167,11 @@ export const jobFacts: Record<string, JobFact[]> = {
       id: "papildomai",
       label: "Ar reikia išmontuoti seną mašiną",
       suggestions: ["Taip", "Ne"],
+    },
+    {
+      id: "pristatyta",
+      label: "Ar nauja mašina jau stovi toje patalpoje",
+      suggestions: ["Jau vietoje", "Reikės užnešti", "Dar neatvežta"],
     },
   ],
 
@@ -207,6 +222,11 @@ export const jobFacts: Record<string, JobFact[]> = {
       label: "Šviestuvo tipas — lubinis, pakabinamas, sietynas, taškiniai",
       suggestions: ["Lubinis", "Pakabinamas", "Sietynas", "Taškiniai"],
       wantsPhoto: true,
+    },
+    {
+      id: "laidai",
+      label: "Ar montavimo vietoje jau išvesti laidai",
+      suggestions: ["Laidai yra", "Laidų nėra", "Nežinau"],
     },
     {
       id: "lubos",
@@ -527,8 +547,19 @@ export const jobFacts: Record<string, JobFact[]> = {
       label: "Ar reikia išimti ir išvežti senas duris",
       suggestions: ["Taip", "Ne"],
     },
+    {
+      id: "turi-preke",
+      label: "Ar naujos durys jau nupirktos",
+      suggestions: ["Turiu", "Dar nepirktos"],
+    },
   ],
   "meistras:duru-remontas": [
+    {
+      id: "duru-tipas",
+      label: "Kokios durys",
+      suggestions: ["Vidaus", "Šarvo", "Balkono / plastikinės", "Stumdomos"],
+      wantsPhoto: true,
+    },
     {
       id: "simptomas",
       label: "Kas negerai — nesidaro, braižo grindis, girgžda, nulinkusios",
@@ -566,6 +597,12 @@ export const jobFacts: Record<string, JobFact[]> = {
       wantsPhoto: true,
     },
     {
+      id: "apimtis",
+      label: "Ką reikia pakeisti",
+      suggestions: ["Tik šerdelę", "Visą spyną", "Nežinau"],
+      wantsPhoto: true,
+    },
+    {
       id: "situacija",
       label: "Ar durys atidaromos, ar spyna užstrigusi / pamestas raktas",
       suggestions: ["Atsidaro normaliai", "Užstrigusi", "Pamestas raktas"],
@@ -579,6 +616,11 @@ export const jobFacts: Record<string, JobFact[]> = {
   "meistras:tv-montavimas": [
     { id: "sienos-tipas", label: "Sienos tipas", suggestions: WALL_TYPES, wantsPhoto: true },
     {
+      id: "kiekis",
+      label: "Kiek televizorių kabinti",
+      suggestions: ["1", "2", "3 ar daugiau"],
+    },
+    {
       id: "istrizaine",
       label: "Televizoriaus įstrižainė coliais",
       suggestions: ["Iki 43\"", "43–55\"", "55–75\"", "Daugiau"],
@@ -587,6 +629,11 @@ export const jobFacts: Record<string, JobFact[]> = {
       id: "laikiklis",
       label: "Koks laikiklis (jei jį turite)",
       suggestions: ["Turiu fiksuotą", "Turiu pasukamą", "Neturiu"],
+    },
+    {
+      id: "rozete",
+      label: "Ar toje vietoje yra rozetė",
+      suggestions: ["Yra už televizoriaus", "Yra šalia", "Nėra"],
     },
     {
       id: "laidai",
@@ -617,6 +664,11 @@ export const jobFacts: Record<string, JobFact[]> = {
       id: "technika",
       label: "Kokia technika jungiama",
       suggestions: ["Skalbyklė", "Indaplovė", "Džiovyklė", "Orkaitė"],
+    },
+    {
+      id: "tipas",
+      label: "Prietaisas laisvai pastatomas ar įmontuojamas į baldus",
+      suggestions: ["Laisvai pastatomas", "Įmontuojamas", "Nežinau"],
     },
     {
       id: "isvadai",

@@ -723,6 +723,15 @@
               "Koridorius"
             ]
           },
+          "irenginys": {
+            "label": "Kas būtent užsikimšę",
+            "suggestions": [
+              "Kriauklė",
+              "Klozetas",
+              "Vonia ar dušas",
+              "Keli iš karto"
+            ]
+          },
           "mastas": {
             "label": "Vanduo visai nebėga ar bėga lėtai",
             "suggestions": [
@@ -872,6 +881,14 @@
               "Kitur"
             ]
           },
+          "tipas": {
+            "label": "Skalbimo mašina laisvai pastatoma ar įmontuojama į baldus",
+            "suggestions": [
+              "Laisvai pastatoma",
+              "Įmontuojama",
+              "Nežinau"
+            ]
+          },
           "isvadai": {
             "label": "Ar vandens ir nuotekų išvadai jau paruošti",
             "suggestions": [
@@ -885,6 +902,14 @@
             "suggestions": [
               "Taip",
               "Ne"
+            ]
+          },
+          "pristatyta": {
+            "label": "Ar nauja mašina jau stovi toje patalpoje",
+            "suggestions": [
+              "Jau vietoje",
+              "Reikės užnešti",
+              "Dar neatvežta"
             ]
           }
         }
@@ -968,6 +993,14 @@
               "Pakabinamas",
               "Sietynas",
               "Taškiniai"
+            ]
+          },
+          "laidai": {
+            "label": "Ar montavimo vietoje jau išvesti laidai",
+            "suggestions": [
+              "Laidai yra",
+              "Laidų nėra",
+              "Nežinau"
             ]
           },
           "lubos": {
@@ -1451,9 +1484,25 @@
               "Taip",
               "Ne"
             ]
+          },
+          "turi-preke": {
+            "label": "Ar naujos durys jau nupirktos",
+            "suggestions": [
+              "Turiu",
+              "Dar nepirktos"
+            ]
           }
         },
         "duru-remontas": {
+          "duru-tipas": {
+            "label": "Kokios durys",
+            "suggestions": [
+              "Vidaus",
+              "Šarvo",
+              "Balkono / plastikinės",
+              "Stumdomos"
+            ]
+          },
           "simptomas": {
             "label": "Kas negerai — nesidaro, braižo grindis, girgžda, nulinkusios",
             "suggestions": [
@@ -1508,6 +1557,14 @@
               "Lauko medinės"
             ]
           },
+          "apimtis": {
+            "label": "Ką reikia pakeisti",
+            "suggestions": [
+              "Tik šerdelę",
+              "Visą spyną",
+              "Nežinau"
+            ]
+          },
           "situacija": {
             "label": "Ar durys atidaromos, ar spyna užstrigusi / pamestas raktas",
             "suggestions": [
@@ -1535,6 +1592,14 @@
               "Nežinau"
             ]
           },
+          "kiekis": {
+            "label": "Kiek televizorių kabinti",
+            "suggestions": [
+              "1",
+              "2",
+              "3 ar daugiau"
+            ]
+          },
           "istrizaine": {
             "label": "Televizoriaus įstrižainė coliais",
             "suggestions": [
@@ -1550,6 +1615,14 @@
               "Turiu fiksuotą",
               "Turiu pasukamą",
               "Neturiu"
+            ]
+          },
+          "rozete": {
+            "label": "Ar toje vietoje yra rozetė",
+            "suggestions": [
+              "Yra už televizoriaus",
+              "Yra šalia",
+              "Nėra"
             ]
           },
           "laidai": {
@@ -1605,6 +1678,14 @@
               "Indaplovė",
               "Džiovyklė",
               "Orkaitė"
+            ]
+          },
+          "tipas": {
+            "label": "Prietaisas laisvai pastatomas ar įmontuojamas į baldus",
+            "suggestions": [
+              "Laisvai pastatomas",
+              "Įmontuojamas",
+              "Nežinau"
             ]
           },
           "isvadai": {
