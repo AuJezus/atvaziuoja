@@ -112,6 +112,7 @@ const INBOUND_WEBHOOK_ID = "atvaziuoja-inbound";
 export async function ensureInboundWebhook(
   appUrl: string,
   env: Record<string, string | undefined> = process.env,
+  selfTest: { to: string; text: string } | null = null,
 ) {
   const config = smsGatewayConfig(env);
   const secret = env.SMS_INBOUND_SECRET?.trim();
@@ -133,6 +134,12 @@ export async function ensureInboundWebhook(
     hooks.some((hook) => hook.id === INBOUND_WEBHOOK_ID && hook.url === url)
   ) {
     return "present";
+  }
+  // First connection: the phone texts its own number once. The text proves
+  // sending works and from which SIM; its arrival proves replies reach us.
+  // A failure here leaves the webhook unregistered, so the next run retries.
+  if (selfTest) {
+    await sendViaGateway(config, selfTest.to, selfTest.text);
   }
   const res = await fetch(`${config.url}/webhooks`, {
     method: "POST",
