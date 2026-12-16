@@ -96,7 +96,7 @@ const welcomeText = {
     preheader: "Jūsų anketa gauta. Štai kas bus toliau.",
     heading: (name: string) => `Sveiki, ${name}`,
     intro: "Ačiū, kad užsiregistravote. Jūsų anketa gauta.",
-    jobs: "Kai klientas pateiks jums tinkamą užklausą, atsiųsime ją el. paštu. Atsakysite vienu paspaudimu, o imti kiekvieno darbo neprivalote. Pirmus 3 mėnesius komisinio netaikome.",
+    jobs: "Kai klientas pateiks jums tinkamą užklausą, atsiųsime ją el. paštu. Atsakysite vienu paspaudimu, o imti kiekvieno darbo neprivalote.",
     waitlist:
       "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą. Parašysime, kai tik pradėsime ten dirbti.",
     dashboard:
@@ -109,7 +109,7 @@ const welcomeText = {
     preheader: "We have your details. Here is what happens next.",
     heading: (name: string) => `Welcome, ${name}`,
     intro: "Thanks for signing up. We have your details.",
-    jobs: "When a customer sends a request that fits you, we email it to you. You answer in one tap, and you never have to take a job. There is no commission for the first 3 months.",
+    jobs: "When a customer sends a request that fits you, we email it to you. You answer in one tap, and you never have to take a job.",
     waitlist:
       "We have no jobs in your city yet, so you are on the waitlist. We will write as soon as we start there.",
     dashboard:
@@ -122,7 +122,7 @@ const welcomeText = {
     preheader: "Анкета получена. Вот что будет дальше.",
     heading: (name: string) => `Здравствуйте, ${name}`,
     intro: "Спасибо за регистрацию. Ваша анкета получена.",
-    jobs: "Когда клиент оставит подходящую вам заявку, мы пришлём её на email. Ответить можно одним нажатием, брать каждый заказ не нужно. Первые 3 месяца комиссии нет.",
+    jobs: "Когда клиент оставит подходящую вам заявку, мы пришлём её на email. Ответить можно одним нажатием, брать каждый заказ не нужно.",
     waitlist:
       "В вашем городе заказов пока нет, поэтому вы в списке ожидания. Напишем, как только начнём там работать.",
     dashboard:
