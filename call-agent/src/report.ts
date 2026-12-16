@@ -1,0 +1,77 @@
+/** What the caller needs, as saved by the assistant during the call. */
+export type SavedJob = {
+  problem: string;
+  address?: string | undefined;
+  when?: string | undefined;
+  name?: string | undefined;
+  note?: string | undefined;
+};
+
+export type CallLine = { who: 'caller' | 'ai'; text: string };
+
+export type CallReport = {
+  caller: string | null;
+  seconds: number;
+  job: SavedJob | null;
+  transcript: CallLine[];
+  problem: string | null;
+};
+
+/** A phone caller's number comes from the SIP participant's attributes. */
+export function callerNumber(attributes: Record<string, string> | undefined): string | null {
+  const raw = attributes?.['sip.phoneNumber']?.trim();
+  if (!raw) return null;
+  const digits = raw.replace(/[^\d+]/g, '');
+  return /^\+?\d{5,15}$/.test(digits) ? digits : null;
+}
+
+/** Chat history items reduced to who said what; tool calls and empty turns are dropped. */
+export function transcriptOf(
+  items: readonly { type?: string; role?: string; textContent?: string | undefined }[],
+): CallLine[] {
+  const lines: CallLine[] = [];
+  for (const item of items) {
+    if (item.type !== 'message') continue;
+    const text = item.textContent?.trim();
+    if (!text) continue;
+    if (item.role === 'user') lines.push({ who: 'caller', text });
+    else if (item.role === 'assistant') lines.push({ who: 'ai', text });
+  }
+  return lines;
+}
+
+type Fetch = (url: string, init: RequestInit) => Promise<{ ok: boolean; status: number }>;
+
+/**
+ * Sends the report to the site, which passes it to ops on Telegram. Retries
+ * once; never throws, because a lost note must not crash the call's cleanup.
+ */
+export async function sendReport(
+  report: CallReport,
+  env: Record<string, string | undefined> = process.env,
+  fetchFn: Fetch = fetch,
+): Promise<boolean> {
+  const url = env.SITE_URL?.trim().replace(/\/$/, '');
+  const secret = env.AI_CALL_SECRET?.trim();
+  if (!url || !secret) {
+    console.error('[call report skipped] SITE_URL or AI_CALL_SECRET is not set');
+    return false;
+  }
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetchFn(`${url}/api/calls/result`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+        body: JSON.stringify(report),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) return true;
+      console.error('[call report failed]', res.status);
+      // A refused report will be refused again.
+      if (res.status >= 400 && res.status < 500) return false;
+    } catch (error) {
+      console.error('[call report failed]', error);
+    }
+  }
+  return false;
+}

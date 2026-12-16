@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Separate project with its own tooling (the AI call agent).
+    "call-agent/**",
   ]),
 ]);
 
