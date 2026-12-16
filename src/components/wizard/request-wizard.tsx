@@ -219,14 +219,83 @@ export function RequestWizard({
   // out after a few answers, and a dead AI must never block the wizard.
   const canSkipInterview = answeredCount >= 3 || aiUnavailable;
   // Funnel analytics: one "viewed" event per step the visitor actually sees.
+  const stepStartedRef = useRef(0);
+  const stepRef = useRef(step);
+  const submittedRef = useRef(false);
+  const secondsOnStep = () =>
+    Math.round((Date.now() - stepStartedRef.current) / 1000);
   useEffect(() => {
     if (!hydrated) return;
+    stepRef.current = step;
+    stepStartedRef.current = Date.now();
     track("wizard_step_viewed", {
       step,
       step_name: WIZARD_STEP_NAMES[step],
       category: getValues("category") || null,
+      resumed: Boolean(initialDraft),
+      went_back: direction === -1,
     });
+    // `direction` and `initialDraft` only describe how the step was reached.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, hydrated, getValues]);
+
+  // Where people give up: fires when the tab closes or they leave the form
+  // without sending it.
+  useEffect(() => {
+    if (!hydrated) return;
+    const abandoned = () => {
+      if (submittedRef.current) return;
+      track(
+        "wizard_abandoned",
+        {
+          step: stepRef.current,
+          step_name: WIZARD_STEP_NAMES[stepRef.current],
+          category: getValues("category") || null,
+          seconds_on_step: secondsOnStep(),
+        },
+        { beacon: true },
+      );
+    };
+    window.addEventListener("pagehide", abandoned);
+    return () => window.removeEventListener("pagehide", abandoned);
+  }, [hydrated, getValues]);
+
+  // The AI interview is the longest step, so it gets its own detail.
+  const interviewSeen = useRef({ answers: answeredCount, done: Boolean(aiDone) });
+  useEffect(() => {
+    if (!hydrated || step !== 1) return;
+    const seen = interviewSeen.current;
+    if (answeredCount > seen.answers) {
+      track("wizard_interview_answered", { answers: answeredCount, category });
+    }
+    if (aiDone && !seen.done) {
+      track("wizard_interview_finished", { answers: answeredCount, category });
+    }
+    interviewSeen.current = { answers: answeredCount, done: Boolean(aiDone) };
+  }, [answeredCount, aiDone, hydrated, step, category]);
+  useEffect(() => {
+    if (aiUnavailable) track("wizard_ai_unavailable", { category });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiUnavailable]);
+  const photoCount = allValues.imageUrls?.length ?? 0;
+  const photosSeen = useRef(photoCount);
+  useEffect(() => {
+    if (hydrated && photoCount > photosSeen.current) {
+      track("wizard_photo_added", { photos: photoCount, category });
+    }
+    photosSeen.current = photoCount;
+  }, [photoCount, hydrated, category]);
+
+  /** Which fields stopped the visitor, never what they typed. */
+  function trackInvalid(fields: unknown[], atSubmit = false) {
+    track("wizard_validation_failed", {
+      step,
+      step_name: WIZARD_STEP_NAMES[step],
+      category,
+      at_submit: atSubmit,
+      fields: [...new Set(fields.filter((f) => typeof f === "string"))].join(","),
+    });
+  }
 
   const interviewBlocked = step === 1 && !aiDone && !canSkipInterview;
   const showSkipLabel = step === 1 && !aiDone && !aiUnavailable && canSkipInterview;
@@ -268,6 +337,7 @@ export function RequestWizard({
 
     if (result.success) return true;
 
+    trackInvalid(result.error.issues.map((issue) => issue.path[0]));
     for (const issue of result.error.issues) {
       const key = issue.path[0];
       if (typeof key === "string") {
@@ -314,11 +384,35 @@ export function RequestWizard({
       step,
       step_name: WIZARD_STEP_NAMES[step],
       category,
+      seconds_on_step: secondsOnStep(),
+      ...(step === 0
+        ? { problems: (getValues("problems") ?? []).join(",") }
+        : {}),
+      ...(step === 1
+        ? {
+            interview_skipped: showSkipLabel,
+            interview_answers: answeredCount,
+            ai_unavailable: aiUnavailable,
+            photos: photoCount,
+          }
+        : {}),
+      ...(step === 2
+        ? {
+            urgency: getValues("urgency") || null,
+            time_window: getValues("preferredTimeWindow") || null,
+            picked_date: Boolean(getValues("preferredDate")),
+          }
+        : {}),
     });
     setStep((s) => s + 1);
   }
 
   function goBack() {
+    track("wizard_back_clicked", {
+      step,
+      step_name: WIZARD_STEP_NAMES[step],
+      category,
+    });
     if (step === 0) {
       router.push("/");
       return;
@@ -335,7 +429,15 @@ export function RequestWizard({
     clearErrors();
     setFormError(null);
 
+    track("wizard_submit_clicked", {
+      category,
+      seconds_on_step: secondsOnStep(),
+    });
     if (!fullResult.success) {
+      trackInvalid(
+        fullResult.error.issues.map((issue) => issue.path[0]),
+        true,
+      );
       for (const issue of fullResult.error.issues) {
         const key = issue.path[0];
         if (typeof key === "string") {
@@ -353,6 +455,8 @@ export function RequestWizard({
       try {
         // Syncs the localStorage bypass secret into a cookie for Server Actions.
         prepareRateLimitBypass();
+        // A successful submit redirects away and never comes back here.
+        submittedRef.current = true;
         const result = await createRequestAction(
           {
             ...fullResult.data,
@@ -365,10 +469,14 @@ export function RequestWizard({
           getAttribution() ?? undefined,
         );
         if (result && "error" in result) {
+          submittedRef.current = false;
+          track("wizard_submit_failed", { category, reason: result.error });
           setFormError(translateIssueMessage(result.error));
         }
       } catch (err) {
         if (err && typeof err === "object" && "digest" in err) return;
+        submittedRef.current = false;
+        track("wizard_submit_failed", { category, reason: "exception" });
         setFormError(tErrors("saveFailed"));
       }
     });

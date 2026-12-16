@@ -21,6 +21,7 @@ import { priorityOf, rankPros } from "@/lib/admin-queue";
 import { fixerIsOn, isClosed, isTestPro } from "@/lib/admin-rules";
 import { getAppUrl } from "@/lib/app-url";
 import { notifyProOffer } from "@/lib/notifications";
+import { trackPro } from "@/lib/server-analytics";
 
 /** How many fixers hear about one request. */
 export const OFFERS_PER_REQUEST = 5;
@@ -153,6 +154,12 @@ export async function offerRequestToPros(request: Request) {
         .set({ emailed: true })
         .where(eq(proOffers.id, offer.id));
     }
+    trackPro(pro, "offer_sent", {
+      channel: "email",
+      delivered: emailed,
+      request_id: request.id,
+      category: request.category,
+    });
     sent.push({ ...offer, emailed });
   }
   return sent;
