@@ -111,7 +111,7 @@ export function JobCard({
 
   return (
     <Link
-      href={`/darbastalis/darbai/${job.id}`}
+      href={`/paskyra/darbai/${job.id}`}
       className={cn(
         "pro-link pro-card flex items-center gap-3 transition-colors hover:border-[var(--pro-muted)]",
         job.status === "cancelled" && "opacity-60",

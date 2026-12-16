@@ -10,7 +10,7 @@ import { trackPro } from "@/lib/server-analytics";
 
 const COOKIE_NAME = "atv_pro";
 const SESSION_DAYS = 60;
-export const PRO_LOGIN_PATH = "/darbastalis/prisijungti";
+export const PRO_LOGIN_PATH = "/paskyra/prisijungti";
 
 /** Emailed links are short-lived; links an admin hands over last a week. */
 export const EMAIL_LINK_MINUTES = 30;

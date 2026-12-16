@@ -115,7 +115,7 @@ export default async function ProCalendarPage({ searchParams }: Props) {
         action={
           <div className="flex items-center gap-2">
             <Link
-              href={`/darbastalis/kalendorius?d=${addDays(day, -7)}`}
+              href={`/paskyra/kalendorius?d=${addDays(day, -7)}`}
               aria-label="Ankstesnė savaitė"
               className="pro-btn pro-btn-sm px-3"
             >
@@ -123,14 +123,14 @@ export default async function ProCalendarPage({ searchParams }: Props) {
             </Link>
             {day !== today && (
               <Link
-                href="/darbastalis/kalendorius"
+                href="/paskyra/kalendorius"
                 className="pro-btn pro-btn-sm"
               >
                 Šiandien
               </Link>
             )}
             <Link
-              href={`/darbastalis/kalendorius?d=${addDays(day, 7)}`}
+              href={`/paskyra/kalendorius?d=${addDays(day, 7)}`}
               aria-label="Kita savaitė"
               className="pro-btn pro-btn-sm px-3"
             >
@@ -149,7 +149,7 @@ export default async function ProCalendarPage({ searchParams }: Props) {
           return (
             <Link
               key={item.key}
-              href={`/darbastalis/kalendorius?d=${item.key}`}
+              href={`/paskyra/kalendorius?d=${item.key}`}
               aria-current={selected ? "date" : undefined}
               aria-label={formatLongDay(item.key)}
               className={cn(
@@ -221,7 +221,7 @@ export default async function ProCalendarPage({ searchParams }: Props) {
                     </p>
                   </div>
                   <Link
-                    href={`/darbastalis/darbai/naujas?d=${day}&t=${timeValue(entry.start)}`}
+                    href={`/paskyra/darbai/naujas?d=${day}&t=${timeValue(entry.start)}`}
                     className="pro-btn pro-btn-sm"
                   >
                     <Plus aria-hidden className="size-4" />
@@ -261,7 +261,7 @@ export default async function ProCalendarPage({ searchParams }: Props) {
             return (
               <Link
                 key={job.id}
-                href={`/darbastalis/darbai/${job.id}`}
+                href={`/paskyra/darbai/${job.id}`}
                 className={cn(
                   "pro-link pro-card block border-l-4 transition-colors hover:border-[var(--pro-muted)]",
                   job.requestId
@@ -350,7 +350,7 @@ export default async function ProCalendarPage({ searchParams }: Props) {
               {!pro.workHours && " · numatytasis, dar nepatvirtintas"}
             </p>
             <Link
-              href="/darbastalis/nustatymai"
+              href="/paskyra/nustatymai"
               className="pro-btn pro-btn-sm mt-3"
             >
               Keisti darbo laiką
@@ -363,7 +363,7 @@ export default async function ProCalendarPage({ searchParams }: Props) {
               {perDay.map((item, index) => (
                 <li key={item.key}>
                   <Link
-                    href={`/darbastalis/kalendorius?d=${item.key}`}
+                    href={`/paskyra/kalendorius?d=${item.key}`}
                     className="pro-link flex min-h-11 items-center justify-between gap-3 rounded-lg text-sm"
                   >
                     <span className="font-bold">

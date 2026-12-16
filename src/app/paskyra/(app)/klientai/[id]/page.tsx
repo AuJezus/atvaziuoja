@@ -43,7 +43,7 @@ export default async function ProClientPage({ params, searchParams }: Props) {
 
   return (
     <div className="pro-rise mx-auto max-w-2xl">
-      <BackLink href="/darbastalis/klientai" label="Klientai" />
+      <BackLink href="/paskyra/klientai" label="Klientai" />
       <PageHeader
         title={client.name}
         subtitle={`Darbų: ${jobs.length} · uždirbta ${formatEuro(earned)}`}
@@ -61,7 +61,7 @@ export default async function ProClientPage({ params, searchParams }: Props) {
             </a>
           )}
           <Link
-            href={`/darbastalis/darbai/naujas?klientas=${client.id}`}
+            href={`/paskyra/darbai/naujas?klientas=${client.id}`}
             className="pro-btn pro-btn-primary"
           >
             <Plus aria-hidden className="size-4" />

@@ -217,7 +217,7 @@
       "sharing": "Duomenis galime perduoti meistrams, vykdantiems užklausą, bei paslaugų teikėjams (el. paštas, SMS, talpykla, AI infrastruktūra), tiek, kiek reikia paslaugai.",
       "retention": "Užklausas ir susijusius duomenis saugome tiek, kiek reikia paslaugai ir teisėtiems interesams (pvz. ginčams), paprastai ne ilgiau nei reikia veiklai vykdyti, nebent teisė reikalauja kitaip.",
       "rights": "Turite teisę prašyti prieigos, pataisymo, ištrynimo, tvarkymo apribojimo ir nesutikti su rinkodara. Dėl ištrynimo ar klausimų rašykite mums.",
-      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui) ir jūsų slapukų pasirinkimui įsiminti. Lankomumą skaičiuojame su „PostHog“ (duomenys saugomi ES): be jūsų sutikimo – be slapukų ir nieko neįrašant į jūsų įrenginį; jei sutinkate – su analitikos slapukais ir naršymo sesijos įrašais (formų laukai juose paslepiami). Tuo pačiu įrankiu, be slapukų, taip pat fiksuojame užklausų ir darbų eigą (pvz., kad užklausa pateikta ar vizitas patvirtintas) ir kaip meistrai naudojasi darbastaliu (kurie puslapiai ir veiksmai) – be vardų, telefonų, adresų ar meistrų klientų duomenų. „Google Ads“ reklamos slapukai, skirti reklamos rezultatams matuoti, naudojami tik jums sutikus. Pasirinkimą bet kada galite pakeisti puslapio apačioje paspaudę „Slapukų nustatymai“.",
+      "cookies": "Naudojame būtinus techninius slapukus / saugyklą užklausos eigai (pvz. formos tęsimui) ir jūsų slapukų pasirinkimui įsiminti. Lankomumą skaičiuojame su „PostHog“ (duomenys saugomi ES): be jūsų sutikimo – be slapukų ir nieko neįrašant į jūsų įrenginį; jei sutinkate – su analitikos slapukais ir naršymo sesijos įrašais (formų laukai juose paslepiami). Tuo pačiu įrankiu, be slapukų, taip pat fiksuojame užklausų ir darbų eigą (pvz., kad užklausa pateikta ar vizitas patvirtintas) ir kaip meistrai naudojasi paskyra (kurie puslapiai ir veiksmai) – be vardų, telefonų, adresų ar meistrų klientų duomenų. „Google Ads“ reklamos slapukai, skirti reklamos rezultatams matuoti, naudojami tik jums sutikus. Pasirinkimą bet kada galite pakeisti puslapio apačioje paspaudę „Slapukų nustatymai“.",
       "pros": "Meistrų, užsiregistravusių puslapyje „Meistrams“, duomenis (vardą, telefoną, el. paštą, specializaciją, aptarnaujamus rajonus ir užimtumą) tvarkome jų sutikimo pagrindu, kad galėtume siūlyti darbus. Sutikimą galite bet kada atšaukti parašę mums – tada duomenis ištrinsime."
     },
     "contactLead": "Dėl duomenų ištrynimo ar klausimų rašykite"
@@ -3286,7 +3286,7 @@
     },
     "form": {
       "title": "Registracija",
-      "lead": "Užtrunka apie 2 minutes. Iškart atsiųsime laišką su nuoroda į jūsų nemokamą darbastalį.",
+      "lead": "Užtrunka apie 2 minutes. Iškart atsiųsime laišką su nuoroda į jūsų nemokamą paskyrą.",
       "name": "Vardas ir pavardė",
       "namePlaceholder": "Vardenis Pavardenis",
       "phone": "Mobilusis telefonas",
@@ -3303,11 +3303,11 @@
       "submit": "Registruotis",
       "submitting": "Siunčiame…",
       "successTitle": "Ačiū, anketa gauta!",
-      "successText": "Išsiuntėme jums laišką su mygtuku, kuris atidaro jūsų nemokamą darbastalį. Slaptažodžio nereikia. Darbų pasiūlymus taip pat siųsime el. paštu. Nematote laiško? Patikrinkite šlamšto aplanką.",
+      "successText": "Išsiuntėme jums laišką su mygtuku, kuris atidaro jūsų nemokamą paskyrą. Slaptažodžio nereikia. Darbų pasiūlymus taip pat siųsime el. paštu. Nematote laiško? Patikrinkite šlamšto aplanką.",
       "successBack": "Grįžti į pradžią",
       "waitlistAreas": "Dirbate kitame mieste?",
       "waitlistHint": "Ten darbų dar neturime. Įrašysime jus į laukiančiųjų sąrašą ir parašysime pirmiems, kai pradėsime.",
-      "successWaitlistText": "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą ir parašysime, kai tik pradėsime ten dirbti. Išsiuntėme laišką su mygtuku į jūsų nemokamą darbastalį."
+      "successWaitlistText": "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą ir parašysime, kai tik pradėsime ten dirbti. Išsiuntėme laišką su mygtuku į jūsų nemokamą paskyrą."
     },
     "areas": {
       "all": "Visas Vilnius",

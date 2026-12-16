@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import "../globals.css";
-import "../darbastalis/pro.css";
+import "../paskyra/pro.css";
 
 const manrope = Manrope({
   variable: "--font-sans",

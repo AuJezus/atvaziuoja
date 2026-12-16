@@ -40,7 +40,7 @@ export default async function ProClientsPage() {
             return (
               <li key={client.id}>
                 <Link
-                  href={`/darbastalis/klientai/${client.id}`}
+                  href={`/paskyra/klientai/${client.id}`}
                   className="pro-link pro-card flex items-center gap-3 transition-colors hover:border-[var(--pro-muted)]"
                 >
                   <span
@@ -79,7 +79,7 @@ export default async function ProClientsPage() {
           text="Įrašydami darbą nurodykite kliento vardą ir telefoną. Kitą kartą jį pasirinksite vienu paspaudimu."
           action={
             <Link
-              href="/darbastalis/darbai/naujas"
+              href="/paskyra/darbai/naujas"
               className="pro-btn pro-btn-primary"
             >
               Naujas darbas

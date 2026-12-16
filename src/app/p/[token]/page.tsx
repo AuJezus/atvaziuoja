@@ -80,7 +80,7 @@ export default async function OfferPage({ params }: Props) {
 
       {mine ? (
         <p className="rounded-3xl bg-[var(--pro-lime)] p-5 text-lg font-bold text-[var(--pro-lime-ink)]">
-          Šis darbas jūsų. Adresą ir kliento telefoną rasite darbastalyje.
+          Šis darbas jūsų. Adresą ir kliento telefoną rasite paskyroje.
         </p>
       ) : !open ? (
         <p className="pro-card text-base font-semibold">
@@ -138,7 +138,7 @@ export default async function OfferPage({ params }: Props) {
             type="submit"
             className="pro-link cursor-pointer rounded-lg font-semibold underline"
           >
-            Atidaryti darbastalį
+            Atidaryti paskyrą
           </button>
         </form>
         <Link

@@ -9,7 +9,7 @@ export const metadata = { title: "Prisijungimas" };
 type Props = { searchParams: Promise<{ klaida?: string }> };
 
 export default async function ProLoginPage({ searchParams }: Props) {
-  if (await getCurrentPro()) redirect("/darbastalis");
+  if (await getCurrentPro()) redirect("/paskyra");
   const { klaida } = await searchParams;
 
   return (
@@ -17,7 +17,7 @@ export default async function ProLoginPage({ searchParams }: Props) {
       <div className="w-full max-w-sm">
         <Logo onDark />
         <h1 className="font-heading mt-8 text-3xl leading-tight font-bold tracking-[-0.02em]">
-          Meistro darbastalis
+          Meistro paskyra
         </h1>
         <p className="mt-2 text-[15px] text-[var(--pro-muted)]">
           Darbai, kalendorius ir pajamos vienoje vietoje. Slaptažodžio nereikia:

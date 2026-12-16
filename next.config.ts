@@ -148,7 +148,16 @@ function legacyUrlRedirects(): Redirect[] {
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return legacyUrlRedirects();
+    return [
+      // The fixer dashboard used to live at /darbastalis. Emails already sent
+      // (welcome, sign-in links) point there, so every old path keeps working.
+      {
+        source: "/darbastalis/:path*",
+        destination: "/paskyra/:path*",
+        permanent: true,
+      },
+      ...legacyUrlRedirects(),
+    ];
   },
   serverExternalPackages: ["@libsql/client"],
   experimental: {

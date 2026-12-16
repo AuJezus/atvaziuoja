@@ -9,7 +9,7 @@ import { docNumber } from "@/lib/pro/documents";
 import { fromCents, roundCash, toCents } from "@/lib/pro/money";
 import { addDays } from "@/lib/pro/time";
 
-export const JOURNAL_PATH = "/darbastalis/zurnalas";
+export const JOURNAL_PATH = "/paskyra/zurnalas";
 
 /** Registration for VAT is required above this income in 12 months. */
 export const VAT_THRESHOLD = 45_000;

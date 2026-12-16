@@ -30,7 +30,7 @@ import {
 import { roundCash, sumLines } from "@/lib/pro/money";
 import { dayKey, isDayKey } from "@/lib/pro/time";
 
-const SETTINGS = "/darbastalis/nustatymai";
+const SETTINGS = "/paskyra/nustatymai";
 
 const optionalText = (max: number) =>
   z
@@ -50,7 +50,7 @@ function formObject(formData: FormData) {
 /** Only same-site dashboard paths may be used as a "go back to" target. */
 function safeBack(value: FormDataEntryValue | null, fallback: string) {
   const path = typeof value === "string" ? value : "";
-  return path.startsWith("/darbastalis/") ? path : fallback;
+  return path.startsWith("/paskyra/") ? path : fallback;
 }
 
 const withError = (path: string) =>
@@ -94,7 +94,7 @@ export async function saveSellerAction(formData: FormData) {
     .set({ seller: parsed.data, updatedAt: new Date() })
     .where(eq(pros.id, pro.id));
   trackPro(pro, "pro_seller_saved", { first_time: !pro.seller });
-  revalidatePath("/darbastalis", "layout");
+  revalidatePath("/paskyra", "layout");
   redirect(back);
 }
 
@@ -243,7 +243,7 @@ export async function createDocumentAction(formData: FormData) {
     from_job: Boolean(jobId),
     from_quote: parent?.kind === "quote",
   });
-  revalidatePath("/darbastalis", "layout");
+  revalidatePath("/paskyra", "layout");
   redirect(`${DOCS_PATH}/${id}?sukurta=1`);
 }
 
@@ -306,7 +306,7 @@ export async function markPaidAction(formData: FormData) {
     });
   }
   trackPro(pro, "pro_document_paid", { kind: doc.kind, method });
-  revalidatePath("/darbastalis", "layout");
+  revalidatePath("/paskyra", "layout");
   redirect(page);
 }
 
@@ -320,7 +320,7 @@ export async function markUnpaidAction(formData: FormData) {
       .update(proDocuments)
       .set({ paidDate: null, paidMethod: null })
       .where(eq(proDocuments.id, doc.id));
-    revalidatePath("/darbastalis", "layout");
+    revalidatePath("/paskyra", "layout");
   }
   redirect(`${DOCS_PATH}/${doc.id}`);
 }
@@ -348,7 +348,7 @@ export async function voidDocumentAction(formData: FormData) {
       .update(proDocuments)
       .set({ status: "void", paidDate: null, paidMethod: null })
       .where(eq(proDocuments.id, doc.id));
-    revalidatePath("/darbastalis", "layout");
+    revalidatePath("/paskyra", "layout");
   }
   redirect(`${DOCS_PATH}/${doc.id}`);
 }
@@ -397,7 +397,7 @@ const journalSchema = z.object({
     .transform((value) => value || null),
 });
 
-const JOURNAL = "/darbastalis/zurnalas";
+const JOURNAL = "/paskyra/zurnalas";
 
 const DOC_TYPE_LABEL = {
   receipt: "kasos kvitas",
@@ -436,7 +436,7 @@ export async function setExpenseMethodAction(formData: FormData) {
       .set({ expenseMethod: method, updatedAt: new Date() })
       .where(eq(pros.id, pro.id));
     trackPro(pro, "pro_expense_method_set", { method });
-    revalidatePath("/darbastalis", "layout");
+    revalidatePath("/paskyra", "layout");
   }
   redirect(JOURNAL);
 }

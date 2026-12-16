@@ -23,7 +23,7 @@ export default async function ProEditJobPage({ params, searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href={`/darbastalis/darbai/${id}`} label="Darbas" />
+      <BackLink href={`/paskyra/darbai/${id}`} label="Darbas" />
       <PageHeader title="Keisti darbą" />
       <div className="flex flex-col gap-4">
         <FormError
@@ -33,7 +33,7 @@ export default async function ProEditJobPage({ params, searchParams }: Props) {
         <JobForm
           clients={clients}
           job={row.job}
-          back={`/darbastalis/darbai/${id}/keisti`}
+          back={`/paskyra/darbai/${id}/keisti`}
         />
       </div>
     </div>

@@ -214,7 +214,7 @@ async function loginLink() {
   const base = (
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
   ).replace(/\/$/, "");
-  return `${base}/darbastalis/prisijungti/${token}`;
+  return `${base}/paskyra/prisijungti/${token}`;
 }
 
 async function wipe() {

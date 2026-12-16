@@ -170,7 +170,7 @@ export default async function ProTodayPage() {
               <span className="text-lg font-bold">{formatEuro(planned)}</span>
             </p>
             <Link
-              href="/darbastalis/darbai?rodyti=atlikti"
+              href="/paskyra/darbai?rodyti=atlikti"
               className="pro-link inline-flex min-h-11 items-center gap-1 rounded-xl bg-[var(--pro-lime-ink)] px-3.5 text-sm font-bold text-[var(--pro-lime)]"
             >
               Atlikti darbai
@@ -233,7 +233,7 @@ export default async function ProTodayPage() {
                     )}
                   </span>
                   <Link
-                    href="/darbastalis/nustatymai"
+                    href="/paskyra/nustatymai"
                     className="pro-link underline-offset-4 hover:underline"
                   >
                     Nustatykite darbo laiką
@@ -244,7 +244,7 @@ export default async function ProTodayPage() {
                     2
                   </span>
                   <Link
-                    href="/darbastalis/darbai/naujas"
+                    href="/paskyra/darbai/naujas"
                     className="pro-link underline-offset-4 hover:underline"
                   >
                     Įrašykite pirmą darbą
@@ -265,7 +265,7 @@ export default async function ProTodayPage() {
                     )}
                   </span>
                   <Link
-                    href="/darbastalis/nustatymai#rekvizitai"
+                    href="/paskyra/nustatymai#rekvizitai"
                     className="pro-link underline-offset-4 hover:underline"
                   >
                     Įrašykite sąskaitų rekvizitus
@@ -282,7 +282,7 @@ export default async function ProTodayPage() {
             <div className="flex items-center justify-between gap-2">
               <p className="pro-eyebrow">Laisvas laikas</p>
               <Link
-                href="/darbastalis/kalendorius"
+                href="/paskyra/kalendorius"
                 className="pro-link min-h-11 content-center rounded-lg text-sm font-bold text-[var(--pro-lime)]"
               >
                 Kalendorius
@@ -370,7 +370,7 @@ export default async function ProTodayPage() {
             text="Įrašykite darbą, kurį sutarėte patys, arba laukite užsakymo iš Atvažiuoja."
             action={
               <Link
-                href="/darbastalis/darbai/naujas"
+                href="/paskyra/darbai/naujas"
                 className="pro-btn pro-btn-primary"
               >
                 <Plus aria-hidden className="size-5" />
@@ -409,7 +409,7 @@ export default async function ProTodayPage() {
 
       {todays.length > 0 && (
         <Link
-          href="/darbastalis/darbai/naujas"
+          href="/paskyra/darbai/naujas"
           aria-label="Naujas darbas"
           className="pro-link fixed right-4 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-30 flex size-14 items-center justify-center rounded-full bg-[var(--pro-lime)] text-[var(--pro-lime-ink)] shadow-lg shadow-black/40 md:hidden"
         >

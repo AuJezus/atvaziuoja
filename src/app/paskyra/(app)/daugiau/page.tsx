@@ -15,19 +15,19 @@ export const metadata = { title: "Daugiau" };
 
 const links = [
   {
-    href: "/darbastalis/zurnalas",
+    href: "/paskyra/zurnalas",
     label: "Pajamų žurnalas",
     text: "Pajamos, išlaidos ir failas VMI",
     icon: BookOpenText,
   },
   {
-    href: "/darbastalis/klientai",
+    href: "/paskyra/klientai",
     label: "Klientai",
     text: "Kontaktai ir darbų istorija",
     icon: Users,
   },
   {
-    href: "/darbastalis/nustatymai",
+    href: "/paskyra/nustatymai",
     label: "Nustatymai",
     text: "Darbo laikas ir sąskaitų rekvizitai",
     icon: Settings,

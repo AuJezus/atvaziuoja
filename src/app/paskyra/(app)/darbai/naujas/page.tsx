@@ -22,7 +22,7 @@ export default async function ProNewJobPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <BackLink href="/darbastalis/darbai" label="Darbai" />
+      <BackLink href="/paskyra/darbai" label="Darbai" />
       <PageHeader title="Naujas darbas" />
       <div className="flex flex-col gap-4">
         <FormError
@@ -34,7 +34,7 @@ export default async function ProNewJobPage({ searchParams }: Props) {
           day={isDayKey(params.d) ? params.d : undefined}
           time={isTimeValue(params.t) ? params.t : undefined}
           clientId={params.klientas}
-          back="/darbastalis/darbai/naujas"
+          back="/paskyra/darbai/naujas"
         />
       </div>
     </div>

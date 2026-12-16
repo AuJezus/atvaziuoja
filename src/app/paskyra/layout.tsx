@@ -15,8 +15,8 @@ const bricolage = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   title: {
-    default: "Darbastalis | Atvažiuoja.lt",
-    template: "%s | Darbastalis · Atvažiuoja.lt",
+    default: "Paskyra | Atvažiuoja.lt",
+    template: "%s | Paskyra · Atvažiuoja.lt",
   },
   robots: { index: false, follow: false, nocache: true },
 };

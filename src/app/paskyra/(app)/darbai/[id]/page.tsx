@@ -52,7 +52,7 @@ export default async function ProJobPage({ params, searchParams }: Props) {
   return (
     <div className="pro-rise mx-auto flex max-w-2xl flex-col gap-4">
       <div>
-        <BackLink href="/darbastalis/darbai" label="Darbai" />
+        <BackLink href="/paskyra/darbai" label="Darbai" />
         <div className="flex flex-wrap items-center gap-2">
           <SourcePill job={job} />
           <StatusPill job={job} />
@@ -124,7 +124,7 @@ export default async function ProJobPage({ params, searchParams }: Props) {
         <p className="pro-eyebrow">Klientas</p>
         {client ? (
           <Link
-            href={`/darbastalis/klientai/${client.id}`}
+            href={`/paskyra/klientai/${client.id}`}
             className="pro-link rounded-lg text-lg font-bold underline-offset-4 hover:underline"
           >
             {client.name}
@@ -203,7 +203,7 @@ export default async function ProJobPage({ params, searchParams }: Props) {
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        <Link href={`/darbastalis/darbai/${job.id}/keisti`} className="pro-btn">
+        <Link href={`/paskyra/darbai/${job.id}/keisti`} className="pro-btn">
           <Pencil aria-hidden className="size-4" />
           Keisti
         </Link>

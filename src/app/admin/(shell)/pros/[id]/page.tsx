@@ -237,7 +237,7 @@ export default async function AdminProDetailPage({ params }: Props) {
           {isOn ? (
             <>
               <p className={cn("mt-1 text-sm", MUTED)}>
-                Fixers sign in at /darbastalis with a link emailed to them. You
+                Fixers sign in at /paskyra with a link emailed to them. You
                 can also create a one-time link here and send it yourself (valid
                 7 days).
               </p>

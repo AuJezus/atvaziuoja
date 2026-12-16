@@ -18,22 +18,22 @@ import { cn } from "@/lib/utils";
 type Item = { href: string; label: string; icon: LucideIcon };
 
 const main: Item[] = [
-  { href: "/darbastalis", label: "Šiandien", icon: House },
+  { href: "/paskyra", label: "Šiandien", icon: House },
   {
-    href: "/darbastalis/kalendorius",
+    href: "/paskyra/kalendorius",
     label: "Kalendorius",
     icon: CalendarDays,
   },
-  { href: "/darbastalis/darbai", label: "Darbai", icon: Wrench },
-  { href: "/darbastalis/dokumentai", label: "Sąskaitos", icon: FileText },
+  { href: "/paskyra/darbai", label: "Darbai", icon: Wrench },
+  { href: "/paskyra/dokumentai", label: "Sąskaitos", icon: FileText },
 ];
 const rest: Item[] = [
-  { href: "/darbastalis/zurnalas", label: "Žurnalas", icon: BookOpenText },
-  { href: "/darbastalis/klientai", label: "Klientai", icon: Users },
-  { href: "/darbastalis/nustatymai", label: "Nustatymai", icon: Settings },
+  { href: "/paskyra/zurnalas", label: "Žurnalas", icon: BookOpenText },
+  { href: "/paskyra/klientai", label: "Klientai", icon: Users },
+  { href: "/paskyra/nustatymai", label: "Nustatymai", icon: Settings },
 ];
 const more: Item = {
-  href: "/darbastalis/daugiau",
+  href: "/paskyra/daugiau",
   label: "Daugiau",
   icon: Ellipsis,
 };
@@ -42,7 +42,7 @@ const under = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(`${href}/`);
 
 function isActive(pathname: string, href: string) {
-  if (href === "/darbastalis") return pathname === href;
+  if (href === "/paskyra") return pathname === href;
   // On phones the last tab also stands for the pages listed behind it.
   if (href === more.href) {
     return [more, ...rest].some((item) => under(pathname, item.href));

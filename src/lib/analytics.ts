@@ -52,16 +52,16 @@ const PRIVATE_PARAMS = ["email", "phone", "name", "address"];
 const STATUS_PATH = /\/(uzklausa|request|zayavka)\/[^/?#]+/;
 
 /** Offer, document and login links are keys; record ids are noise in reports. */
-const TOKEN_PATH = /\/(p|d|darbastalis\/prisijungti)\/[^/?#]+/;
+const TOKEN_PATH = /\/(p|d|paskyra\/prisijungti)\/[^/?#]+/;
 const DASHBOARD_ID_PATH =
-  /\/darbastalis\/(darbai|klientai|dokumentai)\/(?!naujas(?:[/?#]|$))[^/?#]+/;
+  /\/paskyra\/(darbai|klientai|dokumentai)\/(?!naujas(?:[/?#]|$))[^/?#]+/;
 
 function scrubUrl(value: unknown): unknown {
   if (typeof value !== "string") return value;
   let result = value
     .replace(STATUS_PATH, "/$1/[code]")
     .replace(TOKEN_PATH, "/$1/[token]")
-    .replace(DASHBOARD_ID_PATH, "/darbastalis/$1/[id]");
+    .replace(DASHBOARD_ID_PATH, "/paskyra/$1/[id]");
   const queryStart = result.indexOf("?");
   if (queryStart === -1) return result;
   const hashStart = result.indexOf("#", queryStart);

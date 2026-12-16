@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Manrope } from "next/font/google";
 import "../globals.css";
 // The admin wears the fixer dashboard theme, so both tools look like one product.
-import "../darbastalis/pro.css";
+import "../paskyra/pro.css";
 import "./admin.css";
 
 const manrope = Manrope({
