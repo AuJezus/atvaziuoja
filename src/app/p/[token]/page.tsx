@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { Check, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { SubmitButton } from "@/components/pro/pending";
-import { answerOfferAction } from "@/lib/pro/offer-actions";
+import {
+  answerOfferAction,
+  openDashboardFromOfferAction,
+} from "@/lib/pro/offer-actions";
 import { loadLeadOfferByToken } from "@/lib/pro/lead-offers";
 import {
   loadOfferByToken,
@@ -102,12 +105,15 @@ export default async function OfferPage({ params }: Props) {
       </p>
 
       <footer className="mt-auto flex items-center justify-between gap-3 pt-6 text-sm text-[var(--pro-muted)]">
-        <Link
-          href="/darbastalis"
-          className="pro-link rounded-lg font-semibold underline"
-        >
-          Atidaryti darbastalį
-        </Link>
+        <form action={openDashboardFromOfferAction}>
+          <input type="hidden" name="token" value={token} />
+          <button
+            type="submit"
+            className="pro-link cursor-pointer rounded-lg font-semibold underline"
+          >
+            Atidaryti darbastalį
+          </button>
+        </form>
         <Link
           href="/"
           className="pro-link rounded-lg"

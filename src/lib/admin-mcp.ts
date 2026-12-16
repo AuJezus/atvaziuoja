@@ -25,6 +25,7 @@ import {
   importFixerLeads,
   listFixerLeads,
   listPros,
+  proLastSignIns,
   listRequests,
   retriage,
   saveReplyDraft,
@@ -70,7 +71,7 @@ function summary(row: Request, now: number) {
   };
 }
 
-function proSummary(pro: Pro) {
+function proSummary(pro: Pro, lastSignIn?: Date) {
   return {
     id: pro.id,
     name: pro.name,
@@ -84,6 +85,14 @@ function proSummary(pro: Pro) {
     availability: pro.availability.map(proAvailabilityLabel),
     note: pro.note,
     adminNotes: pro.adminNotes,
+    language: pro.locale,
+    signedUp: pro.createdAt.toISOString(),
+    // What the fixer has done in their dashboard, to see who is engaged.
+    dashboard: {
+      lastSignIn: lastSignIn?.toISOString() ?? null,
+      workHoursSet: Boolean(pro.workHours),
+      invoiceDetailsSet: Boolean(pro.seller),
+    },
   };
 }
 
@@ -291,7 +300,15 @@ export const adminTools: Tool[] = [
     "list_fixers",
     "List fixers who signed up on /meistrams, with trades, areas, availability and status (new, active, paused, rejected).",
     {},
-    async () => ({ fixers: (await listPros()).map(proSummary) }),
+    async () => {
+      const [fixers, signIns] = await Promise.all([
+        listPros(),
+        proLastSignIns(),
+      ]);
+      return {
+        fixers: fixers.map((pro) => proSummary(pro, signIns.get(pro.id))),
+      };
+    },
     true,
   ),
   tool(

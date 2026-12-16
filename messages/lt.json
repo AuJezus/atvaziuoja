@@ -3285,7 +3285,7 @@
     },
     "form": {
       "title": "Registracija",
-      "lead": "Užtrunka apie 2 minutes. Susisieksime, kai tik turėsime jums tinkamą darbą.",
+      "lead": "Užtrunka apie 2 minutes. Iškart atsiųsime laišką su nuoroda į jūsų nemokamą darbastalį.",
       "name": "Vardas ir pavardė",
       "namePlaceholder": "Vardenis Pavardenis",
       "phone": "Mobilusis telefonas",
@@ -3302,11 +3302,11 @@
       "submit": "Registruotis",
       "submitting": "Siunčiame…",
       "successTitle": "Ačiū, anketa gauta!",
-      "successText": "Susisieksime telefonu arba SMS, kai tik turėsime jums tinkamą darbą. Jei norite pakeisti duomenis, tiesiog užpildykite anketą dar kartą tuo pačiu telefono numeriu.",
+      "successText": "Išsiuntėme jums laišką su mygtuku, kuris atidaro jūsų nemokamą darbastalį. Slaptažodžio nereikia. Darbų pasiūlymus taip pat siųsime el. paštu. Nematote laiško? Patikrinkite šlamšto aplanką.",
       "successBack": "Grįžti į pradžią",
       "waitlistAreas": "Dirbate kitame mieste?",
       "waitlistHint": "Ten darbų dar neturime. Įrašysime jus į laukiančiųjų sąrašą ir parašysime pirmiems, kai pradėsime.",
-      "successWaitlistText": "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą. Susisieksime, kai tik pradėsime ten dirbti. Jei norite pakeisti duomenis, tiesiog užpildykite anketą dar kartą tuo pačiu telefono numeriu."
+      "successWaitlistText": "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą ir parašysime, kai tik pradėsime ten dirbti. Išsiuntėme laišką su mygtuku į jūsų nemokamą darbastalį."
     },
     "areas": {
       "all": "Visas Vilnius",
@@ -3326,7 +3326,7 @@
       "q2": "Ar privalau imti kiekvieną darbą?",
       "a2": "Ne. Kiekvieną pasiūlymą galite priimti arba atmesti – jokių baudų ar minimalaus darbų skaičiaus nėra.",
       "q3": "Kaip gausiu pasiūlymus?",
-      "a3": "Parašysime SMS arba paskambinsime nurodytu numeriu. Pasiūlyme rasite darbo aprašymą, nuotraukas, rajoną ir orientacinę kainą.",
+      "a3": "Atsiųsime el. laišką, o prireikus paskambinsime. Pasiūlyme rasite darbo aprašymą, nuotraukas, rajoną ir orientacinę kainą, o atsakysite vienu paspaudimu.",
       "q4": "Ko reikia, kad galėčiau dirbti?",
       "a4": "Patirties savo srityje, savų įrankių ir teisės verstis veikla (individuali veikla, verslo liudijimas arba įmonė)."
     },
@@ -3335,7 +3335,8 @@
       "nameTooLong": "Vardas per ilgas.",
       "phoneRequired": "Įveskite telefono numerį.",
       "phoneInvalid": "Įveskite galiojantį lietuvišką mobilųjį numerį, pvz. +37061234567.",
-      "emailInvalid": "Įveskite galiojantį el. pašto adresą arba palikite lauką tuščią.",
+      "emailRequired": "Įveskite el. pašto adresą: juo siunčiame darbų pasiūlymus.",
+      "emailInvalid": "Įveskite galiojantį el. pašto adresą.",
       "tradesRequired": "Pažymėkite bent vieną specializaciją.",
       "areasRequired": "Pažymėkite bent vieną rajoną.",
       "availabilityRequired": "Pažymėkite, kada dažniausiai galite dirbti.",

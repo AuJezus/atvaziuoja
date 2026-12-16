@@ -3209,7 +3209,7 @@
     },
     "form": {
       "title": "Sign up",
-      "lead": "Takes about 2 minutes. We will get in touch as soon as we have a job that fits.",
+      "lead": "Takes about 2 minutes. We email you a link to your free dashboard right away.",
       "name": "Full name",
       "namePlaceholder": "Name Surname",
       "phone": "Mobile phone",
@@ -3226,11 +3226,11 @@
       "submit": "Sign up",
       "submitting": "Sending…",
       "successTitle": "Thanks, we’ve got your details!",
-      "successText": "We will call or text you as soon as we have a job that fits. To change your details, just fill in the form again with the same phone number.",
+      "successText": "We sent you an email with a button that opens your free dashboard. No password needed. Job offers will come by email too. Can't see it? Check your spam folder.",
       "successBack": "Back to home",
       "waitlistAreas": "Working in another city?",
       "waitlistHint": "We have no jobs there yet. We'll put you on the waitlist and write to you first when we start.",
-      "successWaitlistText": "We have no jobs in your city yet, so you're on the waitlist. We'll get in touch as soon as we start there. To change your details, just fill in the form again with the same phone number."
+      "successWaitlistText": "We have no jobs in your city yet, so you're on the waitlist and we'll write as soon as we start there. We sent you an email with a button to your free dashboard."
     },
     "areas": {
       "all": "All of Vilnius",
@@ -3250,7 +3250,7 @@
       "q2": "Do I have to take every job?",
       "a2": "No. You can accept or decline each offer – there are no penalties and no minimum number of jobs.",
       "q3": "How will I get offers?",
-      "a3": "We will text or call the number you give us. Each offer includes the job brief, photos, the area and an estimated price.",
+      "a3": "We email you, and call if needed. Each offer includes the job brief, photos, the area and an estimated price, and you answer in one tap.",
       "q4": "What do I need to work with you?",
       "a4": "Experience in your trade, your own tools and the right to work for yourself (individual activity, a business certificate or a company)."
     },
@@ -3259,7 +3259,8 @@
       "nameTooLong": "The name is too long.",
       "phoneRequired": "Enter your phone number.",
       "phoneInvalid": "Enter a valid Lithuanian mobile number, e.g. +37061234567.",
-      "emailInvalid": "Enter a valid email address or leave the field empty.",
+      "emailRequired": "Enter your email address: job offers are sent there.",
+      "emailInvalid": "Enter a valid email address.",
       "tradesRequired": "Pick at least one trade.",
       "areasRequired": "Pick at least one area.",
       "availabilityRequired": "Tell us when you are usually available.",

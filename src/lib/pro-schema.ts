@@ -38,15 +38,13 @@ export const proSignupSchema = z.object({
       (value) => LT_MOBILE_REGEX.test(compactPhone(value)),
       "phoneInvalid",
     ),
+  // Required: job offers and the dashboard sign-in link both go by email.
   email: z
     .string()
     .trim()
+    .min(1, "emailRequired")
     .max(200, "emailInvalid")
-    .refine(
-      (value) => !value || z.email().safeParse(value).success,
-      "emailInvalid",
-    )
-    .optional(),
+    .refine((value) => z.email().safeParse(value).success, "emailInvalid"),
   trades: idList(proTradeIds, "tradesRequired"),
   areas: idList([...proAreaIds, ...proWaitlistAreaIds], "areasRequired"),
   availability: idList(proAvailabilityIds, "availabilityRequired"),
