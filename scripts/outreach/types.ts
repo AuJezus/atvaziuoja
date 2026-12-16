@@ -99,6 +99,12 @@ export type State = {
   /** When the agent last searched the web for new fixers (ms). */
   lastDiscoveryAt?: number | null;
   lastPartnerDiscoveryAt?: number | null;
+  /** Cold emails sent today, by kind, for the spread-out sending. */
+  today?: { date: string; invite: number; followup: number; partner: number; names: string[]; noted: boolean };
+  /** Earliest time (ms) the next cold email may go out. */
+  nextColdAt?: number;
+  /** While set and in the future, no cold email leaves (our mail provider blocked one). */
+  pausedUntil?: number | null;
   lastUid: number;
   uidValidity: string | null;
   telegramOffset: number;

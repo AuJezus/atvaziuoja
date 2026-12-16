@@ -87,6 +87,28 @@ street address are never read or sent.
 The program only works while the terminal is open and the computer is awake.
 Mail that arrives while it is off is answered when you start it again.
 
+## Pace, and what happens when the mail provider blocks us
+
+Cold emails (invitations, reminders, partner emails) do not leave in one
+burst. One goes out, then the agent waits `OUTREACH_DRIP_MINUTES` (45, give
+or take 30 %) before the next, weekdays between `OUTREACH_SEND_HOUR` and
+`OUTREACH_SEND_UNTIL_HOUR`, until the day's limits are reached. You get one
+Telegram note when the day is done. A job offer to several fixers is sent
+with `OUTREACH_SEND_GAP_SECONDS` between them.
+
+On 2026-12-16 Google blocked 4 of 10 invitations sent within 8 minutes
+("Message blocked", 5.7.1). So when a notice from our own provider says a
+message was blocked or rejected, the agent now:
+
+- does not mark the address as dead (the contact goes back in the queue),
+- stops all cold email for `OUTREACH_BLOCK_PAUSE_HOURS` (48) and tells you
+  on Telegram; replies to fixers still go out,
+- carries on by itself after the pause.
+
+`pnpm outreach status` shows a pause. With the agent stopped,
+`pnpm outreach resume` ends it early and `pnpm outreach requeue <email...>`
+puts contacts wrongly marked as bounced back in the queue.
+
 ## People who do not answer
 
 Nobody gets email after email. A fixer who never answers gets two emails
