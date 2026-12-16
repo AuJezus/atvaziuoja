@@ -30,9 +30,11 @@ import {
   ADMIN_LINK_DAYS,
   createLoginLink,
   revokeProAccess,
+  WELCOME_LINK_DAYS,
 } from "@/lib/pro/auth";
 import {
   notifyCancelled,
+  notifyProWelcome,
   notifyVisitConfirmed,
   sendCustomerReply,
 } from "@/lib/notifications";
@@ -584,6 +586,37 @@ export async function updatePro(input: {
   if (status !== existing.status) {
     trackPro(updated, "pro_status_changed", { status, from: existing.status });
   }
+  return updated;
+}
+
+/**
+ * Sends (or re-sends) the welcome email with a fresh one-tap dashboard link.
+ * For fixers who signed up before the email existed or never received it.
+ */
+export async function sendProWelcome(id: string) {
+  const [pro] = await db.select().from(pros).where(eq(pros.id, id)).limit(1);
+  if (!pro) throw new AdminError(`No fixer with id "${id}".`);
+  if (!fixerIsOn(pro.status)) refuse("no-link");
+  if (!pro.email) {
+    throw new AdminError(`${pro.name} has no email address on file.`);
+  }
+  const link = await createLoginLink(
+    pro.id,
+    WELCOME_LINK_DAYS * 24 * 60 * 60_000,
+  );
+  if (!(await notifyProWelcome(pro, link))) {
+    throw new AdminError(
+      "The email provider refused the welcome email. Nothing was sent.",
+    );
+  }
+  const [updated] = await db
+    .update(pros)
+    .set({
+      adminNotes: withNote(pro.adminNotes, "Welcome email sent"),
+      updatedAt: new Date(),
+    })
+    .where(eq(pros.id, pro.id))
+    .returning();
   return updated;
 }
 

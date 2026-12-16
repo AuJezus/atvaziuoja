@@ -26,6 +26,7 @@ import {
   listFixerLeads,
   listPros,
   proLastSignIns,
+  sendProWelcome,
   listRequests,
   retriage,
   saveReplyDraft,
@@ -378,6 +379,15 @@ export const adminTools: Tool[] = [
       note: z.string().optional(),
     },
     async (args) => proSummary(await updatePro(args)),
+  ),
+  tool(
+    "send_fixer_welcome",
+    "Email a signed-up fixer the welcome message in their language, with a button that opens their dashboard signed in (valid 7 days). Sent automatically on sign-up; use this to re-send it or for fixers who signed up earlier. Fails if the fixer has no email, is paused or rejected, or the email provider refuses.",
+    { id: z.string() },
+    async (args) => ({
+      sent: true,
+      fixer: proSummary(await sendProWelcome(args.id)),
+    }),
   ),
 ];
 

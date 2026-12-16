@@ -65,8 +65,31 @@ async function sendEmail(to: string, subject: string, html: string) {
 
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({ from, to, subject, html });
-  if (error) console.error("[email error]", error);
+  if (error) {
+    console.error("[email error]", error);
+    await alertEmailFailure(error.message || error.name || "unknown error");
+  }
   return !error;
+}
+
+/** Reasons already reported by this server instance. */
+const reportedEmailFailures = new Set<string>();
+
+/**
+ * A rejected email is silent for the person waiting on it, so ops hear about
+ * it on Telegram: once per reason per server instance, so a broken sender
+ * address does not turn into a message for every request.
+ */
+async function alertEmailFailure(reason: string) {
+  if (reportedEmailFailures.has(reason)) return;
+  reportedEmailFailures.add(reason);
+  try {
+    await sendTelegram(
+      `⚠️ Svetainės el. laiškas neišsiųstas. Resend atsakė: ${reason.slice(0, 300)}`,
+    );
+  } catch (alertError) {
+    console.error("[email alert failed]", alertError);
+  }
 }
 
 /** Twilio expects E.164, e.g. +37061234567 */

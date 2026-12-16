@@ -14,6 +14,7 @@ import {
 import { proStatusLabels } from "@/lib/pro-status";
 import { fixerIsOn } from "@/lib/admin-rules";
 import { ProLoginLink } from "@/components/admin/pro-login-link";
+import { ProWelcomeButton } from "@/components/admin/pro-welcome-button";
 import { AdminBackLink, AdminHeader } from "@/components/admin/admin-nav";
 import { cn } from "@/lib/utils";
 
@@ -241,6 +242,7 @@ export default async function AdminProDetailPage({ params }: Props) {
                 7 days).
               </p>
               <ProLoginLink proId={pro.id} />
+              {pro.email && <ProWelcomeButton proId={pro.id} />}
             </>
           ) : (
             <p className={cn("mt-1 text-sm", MUTED)}>
