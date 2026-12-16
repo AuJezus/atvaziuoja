@@ -101,3 +101,53 @@ export function isStopMessage(text: string) {
     /^(stop|stabdyti|atsisakau)$/.test(plain) || /neberasyk|nerasyk/.test(plain)
   );
 }
+
+const INBOUND_WEBHOOK_ID = "atvaziuoja-inbound";
+
+/**
+ * Makes sure the phone reports received texts to /api/sms/inbound. Runs from
+ * the daily crons, so nobody has to register the webhook by hand; it does
+ * nothing once the gateway already has the right address.
+ */
+export async function ensureInboundWebhook(
+  appUrl: string,
+  env: Record<string, string | undefined> = process.env,
+) {
+  const config = smsGatewayConfig(env);
+  const secret = env.SMS_INBOUND_SECRET?.trim();
+  if (!config || !secret || !appUrl.startsWith("https://")) return "skipped";
+
+  const url = `${appUrl}/api/sms/inbound?key=${encodeURIComponent(secret)}`;
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+  };
+  const listed = await fetch(`${config.url}/webhooks`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!listed.ok) throw new Error(`SMS gateway webhooks ${listed.status}`);
+  const hooks = (await listed.json()) as { id?: string; url?: string }[];
+  if (
+    Array.isArray(hooks) &&
+    hooks.some((hook) => hook.id === INBOUND_WEBHOOK_ID && hook.url === url)
+  ) {
+    return "present";
+  }
+  const res = await fetch(`${config.url}/webhooks`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      id: INBOUND_WEBHOOK_ID,
+      url,
+      event: "sms:received",
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) {
+    throw new Error(
+      `SMS gateway webhook ${res.status}: ${(await res.text()).slice(0, 200)}`,
+    );
+  }
+  return "registered";
+}

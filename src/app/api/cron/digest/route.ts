@@ -8,6 +8,8 @@ import { cronAuthorized } from "@/lib/cron-auth";
 import { notifyOpsDigest } from "@/lib/notifications";
 import { offerWaitingRequestsToLeads } from "@/lib/pro/lead-offers";
 
+import { getAppUrl } from "@/lib/app-url";
+import { ensureInboundWebhook } from "@/lib/sms-gateway";
 export const dynamic = "force-dynamic";
 
 const groupTitles = {
@@ -28,6 +30,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  try {
+    await ensureInboundWebhook(getAppUrl());
+  } catch (error) {
+    console.error("ensureInboundWebhook failed", error);
+  }
   // Requests that came in overnight could not be texted to fixers then.
   try {
     await offerWaitingRequestsToLeads();

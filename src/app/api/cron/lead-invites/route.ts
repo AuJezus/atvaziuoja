@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { sendLeadInvites } from "@/lib/pro/lead-invites";
 
+import { getAppUrl } from "@/lib/app-url";
+import { ensureInboundWebhook } from "@/lib/sms-gateway";
 export const dynamic = "force-dynamic";
 
 /**
@@ -11,6 +13,11 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+  try {
+    await ensureInboundWebhook(getAppUrl());
+  } catch (error) {
+    console.error("ensureInboundWebhook failed", error);
   }
   return NextResponse.json({ ok: true, ...(await sendLeadInvites()) });
 }
