@@ -80,8 +80,9 @@ export function offerView(request: Request): OfferView {
   const urgency =
     urgencyOptions.find((entry) => entry.id === request.urgency)?.label ??
     request.urgency;
-  const from = request.estimatedPriceFrom ?? request.aiPriceFrom;
-  const to = request.estimatedPriceTo ?? request.aiPriceTo;
+  // Same order as the request form, so this is the range the customer saw.
+  const from = request.aiPriceFrom ?? request.estimatedPriceFrom;
+  const to = request.aiPriceTo ?? request.estimatedPriceTo;
   return {
     code: request.publicCode,
     category: getCategory(request.category)?.label ?? request.category,
@@ -100,6 +101,20 @@ export function offerView(request: Request): OfferView {
         ? `${Math.round(from)}–${Math.round(to)} €`
         : null,
   };
+}
+
+/**
+ * The fixer's own price as typed on the offer page: short free text, because
+ * real answers look like "50", "40-60" or "nuo 35 €, medžiagos atskirai".
+ * A bare number or range gets the euro sign.
+ */
+export function cleanQuote(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.replace(/\s+/g, " ").trim().slice(0, 60).trim();
+  if (!text) return null;
+  return /^\d+([.,]\d+)?(\s?[-–]\s?\d+([.,]\d+)?)?$/.test(text)
+    ? `${text} €`
+    : text;
 }
 
 /** A request can still be taken while nobody is booked and it is not closed. */

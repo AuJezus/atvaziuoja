@@ -498,6 +498,8 @@ export const proOffers = sqliteTable(
     status: text("status").$type<ProOfferStatus>().notNull().default("sent"),
     /** False when the email could not be handed to the mail provider. */
     emailed: integer("emailed", { mode: "boolean" }).notNull().default(false),
+    /** The fixer's own price for the job, as they typed it when accepting. */
+    quote: text("quote"),
     respondedAt: integer("responded_at", { mode: "timestamp_ms" }),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()

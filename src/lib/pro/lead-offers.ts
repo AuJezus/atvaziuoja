@@ -263,6 +263,7 @@ export async function loadLeadOfferByToken(token: string) {
  */
 export async function acceptLeadOffer(
   row: NonNullable<Awaited<ReturnType<typeof loadLeadOfferByToken>>>,
+  quote: string | null = null,
 ) {
   const { lead, offer, request } = row;
   const now = new Date();
@@ -301,6 +302,7 @@ export async function acceptLeadOffer(
       token: nanoid(28),
       status: "accepted",
       respondedAt: now,
+      quote,
     })
     .onConflictDoNothing();
   const [proOffer] = await db

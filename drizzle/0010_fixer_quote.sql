@@ -1,0 +1,1 @@
+ALTER TABLE `pro_offers` ADD `quote` text;

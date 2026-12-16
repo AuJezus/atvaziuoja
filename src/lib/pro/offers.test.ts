@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Pro, Request } from "../../db/schema";
-import { offerView, pickProsForOffer } from "./offers";
+import { cleanQuote, offerView, pickProsForOffer } from "./offers";
 
 const pro = (id: string, over: Partial<Pro> = {}) =>
   ({
@@ -36,7 +36,11 @@ const request = {
   aiTriage: { areaId: "zirmunai", priority: "urgent", spamLikely: false },
   aiSummaryLt: "Laša virtuvės maišytuvas iš snapelio, reikia sutaisyti.",
   aiFacts: [
-    { key: "teka-ciaupas.vieta", label: "Which room is the tap in", value: "Virtuvė" },
+    {
+      key: "teka-ciaupas.vieta",
+      label: "Which room is the tap in",
+      value: "Virtuvė",
+    },
     { key: "teka-ciaupas.kur-teka", label: "Iš kur teka", value: " " },
   ],
   imageUrls: ["data:image/jpeg;base64,AAAA"],
@@ -82,4 +86,17 @@ test("the offer carries the brief, the interview answers and the photos", () => 
     { label: "Kurioje patalpoje čiaupas", value: "Virtuvė" },
   ]);
   assert.equal(view.photos.length, 1);
+});
+
+test("a fixer's price is tidied, and a bare number gets the euro sign", () => {
+  assert.equal(cleanQuote(" 50 "), "50 €");
+  assert.equal(cleanQuote("40-60"), "40-60 €");
+  assert.equal(cleanQuote("45,50"), "45,50 €");
+  assert.equal(
+    cleanQuote("nuo 35 €,  medžiagos atskirai"),
+    "nuo 35 €, medžiagos atskirai",
+  );
+  assert.equal(cleanQuote("   "), null);
+  assert.equal(cleanQuote(null), null);
+  assert.equal(cleanQuote("x".repeat(200))?.length, 60);
 });

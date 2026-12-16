@@ -14,7 +14,11 @@ import {
   startProSession,
 } from "@/lib/pro/auth";
 import { trackPro } from "@/lib/server-analytics";
-import { loadOfferByToken, requestIsOpenForOffers } from "@/lib/pro/offers";
+import {
+  cleanQuote,
+  loadOfferByToken,
+  requestIsOpenForOffers,
+} from "@/lib/pro/offers";
 
 /** The fixer's yes or no on /p/[token]; the emailed link is the key. */
 export async function answerOfferAction(formData: FormData) {
@@ -27,18 +31,43 @@ export async function answerOfferAction(formData: FormData) {
 
   const status = answer === "accepted" || answer === "declined" ? answer : null;
   // A yes may follow a no (changed mind) while the job is still free.
-  const changed =
-    status &&
-    status !== row.offer.status &&
-    requestIsOpenForOffers(row.request);
+  const open = requestIsOpenForOffers(row.request);
+  const quote =
+    status === "accepted" ? cleanQuote(formData.get("quote")) : null;
+  const changed = status && status !== row.offer.status && open;
+  // An accepted fixer may still add or correct their price.
+  const requoted =
+    !changed &&
+    open &&
+    status === "accepted" &&
+    row.offer.status === "accepted" &&
+    quote !== null &&
+    quote !== row.offer.quote;
+  if (requoted) {
+    await db
+      .update(proOffers)
+      .set({ quote })
+      .where(eq(proOffers.id, row.offer.id));
+    try {
+      await notifyOpsOfferAnswer(row.pro, row.request, true, quote);
+    } catch (error) {
+      console.error("notifyOpsOfferAnswer failed", error);
+    }
+    revalidatePath(`/admin/${row.request.id}`);
+  }
   if (changed) {
     await db
       .update(proOffers)
-      .set({ status, respondedAt: new Date() })
+      .set({
+        status,
+        respondedAt: new Date(),
+        ...(status === "accepted" ? { quote } : {}),
+      })
       .where(and(eq(proOffers.id, row.offer.id)));
     trackPro(row.pro, "offer_answered", {
       kind: "pro",
       answer: status,
+      gave_price: quote !== null,
       request_id: row.request.id,
       category: row.request.category,
       minutes_to_answer: Math.round(
@@ -46,7 +75,12 @@ export async function answerOfferAction(formData: FormData) {
       ),
     });
     try {
-      await notifyOpsOfferAnswer(row.pro, row.request, status === "accepted");
+      await notifyOpsOfferAnswer(
+        row.pro,
+        row.request,
+        status === "accepted",
+        quote,
+      );
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }

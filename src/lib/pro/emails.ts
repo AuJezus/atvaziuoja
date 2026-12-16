@@ -220,13 +220,13 @@ const offerText = {
     job: "Darbas",
     where: "Vieta",
     when: "Kada",
-    price: "Orientacinė kaina",
+    price: "Klientui rodyta",
     answers: "Kliento atsakymai:",
     says: (text: string) => `Klientas rašo: „${text}“`,
     photos: (count: number) =>
       `Klientas pridėjo nuotraukų (${count}). Jas rasite paspaudę mygtuką.`,
     button: "Peržiūrėti ir atsakyti",
-    note: "Atsakyti užtrunka kelias sekundes. Kliento adresą ir telefoną gausite, kai patvirtinsime vizitą. Jei darbas netinka, paspauskite „Netinka“ arba tiesiog ignoruokite laišką.",
+    note: "Atsakyti užtrunka kelias sekundes, o savo kainą nurodote patys. Kliento adresą ir telefoną gausite, kai patvirtinsime vizitą. Jei darbas netinka, paspauskite „Netinka“ arba tiesiog ignoruokite laišką.",
   },
   en: {
     subject: (urgent: boolean) => (urgent ? "Urgent job" : "New job"),
@@ -235,13 +235,13 @@ const offerText = {
     job: "Job",
     where: "Where",
     when: "When",
-    price: "Estimated price",
+    price: "Customer saw",
     answers: "The customer's answers:",
     says: (text: string) => `The customer writes: “${text}”`,
     photos: (count: number) =>
       `The customer added photos (${count}). Press the button to see them.`,
     button: "View and answer",
-    note: "Answering takes a few seconds. You get the customer's address and phone once we confirm the visit. If the job does not fit, press “Netinka” or just ignore this email.",
+    note: "Answering takes a few seconds, and you name your own price. You get the customer's address and phone once we confirm the visit. If the job does not fit, press “Netinka” or just ignore this email.",
   },
   ru: {
     subject: (urgent: boolean) => (urgent ? "Срочный заказ" : "Новый заказ"),
@@ -250,13 +250,13 @@ const offerText = {
     job: "Работа",
     where: "Где",
     when: "Когда",
-    price: "Ориентировочная цена",
+    price: "Клиент видел",
     answers: "Ответы клиента:",
     says: (text: string) => `Клиент пишет: «${text}»`,
     photos: (count: number) =>
       `Клиент добавил фото (${count}). Они откроются по кнопке.`,
     button: "Посмотреть и ответить",
-    note: "Ответ займёт несколько секунд. Адрес и телефон клиента вы получите, когда мы подтвердим визит. Если заказ не подходит, нажмите «Netinka» или просто проигнорируйте письмо.",
+    note: "Ответ займёт несколько секунд, свою цену вы называете сами. Адрес и телефон клиента вы получите, когда мы подтвердим визит. Если заказ не подходит, нажмите «Netinka» или просто проигнорируйте письмо.",
   },
 } satisfies Record<ProEmailLocale, unknown>;
 

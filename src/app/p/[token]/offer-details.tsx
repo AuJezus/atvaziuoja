@@ -20,7 +20,9 @@ export function OfferDetails({ job }: { job: OfferView }) {
           )}
           <Row label="Vieta" value={job.area} />
           <Row label="Kada" value={job.when} />
-          {job.price && <Row label="Orientacinė kaina" value={job.price} />}
+          {job.price && (
+            <Row label="Klientui rodyta preliminari kaina" value={job.price} />
+          )}
           {job.summary && <Row label="Trumpai" value={job.summary} />}
           {job.description && (
             <Row label="Klientas rašo" value={job.description} />
