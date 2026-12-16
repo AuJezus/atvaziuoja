@@ -345,6 +345,7 @@ export const adminTools: Tool[] = [
           status: lead.status,
           ignoredInARow: lead.unanswered,
           lastSmsAt: lead.lastSmsAt?.toISOString() ?? null,
+          invitedAt: lead.invitedAt?.toISOString() ?? null,
           source: lead.source,
         })),
       };

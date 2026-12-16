@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import twilio from "twilio";
+import { sendViaGateway, smsGatewayConfig } from "@/lib/sms-gateway";
 import type { Pro, Request } from "@/db/schema";
 import {
   isWaitlistOnly,
@@ -106,10 +107,11 @@ function normalizePhone(phone: string) {
 }
 
 async function sendSms(to: string, body: string) {
+  const gateway = smsGatewayConfig();
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
   const from = process.env.TWILIO_FROM_NUMBER;
-  if (!sid || !token || !from) {
+  if (!gateway && (!sid || !token || !from)) {
     console.info("[sms skipped]", to, body.slice(0, 80));
     return false;
   }
@@ -120,9 +122,10 @@ async function sendSms(to: string, body: string) {
     return false;
   }
 
-  const client = twilio(sid, token);
   try {
-    await client.messages.create({ from, to: destination, body });
+    // The business phone's own SIM comes first: real number, no per-text bill.
+    if (gateway) return await sendViaGateway(gateway, destination, body);
+    await twilio(sid!, token!).messages.create({ from, to: destination, body });
     return true;
   } catch (error) {
     console.error("[sms error]", error);
@@ -537,6 +540,36 @@ export async function notifyProOffer(pro: Pro, job: ProOfferJob, link: string) {
 /** A job offer texted to a fixer who has not signed up. */
 export function sendLeadOfferSms(phone: string, text: string) {
   return sendSms(phone, text);
+}
+
+/** The one-off "join us" text to a fixer found in public listings. */
+export function sendLeadInviteSms(phone: string, text: string) {
+  return sendSms(phone, text);
+}
+
+/** Ops note after the daily round of invitation texts. */
+export async function notifyOpsLeadInvites(sent: number, left: number) {
+  await sendTelegram(
+    `📲 Kvietimai meistrams: išsiųsta ${sent} SMS, dar laukia ${left}`,
+  );
+}
+
+/** A text that arrived on the business phone, passed on to ops. */
+export async function notifyOpsInboundSms(
+  sender: string,
+  message: string,
+  who: string | null,
+  stopped: boolean,
+) {
+  await sendTelegram(
+    [
+      `💬 SMS nuo ${sender}${who ? ` (${who})` : ""}`,
+      message.slice(0, 600),
+      stopped ? "⛔ Paprašė neberašyti: daugiau SMS negaus." : null,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
 }
 
 /** Ops note that a request went out to unsigned fixers by SMS. */

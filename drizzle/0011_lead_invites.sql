@@ -1,0 +1,1 @@
+ALTER TABLE `fixer_leads` ADD `invited_at` integer;
