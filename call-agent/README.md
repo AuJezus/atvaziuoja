@@ -35,6 +35,19 @@ lk agent logs
 3. At the number's provider, point the number at the project's SIP address.
 4. On the phone: forward unanswered calls to the internet number.
 
+## What is deployed (2026-12-17)
+
+- LiveKit Cloud project `atvaziuoja` (`p_3bhewc4pgzb`), EU region, owned by
+  the julija@ account. Agent observability (recording) is off on purpose.
+- Agent `CA_Xco9hXDS9Wkm`, region eu-central, name `atvaziuoja-calls`.
+- Inbound trunk `zadarma-vilnius` (`ST_MSNbcEPgohmg`) for +370 5 208 9246.
+- Dispatch rule `SDR_VGgGLKVsr32G`: one room per caller, prefix `call-`.
+- SIP host the number's provider (Zadarma) sends calls to:
+  `3bhewc4pgzb.sip.livekit.cloud`.
+- Deployed from a clone on the owner's Mac
+  (`~/code/personal/atvaziuoja-call-agent`), where `.env.secrets` and the
+  generated `livekit.toml` live. Redeploy there with `lk agent deploy`.
+
 ## Local checks
 
 ```sh
