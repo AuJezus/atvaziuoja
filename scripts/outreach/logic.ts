@@ -222,6 +222,15 @@ export function isAutoReply(headers: Map<string, string>, from: string) {
   return isBounceSender(from);
 }
 
+/**
+ * A notice that OUR mail provider refused to send the message (Google's
+ * "Message blocked", status 5.7.x, spam or policy wording). The address is
+ * fine; it is our sending that is in trouble.
+ */
+export function looksBlocked(text: string) {
+  return /message blocked|message rejected|mail\/answer\/69585|\b5\.7\.\d+\b|suspected spam|sending limit|rate limit|policy/i.test(text);
+}
+
 export function isBounceSender(from: string) {
   return /^(mailer-daemon|postmaster|no-?reply|bounce)[^@]*@/i.test(from.trim());
 }

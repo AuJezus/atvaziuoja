@@ -57,6 +57,14 @@ export const config = {
   discoverEveryHours: int("OUTREACH_DISCOVER_EVERY_HOURS", 12),
   /** Emails per weekday to partner companies (rental managers, shops...). 0 = this audience is off. */
   partnerLimit: int("OUTREACH_PARTNER_LIMIT", 0),
+  /**
+   * Minutes between two cold emails, give or take 30 %. The day's emails are
+   * spread over working hours instead of leaving in one burst, which is what
+   * a mail provider's spam filter looks for. 0 = the old single round.
+   */
+  dripMinutes: int("OUTREACH_DRIP_MINUTES", 45),
+  /** Hours without any cold email after our mail provider blocks one. */
+  blockPauseHours: int("OUTREACH_BLOCK_PAUSE_HOURS", 48),
   sendHour: int("OUTREACH_SEND_HOUR", 9),
   sendUntilHour: int("OUTREACH_SEND_UNTIL_HOUR", 17),
   /** After this many emails from us in one conversation a human takes over. */

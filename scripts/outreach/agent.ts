@@ -7,8 +7,10 @@ import { isPartner, partnerInvite } from "./partners";
 import {
   eligibleForJob,
   followUpDue,
+  hasReplied,
   isAutoReply,
   isBounceSender,
+  looksBlocked,
   isClosed,
   looksLikeOptOut,
   matchContact,
@@ -46,6 +48,10 @@ export type Deps = {
   askApproval: (draftId: string, text: string) => Promise<void>;
   now: () => Date;
   mode: typeof config.mode;
+  /** Waits between two emails of one job offer. Absent: no wait (tests). */
+  pause?: (seconds: number) => Promise<void>;
+  /** 0..1, for the jitter between spread-out emails. */
+  random?: () => number;
   /** Searches the web for partner companies; returns only checked ones. Absent: no searching. */
   discoverPartners?: (opts: { limit: number; knownSites: string[]; known: Set<string>; segments?: string[] }) => Promise<Found[]>;
   /** Emails of fixers signed up on the site: the site offers them jobs itself, so we do not. Absent: nobody. */
@@ -105,6 +111,10 @@ export class Agent {
       .contacts()
       .filter((c) => eligibleForJob(c, now) && ![c.email, ...c.aliases].some((e) => signedUp.has(e)));
     const tell = (text: string) => this.d.notify(`🧰 Job ${r.code}: ${text}`);
+    if (this.sendingPaused()) {
+      await tell("not offered, sending is paused because our mail provider blocked an email. Offer this one yourself.");
+      return 0;
+    }
     const today = vilniusNow(now).date;
     const offeredToday = this.state.jobs.filter((j) => vilniusNow(new Date(j.createdAt)).date === today).length;
     if (offeredToday >= config.maxJobsPerDay) {
@@ -145,7 +155,9 @@ export class Agent {
     await tell(
       `"${d.what}" ${d.where}, ${d.when}${d.price ? `, ${d.price} €` : ""}\nOffering it to: ${picked.map((c) => c.name).join("; ")}\nWhy: ${d.reason}`,
     );
-    for (const c of picked) {
+    for (const [i, c] of picked.entries()) {
+      // The same offer to several people within seconds is what a spam filter looks for.
+      if (i > 0) await this.d.pause?.(config.sendGapSeconds);
       c.lastJobId = job.id;
       try {
         await this.deliver(this.draft(c, "job", jobOffer(job)));
@@ -188,6 +200,10 @@ export class Agent {
     if (!c || isClosed(c)) {
       this.d.store.save();
       return "Not sent: this contact opted out or bounced";
+    }
+    if (draft.kind !== "reply" && this.sendingPaused()) {
+      this.d.store.save();
+      return "Not sent: sending is paused after a block";
     }
     if (draft.kind === "invite" && c.status !== "new") {
       this.d.store.save();
@@ -244,44 +260,18 @@ export class Agent {
   async runBatch(pause: (seconds: number) => Promise<void>) {
     this.state.lastBatchDate = vilniusNow(this.d.now()).date;
     this.d.store.save();
-    const pending = new Set(Object.values(this.state.drafts).map((d) => d.email));
-    // Whoever already signed up on the site needs no invitation and no reminder.
-    try {
-      for (const e of (await this.d.signedUp?.()) ?? []) {
-        const c = this.d.store.contacts().find((x) => x.email === e || x.aliases.includes(e));
-        if (!c) continue;
-        pending.add(c.email);
-        if (c.status === "new" || c.status === "contacted") c.status = "agreed";
-      }
-      this.d.store.save();
-    } catch (e) {
-      console.error("[batch] could not read sign-ups:", (e as Error).message);
-    }
-    const batch = pickBatch(
-      this.d.store.contacts().filter((c) => !pending.has(c.email)),
-      { limit: config.dailyLimit, target: config.target },
-    );
-    // One reminder for those who got a single email a week ago and said nothing. After it we stop.
-    const now = this.d.now();
-    const reminders = this.d.store
-      .contacts()
-      .filter((c) => !pending.has(c.email) && followUpDue(c, now, config.followUpDays))
-      .slice(0, Math.max(0, config.followUpLimit));
-    // The second audience: companies that can send us customers. Off unless a limit is set.
-    const partners = pickPartners(
-      this.d.store.contacts().filter((c) => !pending.has(c.email)),
-      config.partnerLimit,
-    );
+    const { batch, reminders, partners } = await this.plan({
+      invite: config.dailyLimit,
+      followup: config.followUpLimit,
+      partner: config.partnerLimit,
+    });
     console.log(
       `[batch] ${batch.length} invitation(s), ${reminders.length} reminder(s) and ${partners.length} partner email(s) today (mode: ${this.d.mode})`,
     );
-    const todo = [
-      ...batch.map((c) => ({ c, build: () => this.buildInvite(c) })),
-      ...reminders.map((c) => ({ c, build: async () => this.reminder(c) })),
-      ...partners.map((c) => ({ c, build: async () => this.draft(c, "invite", partnerInvite(c)) })),
-    ];
+    const todo = this.builders(batch, reminders, partners);
     const sent: string[] = [];
     for (const [i, { c, build }] of todo.entries()) {
+      if (this.sendingPaused()) break;
       try {
         const before = outCount(c);
         await this.deliver(await build());
@@ -300,6 +290,118 @@ export class Agent {
       );
     }
     return todo.length;
+  }
+
+  private builders(batch: Contact[], reminders: Contact[], partners: Contact[]) {
+    return [
+      ...batch.map((c) => ({ c, kind: "invite" as const, build: () => this.buildInvite(c) })),
+      ...reminders.map((c) => ({ c, kind: "followup" as const, build: async () => this.reminder(c) })),
+      ...partners.map((c) => ({ c, kind: "partner" as const, build: async () => this.draft(c, "invite", partnerInvite(c)) })),
+    ];
+  }
+
+  // ---------- pausing after a block ----------
+
+  sendingPaused() {
+    return (this.state.pausedUntil ?? 0) > this.d.now().getTime();
+  }
+
+  /** Our mail provider refused a message: no cold email for a while. Replies still go out. */
+  pauseSending(what: string) {
+    const already = this.sendingPaused();
+    this.state.pausedUntil = this.d.now().getTime() + config.blockPauseHours * 3600_000;
+    this.d.store.save();
+    console.log(`[blocked] ${what}; cold emails paused for ${config.blockPauseHours} h`);
+    if (!already) {
+      void this.d.notify(
+        `🛑 Our mail provider blocked ${what}. I stopped all invitations, reminders and job offers for ${config.blockPauseHours} hours so the mailbox is not flagged. Replies to fixers still go out.`,
+      );
+    }
+  }
+
+  // ---------- spread-out sending ----------
+
+  /**
+   * One cold email at a time, spread over the working day: called every
+   * minute, sends at most one, then waits dripMinutes (give or take 30 %).
+   * Returns true when it sent something.
+   */
+  async drip(): Promise<boolean> {
+    const now = this.d.now();
+    const v = vilniusNow(now);
+    if (v.weekend || v.hour < config.sendHour || v.hour >= config.sendUntilHour) return false;
+    if (this.sendingPaused() || now.getTime() < (this.state.nextColdAt ?? 0)) return false;
+    if (this.state.today?.date !== v.date) {
+      this.state.today = { date: v.date, invite: 0, followup: 0, partner: 0, names: [], noted: false };
+    }
+    const t = this.state.today;
+    const wait = (minutes: number) => {
+      const jitter = 0.7 + 0.6 * (this.d.random?.() ?? Math.random());
+      this.state.nextColdAt = now.getTime() + minutes * 60_000 * jitter;
+    };
+    const { batch, reminders, partners } = await this.plan({
+      invite: config.dailyLimit - t.invite,
+      followup: config.followUpLimit - t.followup,
+      partner: config.partnerLimit - t.partner,
+    });
+    const next = this.builders(batch, reminders, partners)[0];
+    if (!next) {
+      // Nothing left for today (or nobody to write to): look again in half an hour, and say once how the day went.
+      wait(30);
+      if (!t.noted && t.names.length && this.d.mode === "auto") {
+        t.noted = true;
+        const left = pickBatch(this.d.store.contacts(), { limit: Infinity, target: config.target }).length;
+        await this.d.notify(
+          `📬 Today's emails are done: ${t.names.length} sent (${t.invite} invitation(s), ${t.followup} reminder(s), ${t.partner} partner email(s)).\n${t.names.map((n) => `- ${n}`).join("\n")}\n${left} fixer(s) still waiting for an invitation.`,
+        );
+      }
+      this.d.store.save();
+      return false;
+    }
+    this.state.lastBatchDate = v.date;
+    wait(config.dripMinutes);
+    this.d.store.save();
+    const { c, kind, build } = next;
+    try {
+      const before = outCount(c);
+      await this.deliver(await build());
+      if (outCount(c) > before || this.d.mode !== "auto") {
+        t[kind]++;
+        t.names.push(c.name);
+      }
+    } catch (e) {
+      console.error(`[drip] ${c.email}:`, (e as Error).message);
+      await this.d.notify(`⚠️ Could not send to ${label(c)}: ${(e as Error).message}`);
+    }
+    this.d.store.save();
+    return true;
+  }
+
+  /** Who is next, within the given limits per kind. */
+  private async plan(limits: { invite: number; followup: number; partner: number }) {
+    const pending = new Set(Object.values(this.state.drafts).map((d) => d.email));
+    // Whoever already signed up on the site needs no invitation and no reminder.
+    try {
+      for (const e of (await this.d.signedUp?.()) ?? []) {
+        const c = this.d.store.contacts().find((x) => x.email === e || x.aliases.includes(e));
+        if (!c) continue;
+        pending.add(c.email);
+        if (c.status === "new" || c.status === "contacted") c.status = "agreed";
+      }
+      this.d.store.save();
+    } catch (e) {
+      console.error("[batch] could not read sign-ups:", (e as Error).message);
+    }
+    const free = this.d.store.contacts().filter((c) => !pending.has(c.email));
+    const batch = pickBatch(free, { limit: limits.invite, target: config.target });
+    // One reminder for those who got a single email a week ago and said nothing. After it we stop.
+    const now = this.d.now();
+    const reminders = free
+      .filter((c) => followUpDue(c, now, config.followUpDays))
+      .slice(0, Math.max(0, limits.followup));
+    // The second audience: companies that can send us customers. Off unless a limit is set.
+    const partners = pickPartners(free, limits.partner);
+    return { batch, reminders, partners };
   }
 
   private reminder(c: Contact): Draft {
@@ -442,7 +544,14 @@ export class Agent {
         const hit =
           matchContact(contacts, m.from, m.refs) ??
           contacts.find((c) => c.status === "contacted" && m.text.toLowerCase().includes(c.email));
-        if (hit && hit.status === "contacted") {
+        if (looksBlocked(`${m.subject}\n${m.text}`)) {
+          // Our own provider refused to send it. The address is fine: put the contact back and stop sending.
+          if (hit && hit.status === "contacted" && !hasReplied(hit)) {
+            hit.messages.pop();
+            if (!hit.messages.length) hit.status = "new";
+          }
+          this.pauseSending(hit ? `the email to ${label(hit)}` : "an email");
+        } else if (hit && hit.status === "contacted") {
           hit.status = "bounced";
           this.d.store.save();
           void this.d.notify(`📭 Address does not work: ${label(hit)}`);

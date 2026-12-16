@@ -38,6 +38,7 @@ function makeAgent(store: Store) {
     askApproval,
     now: () => new Date(),
     mode: config.mode,
+    pause: sleep,
   });
 }
 
@@ -52,6 +53,11 @@ function status(store: Store) {
   for (const [k, v] of Object.entries(counts).sort()) console.log(`  ${k}: ${v}`);
   console.log(`Jobs offered: ${store.state.jobs.length} | drafts waiting for approval: ${Object.keys(store.state.drafts).length}`);
   console.log(`Last invitation round: ${store.state.lastBatchDate ?? "never"}`);
+  const t = store.state.today;
+  if (t) console.log(`Sent on ${t.date}: ${t.invite} invitation(s), ${t.followup} reminder(s), ${t.partner} partner email(s)`);
+  if ((store.state.pausedUntil ?? 0) > Date.now()) {
+    console.log(`SENDING PAUSED until ${new Date(store.state.pausedUntil!).toISOString()} (our mail provider blocked an email)`);
+  }
 }
 
 /** Jobs typed with `pnpm outreach job "..."` wait here for the running program. */
@@ -89,7 +95,9 @@ async function run(store: Store) {
 
   for (;;) {
     try {
-      if (batchIsDue(store.state, new Date(), config.sendHour, config.sendUntilHour)) await agent.runBatch(sleep);
+      // Spread over the day by default; OUTREACH_DRIP_MINUTES=0 brings back the single round.
+      if (config.dripMinutes > 0) await agent.drip();
+      else if (batchIsDue(store.state, new Date(), config.sendHour, config.sendUntilHour)) await agent.runBatch(sleep);
       const requests = [
         ...takeTypedJobs(),
         ...(config.watchRequests ? await fetchNewRequests(store) : []),
@@ -131,6 +139,29 @@ async function main() {
 
     case "status":
       return status(store);
+
+    case "requeue": {
+      // Run only while the agent is stopped. Puts contacts wrongly marked as bounced back in the queue.
+      let n = 0;
+      for (const e of args.map(normalizeEmail)) {
+        const c = store.state.contacts[e];
+        if (!c || c.status !== "bounced" || c.messages.some((x) => x.dir === "in")) continue;
+        c.messages = [];
+        c.status = "new";
+        n++;
+      }
+      store.save();
+      console.log(`Put ${n} contact(s) back in the queue.`);
+      return;
+    }
+
+    case "resume": {
+      // Run only while the agent is stopped. Ends a pause set after a block.
+      store.state.pausedUntil = null;
+      store.save();
+      console.log("Pause cleared.");
+      return;
+    }
 
     case "job": {
       const text = args.join(" ").trim();
@@ -194,7 +225,7 @@ async function main() {
     }
 
     default:
-      throw new Error(`Unknown command "${cmd}". Commands: run, import, status, job, preview, discover, simulate`);
+      throw new Error(`Unknown command "${cmd}". Commands: run, import, status, job, preview, discover, simulate, requeue, resume`);
   }
 }
 

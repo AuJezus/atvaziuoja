@@ -439,3 +439,76 @@ test("partners: the search adds registered companies as partners, only when the 
     config.partnerLimit = 0;
   }
 });
+
+const at = (iso: string) => new Date(iso);
+
+test("spread-out sending: one email per call, a gap between them, daily limit kept, one note at the end", async () => {
+  const { agent, sent, alerts, clock } = setup("auto", useTemplate);
+  agent["d"].random = () => 0.5; // gap = exactly 45 minutes
+  clock.at = at("2026-12-15T06:30:00Z"); // 8:30 Vilnius: too early
+  assert.equal(await agent.drip(), false);
+  clock.at = at("2026-12-15T07:00:00Z"); // 9:00
+  assert.equal(await agent.drip(), true);
+  assert.equal(sent.length, 1);
+  clock.at = at("2026-12-15T07:20:00Z"); // too soon
+  assert.equal(await agent.drip(), false);
+  clock.at = at("2026-12-15T07:46:00Z");
+  assert.equal(await agent.drip(), true);
+  assert.deepEqual(sent.map((m) => m.to), ["jonas@gmail.com", "petras@gmail.com"]);
+  // The limit in tests is 2 a day: nothing more today, and the owner hears once.
+  clock.at = at("2026-12-15T09:00:00Z");
+  assert.equal(await agent.drip(), false);
+  clock.at = at("2026-12-15T10:00:00Z");
+  assert.equal(await agent.drip(), false);
+  assert.equal(sent.length, 2);
+  assert.equal(alerts.filter((a) => /Today's emails are done: 2 sent/.test(a)).length, 1);
+  // Saturday: nothing. Monday: the next two.
+  clock.at = at("2026-12-19T08:00:00Z");
+  assert.equal(await agent.drip(), false);
+  clock.at = at("2026-12-21T08:00:00Z");
+  assert.equal(await agent.drip(), true);
+  assert.equal(sent[2].to, "info@voltmetras.lt");
+});
+
+test("a block by our own mail provider pauses all cold email and does not burn the address", async () => {
+  const { agent, store, sent, alerts, clock } = setup("auto", (p) =>
+    p.includes("UŽKLAUSA") ? { where: "Vilniuje", what: "pakeisti maišytuvą", when: "", price: "", picks: ["petras@gmail.com"], reason: "x" }
+    : p.includes("PASKUTINIU") ? { intent: "question", reply: "Laba diena, registracija nemokama.", summary: "Asked." } : useTemplate(),
+  );
+  clock.at = at("2026-12-15T07:00:00Z");
+  await agent.drip();
+  assert.equal(store.state.contacts["jonas@gmail.com"].status, "contacted");
+  await agent.onIncoming(
+    mail("mailer-daemon@googlemail.com", "Message blocked\nYour message to jonas@gmail.com has been blocked. 550 5.7.1 Message rejected. https://support.google.com/mail/answer/69585", {
+      subject: "Delivery Status Notification (Failure)",
+      headers: new Map([["auto-submitted", "auto-replied"]]),
+    }),
+  );
+  const jonas = store.state.contacts["jonas@gmail.com"];
+  assert.deepEqual([jonas.status, jonas.messages.length], ["new", 0]);
+  assert.equal(agent.sendingPaused(), true);
+  assert.equal(alerts.filter((a) => a.startsWith("🛑")).length, 1);
+  // Paused: no invitation, no job offer, however much time passes within 48 hours.
+  clock.at = at("2026-12-16T08:00:00Z");
+  assert.equal(await agent.drip(), false);
+  assert.equal(await agent.dispatchJob(manualRequest("maišytuvas", "paused1")), 0);
+  assert.equal(sent.length, 1);
+  // After the pause it carries on by itself, and Jonas is invited again.
+  clock.at = at("2026-12-17T08:00:00Z");
+  assert.equal(await agent.drip(), true);
+  assert.equal(sent[1].to, "jonas@gmail.com");
+});
+
+test("an ordinary bounce still marks the address dead and pauses nothing", async () => {
+  const { agent, store, clock } = setup("auto", useTemplate);
+  clock.at = at("2026-12-15T07:00:00Z");
+  await agent.drip();
+  await agent.onIncoming(
+    mail("mailer-daemon@googlemail.com", "Address not found. Your message wasn't delivered to jonas@gmail.com because the address couldn't be found. 550 5.1.1", {
+      subject: "Delivery Status Notification (Failure)",
+      headers: new Map([["auto-submitted", "auto-replied"]]),
+    }),
+  );
+  assert.equal(store.state.contacts["jonas@gmail.com"].status, "bounced");
+  assert.equal(agent.sendingPaused(), false);
+});
