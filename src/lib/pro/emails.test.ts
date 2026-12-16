@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { proLoginEmail, proOfferEmail, proWelcomeEmail } from "./emails";
 
-const link = "https://atvaziuoja.lt/darbastalis/prisijungti/abc";
+const link = "https://atvaziuoja.lt/paskyra/prisijungti/abc";
 
 test("welcome email follows the fixer's language", () => {
   const lt = proWelcomeEmail({ name: "Jonas Jonaitis", locale: "lt" }, link);

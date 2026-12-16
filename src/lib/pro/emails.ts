@@ -97,9 +97,9 @@ const welcomeText = {
     waitlist:
       "Jūsų mieste darbų dar neturime, todėl įrašėme jus į laukiančiųjų sąrašą. Parašysime, kai tik pradėsime ten dirbti.",
     dashboard:
-      "Jau dabar turite nemokamą darbastalį: kalendorių, klientus ir sąskaitas vienoje vietoje. Slaptažodžio nereikia.",
-    button: "Atidaryti darbastalį",
-    note: "Mygtukas veikia 7 dienas. Vėliau prisijungsite įvedę savo el. paštą adresu atvaziuoja.lt/darbastalis.",
+      "Jau dabar turite nemokamą paskyrą: kalendorių, klientus ir sąskaitas vienoje vietoje. Slaptažodžio nereikia.",
+    button: "Atidaryti paskyrą",
+    note: "Mygtukas veikia 7 dienas. Vėliau prisijungsite įvedę savo el. paštą adresu atvaziuoja.lt/paskyra.",
   },
   en: {
     subject: "Welcome to Atvažiuoja.lt",
@@ -112,7 +112,7 @@ const welcomeText = {
     dashboard:
       "You already have a free dashboard: calendar, clients and invoices in one place. No password needed. For now it is in Lithuanian.",
     button: "Open my dashboard",
-    note: "The button works for 7 days. After that, sign in with your email at atvaziuoja.lt/darbastalis.",
+    note: "The button works for 7 days. After that, sign in with your email at atvaziuoja.lt/paskyra.",
   },
   ru: {
     subject: "Добро пожаловать в Atvažiuoja.lt",
@@ -125,7 +125,7 @@ const welcomeText = {
     dashboard:
       "У вас уже есть бесплатный рабочий кабинет: календарь, клиенты и счета в одном месте. Пароль не нужен. Пока кабинет на литовском языке.",
     button: "Открыть кабинет",
-    note: "Кнопка действует 7 дней. Позже войдите по своему email на atvaziuoja.lt/darbastalis.",
+    note: "Кнопка действует 7 дней. Позже войдите по своему email на atvaziuoja.lt/paskyra.",
   },
 } satisfies Record<ProEmailLocale, unknown>;
 
@@ -154,10 +154,10 @@ export function proWelcomeEmail(
 
 const loginText = {
   lt: {
-    subject: "Prisijungimas prie Atvažiuoja darbastalio",
+    subject: "Prisijungimas prie Atvažiuoja paskyros",
     heading: "Prisijunkite vienu paspaudimu",
-    body: "Paspauskite mygtuką ir atsidarys jūsų darbastalis.",
-    button: "Prisijungti prie darbastalio",
+    body: "Paspauskite mygtuką ir atsidarys jūsų paskyra.",
+    button: "Prisijungti prie paskyros",
     note: (minutes: number) =>
       `Nuoroda galioja ${minutes} minučių ir veikia vieną kartą. Jei prisijungimo neprašėte, šį laišką tiesiog ignoruokite.`,
   },

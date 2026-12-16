@@ -50,7 +50,7 @@ export async function answerOfferAction(formData: FormData) {
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }
-    revalidatePath("/darbastalis", "layout");
+    revalidatePath("/paskyra", "layout");
     revalidatePath(`/admin/${row.request.id}`);
   }
   redirect(`/p/${token}`);
@@ -76,5 +76,5 @@ export async function openDashboardFromOfferAction(formData: FormData) {
     await startProSession(row.pro.id);
     trackPro(row.pro, "pro_logged_in", { via: "offer_link" });
   }
-  redirect("/darbastalis");
+  redirect("/paskyra");
 }

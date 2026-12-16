@@ -55,7 +55,7 @@ export default async function NewDocumentPage({ searchParams }: Props) {
             patys.
           </p>
           <Link
-            href={`/darbastalis/nustatymai?po=${encodeURIComponent(back)}#rekvizitai`}
+            href={`/paskyra/nustatymai?po=${encodeURIComponent(back)}#rekvizitai`}
             className="pro-btn pro-btn-primary"
           >
             Įrašyti rekvizitus

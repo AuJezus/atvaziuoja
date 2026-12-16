@@ -57,7 +57,7 @@ export default async function ProJobsPage({ searchParams }: Props) {
         }
         action={
           <Link
-            href="/darbastalis/darbai/naujas"
+            href="/paskyra/darbai/naujas"
             className="pro-btn pro-btn-primary"
           >
             <Plus aria-hidden className="size-5" />
@@ -70,7 +70,7 @@ export default async function ProJobsPage({ searchParams }: Props) {
         {TABS.map((item) => (
           <Link
             key={item.id}
-            href={`/darbastalis/darbai?rodyti=${item.id}`}
+            href={`/paskyra/darbai?rodyti=${item.id}`}
             aria-current={item.id === tab ? "page" : undefined}
             className={cn(
               "pro-btn pro-btn-sm",

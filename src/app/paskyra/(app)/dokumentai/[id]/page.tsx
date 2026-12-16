@@ -226,7 +226,7 @@ export default async function ProDocumentPage({ params, searchParams }: Props) {
           <span className="font-bold">Klientas nemato, kur mokėti.</span>{" "}
           Sąskaitoje nėra jūsų banko sąskaitos.{" "}
           <Link
-            href="/darbastalis/nustatymai#rekvizitai"
+            href="/paskyra/nustatymai#rekvizitai"
             className="pro-link font-bold text-[var(--pro-lime)] underline"
           >
             Pridėti banko sąskaitą

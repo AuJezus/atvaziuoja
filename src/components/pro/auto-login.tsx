@@ -32,7 +32,7 @@ export function AutoLogin({ token }: { token: string }) {
           aria-hidden
           className="size-5 animate-spin rounded-full border-2 border-[var(--pro-line)] border-t-[var(--pro-lime)] motion-reduce:animate-none"
         />
-        Jungiame prie darbastalio…
+        Jungiame prie paskyros…
       </p>
       {stuck && (
         <button type="submit" className="pro-btn pro-btn-primary mt-5 w-full">
@@ -41,7 +41,7 @@ export function AutoLogin({ token }: { token: string }) {
       )}
       <noscript>
         <button type="submit" className="pro-btn pro-btn-primary mt-5 w-full">
-          Prisijungti prie darbastalio
+          Prisijungti prie paskyros
         </button>
       </noscript>
     </form>

@@ -8,7 +8,7 @@ import {
   type ProDocumentSeller,
 } from "@/db/schema";
 
-export const DOCS_PATH = "/darbastalis/dokumentai";
+export const DOCS_PATH = "/paskyra/dokumentai";
 
 /** Quotes and receipts have fixed series; the invoice series is the pro's. */
 export const QUOTE_SERIES = "SAM";

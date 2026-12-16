@@ -8,5 +8,5 @@ export const config = {
   // customer document links and offer links, metadata icon routes (no file extension),
   // and any path that already looks like a static file.
   matcher:
-    "/((?!api|_next|_vercel|admin|darbastalis|d/|p/|apple-icon|.*\\..*).*)",
+    "/((?!api|_next|_vercel|admin|paskyra|darbastalis|d/|p/|apple-icon|.*\\..*).*)",
 };

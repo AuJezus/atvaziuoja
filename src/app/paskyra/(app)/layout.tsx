@@ -17,11 +17,11 @@ export default async function ProAppLayout({
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
       <Analytics dashboard={{ proId: pro.id, isTest: isTestPro(pro) }} />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-r border-[var(--pro-line)] px-4 py-6 md:flex">
-        <Link href="/darbastalis" className="pro-link rounded-lg px-2">
+        <Link href="/paskyra" className="pro-link rounded-lg px-2">
           <Logo onDark />
         </Link>
         <Link
-          href="/darbastalis/darbai/naujas"
+          href="/paskyra/darbai/naujas"
           className="pro-btn pro-btn-primary"
         >
           <Plus aria-hidden className="size-5" />

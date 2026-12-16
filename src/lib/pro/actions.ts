@@ -22,7 +22,7 @@ import {
 } from "@/lib/pro/auth";
 import { isDayKey, isTimeValue, vilniusToMs } from "@/lib/pro/time";
 
-const HOME = "/darbastalis";
+const HOME = "/paskyra";
 
 /** Each request can send an email, so keep guessing and spamming slow. */
 const LOGIN_RULES = [
