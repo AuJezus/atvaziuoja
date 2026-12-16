@@ -55,6 +55,8 @@ export const config = {
   discoverLimit: int("OUTREACH_DISCOVER_LIMIT", 10),
   /** Hours to wait between two searches. */
   discoverEveryHours: int("OUTREACH_DISCOVER_EVERY_HOURS", 12),
+  /** Emails per weekday to partner companies (rental managers, shops...). 0 = this audience is off. */
+  partnerLimit: int("OUTREACH_PARTNER_LIMIT", 0),
   sendHour: int("OUTREACH_SEND_HOUR", 9),
   sendUntilHour: int("OUTREACH_SEND_UNTIL_HOUR", 17),
   /** After this many emails from us in one conversation a human takes over. */
@@ -90,6 +92,7 @@ export const config = {
   inviteTemplate: read("invite-template.md"),
   jobTemplate: read("job-template.md"),
   followUpTemplate: read("followup-template.md"),
+  partnerTemplate: read("partner-template.md"),
 };
 
 export function requireMail() {

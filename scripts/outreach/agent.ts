@@ -3,6 +3,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { config } from "./config";
 import { TRADES, siteHost, toContact, type Found } from "./discover";
+import { isPartner, partnerInvite } from "./partners";
 import {
   eligibleForJob,
   followUpDue,
@@ -14,6 +15,7 @@ import {
   normalizeEmail,
   outCount,
   pickBatch,
+  pickPartners,
   replySubject,
   stripQuoted,
   vilniusNow,
@@ -44,6 +46,8 @@ export type Deps = {
   askApproval: (draftId: string, text: string) => Promise<void>;
   now: () => Date;
   mode: typeof config.mode;
+  /** Searches the web for partner companies; returns only checked ones. Absent: no searching. */
+  discoverPartners?: (opts: { limit: number; knownSites: string[]; known: Set<string>; segments?: string[] }) => Promise<Found[]>;
   /** Emails of fixers signed up on the site: the site offers them jobs itself, so we do not. Absent: nobody. */
   signedUp?: () => Promise<Set<string>>;
   /** Searches the web for fixers and returns only ones whose address was checked on their page. Absent: no searching. */
@@ -263,10 +267,18 @@ export class Agent {
       .contacts()
       .filter((c) => !pending.has(c.email) && followUpDue(c, now, config.followUpDays))
       .slice(0, Math.max(0, config.followUpLimit));
-    console.log(`[batch] ${batch.length} invitation(s) and ${reminders.length} reminder(s) today (mode: ${this.d.mode})`);
+    // The second audience: companies that can send us customers. Off unless a limit is set.
+    const partners = pickPartners(
+      this.d.store.contacts().filter((c) => !pending.has(c.email)),
+      config.partnerLimit,
+    );
+    console.log(
+      `[batch] ${batch.length} invitation(s), ${reminders.length} reminder(s) and ${partners.length} partner email(s) today (mode: ${this.d.mode})`,
+    );
     const todo = [
       ...batch.map((c) => ({ c, build: () => this.buildInvite(c) })),
       ...reminders.map((c) => ({ c, build: async () => this.reminder(c) })),
+      ...partners.map((c) => ({ c, build: async () => this.draft(c, "invite", partnerInvite(c)) })),
     ];
     const sent: string[] = [];
     for (const [i, { c, build }] of todo.entries()) {
@@ -284,7 +296,7 @@ export class Agent {
     if (this.d.mode === "auto" && todo.length) {
       const left = pickBatch(this.d.store.contacts(), { limit: Infinity, target: config.target }).length;
       await this.d.notify(
-        `📬 Today's round is done: ${sent.length} of ${todo.length} sent (${batch.length} invitation(s), ${reminders.length} reminder(s)).\n${sent.map((n) => `- ${n}`).join("\n")}\n${left} fixer(s) still waiting for an invitation.`,
+        `📬 Today's round is done: ${sent.length} of ${todo.length} sent (${batch.length} invitation(s), ${reminders.length} reminder(s), ${partners.length} partner email(s)).\n${sent.map((n) => `- ${n}`).join("\n")}\n${left} fixer(s) still waiting for an invitation.`,
       );
     }
     return todo.length;
@@ -359,6 +371,50 @@ export class Agent {
     return added.length;
   }
 
+  // ---------- finding partner companies ----------
+
+  /** Top the partner list up when fewer than three days' worth are waiting. */
+  partnersLow() {
+    if (!this.d.discoverPartners || !config.discover || config.partnerLimit <= 0) return false;
+    const last = this.state.lastPartnerDiscoveryAt ?? 0;
+    if (this.d.now().getTime() - last < config.discoverEveryHours * 3600_000) return false;
+    return pickPartners(this.d.store.contacts(), Infinity).length < config.partnerLimit * 3;
+  }
+
+  async findPartners(): Promise<number> {
+    if (!this.partnersLow()) return 0;
+    this.state.lastPartnerDiscoveryAt = this.d.now().getTime();
+    this.d.store.save();
+    const contacts = this.d.store.contacts();
+    const known = new Set(contacts.flatMap((c) => [c.email, ...c.aliases]));
+    const knownSites = [...new Set(contacts.map((c) => siteHost(c.site)).filter(Boolean))];
+    let found: Found[];
+    try {
+      found = await this.d.discoverPartners!({ limit: config.discoverLimit, knownSites, known });
+    } catch (e) {
+      console.error("[discover]", (e as Error).message);
+      await this.d.notify(`⚠️ The search for partner companies failed: ${(e as Error).message}`);
+      return 0;
+    }
+    const added: Contact[] = [];
+    for (const f of found.slice(0, config.discoverLimit)) {
+      if (known.has(f.email) || this.state.contacts[f.email]) continue;
+      const c = toContact(f, "partner");
+      if (c.kind !== "entity") continue;
+      this.state.contacts[c.email] = c;
+      known.add(c.email);
+      added.push(c);
+    }
+    this.d.store.save();
+    console.log(`[discover] added ${added.length} partner company(ies)`);
+    await this.d.notify(
+      added.length
+        ? `🤝 Searched for companies that can send us customers. Added ${added.length}, each checked on its own site:\n${added.map((c) => `- ${c.name} (${c.trade}) ${c.site}`).join("\n")}`
+        : "🤝 Searched for partner companies, found nobody new with a confirmed email this time.",
+    );
+    return added.length;
+  }
+
   // ---------- incoming ----------
 
   /** Returns at once; the reply agent for this conversation runs on its own. */
@@ -421,6 +477,13 @@ export class Agent {
       c.status = "opted_out";
       this.d.store.save();
       await this.d.notify(`🚫 Opted out, will not be emailed again: ${label(c)}\n\n${fresh}`);
+      return;
+    }
+    if (isPartner(c)) {
+      // A company answering the partner email is a business conversation: the owner takes it from here.
+      c.status = "handoff";
+      this.d.store.save();
+      await this.d.notify(`🤝 A partner company answered, over to you: ${label(c)} (${c.trade})\n\n${fresh}`);
       return;
     }
     if (c.status === "handoff") {

@@ -111,10 +111,17 @@ export function pickBatch(
   opts: { limit: number; target: "all" | "entities" },
 ): Contact[] {
   return contacts
-    .filter((c) => c.status === "new")
+    .filter((c) => c.status === "new" && c.audience !== "partner")
     .filter((c) => opts.target === "all" || c.kind === "entity")
     .sort((a, b) => invitePriority(a) - invitePriority(b))
     .slice(0, Math.max(0, opts.limit));
+}
+
+/** Partner companies waiting for their one email. Registered companies only, whatever was imported. */
+export function pickPartners(contacts: Contact[], limit: number): Contact[] {
+  return contacts
+    .filter((c) => c.status === "new" && c.audience === "partner" && c.kind === "entity")
+    .slice(0, Math.max(0, limit));
 }
 
 const DAY_MS = 24 * 3600 * 1000;
@@ -147,6 +154,7 @@ export function wentSilent(c: Contact) {
  * how you get marked as spam.
  */
 export function eligibleForJob(c: Contact, now: Date) {
+  if (c.audience === "partner") return false;
   if (["opted_out", "bounced", "declined", "handoff", "skipped", "silent"].includes(c.status)) return false;
   if (wentSilent(c) || unanswered(c) >= MAX_UNANSWERED_IN_A_ROW) return false;
   if (c.status !== "contacted") return true;
@@ -159,6 +167,8 @@ export function eligibleForJob(c: Contact, now: Date) {
  * never answered, and has had `afterDays` days to do so.
  */
 export function followUpDue(c: Contact, now: Date, afterDays: number) {
+  // Partner companies get one email and no reminder.
+  if (c.audience === "partner") return false;
   if (afterDays <= 0 || c.status !== "contacted" || hasReplied(c) || outCount(c) !== 1) return false;
   return now.getTime() - Date.parse(c.messages[0].at) >= afterDays * DAY_MS;
 }

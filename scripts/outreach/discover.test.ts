@@ -72,3 +72,28 @@ test("the search prompt carries the job hint and the sites to skip, and no conta
   assert.match(p, /a\.lt/);
   assert.doesNotMatch(p, /@/);
 });
+
+test("partner search: only registered companies whose page shows both the email and the legal form", async () => {
+  const { SEGMENTS, partnerPrompt } = await import("./partners");
+  const rows = parseFound(
+    {
+      fixers: [
+        f({ name: "Butų nuoma, UAB", email: "info@butai.lt", trade: "Rental administrator", site: "https://butai.lt/" }),
+        f({ name: "Jonas nuomoja", email: "jonas@nuoma.lt", trade: "Rental administrator", site: "https://nuoma.lt/" }),
+        f({ name: "Netikra, UAB", email: "info@netikra.lt", trade: "Real estate agency", site: "https://netikra.lt/" }),
+        f({ name: "Santechnikas, MB", email: "info@sant.lt", trade: "Plumber", site: "https://sant.lt/" }),
+      ],
+    },
+    10,
+    SEGMENTS,
+  );
+  assert.deepEqual(rows.map((x) => x.email), ["info@butai.lt", "jonas@nuoma.lt", "info@netikra.lt"]);
+  const pages: Record<string, string> = {
+    "https://butai.lt/": "UAB „Butų nuoma“, info@butai.lt",
+    "https://nuoma.lt/": "jonas@nuoma.lt",
+    "https://netikra.lt/": "Rašykite info@netikra.lt, mes KLUBAS",
+  };
+  const ok = await verify(rows, new Set(), 10, async (u) => pages[u], true);
+  assert.deepEqual(ok.map((x) => x.email), ["info@butai.lt"]);
+  assert.doesNotMatch(partnerPrompt({ limit: 5, knownSites: ["a.lt"] }), /@/);
+});
