@@ -5,6 +5,7 @@ import { notifyOpsLeadInvites, sendLeadInviteSms } from "@/lib/notifications";
 import { trackLead } from "@/lib/server-analytics";
 import { smsGatewayConfig } from "@/lib/sms-gateway";
 import { SMS_SEGMENT, withinSmsHours } from "@/lib/pro/lead-offers";
+import { PRO_TZ } from "@/lib/pro/time";
 
 /**
  * The one-off "join us" text to fixers found in public listings. Each lead
@@ -26,6 +27,19 @@ export const LEAD_INVITE_TEXT =
 
 if (LEAD_INVITE_TEXT.length > SMS_SEGMENT) {
   throw new Error("LEAD_INVITE_TEXT no longer fits one SMS");
+}
+
+/** Days (MM-DD, Vilnius) when nobody wants a recruiting text. */
+const QUIET_DAYS = new Set(["12-24", "12-25", "12-26", "12-31", "01-01"]);
+
+export function isQuietDay(now: number) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: PRO_TZ,
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date(now));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value;
+  return QUIET_DAYS.has(`${get("month")}-${get("day")}`);
 }
 
 /** Never-invited, never-texted-lately leads; oldest in the list go first. */
@@ -52,7 +66,12 @@ export function pickLeadsToInvite(
 /** Sends today's invitations. Returns how many the phone took and how many leads still wait. */
 export async function sendLeadInvites(now = Date.now()) {
   const limit = leadInvitesPerDay();
-  if (limit === 0 || !smsGatewayConfig() || !withinSmsHours(now)) {
+  if (
+    limit === 0 ||
+    !smsGatewayConfig() ||
+    !withinSmsHours(now) ||
+    isQuietDay(now)
+  ) {
     return { sent: 0, left: 0, skipped: true };
   }
 
