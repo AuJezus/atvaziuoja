@@ -1,5 +1,6 @@
 import { canUseDashboard, getCurrentPro } from "@/lib/pro/auth";
 import { journalCsv, loadJournal } from "@/lib/pro/journal";
+import { trackPro } from "@/lib/server-analytics";
 
 /** The year's journal as a CSV file that opens in Excel. */
 export async function GET(request: Request) {
@@ -12,6 +13,7 @@ export async function GET(request: Request) {
     return new Response("Blogi metai", { status: 400 });
 
   const rows = await loadJournal(pro.id, `${year}-01-01`, `${year}-12-31`);
+  trackPro(pro, "pro_journal_exported", { rows: rows.length });
   return new Response(journalCsv(rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

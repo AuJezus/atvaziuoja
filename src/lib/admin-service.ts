@@ -37,6 +37,7 @@ import {
   sendCustomerReply,
 } from "@/lib/notifications";
 import { syncRequestJob } from "@/lib/pro/request-job";
+import { trackPro, trackRequest } from "@/lib/server-analytics";
 import { triageRequest } from "@/lib/triage";
 import { proAreaLabel, proWaitlistAreas } from "@/config/pro-options";
 import { cityFromWaitlistSource, waitlistCities } from "@/lib/service-area";
@@ -50,6 +51,10 @@ import { cityFromWaitlistSource, waitlistCities } from "@/lib/service-area";
 export class AdminError extends Error {
   /** Set when the admin screens have a fixed message for this refusal. */
   problem?: AdminProblem;
+}
+
+function hoursSince(date: Date) {
+  return Math.round((Date.now() - date.getTime()) / 360_000) / 10;
 }
 
 function refuse(problem: AdminProblem): never {
@@ -194,6 +199,14 @@ export async function setRequestStatus(input: {
     existing.status !== "cancelled" &&
     input.notifyCustomer === true;
   if (notified) await notifyCancelled(updated, "admin");
+  if (status !== existing.status) {
+    trackRequest(updated, "request_status_changed", {
+      status,
+      from: existing.status,
+      by: "admin",
+      hours_since_created: hoursSince(existing.createdAt),
+    });
+  }
   await syncRequestJob(updated);
   return { request: updated, customerNotified: notified };
 }
@@ -317,6 +330,12 @@ export async function confirmVisit(input: {
 
   const notified = existing.status !== "confirmed" || input.notify !== false;
   if (notified) await notifyVisitConfirmed(updated);
+  if (existing.status !== "confirmed") {
+    trackRequest(updated, "visit_confirmed", {
+      with_signed_up_fixer: Boolean(pro),
+      hours_since_created: hoursSince(existing.createdAt),
+    });
+  }
   await syncRequestJob(updated);
   return { request: updated, customerNotified: notified };
 }
@@ -348,6 +367,12 @@ export async function closeAbandonedRequests() {
       })
       .where(eq(requests.id, row.id))
       .returning();
+    trackRequest(updated, "request_status_changed", {
+      status: "cancelled",
+      from: row.status,
+      by: "admin",
+      abandoned: true,
+    });
     await syncRequestJob(updated);
     closed.push(updated.publicCode);
   }
@@ -556,6 +581,9 @@ export async function updatePro(input: {
   // A fixer who is switched off is signed out, and links already handed to
   // them stop working even if they are switched on again later.
   if (!fixerIsOn(status)) await revokeProAccess(existing.id);
+  if (status !== existing.status) {
+    trackPro(updated, "pro_status_changed", { status, from: existing.status });
+  }
   return updated;
 }
 

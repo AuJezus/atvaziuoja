@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { trackLead, trackPro } from "@/lib/server-analytics";
 import { Check, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { SubmitButton } from "@/components/pro/pending";
@@ -19,6 +21,14 @@ import { OfferDetails } from "./offer-details";
 
 type Props = { params: Promise<{ token: string }> };
 
+/** Link previews and mail scanners open the page too; count people only. */
+async function trackOfferView(record: () => void) {
+  const agent = (await headers()).get("user-agent") ?? "";
+  if (!agent || /bot|crawl|spider|preview|scan|fetch|curl|monitor/i.test(agent))
+    return;
+  record();
+}
+
 export default async function OfferPage({ params }: Props) {
   const { token } = await params;
   if (!/^[\w-]{10,40}$/.test(token)) notFound();
@@ -27,6 +37,14 @@ export default async function OfferPage({ params }: Props) {
     // Not a signed-up fixer's link: maybe one we texted to an unsigned fixer.
     const lead = await loadLeadOfferByToken(token);
     if (!lead) notFound();
+    await trackOfferView(() =>
+      trackLead(lead.lead.id, "offer_viewed", {
+        kind: "lead",
+        status: lead.offer.status,
+        request_id: lead.request.id,
+        category: lead.request.category,
+      }),
+    );
     return <LeadOffer token={token} row={lead} />;
   }
 
@@ -34,6 +52,15 @@ export default async function OfferPage({ params }: Props) {
   const job = offerView(request);
   const open = requestIsOpenForOffers(request);
   const mine = request.proId === pro.id;
+  await trackOfferView(() =>
+    trackPro(pro, "offer_viewed", {
+      kind: "pro",
+      status: offer.status,
+      open,
+      request_id: request.id,
+      category: request.category,
+    }),
+  );
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col gap-4 px-4 py-6 md:py-10">

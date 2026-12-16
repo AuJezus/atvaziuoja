@@ -13,6 +13,7 @@ import {
   PRO_LOGIN_PATH,
   startProSession,
 } from "@/lib/pro/auth";
+import { trackPro } from "@/lib/server-analytics";
 import { loadOfferByToken, requestIsOpenForOffers } from "@/lib/pro/offers";
 
 /** The fixer's yes or no on /p/[token]; the emailed link is the key. */
@@ -35,6 +36,15 @@ export async function answerOfferAction(formData: FormData) {
       .update(proOffers)
       .set({ status, respondedAt: new Date() })
       .where(and(eq(proOffers.id, row.offer.id)));
+    trackPro(row.pro, "offer_answered", {
+      kind: "pro",
+      answer: status,
+      request_id: row.request.id,
+      category: row.request.category,
+      minutes_to_answer: Math.round(
+        (Date.now() - row.offer.createdAt.getTime()) / 60_000,
+      ),
+    });
     try {
       await notifyOpsOfferAnswer(row.pro, row.request, status === "accepted");
     } catch (error) {
@@ -64,6 +74,7 @@ export async function openDashboardFromOfferAction(formData: FormData) {
       redirect(PRO_LOGIN_PATH);
     }
     await startProSession(row.pro.id);
+    trackPro(row.pro, "pro_logged_in", { via: "offer_link" });
   }
   redirect("/darbastalis");
 }

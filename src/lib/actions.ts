@@ -52,6 +52,7 @@ import { rateLimitAction } from "@/lib/rate-limit";
 import { attributionSchema } from "@/lib/attribution";
 import { waitlistSource } from "@/lib/service-area";
 import { syncRequestJob } from "@/lib/pro/request-job";
+import { trackPro, trackRequest } from "@/lib/server-analytics";
 
 const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
 
@@ -220,6 +221,23 @@ export async function createRequestAction(
   }
 
   await notifyRequestCreated(row);
+  trackRequest(row, "request_created", {
+    problems: row.problems,
+    problem_count: row.problems.length,
+    urgency: row.urgency,
+    locale: row.locale,
+    medium: row.sourceMedium,
+    campaign: row.sourceCampaign,
+    referrer_host: row.referrerHost,
+    landing_path: row.landingPath,
+    has_photos: Boolean(row.imageUrls?.length),
+    ai_done: row.aiDone,
+    ai_answers: (row.aiTranscript ?? []).filter((m) => m.role === "user")
+      .length,
+    price_from: row.aiPriceFrom ?? row.estimatedPriceFrom,
+    price_to: row.aiPriceTo ?? row.estimatedPriceTo,
+    marketing_consent: row.marketingConsent,
+  });
   // The admin AI reads the request after the customer already has their
   // status page, then alerts ops with its summary and a drafted reply.
   after(async () => {
@@ -290,6 +308,14 @@ export async function createProAction(input: ProSignupInput, locale?: string) {
       .onConflictDoUpdate({ target: pros.phone, set: fields })
       .returning();
 
+    trackPro(row, "pro_signed_up", {
+      kind: existing ? "updated" : "new",
+      trades: row.trades,
+      areas: row.areas,
+      availability: row.availability,
+      has_email: Boolean(row.email),
+      has_note: Boolean(row.note),
+    });
     try {
       await notifyProSignup(row, existing ? "updated" : "new");
     } catch (error) {
@@ -348,6 +374,12 @@ export async function cancelRequestAction(formData: FormData) {
     .returning();
 
   await notifyCancelled(updated, "customer");
+  trackRequest(updated, "request_status_changed", {
+    status: "cancelled",
+    from: existing.status,
+    by: "customer",
+    has_reason: Boolean(reason),
+  });
   await syncRequestJob(updated);
   revalidatePath(STATUS_PAGE_ROUTE, "page");
   return { ok: true };

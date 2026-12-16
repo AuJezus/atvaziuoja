@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { notifyOpsOfferAnswer } from "@/lib/notifications";
+import { trackLead } from "@/lib/server-analytics";
 import {
   acceptLeadOffer,
   declineLeadOffer,
@@ -20,13 +21,26 @@ export async function answerLeadOfferAction(formData: FormData) {
     : null;
   if (!row) redirect("/");
 
+  const answered = (kind: "accepted" | "declined" | "stop") =>
+    trackLead(row.lead.id, "offer_answered", {
+      kind: "lead",
+      answer: kind,
+      request_id: row.request.id,
+      category: row.request.category,
+      minutes_to_answer: Math.round(
+        (Date.now() - row.offer.createdAt.getTime()) / 60_000,
+      ),
+    });
+
   if (answer === "stop") {
     await stopLead(row.lead.id);
+    answered("stop");
     redirect(`/p/${token}`);
   }
 
   if (answer === "accepted" && requestIsOpenForOffers(row.request)) {
     const { pro, token: proToken } = await acceptLeadOffer(row);
+    answered("accepted");
     try {
       await notifyOpsOfferAnswer(pro, row.request, true);
     } catch (error) {
@@ -39,6 +53,7 @@ export async function answerLeadOfferAction(formData: FormData) {
 
   if (answer === "declined" && row.offer.status === "sent") {
     await declineLeadOffer(row.offer.id, row.lead.id);
+    answered("declined");
   }
   redirect(`/p/${token}`);
 }

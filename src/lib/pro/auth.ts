@@ -6,6 +6,7 @@ import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { pros, proLoginTokens, proSessions, type Pro } from "@/db/schema";
 import { getAppUrl } from "@/lib/app-url";
+import { trackPro } from "@/lib/server-analytics";
 
 const COOKIE_NAME = "atv_pro";
 const SESSION_DAYS = 60;
@@ -128,6 +129,7 @@ export async function consumeLoginToken(token: string) {
   if (!pro || !canUseDashboard(pro)) return false;
 
   await startProSession(pro.id);
+  trackPro(pro, "pro_logged_in");
   return true;
 }
 

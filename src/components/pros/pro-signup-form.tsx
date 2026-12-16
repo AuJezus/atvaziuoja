@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -95,6 +95,7 @@ export function ProSignupForm() {
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState("");
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const started = useRef(false);
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -134,7 +135,14 @@ export function ProSignupForm() {
     };
     const parsed = proSignupSchema.safeParse(input);
     if (!parsed.success) {
-      setErrorKey(parsed.error.issues[0]?.message ?? "checkForm");
+      const reason = parsed.error.issues[0]?.message ?? "checkForm";
+      track("pro_signup_failed", {
+        reason,
+        fields: [
+          ...new Set(parsed.error.issues.map((issue) => String(issue.path[0]))),
+        ].join(","),
+      });
+      setErrorKey(reason);
       return;
     }
 
@@ -143,6 +151,7 @@ export function ProSignupForm() {
       try {
         const result = await createProAction(input, locale);
         if ("error" in result) {
+          track("pro_signup_failed", { reason: result.error ?? "saveFailed" });
           setErrorKey(result.error ?? "saveFailed");
           return;
         }
@@ -188,6 +197,11 @@ export function ProSignupForm() {
   return (
     <form
       onSubmit={onSubmit}
+      onFocus={() => {
+        if (started.current) return;
+        started.current = true;
+        track("pro_signup_started");
+      }}
       noValidate
       className="grid gap-6 rounded-xl border border-[var(--line)] bg-[var(--card)] p-5 shadow-[0_28px_64px_-48px_rgba(36,21,54,0.7)] sm:p-8"
     >
