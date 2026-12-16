@@ -220,7 +220,7 @@ const offerText = {
     job: "Darbas",
     where: "Vieta",
     when: "Kada",
-    price: "Klientui rodyta",
+    price: "Klientui rodyta kaina",
     answers: "Kliento atsakymai:",
     says: (text: string) => `Klientas rašo: „${text}“`,
     photos: (count: number) =>
@@ -235,7 +235,7 @@ const offerText = {
     job: "Job",
     where: "Where",
     when: "When",
-    price: "Customer saw",
+    price: "Price shown to customer",
     answers: "The customer's answers:",
     says: (text: string) => `The customer writes: “${text}”`,
     photos: (count: number) =>
@@ -250,7 +250,7 @@ const offerText = {
     job: "Работа",
     where: "Где",
     when: "Когда",
-    price: "Клиент видел",
+    price: "Цена для клиента",
     answers: "Ответы клиента:",
     says: (text: string) => `Клиент пишет: «${text}»`,
     photos: (count: number) =>
