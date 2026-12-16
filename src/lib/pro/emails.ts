@@ -81,6 +81,9 @@ ${note ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:${MUTED
 </html>`;
 }
 
+/** Where a fixer signs in later; a real link so it can be tapped. */
+const SIGN_IN_LINK = `<a href="https://atvaziuoja.lt/paskyra" style="color:${INK};font-weight:600;text-decoration:underline">atvaziuoja.lt/paskyra</a>`;
+
 const p = (html: string) => `<p style="margin:0 0 12px">${html}</p>`;
 
 const firstName = (name: string) => escapeHtml(name.trim().split(/\s+/)[0]);
@@ -99,7 +102,7 @@ const welcomeText = {
     dashboard:
       "Jau dabar turite nemokamą paskyrą: kalendorių, klientus ir sąskaitas vienoje vietoje. Slaptažodžio nereikia.",
     button: "Atidaryti paskyrą",
-    note: "Mygtukas veikia 7 dienas. Vėliau prisijungsite įvedę savo el. paštą adresu atvaziuoja.lt/paskyra.",
+    note: `Mygtukas veikia 7 dienas. Norėdami prisijungti vėliau, atidarykite ${SIGN_IN_LINK} ir įveskite savo el. paštą: atsiųsime naują prisijungimo nuorodą.`,
   },
   en: {
     subject: "Welcome to Atvažiuoja.lt",
@@ -112,7 +115,7 @@ const welcomeText = {
     dashboard:
       "You already have a free dashboard: calendar, clients and invoices in one place. No password needed. For now it is in Lithuanian.",
     button: "Open my dashboard",
-    note: "The button works for 7 days. After that, sign in with your email at atvaziuoja.lt/paskyra.",
+    note: `The button works for 7 days. To sign in later, open ${SIGN_IN_LINK} and enter your email: we send you a fresh sign-in link.`,
   },
   ru: {
     subject: "Добро пожаловать в Atvažiuoja.lt",
@@ -125,7 +128,7 @@ const welcomeText = {
     dashboard:
       "У вас уже есть бесплатный рабочий кабинет: календарь, клиенты и счета в одном месте. Пароль не нужен. Пока кабинет на литовском языке.",
     button: "Открыть кабинет",
-    note: "Кнопка действует 7 дней. Позже войдите по своему email на atvaziuoja.lt/paskyra.",
+    note: `Кнопка действует 7 дней. Чтобы войти позже, откройте ${SIGN_IN_LINK} и введите свой email: мы пришлём новую ссылку для входа.`,
   },
 } satisfies Record<ProEmailLocale, unknown>;
 
