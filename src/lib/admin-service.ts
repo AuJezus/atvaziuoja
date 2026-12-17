@@ -44,6 +44,7 @@ import {
 import { getAppUrl } from "@/lib/app-url";
 import { offerUrl, offerView, quoteForRequest } from "@/lib/pro/offers";
 import { syncRequestJob } from "@/lib/pro/request-job";
+import { gatewayTextsTo, smsGatewayConfig } from "@/lib/sms-gateway";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
 import { triageRequest } from "@/lib/triage";
 import { proAreaLabel, proWaitlistAreas } from "@/config/pro-options";
@@ -304,6 +305,59 @@ async function tellFixerJobIsTheirs(pro: Pro, request: Request) {
     offerView(request).when,
     offer ? offerUrl(offer.token) : `${getAppUrl()}/paskyra`,
   );
+}
+
+/**
+ * Texts (and emails) the booked fixer once more that the job is theirs, for
+ * when the first text did not reach them.
+ */
+export async function resendFixerConfirmation(ref: string) {
+  const request = await findRequest(ref);
+  if (request.status !== "confirmed" || !request.proId) {
+    throw new AdminError(
+      "Nothing was sent: this request has no confirmed signed-up fixer.",
+    );
+  }
+  const [pro] = await db
+    .select()
+    .from(pros)
+    .where(eq(pros.id, request.proId))
+    .limit(1);
+  if (!pro) throw new AdminError("Nothing was sent: the fixer is gone.");
+  const told = await tellFixerJobIsTheirs(pro, request);
+  await db
+    .update(requests)
+    .set({
+      adminNotes: withNote(
+        request.adminNotes,
+        told.sms || told.email
+          ? `Job confirmation sent again to ${pro.name} (${[told.sms ? "SMS" : null, told.email ? "email" : null].filter(Boolean).join(" + ")})`
+          : `Job confirmation to ${pro.name} could not be sent again`,
+      ),
+    })
+    .where(eq(requests.id, request.id));
+  return { fixer: pro.name, phone: pro.phone, ...told };
+}
+
+/**
+ * What the business phone did with the last day's texts to these numbers.
+ * Null when texts do not go through the phone or it cannot be asked.
+ */
+export async function recentTexts(phones: string[]) {
+  const config = smsGatewayConfig();
+  if (!config) return null;
+  const since = new Date(Date.now() - 24 * 3_600_000);
+  try {
+    return await Promise.all(
+      [...new Set(phones.filter(Boolean))].map(async (phone) => ({
+        phone,
+        texts: await gatewayTextsTo(config, phone, since),
+      })),
+    );
+  } catch (error) {
+    console.error("[recent texts failed]", error);
+    return null;
+  }
 }
 
 export async function confirmVisit(input: {

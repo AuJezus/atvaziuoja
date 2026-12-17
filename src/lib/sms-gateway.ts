@@ -421,3 +421,67 @@ export function gatewayReportText(report: GatewayReport, now: Date, hours: numbe
   }
   return lines.join("\n");
 }
+
+export type GatewayText = {
+  id: string;
+  /** Pending, Processed, Sent, Delivered or Failed. */
+  state: string;
+  /** Why the phone could not send it, when it failed. */
+  error: string | null;
+  at: Date | null;
+};
+
+/**
+ * The texts handed to the gateway for one number since `since`, newest
+ * first, with what the phone did with each. The gateway keeps the full
+ * number only until a text is processed, then a hash of it.
+ */
+export async function gatewayTextsTo(
+  config: SmsGatewayConfig,
+  phone: string,
+  since: Date,
+  fetchFn: typeof fetch = fetch,
+): Promise<GatewayText[]> {
+  const res = await fetchFn(
+    `${config.url}/messages?from=${encodeURIComponent(since.toISOString())}&limit=100`,
+    {
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+      },
+      signal: AbortSignal.timeout(15_000),
+    },
+  );
+  if (!res.ok) throw new Error(`SMS gateway messages ${res.status}`);
+  const wanted = new Set([phone, gatewayPhoneHash(phone)]);
+  const texts: GatewayText[] = [];
+  for (const message of listOf(await res.json())) {
+    if (!message || typeof message !== "object") continue;
+    const { id, state, recipients, states } = message as {
+      id?: unknown;
+      state?: unknown;
+      recipients?: unknown;
+      states?: Record<string, unknown>;
+    };
+    if (!Array.isArray(recipients)) continue;
+    const mine = recipients.find(
+      (entry) =>
+        entry &&
+        typeof entry === "object" &&
+        wanted.has(String((entry as { phoneNumber?: unknown }).phoneNumber)),
+    ) as { state?: unknown; error?: unknown } | undefined;
+    if (!mine) continue;
+    const stamps = Object.values(states ?? {})
+      .map((value) => new Date(String(value)).getTime())
+      .filter((value) => !Number.isNaN(value));
+    texts.push({
+      id: typeof id === "string" ? id : "",
+      state: String(mine.state ?? state ?? "Unknown"),
+      error:
+        typeof mine.error === "string" && mine.error
+          ? mine.error.slice(0, 160)
+          : null,
+      at: stamps.length ? new Date(Math.min(...stamps)) : null,
+    });
+  }
+  return texts.sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
+}

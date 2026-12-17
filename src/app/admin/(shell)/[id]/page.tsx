@@ -1,4 +1,5 @@
 import { loadOffersForRequest } from "@/lib/pro/offers";
+import { recentTexts } from "@/lib/admin-service";
 import { ProLink as Link } from "@/components/pro/link";
 import { SubmitButton } from "@/components/pro/pending";
 import { notFound, redirect } from "next/navigation";
@@ -9,6 +10,7 @@ import { proAreaLabel, proAvailabilityLabel } from "@/config/pro-options";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   adminConfirmVisitAction,
+  adminResendFixerConfirmationAction,
   adminSendOfferToCustomerAction,
   adminRetriageAction,
   adminSendReplyAction,
@@ -105,6 +107,10 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
 
   const category = getCategory(request.category);
   const problems = getProblemLabels(request.category, request.problems);
+  // Closed requests are history: no need to ask the phone about them.
+  const texts = isOpen
+    ? await recentTexts([request.phone, request.meistrasPhone ?? ""])
+    : null;
 
   return (
     <>
@@ -390,6 +396,66 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                 </li>
               ))}
             </ul>
+          </section>
+        )}
+
+        {texts && (
+          <section id="texts" className={SECTION}>
+            <h2 className={H2}>Texts in the last 24 hours</h2>
+            <p className={cn("mt-1 text-sm", MUTED)}>
+              What the business phone did with each text. Only
+              &quot;Delivered&quot; means it arrived.
+            </p>
+            <ul className="mt-2 flex flex-col divide-y divide-[var(--pro-line)] text-sm">
+              {texts.map(({ phone, texts: list }) => (
+                <li key={phone} className="py-2">
+                  <span className="font-bold">
+                    {phone === request.phone ? "Customer" : "Fixer"} · {phone}
+                  </span>
+                  {list.length === 0 ? (
+                    <span className={cn("ml-2", MUTED)}>no texts</span>
+                  ) : (
+                    <ul className="mt-1 flex flex-col gap-1">
+                      {list.map((text) => (
+                        <li key={text.id} className="flex flex-wrap gap-2">
+                          <span
+                            className={cn(
+                              "pro-pill",
+                              text.state === "Delivered"
+                                ? "pro-pill-lime"
+                                : "pro-pill-muted",
+                            )}
+                          >
+                            {text.state}
+                          </span>
+                          <span className={MUTED}>
+                            {text.at
+                              ? text.at.toLocaleTimeString("lt-LT", {
+                                  timeZone: "Europe/Vilnius",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })
+                              : ""}
+                            {text.error ? ` · ${text.error}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {request.status === "confirmed" && assignedPro && (
+              <form
+                action={adminResendFixerConfirmationAction}
+                className="mt-3"
+              >
+                <input type="hidden" name="id" value={request.id} />
+                <SubmitButton className="pro-btn">
+                  Text {assignedPro.name} again that the job is theirs
+                </SubmitButton>
+              </form>
+            )}
           </section>
         )}
 
