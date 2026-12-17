@@ -538,7 +538,22 @@
     "estimateDisclaimer": "Estimate may change after on-site assessment.",
     "briefLabel": "What we passed to the pro",
     "factsLabel": "Details",
-    "entranceLabel": "Entrance code"
+    "entranceLabel": "Entrance code",
+    "offerKicker": "A pro is ready to take your job",
+    "offersKicker": "Pros ready to take your job",
+    "offerWhen": "When:",
+    "offerPrice": "Price:",
+    "offerNoPrice": "to be agreed with the pro before the work starts",
+    "offerAccept": "Accept this offer",
+    "offerDecline": "Not for me",
+    "offerHint": "Nothing is booked until you accept. After that we send you the pro's phone number, and the pro gets your address.",
+    "offerSaving": "Saving…",
+    "offerErrors": {
+      "notFound": "We could not find this offer. Please reload the page.",
+      "offerGone": "This offer is no longer available. Please reload the page.",
+      "saveFailed": "Something went wrong. Please try again or write to us.",
+      "tooManyRequests": "Too many attempts. Please try again in a few minutes."
+    }
   },
   "cancelForm": {
     "button": "Cancel request",

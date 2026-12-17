@@ -1,0 +1,137 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  customerOfferMessage,
+  fixerSmsTime,
+  proJobConfirmedSms,
+  visitWhen,
+} from "./customer-offer-texts";
+
+const wish = (over: Record<string, string | null> = {}) => ({
+  preferredDate: "2026-12-23",
+  preferredTimeWindow: "betkada",
+  timeFrom: null,
+  timeTo: null,
+  ...over,
+});
+
+test("any time of day leaves the hour to the fixer and the customer", () => {
+  assert.equal(
+    visitWhen(wish(), "en"),
+    "Wednesday 23 December, time to be agreed with the pro",
+  );
+  assert.match(visitWhen(wish(), "lt"), /gruodžio 23.*laiką suderinsite/);
+  // The form stores 07:00-18:00 for "any time"; it is still not a promise.
+  assert.match(
+    visitWhen(wish({ timeFrom: "07:00", timeTo: "18:00" }), "en"),
+    /time to be agreed/,
+  );
+});
+
+test("a wished part of the day or exact hours are shown as hours", () => {
+  assert.equal(
+    visitWhen(wish({ preferredTimeWindow: "popiet" }), "en"),
+    "Wednesday 23 December, 13:00–16:00",
+  );
+  assert.equal(
+    visitWhen(
+      wish({
+        preferredTimeWindow: "custom",
+        timeFrom: "09:30",
+        timeTo: "11:00",
+      }),
+      "en",
+    ),
+    "Wednesday 23 December, 09:30–11:00",
+  );
+});
+
+test("no wished day still gives the customer something to read", () => {
+  assert.equal(
+    visitWhen(wish({ preferredDate: null }), "en"),
+    "time to be agreed with the pro",
+  );
+});
+
+const request = { name: "Ann <b>", publicCode: "ATV-TEST0001", locale: "en" };
+const link = "https://atvaziuoja.lt/en/request/ATV-TEST0001";
+
+test("the customer's message carries the fixer, time, price and link", () => {
+  const message = customerOfferMessage(
+    request,
+    { who: "Švara & Co", when: "Wednesday 23 December", quote: "180 €" },
+    link,
+  );
+  assert.match(message.subject, /ATV-TEST0001/);
+  assert.match(message.html, /Švara &amp; Co/);
+  assert.match(message.html, /Ann &lt;b&gt;/);
+  assert.match(message.html, /180 €/);
+  assert.ok(message.html.includes(`href="${link}"`));
+  assert.equal(
+    message.sms,
+    `Atvaziuoja: a pro is ready for your request. Price: 180 €. Please confirm here: ${link}`,
+  );
+});
+
+test("no price, or a long one, stays out of the SMS", () => {
+  const none = customerOfferMessage(
+    request,
+    { who: "Jonas", when: "tomorrow", quote: null },
+    link,
+  );
+  assert.match(none.html, /to be agreed with the pro before the work starts/);
+  assert.ok(!none.sms.includes("Price"));
+  const long = customerOfferMessage(
+    request,
+    { who: "Jonas", when: "tomorrow", quote: "nuo 35 €, medžiagos atskirai" },
+    link,
+  );
+  assert.ok(!long.sms.includes("Price"));
+  assert.match(long.html, /medžiagos atskirai/);
+});
+
+test("the customer is written to in their own language", () => {
+  const lt = customerOfferMessage(
+    { ...request, locale: "lt" },
+    { who: "Jonas", when: "rytoj", quote: "50 €" },
+    link,
+  );
+  assert.match(lt.subject, /Radome meistrą/);
+  assert.match(lt.sms, /Kaina: 50 €\. Patvirtinkite:/);
+});
+
+test("the fixer's text is one plain SMS segment with the link", () => {
+  const text = proJobConfirmedSms(
+    "2026-12-23, Bet kuriuo metu (7–18)",
+    "https://atvaziuoja.lt/p/abcdefghijklmnopqrstuvwxyz12",
+  );
+  assert.ok(text.length <= 160, String(text.length));
+  assert.ok(/^[\x20-\x7e]+$/.test(text));
+  assert.match(
+    text,
+    /klientas sutiko, darbas jusu\. 2026-12-23, Bet kuriuo metu \(7-18\)\./,
+  );
+  assert.ok(text.endsWith("atvaziuoja.lt/p/abcdefghijklmnopqrstuvwxyz12"));
+});
+
+test("a long time text gives way before the link does", () => {
+  const text = proJobConfirmedSms(
+    "x".repeat(120),
+    "https://atvaziuoja.lt/p/abcdefghijklmnopqrstuvwxyz12",
+  );
+  assert.ok(text.length <= 160);
+  assert.ok(!text.includes("xxx"));
+});
+
+test("fixers are not texted at night", () => {
+  // 2026-12-17 is winter time: Vilnius is UTC+2.
+  assert.equal(fixerSmsTime(Date.UTC(2026, 11, 17, 10, 0)), undefined);
+  assert.equal(
+    fixerSmsTime(Date.UTC(2026, 11, 17, 21, 30))?.toISOString(),
+    "2026-12-18T06:00:00.000Z",
+  );
+  assert.equal(
+    fixerSmsTime(Date.UTC(2026, 11, 17, 3, 0))?.toISOString(),
+    "2026-12-17T06:00:00.000Z",
+  );
+});

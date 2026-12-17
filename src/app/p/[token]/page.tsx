@@ -79,9 +79,21 @@ export default async function OfferPage({ params }: Props) {
       <OfferDetails job={job} />
 
       {mine ? (
-        <p className="rounded-3xl bg-[var(--pro-lime)] p-5 text-lg font-bold text-[var(--pro-lime-ink)]">
-          Šis darbas jūsų. Adresą ir kliento telefoną rasite paskyroje.
-        </p>
+        <section className="rounded-3xl bg-[var(--pro-lime)] p-5 text-[var(--pro-lime-ink)]">
+          <p className="flex items-center gap-2 text-lg font-bold">
+            <Check aria-hidden className="size-6" />
+            Klientas sutiko. Šis darbas jūsų.
+          </p>
+          <p className="mt-1 text-[15px] font-semibold">
+            Adresą, kliento telefoną ir visas detales rasite paskyroje.
+          </p>
+          <form action={openDashboardFromOfferAction} className="mt-3">
+            <input type="hidden" name="token" value={token} />
+            <SubmitButton className="pro-btn min-h-12 w-full text-base">
+              Atidaryti darbą paskyroje
+            </SubmitButton>
+          </form>
+        </section>
       ) : !open ? (
         <p className="pro-card text-base font-semibold">
           Šis darbas jau nebeaktualus: jį paėmė kitas meistras arba klientas
@@ -94,8 +106,11 @@ export default async function OfferPage({ params }: Props) {
             Pažymėjome, kad norite šio darbo
           </p>
           <p className="mt-1 text-[15px] font-semibold">
-            Netrukus paskambinsime numeriu {pro.phone} ir suderinsime laiką.
-            Tada gausite kliento adresą ir telefoną.
+            {offer.customerAnswer === "declined"
+              ? "Klientas šį kartą pasirinko kitaip. Ačiū, kad atsiliepėte: apie kitus darbus pranešime."
+              : offer.customerSentAt
+                ? `Jūsų pasiūlymą nusiuntėme klientui. Kai tik jis sutiks, gausite SMS numeriu ${pro.phone}, o darbas su adresu ir kliento telefonu atsiras jūsų paskyroje.`
+                : `Netrukus paskambinsime numeriu ${pro.phone} ir suderinsime laiką. Tada gausite kliento adresą ir telefoną.`}
           </p>
           {offer.quote && (
             <p className="mt-3 text-[15px] font-bold">
@@ -176,7 +191,7 @@ export default async function OfferPage({ params }: Props) {
       )}
 
       <p className="text-sm text-[var(--pro-muted)]">
-        Kliento adresą ir telefoną parodome tik patvirtinus vizitą. Pirmus tris
+        Kliento adresą ir telefoną parodome tik klientui sutikus. Pirmus tris
         mėnesius jokio mokesčio neimame.
       </p>
 

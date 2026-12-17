@@ -477,6 +477,7 @@ export const requests = sqliteTable("requests", {
 
 export const proOfferStatuses = ["sent", "accepted", "declined"] as const;
 export type ProOfferStatus = (typeof proOfferStatuses)[number];
+export type CustomerAnswer = "accepted" | "declined";
 
 /**
  * A customer's request offered to a signed-up fixer by email. The fixer
@@ -501,6 +502,15 @@ export const proOffers = sqliteTable(
     /** The fixer's own price for the job, as they typed it when accepting. */
     quote: text("quote"),
     respondedAt: integer("responded_at", { mode: "timestamp_ms" }),
+    /** When the customer was shown this fixer's offer; null means not yet. */
+    customerSentAt: integer("customer_sent_at", { mode: "timestamp_ms" }),
+    /** The visit time the customer was shown, in the customer's language. */
+    visitWindow: text("visit_window"),
+    /** The customer's answer on their status page. */
+    customerAnswer: text("customer_answer").$type<CustomerAnswer>(),
+    customerAnsweredAt: integer("customer_answered_at", {
+      mode: "timestamp_ms",
+    }),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
       .$defaultFn(() => new Date()),

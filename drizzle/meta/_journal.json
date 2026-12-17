@@ -92,6 +92,13 @@
       "when": 1797461430655,
       "tag": "0012_sms_log",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1797495510801,
+      "tag": "0013_customer_offers",
+      "breakpoints": true
     }
   ]
 }

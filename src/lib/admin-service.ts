@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { desc, eq, inArray, like, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { proTradeIds } from "@/config/pro-options";
 import { db } from "@/db";
@@ -7,11 +7,13 @@ import {
   fixerLeads,
   leadOffers,
   leads,
+  proOffers,
   pros,
   proSessions,
   proStatuses,
   requests,
   requestStatuses,
+  type Pro,
   type ProStatus,
   type Request,
   type RequestStatus,
@@ -34,11 +36,13 @@ import {
 } from "@/lib/pro/auth";
 import {
   notifyCancelled,
+  notifyProJobConfirmed,
   notifyProWelcome,
   notifyVisitConfirmed,
   sendCustomerReply,
 } from "@/lib/notifications";
-import { quoteForRequest } from "@/lib/pro/offers";
+import { getAppUrl } from "@/lib/app-url";
+import { offerUrl, offerView, quoteForRequest } from "@/lib/pro/offers";
 import { syncRequestJob } from "@/lib/pro/request-job";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
 import { triageRequest } from "@/lib/triage";
@@ -282,6 +286,26 @@ export async function sendReply(input: {
   return { request: updated, delivered, email: sent.email, sms: sent.sms };
 }
 
+/**
+ * Tells the booked fixer the job is theirs. The link is their own offer page
+ * when they answered an offer (it signs them in), otherwise the dashboard.
+ */
+async function tellFixerJobIsTheirs(pro: Pro, request: Request) {
+  const [offer] = await db
+    .select({ token: proOffers.token })
+    .from(proOffers)
+    .where(
+      and(eq(proOffers.requestId, request.id), eq(proOffers.proId, pro.id)),
+    )
+    .limit(1);
+  return notifyProJobConfirmed(
+    pro,
+    request,
+    offerView(request).when,
+    offer ? offerUrl(offer.token) : `${getAppUrl()}/paskyra`,
+  );
+}
+
 export async function confirmVisit(input: {
   ref: string;
   arrivalWindow: string;
@@ -341,7 +365,18 @@ export async function confirmVisit(input: {
     });
   }
   await syncRequestJob(updated);
-  return { request: updated, customerNotified: notified };
+
+  // The fixer hears about it too, once, when the visit becomes theirs.
+  let fixerTold: { sms: boolean; email: boolean } | null = null;
+  if (pro && (existing.status !== "confirmed" || existing.proId !== pro.id)) {
+    try {
+      fixerTold = await tellFixerJobIsTheirs(pro, updated);
+    } catch (error) {
+      console.error("notifyProJobConfirmed failed", error);
+      fixerTold = { sms: false, email: false };
+    }
+  }
+  return { request: updated, customerNotified: notified, fixerTold };
 }
 
 /**

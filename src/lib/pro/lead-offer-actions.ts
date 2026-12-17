@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { notifyOpsOfferAnswer } from "@/lib/notifications";
+import { autoOfferToCustomer } from "@/lib/pro/customer-offers";
 import { trackLead } from "@/lib/server-analytics";
 import {
   acceptLeadOffer,
@@ -47,6 +48,7 @@ export async function answerLeadOfferAction(formData: FormData) {
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }
+    await autoOfferToCustomer(row.request.id, pro.id);
     revalidatePath(`/admin/${row.request.id}`);
     // From here on they are a signed-up fixer with an accepted offer.
     redirect(`/p/${proToken}`);

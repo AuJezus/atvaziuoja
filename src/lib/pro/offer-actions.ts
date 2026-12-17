@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { proOffers } from "@/db/schema";
+import { proJobs, proOffers } from "@/db/schema";
 import { notifyOpsOfferAnswer } from "@/lib/notifications";
 import {
   canUseDashboard,
@@ -13,6 +13,8 @@ import {
   PRO_LOGIN_PATH,
   startProSession,
 } from "@/lib/pro/auth";
+import { isClosed } from "@/lib/admin-rules";
+import { autoOfferToCustomer } from "@/lib/pro/customer-offers";
 import { trackPro } from "@/lib/server-analytics";
 import {
   cleanQuote,
@@ -53,6 +55,9 @@ export async function answerOfferAction(formData: FormData) {
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }
+    await autoOfferToCustomer(row.request.id, row.pro.id, {
+      priceChanged: true,
+    });
     revalidatePath(`/admin/${row.request.id}`);
   }
   if (changed) {
@@ -84,6 +89,9 @@ export async function answerOfferAction(formData: FormData) {
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }
+    if (status === "accepted") {
+      await autoOfferToCustomer(row.request.id, row.pro.id);
+    }
     revalidatePath("/paskyra", "layout");
     revalidatePath(`/admin/${row.request.id}`);
   }
@@ -102,13 +110,33 @@ export async function openDashboardFromOfferAction(formData: FormData) {
     : null;
   if (!row) redirect(PRO_LOGIN_PATH);
 
+  // The fixer booked on this job keeps the link as their way in until the
+  // job is closed, however old the offer is.
+  const mine =
+    row.request.proId === row.pro.id && !isClosed(row.request.status);
   const current = await getCurrentPro();
   if (current?.id !== row.pro.id) {
-    if (!canUseDashboard(row.pro) || !offerCanSignIn(row.offer.createdAt)) {
+    if (
+      !canUseDashboard(row.pro) ||
+      !(mine || offerCanSignIn(row.offer.createdAt))
+    ) {
       redirect(PRO_LOGIN_PATH);
     }
     await startProSession(row.pro.id);
     trackPro(row.pro, "pro_logged_in", { via: "offer_link" });
+  }
+  if (mine) {
+    const [job] = await db
+      .select({ id: proJobs.id })
+      .from(proJobs)
+      .where(
+        and(
+          eq(proJobs.requestId, row.request.id),
+          eq(proJobs.proId, row.pro.id),
+        ),
+      )
+      .limit(1);
+    if (job) redirect(`/paskyra/darbai/${job.id}`);
   }
   redirect("/paskyra");
 }
