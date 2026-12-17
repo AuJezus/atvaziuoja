@@ -140,9 +140,25 @@ test("a failed job text is sent again only while its last retry failed", () => {
 });
 
 test("the answer to a texted yes fits one plain SMS", () => {
-  for (const text of [yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"), yesReplyText(null)]) {
+  for (const text of [
+    yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"),
+    yesReplyText(null),
+  ]) {
     assert.ok(text.length <= 160, String(text.length));
     assert.match(text, /^[\x20-\x7e]+$/);
   }
-  assert.match(yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"), /atvaziuoja\.lt\/p\/abcdefghijkl$/);
+  assert.match(
+    yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"),
+    /atvaziuoja\.lt\/p\/abcdefghijkl$/,
+  );
+});
+
+test("a failed delivery report is not a reason to send the offer again", async () => {
+  const { neverLeftPhone } = await import("./lead-offers");
+  assert.equal(
+    neverLeftPhone("Delivery result from SC +37069899821: 69"),
+    false,
+  );
+  assert.equal(neverLeftPhone("RESULT_RIL_SMS_SEND_FAIL_RETRY"), true);
+  assert.equal(neverLeftPhone("?"), true);
 });

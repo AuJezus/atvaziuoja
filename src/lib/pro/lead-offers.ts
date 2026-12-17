@@ -140,7 +140,9 @@ export function fitJob(job: string, room: number) {
   const space = Math.max(0, room - more.length - 2);
   const cut = items[0].slice(0, space + 1);
   const atWord = cut.lastIndexOf(" ");
-  const first = (atWord > 0 ? cut.slice(0, atWord) : cut.slice(0, space)).trim();
+  const first = (
+    atWord > 0 ? cut.slice(0, atWord) : cut.slice(0, space)
+  ).trim();
   return `${first}..${more}`;
 }
 
@@ -415,6 +417,16 @@ export function nextRetry(offerId: string, states: Record<string, string>) {
 }
 
 /**
+ * True when the phone never got the text out. A failed delivery report
+ * ("Delivery result from SC ...") is different: the operator took the text
+ * and it shows as sent on the fixer's side often enough, so sending it again
+ * would give them the same offer twice.
+ */
+export function neverLeftPhone(error: string) {
+  return !/^delivery result/i.test(error.trim());
+}
+
+/**
  * Job texts the phone could not send (no signal, operator refusal) go out
  * again, spaced like any other job text. Only the still-unanswered offer of
  * an open request is repeated, and at most OFFER_RETRIES times.
@@ -423,8 +435,11 @@ export async function retryFailedLeadOffers(
   report: GatewayReport,
   now = Date.now(),
 ) {
-  if (report.failures.length === 0 || !withinSmsHours(now)) return 0;
-  const failed = new Set(report.failures.map((failure) => failure.phone));
+  const unsent = report.failures.filter((failure) =>
+    neverLeftPhone(failure.error),
+  );
+  if (unsent.length === 0 || !withinSmsHours(now)) return 0;
+  const failed = new Set(unsent.map((failure) => failure.phone));
   // The gateway lists a number in full until it has processed the text.
   const leads = (await db.select().from(fixerLeads)).filter((lead) => {
     const phone = normalizePhone(lead.phone);
@@ -533,7 +548,12 @@ export async function answerYesReply(sender: string, now = Date.now()) {
   }
   if (!link && !lead.invitedAt && !offer) return "nothing-to-answer";
   if (await gatewayHasMessage(config, id)) return "already";
-  const sent = await sendLeadOfferSms(lead.phone, yesReplyText(link), undefined, id);
+  const sent = await sendLeadOfferSms(
+    lead.phone,
+    yesReplyText(link),
+    undefined,
+    id,
+  );
   if (!sent) return "send-failed";
   return link ? "offer-link" : "signup-link";
 }
