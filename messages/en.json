@@ -390,7 +390,14 @@
       "descriptionOptional": "Additional information (optional)",
       "descriptionPlaceholder": "E.g. leaking under the kitchen sink, noticed yesterday...",
       "leadMulti": "Select multiple jobs for one visit. Price and duration are estimates.",
-      "jobsLabel": "{category} — common jobs"
+      "jobsLabel": "{category} — common jobs",
+      "describeLabel": "Describe it in your own words",
+      "describePlaceholder": "E.g. the kitchen tap is dripping, or I need a TV mounted on the wall",
+      "describeHint": "We will pick the right specialist and only ask what is still missing.",
+      "describeCta": "Continue",
+      "describeBusy": "Looking…",
+      "describeTooShort": "Write at least a few words about what happened.",
+      "orPick": "Or pick from the list"
     },
     "schedule": {
       "title": "When and where?",
@@ -488,7 +495,9 @@
       "fallbackLead": "More detail means we find the right pro faster.",
       "descriptionRequired": "Describe the job *",
       "descriptionOptional": "Description (optional)",
-      "descriptionPlaceholder": "e.g. leak under the kitchen sink since yesterday..."
+      "descriptionPlaceholder": "e.g. leak under the kitchen sink since yesterday...",
+      "jobLabel": "Job:",
+      "changeJob": "Change"
     },
     "confirm": {
       "title": "Finding the right pro",

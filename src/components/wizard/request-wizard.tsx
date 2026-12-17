@@ -44,6 +44,7 @@ import {
   fetchAddressSuggestions,
 } from "@/components/wizard/address-autocomplete";
 import { looksLikeAddress, matchTypedAddress } from "@/lib/address-match";
+import type { CatalogMatch } from "@/lib/wizard-classify";
 import { ConfirmStep } from "@/components/wizard/steps/confirm-step";
 import { ContactsStep } from "@/components/wizard/steps/contacts-step";
 
@@ -399,8 +400,110 @@ export function RequestWizard({
     if (how) track("wizard_address_settled", { how, category });
   }
 
+  /**
+   * "Describe it in your own words": the model files the description under a
+   * catalog job and the interview opens with those words already said. When
+   * it cannot (no model, no match), the request still goes on as "not sure"
+   * with the description attached, so typing here never ends in an error.
+   */
+  const [describeText, setDescribeText] = useState("");
+  const [describing, setDescribing] = useState(false);
+  const [describeError, setDescribeError] = useState(false);
+  async function describeJob() {
+    const text = describeText.trim();
+    if (describing) return;
+    if (text.length < 5) {
+      setDescribeError(true);
+      return;
+    }
+    setDescribeError(false);
+    setDescribing(true);
+    let match: CatalogMatch = {
+      category: "nezinau",
+      problems: ["nezinau"],
+      matched: false,
+    };
+    let how = "no_ai";
+    try {
+      const res = await fetch("/api/wizard/classify", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...prepareRateLimitBypass(),
+        },
+        body: JSON.stringify({ text }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { match?: CatalogMatch };
+        if (data.match) {
+          match = data.match;
+          how = match.matched ? "matched" : "unsure";
+        }
+      }
+    } catch {
+      // Offline or the model is down: carry on with the customer's words.
+    }
+    setDescribing(false);
+
+    setValue("category", match.category, { shouldDirty: true });
+    setValue("problems", match.problems, { shouldDirty: true });
+    setValue("description", text, { shouldDirty: true });
+    // A fresh interview that starts from what was just typed.
+    setValue("aiTranscript", [{ role: "user", content: text }], {
+      shouldDirty: true,
+    });
+    setValue("aiFacts", []);
+    setValue("aiDone", false);
+    setValue("aiJobKey", "");
+    setValue("aiAssistTurnBase", 0);
+    setValue("aiSummary", "");
+    setValue("aiSummaryLt", "");
+    setValue("aiPriceFrom", null);
+    setValue("aiPriceTo", null);
+    setValue("aiDurationFrom", null);
+    setValue("aiDurationTo", null);
+    setValue("aiDurationUnit", null);
+    setInterviewEditing(false);
+    const band = aggregateCatalogEstimates(match.category, match.problems);
+    setValue("estimatedPriceFrom", band.priceFrom ?? null);
+    setValue("estimatedPriceTo", band.priceTo ?? null);
+    setValue("estimatedDurationFrom", band.durationFrom ?? null);
+    setValue("estimatedDurationTo", band.durationTo ?? null);
+    setValue("estimatedDurationUnit", band.durationUnit ?? null);
+    clearErrors();
+    setFormError(null);
+    setDescribeText("");
+
+    // What was picked, never what was typed.
+    track("wizard_described", {
+      how,
+      category: match.category,
+      problems: match.problems.join(","),
+    });
+    track("wizard_step_completed", {
+      step: 0,
+      step_name: WIZARD_STEP_NAMES[0],
+      category: match.category,
+      seconds_on_step: secondsOnStep(),
+      problems: match.problems.join(","),
+      described: true,
+    });
+    setDirection(1);
+    setStep(1);
+  }
+
   async function goNext() {
     if (settling) return;
+    // Typed a description and pressed "Toliau" instead of the box's own
+    // button: that is the same request, not a missing category.
+    if (
+      step === 0 &&
+      describeText.trim().length >= 5 &&
+      (getValues("problems") ?? []).length === 0
+    ) {
+      await describeJob();
+      return;
+    }
     if (step === 2) {
       setSettling(true);
       try {
@@ -636,6 +739,14 @@ export function RequestWizard({
                     setValue={setValue}
                     getValues={getValues}
                     clearErrors={clearErrors}
+                    describeText={describeText}
+                    describing={describing}
+                    describeError={describeError}
+                    onDescribeText={(text) => {
+                      setDescribeText(text);
+                      if (describeError) setDescribeError(false);
+                    }}
+                    onDescribe={describeJob}
                   />
                 )}
                 {step === 1 && (
@@ -650,6 +761,7 @@ export function RequestWizard({
                     onEditingChange={setInterviewEditing}
                     onAnsweredCountChange={setAnsweredCount}
                     onUnavailableChange={setAiUnavailable}
+                    onChangeJob={goBack}
                   />
                 )}
                 {step === 2 && (
@@ -704,7 +816,7 @@ export function RequestWizard({
               <Button
                 type="button"
                 onClick={goNext}
-                disabled={interviewBlocked}
+                disabled={interviewBlocked || describing}
                 variant={showSkipLabel ? "ghost" : "default"}
                 className="h-11 rounded-lg px-7 text-base"
               >

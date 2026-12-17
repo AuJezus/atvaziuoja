@@ -1,3 +1,4 @@
+import { AI_MODEL } from "@/lib/ai-model";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
 import { z } from "zod";
@@ -71,7 +72,7 @@ export async function readReply(
   try {
     const google = createGoogleGenerativeAI({ apiKey });
     const result = await generateText({
-      model: google("gemini-2.5-flash"),
+      model: google(AI_MODEL),
       output: Output.object({ schema }),
       system: SYSTEM,
       prompt: `Our last text to this fixer: ${context === "offer" ? "a job offer" : context === "invite" ? "an invitation to join" : "unknown"}.\nTheir reply: ${JSON.stringify(message.slice(0, 600))}`,

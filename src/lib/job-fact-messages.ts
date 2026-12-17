@@ -19,6 +19,8 @@ export type JobFactTranslator = {
     fallback: string,
     options?: LabelOptions,
   ) => string;
+  /** Catalog job name in the customer's language. */
+  problemLabel: (category: string, problemId: string, fallback: string) => string;
 };
 
 export async function getJobFactTranslator(
@@ -57,6 +59,11 @@ export async function getJobFactTranslator(
       fact.messageKey && t.has(`${fact.messageKey}.suggestions`)
         ? (t.raw(`${fact.messageKey}.suggestions`) as string[])
         : fact.suggestions,
+
+    problemLabel: (category, problemId, fallback) =>
+      tProblems.has(`${category}.${problemId}`)
+        ? tProblems(`${category}.${problemId}`)
+        : fallback,
 
     storedLabel: (category, factKey, fallback, options) => {
       for (const messageKey of factMessageKeys(category, factKey)) {
