@@ -24,7 +24,11 @@ import { isTestPro } from "@/lib/admin-rules";
  *   offer_viewed            { kind: "pro" | "lead", status, request_id }  (bots skipped)
  *   offer_answered          { kind, answer: "accepted" | "declined" | "stop",
  *                             request_id, minutes_to_answer }
- *   pro_signed_up           { kind: "new" | "updated" | "from_sms_offer", trades, areas }
+ *   pro_signed_up           { kind: "new" | "updated" | "from_sms_offer" |
+ *                             "from_sms_invite", trades, areas }
+ *   invite_sent             { channel }
+ *   invite_viewed           { status }  (bots skipped)
+ *   invite_answered         { answer: "joined" | "stop" }
  *   pro_status_changed      { status, from }
  *   pro_login_link_requested / pro_logged_in / pro_logged_out {}
  *   pro_job_saved           { new, scheduled, has_price, has_client }

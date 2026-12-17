@@ -30,6 +30,11 @@ import {
   offerRequestToLeads,
   retryFailedLeadOffers,
 } from "@/lib/pro/lead-offers";
+import {
+  joinLead,
+  loadLeadByKey,
+  sendLeadInvites,
+} from "@/lib/pro/lead-invites";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { gatewayReport, smsGatewayConfig } from "@/lib/sms-gateway";
 import { clearDb, makeLeads, makePro, makeRequest } from "./testing/fixtures";
@@ -289,4 +294,62 @@ test("a rejected email still leaves the customer their text, and ops are told", 
   assert.equal(outbox.emails.length, 0);
   assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
   assert.ok(outbox.telegram.some((note) => note.includes("neišsiųstas")));
+});
+
+test("an invited fixer joins from their own link with one tap and then gets jobs as a fixer", async () => {
+  const [lead] = await makeLeads(1, "meistras");
+  process.env.LEAD_INVITES_PER_DAY = "5";
+  try {
+    const round = await sendLeadInvites(NOON);
+    assert.equal(round.sent, 1);
+  } finally {
+    delete process.env.LEAD_INVITES_PER_DAY;
+  }
+  const [invite] = outbox.texts;
+  assert.equal(invite.to, lead.phone);
+  assert.ok(invite.text.includes(`atvaziuoja.test/k/${lead.id} `));
+
+  // The link finds them; a made-up key finds nobody.
+  assert.equal((await loadLeadByKey(lead.id))?.id, lead.id);
+  assert.equal(await loadLeadByKey("no-such-lead-key"), null);
+  assert.equal(await loadLeadByKey("x"), null);
+
+  // One tap: a fixer with the trades they ticked. Unknown trades are dropped.
+  const { pro, created } = await joinLead(lead, {
+    name: " Jonas ",
+    trades: ["meistras", "baldininkas", "kosmonautas"],
+  });
+  assert.equal(created, true);
+  assert.equal(pro.name, "Jonas");
+  assert.equal(pro.phone, lead.phone);
+  assert.deepEqual(pro.trades, ["meistras", "baldininkas"]);
+  assert.equal(pro.status, "new");
+  const [after] = await db
+    .select()
+    .from(fixerLeads)
+    .where(eq(fixerLeads.id, lead.id));
+  assert.equal(after.status, "joined");
+
+  // A second tap changes nothing and makes no second fixer.
+  const again = await joinLead(after, { name: "Kitas", trades: ["valymas"] });
+  assert.equal(again.created, false);
+  assert.equal(again.pro.id, pro.id);
+  assert.equal(again.pro.name, "Jonas");
+
+  // From now on a job reaches them as a signed-up fixer, not as a lead.
+  resetOutbox();
+  const request = await makeRequest(NOON, {
+    category: "meistras",
+    problems: ["tv-montavimas"],
+  });
+  assert.equal(await offerRequestToLeads(request, NOON), 0);
+  assert.equal((await offerRequestToPros(request)).length, 1);
+  assert.equal(outbox.texts.filter((t) => t.to === lead.phone).length, 1);
+});
+
+test("nothing ticked on the join page keeps the trades from the fixer's ad", async () => {
+  const [lead] = await makeLeads(1, "elektrikas");
+  const { pro } = await joinLead(lead, { name: "", trades: [] });
+  assert.equal(pro.name, lead.name);
+  assert.deepEqual(pro.trades, ["elektrikas"]);
 });
