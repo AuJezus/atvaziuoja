@@ -4,6 +4,7 @@ import type { FixerLead, Request } from "../../db/schema";
 import {
   LEAD_REST_MS,
   SMS_SEGMENT,
+  fitJob,
   leadSmsText,
   pickLeadsForOffer,
   withinSmsHours,
@@ -101,4 +102,15 @@ test("the SMS is one plain segment with the link at the end", () => {
     "https://atvaziuoja.lt/p/abcdefghijkl",
   );
   assert.match(short, /meistro\. TV montavimas, Vilnius, 2026-12-18/);
+});
+
+test("a long job list keeps whole problems and counts the rest", () => {
+  const job = "Langu valymas, Minkstu baldu valymas, Kilimu valymas";
+  assert.equal(fitJob(job, 60), job);
+  assert.equal(fitJob(job, 40), "Langu valymas, Minkstu baldu valymas +1");
+  assert.equal(fitJob(job, 20), "Langu valymas +2");
+  assert.equal(fitJob("Minkstu baldu valymas namuose", 20), "Minkstu baldu..");
+  for (let room = 8; room < 60; room += 1) {
+    assert.ok(fitJob(job, room).length <= room, `room ${room}`);
+  }
 });

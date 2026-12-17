@@ -1,9 +1,13 @@
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { fixerLeads, pros, type FixerLead } from "@/db/schema";
-import { notifyOpsLeadInvites, sendLeadInviteSms } from "@/lib/notifications";
+import {
+  notifyOpsInvitesHeld,
+  notifyOpsLeadInvites,
+  sendLeadInviteSms,
+} from "@/lib/notifications";
 import { trackLead } from "@/lib/server-analytics";
-import { smsGatewayConfig, spreadTimes } from "@/lib/sms-gateway";
+import { gatewayReport, smsGatewayConfig, spreadTimes } from "@/lib/sms-gateway";
 import { SMS_SEGMENT, withinSmsHours } from "@/lib/pro/lead-offers";
 import { PRO_TZ } from "@/lib/pro/time";
 
@@ -73,6 +77,25 @@ export async function sendLeadInvites(now = Date.now()) {
     isQuietDay(now)
   ) {
     return { sent: 0, left: 0, skipped: true };
+  }
+
+  // The phone failed to send something in the last hours (no credit, no
+  // signal): hold the round, or leads get marked invited without a text.
+  try {
+    const report = await gatewayReport(
+      smsGatewayConfig()!,
+      new Date(now - 6 * 3_600_000),
+    );
+    if (report.failures.length > 0 || (report.counts.Failed ?? 0) > 0) {
+      const first = report.failures[0];
+      await notifyOpsInvitesHeld(
+        report.counts.Failed ?? report.failures.length,
+        first?.error,
+      );
+      return { sent: 0, left: 0, skipped: true, held: true };
+    }
+  } catch (error) {
+    console.error("[lead invites] gateway check failed", error);
   }
 
   const all = await db
