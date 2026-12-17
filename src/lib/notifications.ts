@@ -2,7 +2,12 @@ import { Resend } from "resend";
 import { callSummary, type CallResult } from "@/lib/ai-calls";
 import twilio from "twilio";
 import { countSentSms } from "@/lib/sms-allowance";
-import { sendViaGateway, smsGatewayConfig } from "@/lib/sms-gateway";
+import {
+  type GatewayReport,
+  gatewayReportText,
+  sendViaGateway,
+  smsGatewayConfig,
+} from "@/lib/sms-gateway";
 import type { Pro, Request } from "@/db/schema";
 import {
   isWaitlistOnly,
@@ -581,6 +586,15 @@ export async function notifyOpsInboundSms(
       .filter(Boolean)
       .join("\n"),
   );
+}
+
+/** What the phone did with the last day's texts. */
+export async function notifyOpsSmsStatus(
+  report: GatewayReport,
+  now: Date,
+  hours: number,
+) {
+  await sendTelegram(gatewayReportText(report, now, hours));
 }
 
 /** What the AI learned on a call it answered, passed on to ops. */

@@ -118,3 +118,34 @@ test("webhook is registered once and left alone afterwards", async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test("the gateway report counts states, lists failures and the phone's last contact", async () => {
+  const { gatewayReport, gatewayReportText } = await import("./sms-gateway");
+  const asked: string[] = [];
+  const now = new Date("2026-12-17T08:00:00Z");
+  const fakeFetch = (async (url: string | URL | Request) => {
+    asked.push(String(url));
+    const body = String(url).includes("/devices")
+      ? [{ id: "d1", lastSeen: "2026-12-17T07:10:00Z" }, { id: "d0", lastSeen: "2026-12-01T00:00:00Z" }]
+      : [
+          { id: "1", state: "Delivered", recipients: [{ phoneNumber: "+37060000001", state: "Delivered" }] },
+          { id: "2", state: "Pending", recipients: [] },
+          { id: "3", state: "Pending" },
+          { id: "4", state: "Failed", recipients: [{ phoneNumber: "+37060000004", state: "Failed", error: "No service" }] },
+        ];
+    return new Response(JSON.stringify(body), { status: 200 });
+  }) as typeof fetch;
+  const report = await gatewayReport(
+    { url: "https://gw.example/3rdparty/v1", user: "u", password: "p" },
+    new Date("2026-12-16T08:00:00Z"),
+    fakeFetch,
+  );
+  assert.match(asked[0], /\/messages\?from=2026-12-16T08%3A00%3A00\.000Z&limit=100$/);
+  assert.deepEqual(report.counts, { Delivered: 1, Pending: 2, Failed: 1 });
+  assert.equal(report.total, 4);
+  assert.deepEqual(report.failures, [{ phone: "+37060000004", error: "No service" }]);
+  const text = gatewayReportText(report, now, 24);
+  assert.match(text, /SMS per 24 val\.: 4 \(laukia telefono: 2, pristatyta: 1, nepavyko: 1\)/);
+  assert.match(text, /Telefonas nesijungė 50 min/);
+  assert.match(text, /❌ \+37060000004: No service/);
+});
