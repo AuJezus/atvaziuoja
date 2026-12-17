@@ -4,6 +4,7 @@ import {
   gatewayMessageRequest,
   gatewayPhoneHash,
   isStopMessage,
+  isYesMessage,
   parseInboundSms,
   plainSms,
   smsParts,
@@ -264,4 +265,22 @@ test("texts to one number are found by number or by its hash", async () => {
       ["a", "Failed", "balance insufficient"],
     ],
   );
+});
+
+test("a short agreeing reply is recognised, a refusal or a question is not", () => {
+  for (const text of ["gerai", "Gerai.", "Taip, imu", "ok", "OK!", "Tinka", "да", "Хорошо"]) {
+    assert.equal(isYesMessage(text), true, text);
+  }
+  for (const text of [
+    "ne",
+    "Ne, aciu",
+    "negaliu",
+    "netinka",
+    "Kiek mokate?",
+    "STOP",
+    "нет",
+    "Gerai, bet pirma noriu suzinoti daugiau apie salygas, paskambinkite man rytoj po pietu",
+  ]) {
+    assert.equal(isYesMessage(text), false, text);
+  }
 });
