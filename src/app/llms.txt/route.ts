@@ -49,6 +49,7 @@ export function GET() {
     `- [Price list](${url("/kainos", "en")}): indicative labour prices and duration for every job in one table.`,
     `- [English-speaking handyman in Vilnius](${url("/uzsienieciams", "en")}): for people who do not speak Lithuanian.`,
     `- [For professionals](${url("/meistrams", "en")}): how tradespeople in Vilnius sign up to receive jobs.`,
+    `- [For partner companies](${url("/partneriams", "en")}): rental managers, agencies and shops that pass small home jobs on for tenants or buyers.`,
     `- [Contacts](${url("/kontaktai", "en")})`,
     "",
     "## Services and indicative labour prices",

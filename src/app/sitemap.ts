@@ -20,6 +20,7 @@ const paths: PathEntry[] = [
   { href: () => "/kaip-veikia", changeFrequency: "monthly", priority: 0.7 },
   { href: () => "/meistrams", changeFrequency: "monthly", priority: 0.6 },
   { href: () => "/uzsienieciams", changeFrequency: "monthly", priority: 0.7 },
+  { href: () => "/partneriams", changeFrequency: "monthly", priority: 0.6 },
   { href: () => "/kontaktai", changeFrequency: "yearly", priority: 0.4 },
   { href: () => "/privatumas", changeFrequency: "yearly", priority: 0.2 },
   { href: () => "/salygos", changeFrequency: "yearly", priority: 0.2 },
