@@ -13,7 +13,11 @@ import {
   smsGatewayConfig,
   spreadTimes,
 } from "@/lib/sms-gateway";
-import { SMS_SEGMENT, withinSmsHours } from "@/lib/pro/lead-offers";
+import {
+  neverLeftPhone,
+  SMS_SEGMENT,
+  withinSmsHours,
+} from "@/lib/pro/lead-offers";
 import { PRO_TZ } from "@/lib/pro/time";
 
 /**
@@ -91,12 +95,12 @@ export async function sendLeadInvites(now = Date.now()) {
       smsGatewayConfig()!,
       new Date(now - 6 * 3_600_000),
     );
-    if (report.failures.length > 0 || (report.counts.Failed ?? 0) > 0) {
-      const first = report.failures[0];
-      await notifyOpsInvitesHeld(
-        report.counts.Failed ?? report.failures.length,
-        first?.error,
-      );
+    // A failed delivery report is not a reason to hold: the text went out.
+    const unsent = report.failures.filter((failure) =>
+      neverLeftPhone(failure.error),
+    );
+    if (unsent.length > 0) {
+      await notifyOpsInvitesHeld(unsent.length, unsent[0].error);
       return { sent: 0, left: 0, skipped: true, held: true };
     }
   } catch (error) {

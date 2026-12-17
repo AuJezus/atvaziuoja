@@ -172,8 +172,14 @@ export function leadOfferUrl(token: string) {
  * Texts a new request to matching leads. Safe to call again: a lead hears
  * about a request once. Returns how many texts were handed to the provider.
  */
-export async function offerRequestToLeads(request: Request, now = Date.now()) {
-  const perRequest = leadsPerRequest();
+export async function offerRequestToLeads(
+  request: Request,
+  now = Date.now(),
+  /** A fallback round: its own size, and its own note to ops. */
+  options: { limit?: number; quiet?: boolean } = {},
+) {
+  const perRequest =
+    leadsPerRequest() === 0 ? 0 : (options.limit ?? leadsPerRequest());
   if (
     perRequest === 0 ||
     request.aiTriage?.spamLikely ||
@@ -250,7 +256,7 @@ export async function offerRequestToLeads(request: Request, now = Date.now()) {
     });
     sent += 1;
   }
-  if (sent > 0) {
+  if (sent > 0 && !options.quiet) {
     try {
       await notifyOpsLeadOffers(request, sent);
     } catch (error) {

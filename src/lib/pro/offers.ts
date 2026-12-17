@@ -127,9 +127,14 @@ export function requestIsOpenForOffers(request: Request) {
  * Fixers who hear about the job: same trade and switched on. One who joined
  * by answering a texted offer has no email and is texted instead.
  */
-export function pickProsForOffer(all: Pro[], request: Request) {
+export function pickProsForOffer(
+  all: Pro[],
+  request: Request,
+  /** Fixers who already have this request: the next best are picked. */
+  already: ReadonlySet<string> = new Set(),
+) {
   const eligible = all.filter(
-    (pro) => fixerIsOn(pro.status) && !isTestPro(pro),
+    (pro) => fixerIsOn(pro.status) && !isTestPro(pro) && !already.has(pro.id),
   );
   return rankPros(eligible, {
     category: request.category,
@@ -143,15 +148,24 @@ export function pickProsForOffer(all: Pro[], request: Request) {
 
 /**
  * Sends a new request to the best matching signed-up fixers: by email, or
- * by SMS to those without one. Safe to call twice: a fixer is offered a
- * request once.
+ * by SMS to those without one. A fixer is offered a request once: calling
+ * again reaches the next best fixers who have not heard of it yet.
  */
 export async function offerRequestToPros(request: Request) {
   if (request.aiTriage?.spamLikely || !requestIsOpenForOffers(request)) {
     return [];
   }
   const all = await db.select().from(pros);
-  const chosen = pickProsForOffer(all, request);
+  // A later round goes to the next fixers down the list, not to nobody.
+  const already = new Set(
+    (
+      await db
+        .select({ proId: proOffers.proId })
+        .from(proOffers)
+        .where(eq(proOffers.requestId, request.id))
+    ).map((row) => row.proId),
+  );
+  const chosen = pickProsForOffer(all, request, already);
   const view = offerView(request);
   const sent: ProOffer[] = [];
 

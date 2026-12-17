@@ -1,4 +1,7 @@
-import { recordSms } from "@/lib/sms-history";
+import { createHash } from "node:crypto";
+import { nanoid } from "nanoid";
+import { claimMark } from "@/lib/ops-marks";
+import { recordSms, sentJustNow } from "@/lib/sms-history";
 import { Resend } from "resend";
 import { callSummary, type CallResult } from "@/lib/ai-calls";
 import twilio from "twilio";
@@ -87,32 +90,66 @@ async function sendEmail(to: string, subject: string, html: string) {
   }
 
   const resend = new Resend(apiKey);
-  const { error } = await resend.emails.send({ from, to, subject, html });
+  let error: { message?: string; name?: string } | null = null;
+  try {
+    ({ error } = await resend.emails.send({ from, to, subject, html }));
+  } catch (thrown) {
+    // The provider could not be reached at all: the same as a rejection.
+    error = {
+      message: thrown instanceof Error ? thrown.message : "unreachable",
+    };
+  }
   if (error) {
     console.error("[email error]", error);
-    await alertEmailFailure(error.message || error.name || "unknown error");
+    await alertEmailFailure(
+      error.message || error.name || "unknown error",
+      subject,
+    );
   }
   return !error;
 }
 
-/** Reasons already reported by this server instance. */
+/** Reasons already reported by this server instance (when the mark fails). */
 const reportedEmailFailures = new Set<string>();
+/** The same rejection is reported again only after this long. */
+const EMAIL_ALERT_EVERY_MS = 6 * 3_600_000;
 
 /**
  * A rejected email is silent for the person waiting on it, so ops hear about
- * it on Telegram: once per reason per server instance, so a broken sender
- * address does not turn into a message for every request.
+ * it on Telegram: once per reason every few hours across all server
+ * instances, so a broken sender address does not turn into a message for
+ * every request.
  */
-async function alertEmailFailure(reason: string) {
-  if (reportedEmailFailures.has(reason)) return;
-  reportedEmailFailures.add(reason);
+async function alertEmailFailure(reason: string, subject: string) {
+  const key = `email-fail:${createHash("sha256").update(reason).digest("hex").slice(0, 16)}`;
+  try {
+    if (!(await claimMark(key, EMAIL_ALERT_EVERY_MS))) return;
+  } catch (markError) {
+    console.error("[email alert mark failed]", markError);
+    if (reportedEmailFailures.has(reason)) return;
+    reportedEmailFailures.add(reason);
+  }
   try {
     await sendTelegram(
-      `⚠️ Svetainės el. laiškas neišsiųstas. Resend atsakė: ${reason.slice(0, 300)}`,
+      [
+        `⚠️ Svetainės el. laiškas neišsiųstas. Resend atsakė: ${reason.slice(0, 300)}`,
+        `Laiškas: ${subject.slice(0, 80)}`,
+        "Kol nesutvarkyta, klientai ir meistrai laiškų negauna (SMS siunčiamos toliau).",
+      ].join("\n"),
     );
   } catch (alertError) {
     console.error("[email alert failed]", alertError);
   }
+}
+
+/** A note for ops from the watchdog or a webhook; buttons open admin pages. */
+export function sendOpsAlert(text: string, buttons?: TelegramButton[]) {
+  return sendTelegram(text, buttons);
+}
+
+/** An admin page address for a Telegram button. */
+export function adminLink(path = "") {
+  return adminUrl(path);
 }
 
 /** Twilio expects E.164, e.g. +37061234567 */
@@ -128,10 +165,15 @@ export function normalizePhone(phone: string) {
   return `+${digits}`;
 }
 
+/** The same text to the same number within this time is one text too many. */
+const SAME_TEXT_MS = 5 * 60_000;
+
 async function sendSms(
   to: string,
   body: string,
   queue: SmsQueueOptions = { priority: SMS_PRIORITY_CUSTOMER },
+  /** A person asked for this very text: send it even if it just went out. */
+  repeat = false,
 ) {
   const gateway = smsGatewayConfig();
   const sid = process.env.TWILIO_ACCOUNT_SID;
@@ -153,9 +195,27 @@ async function sendSms(
     if (gateway) {
       const text = plainSms(body);
       const parts = smsParts(text);
-      if (parts > 1) console.warn("[sms] text takes", parts, "parts:", text.length, "chars");
-      await sendViaGateway(gateway, destination, text, queue);
-      await recordSms("out", destination, text);
+      if (parts > 1)
+        console.warn("[sms] text takes", parts, "parts:", text.length, "chars");
+      // A text with its own id is guarded by that id; any other is dropped
+      // when the very same words just went to the same number (a double
+      // tap, a webhook delivered twice, two servers doing the same job).
+      if (
+        !queue.id &&
+        !repeat &&
+        (await sentJustNow(destination, text, SAME_TEXT_MS))
+      ) {
+        console.warn(
+          "[sms] same text just sent, not repeated",
+          text.slice(0, 40),
+        );
+        return true;
+      }
+      // Every text has an id of ours, so a failure report can be matched
+      // to the number and the words it was for.
+      const id = queue.id ?? `s-${nanoid(16)}`;
+      await sendViaGateway(gateway, destination, text, { ...queue, id });
+      await recordSms("out", destination, text, id);
       try {
         const warning = await countSentSms();
         if (warning) await sendTelegram(warning);
@@ -177,7 +237,15 @@ async function sendSms(
  * word), sent from the business phone ahead of anything queued.
  */
 export function sendManualSms(phone: string, text: string) {
-  return sendSms(phone, text, { priority: SMS_PRIORITY_CUSTOMER });
+  return sendSms(phone, text, { priority: SMS_PRIORITY_CUSTOMER }, true);
+}
+
+/**
+ * A text that failed on the phone, sent once more under an id of its own
+ * (`id`), so asking twice can never send it twice.
+ */
+export function resendFailedSms(phone: string, text: string, id: string) {
+  return sendSms(phone, text, { priority: SMS_PRIORITY_CUSTOMER, id });
 }
 
 function requestSummary(request: Request) {
@@ -628,12 +696,15 @@ export async function notifyOpsInboundSms(
   reading: { kind: string; draft: string | null; by: string } | null = null,
 ) {
   const answers: Record<string, string> = {
-    "offer-link": "↩️ Atsakyta SMS: paprašyta paspausti darbo nuorodą (nuoroda išsiųsta dar kartą).",
+    "offer-link":
+      "↩️ Atsakyta SMS: paprašyta paspausti darbo nuorodą (nuoroda išsiųsta dar kartą).",
     "signup-link": "↩️ Atsakyta SMS: išsiųsta registracijos nuoroda.",
     already: "↩️ Nuoroda jam jau buvo pakartota, antrą kartą nesiunčiame.",
     declined: "↩️ Pasiūlymas pažymėtas kaip atmestas. SMS atgal nesiųsta.",
-    "send-failed": "⚠️ Norėta išsiųsti nuorodą dar kartą, bet SMS neišėjo. Parašykite jam patys.",
-    "nothing-to-answer": "ℹ️ Nėra atviro pasiūlymo šiam meistrui, nuoroda nesiųsta.",
+    "send-failed":
+      "⚠️ Norėta išsiųsti nuorodą dar kartą, bet SMS neišėjo. Parašykite jam patys.",
+    "nothing-to-answer":
+      "ℹ️ Nėra atviro pasiūlymo šiam meistrui, nuoroda nesiųsta.",
   };
   const kinds: Record<string, string> = {
     yes: "✅ sutinka",

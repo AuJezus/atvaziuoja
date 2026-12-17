@@ -612,6 +612,8 @@ export const smsMessages = sqliteTable(
     direction: text("direction", { enum: ["in", "out"] }).notNull(),
     phone: text("phone").notNull(),
     body: text("body").notNull(),
+    /** The id the text has in the phone's queue; null for received texts. */
+    gatewayId: text("gateway_id"),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
       .$defaultFn(() => new Date()),
@@ -621,6 +623,20 @@ export const smsMessages = sqliteTable(
     index("sms_messages_phone_idx").on(table.phone, table.createdAt),
   ],
 );
+
+/**
+ * Small durable notes the watchdog keeps between runs: when an alert last
+ * went out (so ops are not told the same thing every ten minutes), how many
+ * fallback rounds a request has had, when the phone last pinged us.
+ */
+export const opsMarks = sqliteTable("ops_marks", {
+  key: text("key").primaryKey(),
+  at: integer("at", { mode: "timestamp_ms" }).notNull(),
+  count: integer("count").notNull().default(1),
+  note: text("note"),
+});
+
+export type OpsMark = typeof opsMarks.$inferSelect;
 
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;

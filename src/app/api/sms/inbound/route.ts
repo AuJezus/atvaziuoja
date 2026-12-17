@@ -1,11 +1,22 @@
 import { timingSafeEqual } from "node:crypto";
-import { NextResponse } from "next/server";
-import { normalizePhone, notifyOpsInboundSms } from "@/lib/notifications";
+import { after, NextResponse } from "next/server";
+import {
+  normalizePhone,
+  notifyOpsInboundSms,
+  sendOpsAlert,
+} from "@/lib/notifications";
+import { claimMark, clearMark, ONCE, setMark } from "@/lib/ops-marks";
+import { reportFailedTexts } from "@/lib/watchdog";
 import { recordSms } from "@/lib/sms-history";
 import { leadNameByPhone, stopLeadByPhone } from "@/lib/pro/lead-invites";
 import { answerYesReply, declineByReply } from "@/lib/pro/lead-offers";
 import { readReply, readReplyByRules } from "@/lib/pro/sms-replies";
-import { isStopMessage, parseInboundSms } from "@/lib/sms-gateway";
+import {
+  isBalanceWarning,
+  isStopMessage,
+  parseFailedSms,
+  parseInboundSms,
+} from "@/lib/sms-gateway";
 
 export const dynamic = "force-dynamic";
 
@@ -24,13 +35,67 @@ function authorized(request: Request) {
  * stop ends all texts to that number, a question is left to a person with
  * a suggested answer. Everything is
  * passed on to ops on Telegram so a fixer's answer is never missed.
+ *
+ * The same address also hears when a text of ours failed (ops are told at
+ * once) and the phone's pings (proof that it can still reach the site).
  */
 export async function POST(request: Request) {
   if (!authorized(request)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
-  const sms = parseInboundSms(await request.json().catch(() => null));
+  const body = (await request.json().catch(() => null)) as {
+    id?: unknown;
+    event?: unknown;
+  } | null;
+
+  if (body?.event === "system:ping") {
+    await setMark("phone-ping");
+    return NextResponse.json({ ok: true });
+  }
+
+  // The phone repeats a report it got no quick answer to, under the same
+  // id: handle each one once, or a slow reply becomes two texts back.
+  const hookKey =
+    typeof body?.id === "string" && body.id ? `hook:${body.id}` : null;
+  if (hookKey && !(await claimMark(hookKey, ONCE))) {
+    return NextResponse.json({ ok: true, duplicate: true });
+  }
+  try {
+    return await handle(body);
+  } catch (error) {
+    // Not handled after all: let the phone's next try through.
+    if (hookKey) await clearMark(hookKey).catch(() => {});
+    throw error;
+  }
+}
+
+async function handle(body: unknown) {
+  const failed = parseFailedSms(body);
+  if (failed) {
+    after(async () => {
+      try {
+        await reportFailedTexts([failed], Date.now(), 1);
+      } catch (error) {
+        console.error("[sms inbound] failure report failed", error);
+      }
+    });
+    return NextResponse.json({ ok: true });
+  }
+
+  const sms = parseInboundSms(body);
   if (!sms) return NextResponse.json({ ok: true, ignored: true });
+
+  if (isBalanceWarning(sms.message)) {
+    try {
+      if (await claimMark("sim-balance", 2 * 3_600_000)) {
+        await sendOpsAlert(
+          "🪫 Operatorius praneša, kad verslo SIM sąskaitoje nepakanka pinigų: dalis SMS neišeina. Papildykite Ežys sąskaitą arba užsakykite planą.",
+        );
+      }
+    } catch (error) {
+      console.error("[sms inbound] balance alert failed", error);
+    }
+  }
 
   await recordSms("in", normalizePhone(sms.sender) || sms.sender, sms.message);
 

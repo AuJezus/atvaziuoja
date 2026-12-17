@@ -59,7 +59,11 @@ async function leadSaysYes(requestId: string, quote = "45 €") {
     .limit(1);
   const row = await loadLeadOfferByToken(offer.token);
   assert.ok(row);
-  const { pro } = await acceptLeadOffer(row, quote, "gruodžio 18 d., apie 11:00");
+  const { pro } = await acceptLeadOffer(
+    row,
+    quote,
+    "gruodžio 18 d., apie 11:00",
+  );
   await autoOfferToCustomer(requestId, pro.id);
   return pro;
 }

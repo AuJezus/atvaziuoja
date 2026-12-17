@@ -6,11 +6,11 @@ import { ageLabel, buildQueue, isStale, waitingMs } from "@/lib/admin-queue";
 import { getCategory } from "@/config/catalog";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { notifyOpsDigest } from "@/lib/notifications";
-import { offerWaitingRequestsToLeads } from "@/lib/pro/lead-offers";
 
 import { getAppUrl } from "@/lib/app-url";
 import { SITE_PHONE } from "@/lib/seo";
 import { ensureInboundWebhook } from "@/lib/sms-gateway";
+import { runWatchdog } from "@/lib/watchdog";
 export const dynamic = "force-dynamic";
 
 const groupTitles = {
@@ -39,11 +39,12 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("ensureInboundWebhook failed", error);
   }
-  // Requests that came in overnight could not be texted to fixers then.
+  // The daily backstop for the watchdog, should its ten-minute caller stop.
+  // It also sends overnight requests to fixers, now that texting is allowed.
   try {
-    await offerWaitingRequestsToLeads();
+    await runWatchdog();
   } catch (error) {
-    console.error("offerWaitingRequestsToLeads failed", error);
+    console.error("runWatchdog failed", error);
   }
 
   const open = await db

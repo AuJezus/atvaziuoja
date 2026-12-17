@@ -42,6 +42,7 @@ import { plainSms, smsParts } from "@/lib/sms-gateway";
 import { recentSms } from "@/lib/sms-history";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
 import { loadOffersForRequest } from "@/lib/pro/offers";
+import { flowHealth } from "@/lib/watchdog";
 
 /**
  * The admin as a set of tools for an AI assistant (Model Context Protocol).
@@ -351,6 +352,13 @@ export const adminTools: Tool[] = [
       const phone = args.phone ? normalizePhone(args.phone) : null;
       return { texts: await recentSms(phone, args.limit ?? 50) };
     },
+    true,
+  ),
+  tool(
+    "flow_health",
+    "Is the job flow healthy right now? Reports when the automatic check (watchdog, every ~10 minutes) last ran, whether the business phone is online, the last 6 hours of texts by state with the failed ones, and for every open request: how many fixers were told, how many said yes, how many fallback rounds went out, what the automation does next (first / next round, exhausted, or nothing) and which warnings are due. Reads only; sends nothing.",
+    {},
+    async (_args, now) => flowHealth(now),
     true,
   ),
   tool(
