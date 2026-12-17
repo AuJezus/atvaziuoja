@@ -11,6 +11,7 @@ import { readConsent } from "@/lib/consent";
  *   wizard_step_viewed     { step, step_name, category, resumed, went_back }
  *   wizard_step_completed  { step, step_name, category, seconds_on_step, + step details }
  *   wizard_validation_failed { step, step_name, fields, at_submit }  (field names only)
+ *   wizard_address_settled { how: matched|unlisted, category }  (typed address accepted on "Toliau" without a tap)
  *   wizard_back_clicked    { step, step_name }
  *   wizard_interview_answered / wizard_interview_finished { answers }
  *   wizard_ai_unavailable  {}
