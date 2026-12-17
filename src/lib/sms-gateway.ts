@@ -158,3 +158,121 @@ export async function ensureInboundWebhook(
   }
   return "registered";
 }
+
+/** The gateway answers with a bare list; tolerate a wrapped one too. */
+function listOf(body: unknown): unknown[] {
+  if (Array.isArray(body)) return body;
+  if (body && typeof body === "object") {
+    for (const key of ["items", "messages", "devices", "data"]) {
+      const inner = (body as Record<string, unknown>)[key];
+      if (Array.isArray(inner)) return inner;
+    }
+  }
+  return [];
+}
+
+export type GatewayReport = {
+  /** Texts handed to the gateway in the window, by what became of them. */
+  counts: Record<string, number>;
+  total: number;
+  failures: { phone: string; error: string }[];
+  /** When the phone last talked to the gateway; null when unknown. */
+  phoneLastSeen: Date | null;
+};
+
+/**
+ * What the phone actually did with the texts we handed over: the gateway
+ * accepting a text only queues it, the phone has to be online to send it.
+ */
+export async function gatewayReport(
+  config: SmsGatewayConfig,
+  since: Date,
+  fetchFn: typeof fetch = fetch,
+): Promise<GatewayReport> {
+  const headers = {
+    Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+  };
+  const get = async (path: string) => {
+    const res = await fetchFn(`${config.url}${path}`, {
+      headers,
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) throw new Error(`SMS gateway ${path.split("?")[0]} ${res.status}`);
+    return (await res.json()) as unknown;
+  };
+
+  const messages = await get(
+    `/messages?from=${encodeURIComponent(since.toISOString())}&limit=100`,
+  );
+  const counts: Record<string, number> = {};
+  const failures: GatewayReport["failures"] = [];
+  let total = 0;
+  for (const message of listOf(messages)) {
+    if (!message || typeof message !== "object") continue;
+    const { state, recipients } = message as {
+      state?: unknown;
+      recipients?: unknown;
+    };
+    const name = typeof state === "string" && state ? state : "Unknown";
+    counts[name] = (counts[name] ?? 0) + 1;
+    total += 1;
+    if (name !== "Failed" || !Array.isArray(recipients)) continue;
+    for (const recipient of recipients) {
+      const { phoneNumber, error } = (recipient ?? {}) as {
+        phoneNumber?: unknown;
+        error?: unknown;
+      };
+      failures.push({
+        phone: typeof phoneNumber === "string" ? phoneNumber : "?",
+        error: typeof error === "string" && error ? error.slice(0, 120) : "?",
+      });
+    }
+  }
+
+  let phoneLastSeen: Date | null = null;
+  try {
+    const devices = await get("/devices");
+    for (const device of listOf(devices)) {
+      const seen = new Date(String((device as { lastSeen?: unknown })?.lastSeen));
+      if (!Number.isNaN(seen.getTime()) && (!phoneLastSeen || seen > phoneLastSeen)) {
+        phoneLastSeen = seen;
+      }
+    }
+  } catch (error) {
+    console.error("[sms gateway devices failed]", error);
+  }
+  return { counts, total, failures, phoneLastSeen };
+}
+
+/** The report as a Telegram note for ops (Lithuanian). */
+export function gatewayReportText(report: GatewayReport, now: Date, hours: number) {
+  const labels: Record<string, string> = {
+    Delivered: "pristatyta",
+    Sent: "išsiųsta",
+    Processed: "telefonas paėmė, dar siunčia",
+    Pending: "laukia telefono",
+    Failed: "nepavyko",
+    Cancelled: "atšaukta",
+  };
+  const parts = Object.entries(report.counts)
+    .sort((a, b) => b[1] - a[1])
+    .map(([state, count]) => `${labels[state] ?? state}: ${count}`);
+  const lines = [
+    `📶 SMS per ${hours} val.: ${report.total}${parts.length ? ` (${parts.join(", ")})` : ""}`,
+  ];
+  if (report.phoneLastSeen) {
+    const minutes = Math.round((now.getTime() - report.phoneLastSeen.getTime()) / 60_000);
+    lines.push(
+      minutes > 30
+        ? `⚠️ Telefonas nesijungė ${minutes} min. Atidarykite SMS Gateway programėlę ir patikrinkite internetą.`
+        : `Telefonas prisijungęs (prieš ${Math.max(0, minutes)} min.).`,
+    );
+  }
+  if ((report.counts.Pending ?? 0) > 0 && !report.phoneLastSeen) {
+    lines.push("⚠️ Yra neišsiųstų SMS: patikrinkite, ar programėlė telefone įjungta.");
+  }
+  for (const failure of report.failures.slice(0, 10)) {
+    lines.push(`❌ ${failure.phone}: ${failure.error}`);
+  }
+  return lines.join("\n");
+}
