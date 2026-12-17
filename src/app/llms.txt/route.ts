@@ -46,6 +46,7 @@ export function GET() {
     `- [Request a professional](${url("/uzklausa", "en")}): the online request form (English).`,
     `- [How it works](${url("/kaip-veikia", "en")}): the three steps, what is free, and common questions.`,
     `- [All services and prices](${url("/paslaugos", "en")}): every trade with its common jobs.`,
+    `- [Price list](${url("/kainos", "en")}): indicative labour prices and duration for every job in one table.`,
     `- [English-speaking handyman in Vilnius](${url("/uzsienieciams", "en")}): for people who do not speak Lithuanian.`,
     `- [For professionals](${url("/meistrams", "en")}): how tradespeople in Vilnius sign up to receive jobs.`,
     `- [Contacts](${url("/kontaktai", "en")})`,

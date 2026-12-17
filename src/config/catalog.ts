@@ -52,6 +52,23 @@ export function needsProblemDescription(
  * Popular problems + labor price bands sourced from paslaugos.lt Vilnius
  * listings / subcategory rates (2026) and typical private-home visit sizes.
  * Trailing `kiti` is the less-common catch-all (no estimate until described).
+ *
+ * Jobs added 2026-12 (Search Console + winter demand), bands read 2026-12-17:
+ * - indaplovės pajungimas 20–50 €, radiatorių pajungimas 30–70 €:
+ *   paslaugos.lt/santechnikos-darbai/vilniuje price table.
+ * - gartraukio pajungimas 20–50 € (listings 30–60 €):
+ *   paslaugos.lt/gartraukio-pajungimas/vilniuje.
+ * - orkaitės / kaitlentės pajungimas, listings 25–60 €:
+ *   paslaugos.lt/orkaites-pajungimas/vilniuje.
+ * - langų remontas: 5–10 € per window, 10–15 €/h, call-out 15 €; tarpinės
+ *   about 3 €/m + VAT: paslaugos.lt/langu-remontas/vilniuje and the
+ *   "Langų servisas" listing there.
+ * - durų atrakinimas from 30 €, category 10–50 €/h:
+ *   paslaugos.lt/avarinis-atrakinimas/vilniuje.
+ * - žaliuzių / roletų / karnizų montavimas 5–10 €/m, about 25 € a visit:
+ *   paslaugos.lt/karnizu-montavimas/vilniuje.
+ * - maišytuvo keitimas and vonios silikonavimas have no table row; bands are
+ *   1–2 h at the 15–30 €/h "santechnikas į namus" rate from the same table.
  */
 export const categories: Category[] = [
   {
@@ -119,6 +136,42 @@ export const categories: Category[] = [
         label: "Skalbimo mašinos pajungimas",
         priceFrom: 20,
         priceTo: 45,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "maisytuvo-keitimas",
+        label: "Maišytuvo keitimas",
+        priceFrom: 25,
+        priceTo: 50,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "indaploves-pajungimas",
+        label: "Indaplovės pajungimas",
+        priceFrom: 20,
+        priceTo: 50,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "radiatoriaus-keitimas",
+        label: "Radiatoriaus keitimas / montavimas",
+        priceFrom: 30,
+        priceTo: 70,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "vonios-silikonavimas",
+        label: "Vonios siūlių silikonavimas",
+        priceFrom: 25,
+        priceTo: 60,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -191,6 +244,15 @@ export const categories: Category[] = [
         label: "Buitinės technikos elektros pajungimas",
         priceFrom: 40,
         priceTo: 100,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "kaitlentes-orkaites-pajungimas",
+        label: "Kaitlentės / orkaitės pajungimas",
+        priceFrom: 30,
+        priceTo: 60,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -368,7 +430,7 @@ export const categories: Category[] = [
       },
       {
         id: "langu-reguliavimas",
-        label: "Langų reguliavimas / remontas",
+        label: "Langų reguliavimas (žiema–vasara)",
         priceFrom: 25,
         priceTo: 70,
         durationFrom: 0.5,
@@ -409,6 +471,51 @@ export const categories: Category[] = [
         priceTo: 50,
         durationFrom: 0.5,
         durationTo: 1.5,
+        durationUnit: "hours",
+      },
+      {
+        id: "langu-remontas",
+        label: "Langų remontas (rankenos, furnitūra)",
+        priceFrom: 25,
+        priceTo: 70,
+        durationFrom: 0.5,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "langu-tarpiniu-keitimas",
+        label: "Langų tarpinių keitimas",
+        priceFrom: 30,
+        priceTo: 90,
+        durationFrom: 1,
+        durationTo: 3,
+        durationUnit: "hours",
+      },
+      {
+        id: "duru-atrakinimas",
+        label: "Durų atrakinimas (užsitrenkė, stringa)",
+        priceFrom: 30,
+        priceTo: 80,
+        durationFrom: 0.5,
+        durationTo: 1,
+        durationUnit: "hours",
+      },
+      {
+        id: "gartraukio-montavimas",
+        label: "Gartraukio montavimas",
+        priceFrom: 30,
+        priceTo: 60,
+        durationFrom: 1,
+        durationTo: 2,
+        durationUnit: "hours",
+      },
+      {
+        id: "zaliuziu-roletu-montavimas",
+        label: "Žaliuzių / roletų montavimas",
+        priceFrom: 25,
+        priceTo: 60,
+        durationFrom: 1,
+        durationTo: 2,
         durationUnit: "hours",
       },
       { id: "kiti", label: "Kiti meistro darbai" },
