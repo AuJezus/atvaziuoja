@@ -537,3 +537,30 @@ export async function answerYesReply(sender: string, now = Date.now()) {
   if (!sent) return null;
   return link ? "offer-link" : "signup-link";
 }
+
+/**
+ * A fixer lead said no by text: their latest unanswered offer is marked
+ * declined, as if they had pressed "no" on the link. Returns the lead's
+ * name when an offer was closed.
+ */
+export async function declineByReply(sender: string, now = Date.now()) {
+  const phone = normalizePhone(sender);
+  const lead = (await db.select().from(fixerLeads)).find(
+    (row) => normalizePhone(row.phone) === phone,
+  );
+  if (!lead) return null;
+  const [offer] = await db
+    .select()
+    .from(leadOffers)
+    .where(
+      and(
+        eq(leadOffers.leadId, lead.id),
+        gte(leadOffers.createdAt, new Date(now - REQUEST_FRESH_MS)),
+      ),
+    )
+    .orderBy(desc(leadOffers.createdAt))
+    .limit(1);
+  if (!offer || offer.status !== "sent") return null;
+  await declineLeadOffer(offer.id, lead.id);
+  return lead.name;
+}

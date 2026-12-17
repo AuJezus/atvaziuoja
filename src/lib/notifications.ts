@@ -614,17 +614,32 @@ export async function notifyOpsInboundSms(
   who: string | null,
   stopped: boolean,
   answered: string | null = null,
+  reading: { kind: string; draft: string | null; by: string } | null = null,
 ) {
   const answers: Record<string, string> = {
     "offer-link": "↩️ Atsakyta SMS: paprašyta paspausti darbo nuorodą (nuoroda išsiųsta dar kartą).",
     "signup-link": "↩️ Atsakyta SMS: išsiųsta registracijos nuoroda.",
     already: "↩️ Nuoroda jam jau buvo pakartota, antrą kartą nesiunčiame.",
+    declined: "↩️ Pasiūlymas pažymėtas kaip atmestas. SMS atgal nesiųsta.",
+  };
+  const kinds: Record<string, string> = {
+    yes: "✅ sutinka",
+    no: "❌ atsisako",
+    question: "❓ klausia",
+    stop: "⛔ prašo neberašyti",
+    other: "🤷 neaišku",
   };
   await sendTelegram(
     [
       `💬 SMS nuo ${sender}${who ? ` (${who})` : ""}`,
       message.slice(0, 600),
+      reading
+        ? `Vertinimas: ${kinds[reading.kind] ?? reading.kind}${reading.by === "ai" ? " (AI)" : " (pagal žodžius)"}`
+        : null,
       stopped ? "⛔ Paprašė neberašyti: daugiau SMS negaus." : null,
+      reading?.draft
+        ? `✍️ Siūlomas atsakymas (neišsiųstas, parašykite patys iš telefono):\n${reading.draft}`
+        : null,
       answered ? (answers[answered] ?? null) : null,
     ]
       .filter(Boolean)

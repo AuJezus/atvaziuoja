@@ -2,12 +2,9 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { notifyOpsInboundSms } from "@/lib/notifications";
 import { leadNameByPhone, stopLeadByPhone } from "@/lib/pro/lead-invites";
-import { answerYesReply } from "@/lib/pro/lead-offers";
-import {
-  isStopMessage,
-  isYesMessage,
-  parseInboundSms,
-} from "@/lib/sms-gateway";
+import { answerYesReply, declineByReply } from "@/lib/pro/lead-offers";
+import { readReply, readReplyByRules } from "@/lib/pro/sms-replies";
+import { isStopMessage, parseInboundSms } from "@/lib/sms-gateway";
 
 export const dynamic = "force-dynamic";
 
@@ -21,8 +18,10 @@ function authorized(request: Request) {
 
 /**
  * The business phone reports every text it receives here (webhook of the
- * SMS gateway app). "STOP" ends all texts to that number, a bare "gerai"
- * from a fixer lead gets the link once more, and everything is
+ * SMS gateway app). A reply from a fixer lead is read (by the model, word
+ * lists as fallback): yes gets the link once more, no closes the offer,
+ * stop ends all texts to that number, a question is left to a person with
+ * a suggested answer. Everything is
  * passed on to ops on Telegram so a fixer's answer is never missed.
  */
 export async function POST(request: Request) {
@@ -32,18 +31,26 @@ export async function POST(request: Request) {
   const sms = parseInboundSms(await request.json().catch(() => null));
   if (!sms) return NextResponse.json({ ok: true, ignored: true });
 
-  const stop = isStopMessage(sms.message);
-  const who = stop
-    ? await stopLeadByPhone(sms.sender)
-    : await leadNameByPhone(sms.sender);
-  // "Gerai" by text instead of the link: send the link once more.
+  const known = await leadNameByPhone(sms.sender);
+  // Only a fixer we texted is read by the model; anyone else just goes to ops.
+  const reading =
+    known !== null
+      ? await readReply(sms.message, "unknown")
+      : isStopMessage(sms.message)
+        ? readReplyByRules(sms.message)
+        : null;
+  const stop = reading?.kind === "stop";
+  const who = stop ? await stopLeadByPhone(sms.sender) : known;
+
   let answered: string | null = null;
-  if (!stop && who !== null && isYesMessage(sms.message)) {
-    try {
+  try {
+    if (reading?.kind === "yes" && who !== null) {
       answered = await answerYesReply(sms.sender);
-    } catch (error) {
-      console.error("[sms inbound] yes reply failed", error);
+    } else if (reading?.kind === "no" && who !== null) {
+      answered = (await declineByReply(sms.sender)) ? "declined" : null;
     }
+  } catch (error) {
+    console.error("[sms inbound] reply handling failed", error);
   }
   await notifyOpsInboundSms(
     sms.sender,
@@ -51,6 +58,11 @@ export async function POST(request: Request) {
     who,
     stop && who !== null,
     answered,
+    reading,
   );
-  return NextResponse.json({ ok: true, stopped: stop && who !== null });
+  return NextResponse.json({
+    ok: true,
+    stopped: stop && who !== null,
+    kind: reading?.kind ?? null,
+  });
 }
