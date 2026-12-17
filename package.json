@@ -13,6 +13,7 @@
     "build": "node scripts/migrate.mjs && next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test \"src/**/*.test.ts\" \"scripts/outreach/*.test.ts\"",
     "messages:job-facts": "tsx scripts/gen-job-facts-messages.ts && tsx scripts/translate-job-facts-messages.ts",
     "messages:problem-pages": "tsx scripts/gen-problem-pages-messages.ts",
     "outreach": "tsx scripts/outreach/main.ts",

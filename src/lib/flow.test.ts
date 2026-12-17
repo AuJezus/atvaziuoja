@@ -1,0 +1,292 @@
+import {
+  migrateTestDb,
+  NIGHT,
+  NOON,
+  outbox,
+  providers,
+  resetOutbox,
+} from "./testing/flow-env";
+import assert from "node:assert/strict";
+import { before, beforeEach, test } from "node:test";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  fixerLeads,
+  leadOffers,
+  proJobs,
+  proOffers,
+  requests,
+} from "@/db/schema";
+import { confirmVisit } from "@/lib/admin-service";
+import { notifyRequestCreated } from "@/lib/notifications";
+import {
+  answerCustomerOffer,
+  autoOfferToCustomer,
+  loadCustomerOffers,
+} from "@/lib/pro/customer-offers";
+import {
+  acceptLeadOffer,
+  loadLeadOfferByToken,
+  offerRequestToLeads,
+  retryFailedLeadOffers,
+} from "@/lib/pro/lead-offers";
+import { offerRequestToPros } from "@/lib/pro/offers";
+import { gatewayReport, smsGatewayConfig } from "@/lib/sms-gateway";
+import { clearDb, makeLeads, makePro, makeRequest } from "./testing/fixtures";
+
+/**
+ * The whole job flow against a real (temporary) database with fake
+ * providers: what a customer, a fixer and ops are actually sent at each
+ * step, and that nothing is sent twice.
+ */
+
+before(migrateTestDb);
+beforeEach(async () => {
+  resetOutbox();
+  // Each test starts with no fixers, so one test's leads never answer another's.
+  await clearDb();
+});
+
+const reload = async (id: string) =>
+  (await db.select().from(requests).where(eq(requests.id, id)))[0];
+
+/** A lead taps the texted link and says yes, as the offer page does. */
+async function leadSaysYes(requestId: string, quote = "45 €") {
+  const [offer] = await db
+    .select()
+    .from(leadOffers)
+    .where(eq(leadOffers.requestId, requestId))
+    .limit(1);
+  const row = await loadLeadOfferByToken(offer.token);
+  assert.ok(row);
+  const { pro } = await acceptLeadOffer(row, quote, "gruodžio 18 d., apie 11:00");
+  await autoOfferToCustomer(requestId, pro.id);
+  return pro;
+}
+
+async function customerOfferId(requestId: string, proId: string) {
+  const [offer] = await db
+    .select()
+    .from(proOffers)
+    .where(and(eq(proOffers.requestId, requestId), eq(proOffers.proId, proId)));
+  return offer.id;
+}
+
+test("request to booked visit: everyone is told once", async () => {
+  const request = await makeRequest(NOON);
+  const emailed = await makePro();
+  await makeLeads(3);
+
+  // 1. The customer's receipt.
+  await notifyRequestCreated(request);
+  assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 1);
+  assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
+
+  // 2. Fixers hear about it: the signed-up one by email, leads by text.
+  await offerRequestToPros(request);
+  assert.equal(outbox.emails.filter((m) => m.to === emailed.email).length, 1);
+  assert.equal(await offerRequestToLeads(request, NOON), 3);
+  const offers = outbox.texts.filter((t) => t.text.includes("/p/"));
+  assert.equal(offers.length, 3);
+  for (const text of offers) {
+    assert.ok(text.text.length <= 160, "one SMS part");
+    assert.ok(/^[\x20-\x7e]+$/.test(text.text), "plain alphabet");
+    assert.ok(text.scheduleAt, "spaced in the phone's queue");
+  }
+  const gaps = offers
+    .map((t) => t.scheduleAt!.getTime())
+    .sort((a, b) => a - b)
+    .map((at, i, all) => (i ? at - all[i - 1] : Infinity));
+  assert.ok(Math.min(...gaps) >= 60_000, "at least a minute apart");
+
+  // 3. A lead says yes: the customer gets the offer by email and text.
+  resetOutbox();
+  const pro = await leadSaysYes(request.id);
+  assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 1);
+  assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
+  assert.equal((await reload(request.id)).status, "reviewing");
+  assert.equal((await loadCustomerOffers(await reload(request.id))).length, 1);
+
+  // 4. The customer accepts: visit confirmed, fixer told, job in the calendar.
+  resetOutbox();
+  const offerId = await customerOfferId(request.id, pro.id);
+  assert.deepEqual(
+    await answerCustomerOffer(request.publicCode, offerId, true),
+    { ok: true },
+  );
+  const booked = await reload(request.id);
+  assert.equal(booked.status, "confirmed");
+  assert.equal(booked.proId, pro.id);
+  assert.equal(booked.meistrasPhone, pro.phone);
+  assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
+  assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 1);
+  const fixerTexts = outbox.texts.filter((t) => t.to === pro.phone);
+  assert.equal(fixerTexts.length, 1);
+  assert.match(fixerTexts[0].text, /klientas sutiko/i);
+  const jobs = await db
+    .select()
+    .from(proJobs)
+    .where(eq(proJobs.requestId, request.id));
+  assert.equal(jobs.length, 1);
+  assert.equal(jobs[0].proId, pro.id);
+  assert.ok(outbox.telegram.some((note) => note.includes("Klientas sutiko")));
+
+  // 5. A second tap changes nothing and sends nothing.
+  resetOutbox();
+  assert.deepEqual(
+    await answerCustomerOffer(request.publicCode, offerId, true),
+    { error: "offerGone" },
+  );
+  assert.equal(outbox.texts.length + outbox.emails.length, 0);
+  assert.deepEqual(outbox.unexpected, []);
+});
+
+test("a request is offered to each fixer once, however often it is run", async () => {
+  const request = await makeRequest(NOON);
+  await makePro();
+  await makeLeads(2);
+  await offerRequestToPros(request);
+  await offerRequestToLeads(request, NOON);
+  const before = outbox.texts.length + outbox.emails.length;
+  assert.equal(before, 3);
+  assert.deepEqual(await offerRequestToPros(request), []);
+  assert.equal(await offerRequestToLeads(request, NOON), 0);
+  assert.equal(outbox.texts.length + outbox.emails.length, before);
+});
+
+test("nobody is texted at night; a booked fixer's text waits for 08:00", async () => {
+  const request = await makeRequest(NIGHT);
+  await makeLeads(2);
+  assert.equal(await offerRequestToLeads(request, NIGHT), 0);
+  assert.equal(outbox.texts.length, 0);
+
+  const realNow = Date.now;
+  Date.now = () => NIGHT;
+  try {
+    const pro = await makePro({ email: null });
+    await confirmVisit({
+      ref: request.id,
+      proId: pro.id,
+      arrivalWindow: "gruodžio 18 d., apie 11:00",
+    });
+    const [text] = outbox.texts.filter((t) => t.to === pro.phone);
+    assert.ok(text?.scheduleAt, "held in the queue");
+    // 08:00 in Vilnius on 17 Dec is 06:00 UTC.
+    assert.equal(text.scheduleAt.toISOString(), "2026-12-17T06:00:00.000Z");
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test("a gateway that is down costs the lead nothing and is tried again", async () => {
+  const request = await makeRequest(NOON);
+  const [lead] = await makeLeads(1);
+  providers.gatewayDown = true;
+  assert.equal(await offerRequestToLeads(request, NOON), 0);
+  assert.equal((await db.select().from(leadOffers)).length, 0);
+  const [after] = await db
+    .select()
+    .from(fixerLeads)
+    .where(eq(fixerLeads.id, lead.id));
+  assert.equal(after.unanswered, 0);
+  assert.equal(after.lastSmsAt, null);
+
+  providers.gatewayDown = false;
+  assert.equal(await offerRequestToLeads(request, NOON), 1);
+});
+
+test("a text the phone could not send goes out again, once per attempt", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(1);
+  await offerRequestToLeads(request, NOON);
+  outbox.texts[0].state = "Failed";
+  outbox.texts[0].error = "RESULT_RIL_SMS_SEND_FAIL_RETRY";
+
+  const report = () =>
+    gatewayReport(smsGatewayConfig()!, new Date(Date.now() - 3_600_000));
+  assert.equal(await retryFailedLeadOffers(await report(), NOON), 1);
+  assert.equal(outbox.texts.length, 2);
+  assert.equal(outbox.texts[1].text, outbox.texts[0].text);
+  // The retry is on its way: asking again must not send a third text.
+  assert.equal(await retryFailedLeadOffers(await report(), NOON), 0);
+  assert.equal(outbox.texts.length, 2);
+});
+
+test("a failed delivery report is not answered with a second copy", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(1);
+  await offerRequestToLeads(request, NOON);
+  outbox.texts[0].state = "Failed";
+  outbox.texts[0].error = "Delivery result from SC +37069899821: 69";
+  const report = await gatewayReport(
+    smsGatewayConfig()!,
+    new Date(Date.now() - 3_600_000),
+  );
+  assert.equal(await retryFailedLeadOffers(report, NOON), 0);
+  assert.equal(outbox.texts.length, 1);
+});
+
+test("the customer says no: the request stays open for the next fixer", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(2);
+  await offerRequestToLeads(request, NOON);
+  const first = await leadSaysYes(request.id);
+  await answerCustomerOffer(
+    request.publicCode,
+    await customerOfferId(request.id, first.id),
+    false,
+  );
+  const open = await reload(request.id);
+  assert.equal(open.status, "reviewing");
+  assert.equal(open.proId, null);
+  assert.equal((await loadCustomerOffers(open)).length, 0);
+  assert.ok(outbox.telegram.some((note) => note.includes("atsisakė")));
+
+  // The other lead can still take it, and the customer hears about them.
+  resetOutbox();
+  const [other] = await db
+    .select()
+    .from(leadOffers)
+    .where(
+      and(eq(leadOffers.requestId, request.id), eq(leadOffers.status, "sent")),
+    );
+  const row = await loadLeadOfferByToken(other.token);
+  const { pro } = await acceptLeadOffer(row!, null, null);
+  await autoOfferToCustomer(request.id, pro.id);
+  assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 1);
+  assert.equal((await loadCustomerOffers(await reload(request.id))).length, 1);
+});
+
+test("a fixer who answers after the job is taken is not passed on", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(2);
+  await offerRequestToLeads(request, NOON);
+  const first = await leadSaysYes(request.id);
+  await answerCustomerOffer(
+    request.publicCode,
+    await customerOfferId(request.id, first.id),
+    true,
+  );
+  resetOutbox();
+  const late = await makePro();
+  await db.insert(proOffers).values({
+    id: "late-offer",
+    requestId: request.id,
+    proId: late.id,
+    token: "late-offer-token-0000000000",
+    status: "accepted",
+  });
+  const result = await autoOfferToCustomer(request.id, late.id);
+  assert.equal(result?.sent, false);
+  assert.equal(outbox.texts.length + outbox.emails.length, 0);
+  assert.equal((await reload(request.id)).proId, first.id);
+});
+
+test("a rejected email still leaves the customer their text, and ops are told", async () => {
+  const request = await makeRequest(NOON);
+  providers.emailError = "The domain is not verified";
+  await notifyRequestCreated(request);
+  assert.equal(outbox.emails.length, 0);
+  assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
+  assert.ok(outbox.telegram.some((note) => note.includes("neišsiųstas")));
+});
