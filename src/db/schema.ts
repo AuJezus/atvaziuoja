@@ -477,7 +477,8 @@ export const requests = sqliteTable("requests", {
 
 export const proOfferStatuses = ["sent", "accepted", "declined"] as const;
 export type ProOfferStatus = (typeof proOfferStatuses)[number];
-export type CustomerAnswer = "accepted" | "declined";
+/** "retime": the customer asked for another time; the fixer picks again. */
+export type CustomerAnswer = "accepted" | "declined" | "retime";
 
 /**
  * A customer's request offered to a signed-up fixer by email. The fixer

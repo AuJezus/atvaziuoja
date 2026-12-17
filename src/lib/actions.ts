@@ -56,6 +56,7 @@ import { waitlistSource } from "@/lib/service-area";
 import { syncRequestJob } from "@/lib/pro/request-job";
 import {
   answerCustomerOffer,
+  askOtherTime,
   sendOfferToCustomer,
 } from "@/lib/pro/customer-offers";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
@@ -396,13 +397,20 @@ export async function answerCustomerOfferAction(formData: FormData) {
   const publicCode = String(formData.get("publicCode") ?? "");
   const offerId = String(formData.get("offerId") ?? "");
   const answer = formData.get("answer");
-  if (answer !== "accepted" && answer !== "declined") {
+  if (answer !== "accepted" && answer !== "declined" && answer !== "retime") {
     return { error: "notFound" };
   }
 
   // Same budget as cancelling: it also stops codes being guessed here.
   const budget = await rateLimitAction("cancel", CANCEL_RULES);
   if (!budget.ok) return { error: "tooManyRequests" };
+
+  if (answer === "retime") {
+    return askOtherTime(publicCode, offerId, {
+      date: String(formData.get("date") ?? ""),
+      window: String(formData.get("window") ?? ""),
+    });
+  }
 
   return answerCustomerOffer(publicCode, offerId, answer === "accepted");
 }

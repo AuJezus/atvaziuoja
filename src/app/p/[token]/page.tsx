@@ -16,7 +16,11 @@ import {
   requestIsOpenForOffers,
 } from "@/lib/pro/offers";
 
-import { arrivalTimeOf, arrivalTimes } from "@/lib/pro/customer-offer-texts";
+import {
+  arrivalTimeOf,
+  arrivalTimes,
+  visitWishLt,
+} from "@/lib/pro/customer-offer-texts";
 import { ArrivalSelect } from "./arrival-select";
 import { LeadOffer } from "./lead-offer";
 import { OfferDetails } from "./offer-details";
@@ -108,22 +112,25 @@ export default async function OfferPage({ params }: Props) {
             Pažymėjome, kad norite šio darbo
           </p>
           <p className="mt-1 text-[15px] font-semibold">
-            {offer.customerAnswer === "declined"
-              ? "Klientas šį kartą pasirinko kitaip. Ačiū, kad atsiliepėte: apie kitus darbus pranešime."
-              : offer.customerSentAt
-                ? `Jūsų pasiūlymą nusiuntėme klientui. Kai tik jis sutiks, gausite SMS numeriu ${pro.phone}, o darbas su adresu ir kliento telefonu atsiras jūsų paskyroje.`
-                : `Netrukus paskambinsime numeriu ${pro.phone} ir suderinsime laiką. Tada gausite kliento adresą ir telefoną.`}
+            {offer.customerAnswer === "retime"
+              ? `Klientas prašo kito laiko: ${visitWishLt(request)}. Pasirinkite, kada galėtumėte atvykti, ir pasiūlymą nusiųsime jam iš naujo.`
+              : offer.customerAnswer === "declined"
+                ? "Klientas šį kartą pasirinko kitaip. Ačiū, kad atsiliepėte: apie kitus darbus pranešime."
+                : offer.customerSentAt
+                  ? `Jūsų pasiūlymą nusiuntėme klientui. Kai tik jis sutiks, gausite SMS numeriu ${pro.phone}, o darbas su adresu ir kliento telefonu atsiras jūsų paskyroje.`
+                  : `Netrukus paskambinsime numeriu ${pro.phone} ir suderinsime laiką. Tada gausite kliento adresą ir telefoną.`}
           </p>
           {offer.quote && (
             <p className="mt-3 text-[15px] font-bold">
               Jūsų kaina: {offer.quote}
             </p>
           )}
-          {arrivalTimeOf(offer.visitWindow) && (
-            <p className="mt-1 text-[15px] font-bold">
-              Jūsų atvykimo laikas: {arrivalTimeOf(offer.visitWindow)}
-            </p>
-          )}
+          {offer.customerAnswer !== "retime" &&
+            arrivalTimeOf(offer.visitWindow) && (
+              <p className="mt-1 text-[15px] font-bold">
+                Jūsų atvykimo laikas: {arrivalTimeOf(offer.visitWindow)}
+              </p>
+            )}
           <form
             action={answerOfferAction}
             className="mt-3 flex flex-wrap items-end gap-2"
@@ -146,12 +153,13 @@ export default async function OfferPage({ params }: Props) {
                 placeholder="Pvz. 50 € arba 40–60 €"
               />
             </div>
-            {!offer.customerAnswer && (
+            {(!offer.customerAnswer || offer.customerAnswer === "retime") && (
               <div className="min-w-40 flex-1">
                 <ArrivalSelect
                   times={arrivalTimes(request)}
                   wish={job.when}
                   required={false}
+                  mustPick={offer.customerAnswer === "retime"}
                   labelStyle={{ color: "var(--pro-lime-ink)" }}
                 />
               </div>

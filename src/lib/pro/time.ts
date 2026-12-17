@@ -241,3 +241,8 @@ export function formatEuro(amount: number) {
 export function serverNow() {
   return Date.now();
 }
+
+/** Today in Vilnius as a day key. */
+export function todayKey() {
+  return dayKey(Date.now());
+}

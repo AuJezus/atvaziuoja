@@ -70,15 +70,45 @@ export function visitWhen(
   const hours = isTimeValue(at)
     ? `${about[locale]} ${at}`
     : (wishedHours(request) ?? timeToAgree[locale]);
-  if (!isDayKey(request.preferredDate)) return hours;
+  const day = wishedDay(request, locale);
+  return day ? `${day}, ${hours}` : hours;
+}
+
+/** The wished hours as a range, where "any time" is the whole range. */
+function wishRange(request: WhenSource) {
+  const window = timeWindows.find(
+    (entry) => entry.id === request.preferredTimeWindow,
+  );
+  return (
+    wishedHours(request) ??
+    (isTimeValue(request.timeFrom) && isTimeValue(request.timeTo)
+      ? `${request.timeFrom}–${request.timeTo}`
+      : window?.from
+        ? `${window.from}–${window.to}`
+        : `${DAY_FROM}–${DAY_TO}`)
+  );
+}
+
+/** The wished day in words ("Wednesday 23 December"), or null without one. */
+function wishedDay(request: WhenSource, locale: CustomerLocale) {
+  if (!isDayKey(request.preferredDate)) return null;
   const [year, month, day] = request.preferredDate.split("-").map(Number);
-  const date = new Intl.DateTimeFormat(dateLocales[locale], {
+  return new Intl.DateTimeFormat(dateLocales[locale], {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",
     month: "long",
   }).format(new Date(Date.UTC(year, month - 1, day)));
-  return `${date}, ${hours}`;
+}
+
+/**
+ * The customer's wish as the fixer reads it: the day and the hours, where
+ * "any time" is the whole day's range instead of "to be agreed".
+ */
+export function visitWishLt(request: WhenSource) {
+  const hours = wishRange(request);
+  const day = wishedDay(request, "lt");
+  return day ? `${day}, ${hours}` : hours;
 }
 
 /** The earliest and latest arrival a fixer can pick when nothing is wished. */
@@ -119,11 +149,34 @@ export function arrivalTimes(request: WhenSource) {
   return times;
 }
 
-/** The arrival hour from the fixer's form, or null when it is not on offer. */
-export function cleanArrivalTime(value: unknown, request: WhenSource) {
-  return typeof value === "string" && arrivalTimes(request).includes(value)
+/**
+ * Every hour a fixer may offer: the customer's wish is the suggestion, but
+ * a fixer who can only come at another hour says so and the customer decides.
+ */
+export function allArrivalTimes() {
+  return arrivalTimes({
+    preferredDate: null,
+    preferredTimeWindow: null,
+    timeFrom: DAY_FROM,
+    timeTo: "20:30",
+  });
+}
+
+/** The arrival hour from the fixer's form, or null when it is not a time. */
+export function cleanArrivalTime(value: unknown) {
+  return typeof value === "string" && allArrivalTimes().includes(value)
     ? value
     : null;
+}
+
+/**
+ * The hours the customer asked for when the offered arrival is outside
+ * them, so the offer can say so; null when it fits or no hour is set.
+ */
+export function outsideWish(request: WhenSource, visitWindow: string | null) {
+  const at = arrivalTimeOf(visitWindow);
+  if (!at || arrivalTimes(request).includes(at)) return null;
+  return wishRange(request);
 }
 
 /** The first clock time in an arrival window ("around 10:00" gives 10:00). */
@@ -242,6 +295,18 @@ export function proJobConfirmedSms(when: string, link: string) {
   const room = SMS_SEGMENT - head.length - tail.length - 2;
   const time = plain(when);
   return `${head}${time && time.length <= room ? ` ${time}.` : ""}${tail}`;
+}
+
+/**
+ * The text a fixer gets when the customer asks for another time: one plain
+ * segment with the new wish and the link where they pick an hour.
+ */
+export function proOtherTimeSms(when: string, link: string) {
+  const head = "Atvaziuoja.lt: klientas praso kito laiko";
+  const tail = ` Pasirinkite: ${link.replace(/^https?:\/\//, "")}`;
+  const room = SMS_SEGMENT - head.length - tail.length - 3;
+  const time = plain(when);
+  return `${head}${time && time.length <= room ? `: ${time}.` : "."}${tail}`;
 }
 
 /** Fixers are not texted at night: a late yes reaches them in the morning. */

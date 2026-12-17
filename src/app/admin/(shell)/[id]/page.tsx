@@ -371,6 +371,8 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                           ? "Customer accepted this offer"
                           : offer.customerAnswer === "declined"
                             ? "Customer declined this offer"
+                            : offer.customerAnswer === "retime"
+                              ? "Customer asked for another time, waiting for the fixer to pick an hour"
                             : offer.customerSentAt
                               ? `Sent to the customer (${offer.visitWindow ?? "no time"}), waiting for their answer`
                               : "Not sent to the customer"}
