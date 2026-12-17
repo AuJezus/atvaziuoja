@@ -84,7 +84,7 @@ export const problemBlurbsLt: Record<string, string> = {
   "valymas.minkstu-baldu-valymas":
     "Sofos ir foteliai valomi ekstrakcija: pašalinamos dėmės ir kvapai. Džiūvimas trunka kelias valandas — planuokite, kad nesėdėtumėte iškart. Nurodykite baldų skaičių ir dėmių tipą, jei žinote.",
   "valymas.kilimu-valymas":
-    "Kilimų valymas gali būti vietoje arba su išvežimu, priklausomai nuo dydžio. Pet stain ir kavos dėmės reikalauja kitokio apdorojimo. Pridėkite nuotrauką ir apytikslį plotą.",
+    "Kilimų valymas gali būti vietoje arba su išvežimu, priklausomai nuo dydžio. Gyvūnų paliktoms ir kavos dėmėms reikia kitokio apdorojimo. Pridėkite nuotrauką ir apytikslį plotą.",
   "valymas.valymas-po-nuomininku":
     "Po nuomininkų reikia gilesnio valymo: virtuvė, vonia, langai, kartais orkaitė. Tikslas — būstas paruoštas naujam gyventojui ar fotografijai skelbimui. Nurodykite plotą ir ar reikia išplauti šaldytuvą.",
   "sodas.vejos-pjovimas":

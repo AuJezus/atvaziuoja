@@ -105,8 +105,9 @@ export const problemSeoLt: Record<string, ProblemSeo> = {
     h1: "Durų remontas ir reguliavimas",
     job: "durų remontas ar reguliavimas",
   },
+  // "remontas" moved to its own page (meistras.langu-remontas, 2026-12).
   "meistras.langu-reguliavimas": {
-    h1: "Langų reguliavimas ir remontas",
+    h1: "Plastikinių langų reguliavimas",
     job: "langų reguliavimas",
   },
   "meistras.spynu-keitimas": { h1: "Spynų keitimas" },
@@ -149,7 +150,10 @@ export const problemSeoLt: Record<string, ProblemSeo> = {
   "sodas.gyvatvoriu-karpymas": { h1: "Gyvatvorių karpymas" },
   "sodas.sniego-valymas": { h1: "Sniego valymas" },
   "sodas.vaismedziu-genejimas": { h1: "Vaismedžių genėjimas" },
-  "sodas.kelmu-frezavimas": { h1: "Kelmų frezavimas" },
+  "sodas.kelmu-frezavimas": {
+    h1: "Kelmų frezavimas ir rovimas",
+    job: "kelmų frezavimas",
+  },
 };
 
 export const problemSeoEn: Record<string, ProblemSeo> = {
@@ -217,7 +221,7 @@ export const problemSeoEn: Record<string, ProblemSeo> = {
     job: "door repair or adjustment",
   },
   "meistras.langu-reguliavimas": {
-    h1: "Window adjustment and repair",
+    h1: "Window adjustment (winter and summer mode)",
     job: "window adjustment",
   },
   "meistras.lentynu-kabinimas": {
@@ -306,7 +310,7 @@ export const problemSeoRu: Record<string, ProblemSeo> = {
     job: "ремонт или регулировка дверей",
   },
   "meistras.langu-reguliavimas": {
-    h1: "Регулировка и ремонт окон",
+    h1: "Регулировка пластиковых окон (зима–лето)",
     job: "регулировка окон",
   },
   "meistras.buitines-technikos-pajungimas": {
