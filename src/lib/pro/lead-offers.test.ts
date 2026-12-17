@@ -5,6 +5,8 @@ import {
   LEAD_REST_MS,
   SMS_SEGMENT,
   fitJob,
+  nextRetry,
+  retryId,
   leadSmsText,
   pickLeadsForOffer,
   withinSmsHours,
@@ -113,4 +115,10 @@ test("a long job list keeps whole problems and counts the rest", () => {
   for (let room = 8; room < 60; room += 1) {
     assert.ok(fitJob(job, room).length <= room, `room ${room}`);
   }
+});
+
+test("a failed job text is retried twice at most", () => {
+  assert.equal(nextRetry("abc", []), 1);
+  assert.equal(nextRetry("abc", [retryId("abc", 1), "other"]), 2);
+  assert.equal(nextRetry("abc", [retryId("abc", 1), retryId("abc", 2)]), 0);
 });

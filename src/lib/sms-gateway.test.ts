@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   gatewayMessageRequest,
+  gatewayPhoneHash,
   isStopMessage,
   parseInboundSms,
   smsGatewayConfig,
@@ -144,7 +145,8 @@ test("the gateway report counts states, lists failures and the phone's last cont
   assert.match(asked[0], /\/messages\?from=2026-12-16T08%3A00%3A00\.000Z&limit=100$/);
   assert.deepEqual(report.counts, { Delivered: 1, Pending: 2, Failed: 1 });
   assert.equal(report.total, 4);
-  assert.deepEqual(report.failures, [{ phone: "+37060000004", error: "No service" }]);
+  assert.deepEqual(report.failures, [{ id: "4", phone: "+37060000004", error: "No service" }]);
+  assert.deepEqual(report.ids, ["1", "2", "3", "4"]);
   const text = gatewayReportText(report, now, 24);
   assert.match(text, /SMS per 24 val\.: 4 \(laukia telefono: 2, pristatyta: 1, nepavyko: 1\)/);
   assert.match(text, /Telefonas nesijungė 50 min/);
@@ -183,4 +185,9 @@ test("a round is spread one text at a time, 1 to 3 minutes apart", () => {
     spreadTimes(3, now, gaps, () => 0).map((time) => time.getTime() - now),
     [60_000, 120_000, 180_000],
   );
+});
+
+test("a number is matched to the gateway's shortened hash", () => {
+  assert.equal(gatewayPhoneHash("+37060000000").length, 16);
+  assert.match(gatewayPhoneHash("+37060000000"), /^[0-9a-f]{16}$/);
 });
