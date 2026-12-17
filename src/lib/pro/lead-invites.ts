@@ -7,7 +7,12 @@ import {
   sendLeadInviteSms,
 } from "@/lib/notifications";
 import { trackLead } from "@/lib/server-analytics";
-import { gatewayReport, smsGatewayConfig, spreadTimes } from "@/lib/sms-gateway";
+import {
+  gatewayQueuedTimes,
+  gatewayReport,
+  smsGatewayConfig,
+  spreadTimes,
+} from "@/lib/sms-gateway";
 import { SMS_SEGMENT, withinSmsHours } from "@/lib/pro/lead-offers";
 import { PRO_TZ } from "@/lib/pro/time";
 
@@ -107,12 +112,13 @@ export async function sendLeadInvites(now = Date.now()) {
   );
   const chosen = pickLeadsToInvite(all, signedUp, limit);
 
-  // One text every 1 to 3 minutes, so the round never leaves the phone as
-  // a burst (the operator refused texts when eight went out together).
+  // One text every 5 to 10 minutes, and never within a minute of a job text
+  // already queued: the operator limits a SIM that texts many numbers fast.
   const times = spreadTimes(chosen.length, Date.now(), {
     firstMs: 60_000,
-    minGapMs: 60_000,
-    maxGapMs: 180_000,
+    minGapMs: 5 * 60_000,
+    maxGapMs: 10 * 60_000,
+    taken: await gatewayQueuedTimes(smsGatewayConfig()!),
   });
   let sent = 0;
   for (const [index, lead] of chosen.entries()) {

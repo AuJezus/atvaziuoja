@@ -19,6 +19,8 @@ import {
 } from "@/lib/notifications";
 import {
   gatewayPhoneHash,
+  gatewayQueuedTimes,
+  smsGatewayConfig,
   spreadTimes,
   type GatewayReport,
 } from "@/lib/sms-gateway";
@@ -208,6 +210,7 @@ export async function offerRequestToLeads(request: Request, now = Date.now()) {
     firstMs: 20_000,
     minGapMs: 60_000,
     maxGapMs: 120_000,
+    taken: await queuedTimes(),
   });
   let sent = 0;
   for (const [index, lead] of chosen.entries()) {
@@ -378,8 +381,14 @@ export async function stopLead(leadId: string) {
     .where(eq(fixerLeads.id, leadId));
 }
 
+/** Send times of texts already waiting on the phone, to keep clear of. */
+async function queuedTimes() {
+  const config = smsGatewayConfig();
+  return config ? gatewayQueuedTimes(config) : [];
+}
+
 /** How many times a job text the phone failed to send is tried again. */
-const OFFER_RETRIES = 2;
+const OFFER_RETRIES = 4;
 
 /** The id a retry is sent under, so the gateway's list shows it was made. */
 export function retryId(offerId: string, attempt: number) {
@@ -450,6 +459,7 @@ export async function retryFailedLeadOffers(
     firstMs: 20_000,
     minGapMs: 60_000,
     maxGapMs: 120_000,
+    taken: await queuedTimes(),
   });
   let sent = 0;
   for (const [index, text] of due.entries()) {
