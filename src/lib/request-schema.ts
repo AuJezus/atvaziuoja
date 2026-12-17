@@ -1,3 +1,4 @@
+import { looksLikeAddress } from "@/lib/address-match";
 import { isServedAddress } from "@/lib/service-area";
 import { z } from "zod";
 import {
@@ -158,6 +159,8 @@ const wizardBaseSchema = z.object({
   lat: z.number().optional().nullable(),
   lon: z.number().optional().nullable(),
   addressVerified: z.boolean().default(false),
+  /** Typed by hand and accepted because the lookup had nothing to offer. */
+  addressUnlisted: z.boolean().default(false),
   entranceCode: z.string().optional().or(z.literal("")),
   entryInstructions: z.string().optional().or(z.literal("")),
   preferredDate: preferredDateSchema,
@@ -215,11 +218,14 @@ const scheduleStepSchema = wizardBaseSchema
       .or(z.literal("")),
   })
   .superRefine((data, ctx) => {
-    if (!data.addressVerified) {
+    if (!data.addressVerified && !data.addressUnlisted) {
       ctx.addIssue({
         code: "custom",
         path: ["address"],
-        message: "addressSelectRequired",
+        // Nothing to pick from when the text is not an address at all.
+        message: looksLikeAddress(data.address)
+          ? "addressSelectRequired"
+          : "addressRequired",
       });
     } else if (!isServedAddress(data.addressStructured)) {
       ctx.addIssue({
@@ -304,6 +310,7 @@ export const createRequestSchema = z
     lat: z.number().optional().nullable(),
     lon: z.number().optional().nullable(),
     addressVerified: z.boolean(),
+    addressUnlisted: z.boolean().optional().default(false),
     entranceCode: z.string().trim().max(40).optional().or(z.literal("")),
     entryInstructions: z.string().trim().max(500).optional().or(z.literal("")),
     preferredDate: preferredDateSchema,
@@ -330,11 +337,14 @@ export const createRequestSchema = z
       });
     }
 
-    if (!data.addressVerified) {
+    if (!data.addressVerified && !data.addressUnlisted) {
       ctx.addIssue({
         code: "custom",
         path: ["address"],
-        message: "addressSelectRequired",
+        // Nothing to pick from when the text is not an address at all.
+        message: looksLikeAddress(data.address)
+          ? "addressSelectRequired"
+          : "addressRequired",
       });
     } else if (!isServedAddress(data.addressStructured)) {
       ctx.addIssue({

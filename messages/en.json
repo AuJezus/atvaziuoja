@@ -440,7 +440,7 @@
       "descriptionTooLong": "Description is too long (max 2000 characters).",
       "descriptionRequired": "Describe the problem in at least a few words.",
       "noteTooLong": "Note is too long (max 1000 characters).",
-      "addressRequired": "Enter an address in Vilnius.",
+      "addressRequired": "Enter the street and house number in Vilnius.",
       "addressTooLong": "Address is too long.",
       "nameRequired": "Enter your name (at least 2 characters).",
       "nameTooLong": "Name is too long.",

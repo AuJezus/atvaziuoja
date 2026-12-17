@@ -19,7 +19,10 @@ import {
 } from "@/config/catalog";
 import type { WizardFormValues } from "@/lib/request-schema";
 import { isServedAddress, waitlistCityOf } from "@/lib/service-area";
-import { AddressAutocomplete } from "@/components/wizard/address-autocomplete";
+import {
+  AddressAutocomplete,
+  applyAddressSuggestion,
+} from "@/components/wizard/address-autocomplete";
 import { CityWaitlist } from "@/components/wizard/city-waitlist";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -76,23 +79,7 @@ export function ScheduleStep({
     Boolean(addressStructured) && !isServedAddress(addressStructured);
 
   function applySuggestion(suggestion: AddressSuggestion) {
-    setValue("address", suggestion.addressText, { shouldDirty: true });
-    setValue(
-      "addressStructured",
-      {
-        addressText: suggestion.addressText,
-        street: suggestion.street,
-        building: suggestion.building,
-        flat: suggestion.flat,
-        postCode: suggestion.postCode,
-        city: suggestion.city,
-        municipality: suggestion.municipality,
-      },
-      { shouldDirty: true },
-    );
-    setValue("lat", suggestion.lat ?? null);
-    setValue("lon", suggestion.lon ?? null);
-    setValue("addressVerified", true, { shouldDirty: true });
+    applyAddressSuggestion(setValue, suggestion);
     clearErrors("address");
   }
 
@@ -111,9 +98,14 @@ export function ScheduleStep({
             invalid={Boolean(errors.address)}
             placeholder={t("schedule.addressPlaceholder")}
             onSelect={applySuggestion}
-            onClearVerified={() => {
+            onType={(text) => {
+              // Keep what was typed, so "Toliau" can settle it without a tap.
+              setValue("address", text, { shouldDirty: true });
               setValue("addressVerified", false, { shouldDirty: true });
+              setValue("addressUnlisted", false);
               setValue("addressStructured", null);
+              setValue("lat", null);
+              setValue("lon", null);
             }}
           />
           <p className="mt-1 text-xs text-[var(--ink-muted)]">

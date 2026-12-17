@@ -53,6 +53,7 @@ export function createWizardDefaults(options?: {
     lat: null,
     lon: null,
     addressVerified: false,
+    addressUnlisted: false,
     entranceCode: "",
     entryInstructions: "",
     preferredDate: "",

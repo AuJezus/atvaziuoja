@@ -440,7 +440,7 @@
       "descriptionTooLong": "Aprašymas per ilgas (maks. 2000 simbolių).",
       "descriptionRequired": "Aprašykite problemą bent keliais žodžiais.",
       "noteTooLong": "Pastaba per ilga (maks. 1000 simbolių).",
-      "addressRequired": "Įveskite adresą Vilniuje.",
+      "addressRequired": "Įveskite gatvę ir namo numerį Vilniuje.",
       "addressTooLong": "Adresas per ilgas.",
       "nameRequired": "Įveskite vardą (bent 2 simboliai).",
       "nameTooLong": "Vardas per ilgas.",

@@ -39,6 +39,11 @@ import { track } from "@/lib/analytics";
 import { ProblemsStep } from "@/components/wizard/steps/problems-step";
 import { InterviewStep } from "@/components/wizard/steps/interview-step";
 import { ScheduleStep } from "@/components/wizard/steps/schedule-step";
+import {
+  applyAddressSuggestion,
+  fetchAddressSuggestions,
+} from "@/components/wizard/address-autocomplete";
+import { looksLikeAddress, matchTypedAddress } from "@/lib/address-match";
 import { ConfirmStep } from "@/components/wizard/steps/confirm-step";
 import { ContactsStep } from "@/components/wizard/steps/contacts-step";
 
@@ -348,10 +353,62 @@ export function RequestWizard({
       }
     }
 
+    // On a phone the refused field is usually above the fold by the time
+    // "Toliau" is pressed: bring it (and its message) back into view.
+    requestAnimationFrame(() => {
+      document
+        .querySelector('main [data-invalid="true"], main [aria-invalid="true"]')
+        ?.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+
     return false;
   }
 
-  function goNext() {
+  /**
+   * An address typed but not tapped in the list: take the suggestion it
+   * clearly means; when the lookup has nothing (or the same text comes back a
+   * second time) accept it as typed, so nobody is stuck on this step.
+   */
+  const addressRefused = useRef<string | null>(null);
+  const [settling, setSettling] = useState(false);
+  async function settleTypedAddress() {
+    if (getValues("addressVerified") || getValues("addressUnlisted")) return;
+    const typed = (getValues("address") ?? "").trim();
+    if (typed.length < 3) return;
+    let suggestions: Awaited<ReturnType<typeof fetchAddressSuggestions>> = [];
+    try {
+      suggestions = await fetchAddressSuggestions(typed);
+    } catch {
+      suggestions = [];
+    }
+    // Typing went on while we were asking: leave it for the next press.
+    if ((getValues("address") ?? "").trim() !== typed) return;
+    const match = matchTypedAddress(typed, suggestions);
+    let how: "matched" | "unlisted" | null = null;
+    if (match) {
+      applyAddressSuggestion(setValue, match);
+      how = "matched";
+    } else if (
+      looksLikeAddress(typed) &&
+      (suggestions.length === 0 || addressRefused.current === typed)
+    ) {
+      setValue("addressUnlisted", true, { shouldDirty: true });
+      how = "unlisted";
+    }
+    addressRefused.current = how ? null : typed;
+    if (how) track("wizard_address_settled", { how, category });
+  }
+
+  async function goNext() {
+    if (settling) return;
+    if (step === 2) {
+      setSettling(true);
+      try {
+        await settleTypedAddress();
+      } finally {
+        setSettling(false);
+      }
+    }
     // "Papildyti" reopens the chat; Toliau from there returns to the estimate
     // card instead of advancing the wizard.
     if (step === 1 && interviewEditing) {
