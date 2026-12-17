@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { fixerLeads, pros, type FixerLead } from "@/db/schema";
 import { notifyOpsLeadInvites, sendLeadInviteSms } from "@/lib/notifications";
 import { trackLead } from "@/lib/server-analytics";
-import { smsGatewayConfig } from "@/lib/sms-gateway";
+import { smsGatewayConfig, spreadTimes } from "@/lib/sms-gateway";
 import { SMS_SEGMENT, withinSmsHours } from "@/lib/pro/lead-offers";
 import { PRO_TZ } from "@/lib/pro/time";
 
@@ -84,8 +84,15 @@ export async function sendLeadInvites(now = Date.now()) {
   );
   const chosen = pickLeadsToInvite(all, signedUp, limit);
 
+  // One text every 1 to 3 minutes, so the round never leaves the phone as
+  // a burst (the operator refused texts when eight went out together).
+  const times = spreadTimes(chosen.length, Date.now(), {
+    firstMs: 60_000,
+    minGapMs: 60_000,
+    maxGapMs: 180_000,
+  });
   let sent = 0;
-  for (const lead of chosen) {
+  for (const [index, lead] of chosen.entries()) {
     // Claim the lead first, so a retried run can never text someone twice.
     const claimed = await db
       .update(fixerLeads)
@@ -93,7 +100,11 @@ export async function sendLeadInvites(now = Date.now()) {
       .where(and(eq(fixerLeads.id, lead.id), isNull(fixerLeads.invitedAt)))
       .returning({ id: fixerLeads.id });
     if (claimed.length === 0) continue;
-    const delivered = await sendLeadInviteSms(lead.phone, LEAD_INVITE_TEXT);
+    const delivered = await sendLeadInviteSms(
+      lead.phone,
+      LEAD_INVITE_TEXT,
+      times[index],
+    );
     if (!delivered) {
       await db
         .update(fixerLeads)

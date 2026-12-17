@@ -30,10 +30,46 @@ export function smsGatewayConfig(
   };
 }
 
+/**
+ * How a text waits in the phone's queue. The phone sends higher priorities
+ * first; 100 and above also skip the app's own delays and limits. `sendAt`
+ * holds a text back until that moment, which is how a round of texts is
+ * spread out instead of leaving the phone in one burst.
+ */
+export type SmsQueueOptions = { priority?: number; sendAt?: Date };
+
+/** A customer waits for these: first in the queue, never delayed. */
+export const SMS_PRIORITY_CUSTOMER = 100;
+/** Job offers to fixers: ahead of any invitation still waiting. */
+export const SMS_PRIORITY_JOB = 50;
+/** Invitations: behind everything else. */
+export const SMS_PRIORITY_INVITE = -10;
+
+/**
+ * Send times for a round of texts: the first after `firstMs`, each next one
+ * a random `minGapMs`..`maxGapMs` later. The gateway refuses a time that is
+ * not in the future, so `firstMs` should leave room for the request itself.
+ */
+export function spreadTimes(
+  count: number,
+  now: number,
+  { firstMs, minGapMs, maxGapMs }: { firstMs: number; minGapMs: number; maxGapMs: number },
+  random: () => number = Math.random,
+) {
+  const times: Date[] = [];
+  let at = now + firstMs;
+  for (let i = 0; i < count; i += 1) {
+    times.push(new Date(at));
+    at += minGapMs + Math.round(random() * (maxGapMs - minGapMs));
+  }
+  return times;
+}
+
 export function gatewayMessageRequest(
   config: SmsGatewayConfig,
   to: string,
   text: string,
+  options: SmsQueueOptions = {},
 ) {
   return {
     url: `${config.url}/message`,
@@ -47,6 +83,8 @@ export function gatewayMessageRequest(
         textMessage: { text },
         phoneNumbers: [to],
         ...(config.sim ? { simNumber: config.sim } : {}),
+        ...(options.priority ? { priority: options.priority } : {}),
+        ...(options.sendAt ? { scheduleAt: options.sendAt.toISOString() } : {}),
       }),
     },
   };
@@ -60,8 +98,9 @@ export async function sendViaGateway(
   config: SmsGatewayConfig,
   to: string,
   text: string,
+  options: SmsQueueOptions = {},
 ) {
-  const { url, init } = gatewayMessageRequest(config, to, text);
+  const { url, init } = gatewayMessageRequest(config, to, text, options);
   const res = await fetch(url, {
     ...init,
     signal: AbortSignal.timeout(15_000),
