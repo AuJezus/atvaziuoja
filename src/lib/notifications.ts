@@ -744,6 +744,8 @@ export async function notifyOpsCustomerAnswer(
       .filter(Boolean)
       .join("\n"),
     [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
+  );
+}
 
 /** Ops note when the invitation round is held back because texts failed. */
 export async function notifyOpsInvitesHeld(failed: number, reason?: string) {
