@@ -52,24 +52,100 @@ export const SMS_PRIORITY_JOB = 50;
 /** Invitations: behind everything else. */
 export const SMS_PRIORITY_INVITE = -10;
 
+/** No two queued texts leave the phone closer together than this. */
+const SMS_CLEAR_MS = 60_000;
+
 /**
  * Send times for a round of texts: the first after `firstMs`, each next one
- * a random `minGapMs`..`maxGapMs` later. The gateway refuses a time that is
- * not in the future, so `firstMs` should leave room for the request itself.
+ * a random `minGapMs`..`maxGapMs` later. A time that would fall within a
+ * minute of a text already waiting in the queue (`taken`) moves to a minute
+ * after it, so rounds of different kinds never overlap. The gateway refuses
+ * a time that is not in the future, so `firstMs` should leave room for the
+ * request itself.
  */
 export function spreadTimes(
   count: number,
   now: number,
-  { firstMs, minGapMs, maxGapMs }: { firstMs: number; minGapMs: number; maxGapMs: number },
+  {
+    firstMs,
+    minGapMs,
+    maxGapMs,
+    taken = [],
+  }: { firstMs: number; minGapMs: number; maxGapMs: number; taken?: Date[] },
   random: () => number = Math.random,
 ) {
+  const busy = taken.map((time) => time.getTime()).sort((x, y) => x - y);
   const times: Date[] = [];
   let at = now + firstMs;
   for (let i = 0; i < count; i += 1) {
+    // Sorted, so one pass is enough: a move forward only meets later texts.
+    for (const other of busy) {
+      if (Math.abs(other - at) < SMS_CLEAR_MS) at = other + SMS_CLEAR_MS;
+    }
     times.push(new Date(at));
     at += minGapMs + Math.round(random() * (maxGapMs - minGapMs));
   }
   return times;
+}
+
+/**
+ * When the texts still waiting in the phone's queue are due. Best effort:
+ * an unreachable gateway gives an empty list and the caller sends anyway.
+ */
+export async function gatewayQueuedTimes(
+  config: SmsGatewayConfig,
+  now = Date.now(),
+  fetchFn: typeof fetch = fetch,
+) {
+  try {
+    const res = await fetchFn(`${config.url}/messages?state=Pending&limit=100`, {
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+      },
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) throw new Error(`SMS gateway messages ${res.status}`);
+    const times: Date[] = [];
+    for (const message of listOf(await res.json())) {
+      const due = new Date(String((message as { scheduleAt?: unknown })?.scheduleAt));
+      if (!Number.isNaN(due.getTime()) && due.getTime() > now - SMS_CLEAR_MS) {
+        times.push(due);
+      }
+    }
+    return times;
+  } catch (error) {
+    console.error("[sms gateway queue failed]", error);
+    return [];
+  }
+}
+
+/**
+ * A text in the plain SMS alphabet: no accents, no "€", no typographic
+ * quotes or dashes. One accented letter turns the whole text into Unicode,
+ * which holds 70 characters per part instead of 160, so a short Lithuanian
+ * text became two or three paid parts (and Ežys refused them for lack of
+ * balance). Cyrillic has no plain form and is left as it is.
+ */
+export function plainSms(text: string) {
+  if (/[\u0400-\u04ff]/.test(text)) return text;
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\s*\u20ac/g, " EUR")
+    .replace(/[\u201e\u201c\u201d]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/\u2026/g, "...")
+    .replace(/[^\x20-\x7e\n]/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+}
+
+/** How many SMS parts a text takes (plain: 160, or 153 each when split). */
+export function smsParts(text: string) {
+  const unicode = /[^\x20-\x7e\n]/.test(text);
+  const [single, multi] = unicode ? [70, 67] : [160, 153];
+  return text.length <= single ? 1 : Math.ceil(text.length / multi);
 }
 
 export function gatewayMessageRequest(

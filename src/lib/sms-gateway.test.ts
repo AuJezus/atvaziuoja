@@ -5,6 +5,8 @@ import {
   gatewayPhoneHash,
   isStopMessage,
   parseInboundSms,
+  plainSms,
+  smsParts,
   smsGatewayConfig,
   spreadTimes,
 } from "./sms-gateway";
@@ -190,4 +192,37 @@ test("a round is spread one text at a time, 1 to 3 minutes apart", () => {
 test("a number is matched to the gateway's shortened hash", () => {
   assert.equal(gatewayPhoneHash("+37060000000").length, 16);
   assert.match(gatewayPhoneHash("+37060000000"), /^[0-9a-f]{16}$/);
+});
+
+test("a new round keeps a minute clear of texts already queued", () => {
+  const now = Date.UTC(2026, 11, 17, 9, 0);
+  const taken = [new Date(now + 70_000), new Date(now + 125_000), new Date(now + 600_000)];
+  const times = spreadTimes(
+    4,
+    now,
+    { firstMs: 60_000, minGapMs: 60_000, maxGapMs: 120_000, taken },
+    () => 0,
+  ).map((time) => time.getTime());
+  for (const time of times) {
+    for (const other of taken) {
+      assert.ok(Math.abs(other.getTime() - time) >= 60_000, `${time - now}`);
+    }
+  }
+  for (let i = 1; i < times.length; i += 1) {
+    assert.ok(times[i] - times[i - 1] >= 60_000);
+  }
+});
+
+test("Lithuanian and English texts go out in the plain SMS alphabet", () => {
+  const text = plainSms(
+    "Atvažiuoja: radome meistrą jūsų užklausai. Kaina: 250–300 €. Patvirtinkite: https://atvaziuoja.lt/u/abc",
+  );
+  assert.equal(
+    text,
+    "Atvaziuoja: radome meistra jusu uzklausai. Kaina: 250-300 EUR. Patvirtinkite: https://atvaziuoja.lt/u/abc",
+  );
+  assert.equal(smsParts(text), 1);
+  assert.equal(smsParts("Atvažiuoja: radome meistrą jūsų užklausai. Kaina: 250–300 €. Patvirtinkite"), 2);
+  const russian = "Atvaziuoja: мы нашли мастера";
+  assert.equal(plainSms(russian), russian);
 });

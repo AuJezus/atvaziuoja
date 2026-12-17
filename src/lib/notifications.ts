@@ -7,6 +7,8 @@ import {
   gatewayReportText,
   sendViaGateway,
   smsGatewayConfig,
+  plainSms,
+  smsParts,
   SMS_PRIORITY_CUSTOMER,
   SMS_PRIORITY_INVITE,
   SMS_PRIORITY_JOB,
@@ -147,7 +149,10 @@ async function sendSms(
   try {
     // The business phone's own SIM comes first: real number, no per-text bill.
     if (gateway) {
-      await sendViaGateway(gateway, destination, body, queue);
+      const text = plainSms(body);
+      const parts = smsParts(text);
+      if (parts > 1) console.warn("[sms] text takes", parts, "parts:", text.length, "chars");
+      await sendViaGateway(gateway, destination, text, queue);
       try {
         const warning = await countSentSms();
         if (warning) await sendTelegram(warning);

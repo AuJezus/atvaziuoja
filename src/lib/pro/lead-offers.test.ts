@@ -117,8 +117,12 @@ test("a long job list keeps whole problems and counts the rest", () => {
   }
 });
 
-test("a failed job text is retried twice at most", () => {
+test("a failed job text is retried a few times at most", () => {
   assert.equal(nextRetry("abc", []), 1);
   assert.equal(nextRetry("abc", [retryId("abc", 1), "other"]), 2);
-  assert.equal(nextRetry("abc", [retryId("abc", 1), retryId("abc", 2)]), 0);
+  assert.equal(nextRetry("abc", [retryId("abc", 1), retryId("abc", 2)]), 3);
+  assert.equal(
+    nextRetry("abc", [1, 2, 3, 4].map((attempt) => retryId("abc", attempt))),
+    0,
+  );
 });
