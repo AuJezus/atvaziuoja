@@ -46,7 +46,7 @@ export async function answerLeadOfferAction(formData: FormData) {
 
   if (answer === "accepted" && requestIsOpenForOffers(row.request)) {
     const quote = cleanQuote(formData.get("quote"));
-    const arrive = cleanArrivalTime(formData.get("arrive"), row.request);
+    const arrive = cleanArrivalTime(formData.get("arrive"));
     const { pro, token: proToken } = await acceptLeadOffer(
       row,
       quote,

@@ -44,7 +44,7 @@ export async function answerOfferAction(formData: FormData) {
   // The hour the fixer picked, worded for the customer in their language.
   const arrive =
     status === "accepted"
-      ? cleanArrivalTime(formData.get("arrive"), row.request)
+      ? cleanArrivalTime(formData.get("arrive"))
       : null;
   const visitWindow = arrive
     ? visitWhen(row.request, customerLocaleOf(row.request.locale), arrive)
@@ -52,20 +52,30 @@ export async function answerOfferAction(formData: FormData) {
   const changed = status && status !== row.offer.status && open;
   // An accepted fixer may still add or correct their price or arrival time.
   const newQuote = quote !== null && quote !== row.offer.quote;
-  const newTime = visitWindow !== null && visitWindow !== row.offer.visitWindow;
+  // The customer asked for another time: any hour picked now is the answer.
+  const retime = row.offer.customerAnswer === "retime";
+  const newTime =
+    visitWindow !== null && (retime || visitWindow !== row.offer.visitWindow);
   const requoted =
     !changed &&
     open &&
     status === "accepted" &&
     row.offer.status === "accepted" &&
-    !row.offer.customerAnswer &&
-    (newQuote || newTime);
+    (retime ? newTime : !row.offer.customerAnswer && (newQuote || newTime));
   if (requoted) {
     await db
       .update(proOffers)
       .set({
         ...(newQuote ? { quote } : {}),
         ...(newTime ? { visitWindow } : {}),
+        // Back to an offer the customer can answer, announced like a new one.
+        ...(retime
+          ? {
+              customerAnswer: null,
+              customerAnsweredAt: null,
+              customerSentAt: null,
+            }
+          : {}),
       })
       .where(eq(proOffers.id, row.offer.id));
     try {

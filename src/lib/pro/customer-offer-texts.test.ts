@@ -5,6 +5,9 @@ import {
   arrivalTimes,
   cleanArrivalTime,
   customerOfferMessage,
+  outsideWish,
+  proOtherTimeSms,
+  visitWishLt,
   fixerSmsTime,
   proJobConfirmedSms,
   visitWhen,
@@ -160,9 +163,32 @@ test("the fixer picks an hour inside what the customer asked for", () => {
     "17:00",
     "17:30",
   ]);
-  assert.equal(cleanArrivalTime("10:30", wish()), "10:30");
-  assert.equal(cleanArrivalTime("19:00", wish()), null);
-  assert.equal(cleanArrivalTime("", wish()), null);
+  // The wish is a suggestion: any hour of the working day may be offered.
+  assert.equal(cleanArrivalTime("10:30"), "10:30");
+  assert.equal(cleanArrivalTime("19:00"), "19:00");
+  assert.equal(cleanArrivalTime("23:00"), null);
+  assert.equal(cleanArrivalTime(""), null);
+  const afternoon = wish({ preferredTimeWindow: "popiet" });
+  assert.equal(
+    outsideWish(afternoon, "Wednesday 23 December, around 14:00"),
+    null,
+  );
+  assert.equal(
+    outsideWish(afternoon, "Wednesday 23 December, around 09:00"),
+    "13:00–16:00",
+  );
+  assert.equal(outsideWish(afternoon, "time to be agreed"), null);
+  assert.equal(
+    visitWishLt(wish({ timeFrom: "07:00", timeTo: "18:00" })).slice(-11),
+    "07:00–18:00",
+  );
+  assert.match(
+    proOtherTimeSms(
+      "treciadienis, gruodzio 23 d., 13:00-16:00",
+      "https://atvaziuoja.lt/p/abcdefghijklmnopqrstuvwxyz12",
+    ),
+    /^Atvaziuoja\.lt: klientas praso kito laiko: .*13:00-16:00\. Pasirinkite: atvaziuoja\.lt\/p\//,
+  );
   // No wish at all: the whole working day is on offer.
   assert.equal(
     arrivalTimes(wish({ preferredTimeWindow: null })).at(-1),

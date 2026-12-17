@@ -15,9 +15,18 @@ import {
   notifyCustomerOffer,
   notifyOpsCustomerAnswer,
   notifyOpsCustomerOffer,
+  notifyOpsOtherTime,
+  notifyProOtherTime,
 } from "@/lib/notifications";
-import { customerLocaleOf, visitWhen } from "@/lib/pro/customer-offer-texts";
-import { requestIsOpenForOffers } from "@/lib/pro/offers";
+import { timeWindows } from "@/config/catalog";
+import {
+  customerLocaleOf,
+  outsideWish,
+  visitWhen,
+  visitWishLt,
+} from "@/lib/pro/customer-offer-texts";
+import { offerUrl, requestIsOpenForOffers } from "@/lib/pro/offers";
+import { addDays, dayKey, isDayKey } from "@/lib/pro/time";
 import { trackRequest } from "@/lib/server-analytics";
 
 /**
@@ -202,10 +211,122 @@ export async function loadCustomerOffers(request: Request) {
         offer.visitWindow ??
         visitWhen(request, customerLocaleOf(request.locale)),
       quote: offer.quote,
+      outside: outsideWish(request, offer.visitWindow),
     }));
 }
 
-export type CustomerAnswerError = "notFound" | "offerGone" | "saveFailed";
+export type CustomerAnswerError =
+  | "notFound"
+  | "offerGone"
+  | "saveFailed"
+  | "badTime";
+
+/** True while a fixer is choosing a new hour the customer asked for. */
+export async function customerAwaitsNewTime(request: Request) {
+  if (!requestIsOpenForOffers(request)) return false;
+  const [row] = await db
+    .select({ id: proOffers.id })
+    .from(proOffers)
+    .where(
+      and(
+        eq(proOffers.requestId, request.id),
+        eq(proOffers.customerAnswer, "retime"),
+        eq(proOffers.status, "accepted"),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/** The parts of the day a customer can ask for instead of the offered time. */
+const RETIME_WINDOWS = ["rytas", "priespietis", "popiet", "pavakarys", "betkada"];
+
+/**
+ * "Another time suits me better" on the customer's status page: their wish
+ * (day and part of the day) replaces the old one, and every fixer whose
+ * offer they were shown is asked by SMS to pick a new hour inside it.
+ */
+export async function askOtherTime(
+  publicCode: string,
+  offerId: string,
+  wish: { date: string; window: string },
+): Promise<{ ok: true } | { error: CustomerAnswerError }> {
+  const row = await loadForAnswer(publicCode, offerId);
+  if (!row) return { error: "notFound" };
+  if (!isOpenCustomerOffer(row)) return { error: "offerGone" };
+  const window = timeWindows.find((entry) => entry.id === wish.window);
+  if (
+    !window ||
+    !RETIME_WINDOWS.includes(window.id) ||
+    !isDayKey(wish.date) ||
+    wish.date < dayKey(Date.now()) ||
+    wish.date > addDays(dayKey(Date.now()), 90)
+  ) {
+    return { error: "badTime" };
+  }
+
+  const [request] = await db
+    .update(requests)
+    .set({
+      preferredDate: wish.date,
+      preferredTimeWindow: window.id,
+      timeFrom: window.from,
+      timeTo: window.to,
+      updatedAt: new Date(),
+    })
+    .where(eq(requests.id, row.request.id))
+    .returning();
+
+  // The old hours no longer hold for any fixer the customer was shown.
+  const shown = await db
+    .select({ offer: proOffers, pro: pros })
+    .from(proOffers)
+    .innerJoin(pros, eq(pros.id, proOffers.proId))
+    .where(
+      and(
+        eq(proOffers.requestId, request.id),
+        isNotNull(proOffers.customerSentAt),
+        isNull(proOffers.customerAnswer),
+      ),
+    );
+  const asked = shown.filter((entry) =>
+    isOpenCustomerOffer({ ...entry, request }),
+  );
+  for (const { offer } of asked) {
+    await db
+      .update(proOffers)
+      .set({ customerAnswer: "retime", customerAnsweredAt: new Date() })
+      .where(eq(proOffers.id, offer.id));
+  }
+  const when = visitWishLt(request);
+  let texted = 0;
+  for (const { offer, pro } of asked) {
+    try {
+      if (await notifyProOtherTime(pro, when, offerUrl(offer.token))) {
+        texted += 1;
+      }
+    } catch (error) {
+      console.error("notifyProOtherTime failed", error);
+    }
+  }
+  trackRequest(request, "customer_asked_other_time", {
+    window: window.id,
+    fixers: asked.length,
+    texted,
+  });
+  try {
+    await notifyOpsOtherTime(
+      request,
+      when,
+      asked.map((entry) => entry.pro.name),
+      texted,
+    );
+  } catch (error) {
+    console.error("notifyOpsOtherTime failed", error);
+  }
+  refreshPages(request.id);
+  return { ok: true };
+}
 
 async function loadForAnswer(publicCode: string, offerId: string) {
   const [row] = await db

@@ -34,6 +34,7 @@ import {
   customerOfferMessage,
   fixerSmsTime,
   proJobConfirmedSms,
+  proOtherTimeSms,
   type CustomerOffer,
 } from "@/lib/pro/customer-offer-texts";
 import { EMAIL_LINK_MINUTES } from "@/lib/pro/auth";
@@ -742,6 +743,32 @@ export async function notifyProJobConfirmed(
       : Promise.resolve(false),
   ]);
   return { sms, email };
+}
+
+/** Asks a fixer to pick a new hour after the customer asked for another time. */
+export function notifyProOtherTime(pro: Pro, when: string, link: string) {
+  return sendSms(pro.phone, proOtherTimeSms(when, link), {
+    priority: SMS_PRIORITY_JOB,
+    sendAt: fixerSmsTime(Date.now()),
+  });
+}
+
+/** Ops note that the customer asked for another time. */
+export async function notifyOpsOtherTime(
+  request: Request,
+  when: string,
+  fixers: string[],
+  texted: number,
+) {
+  await sendTelegram(
+    [
+      `🕒 ${request.publicCode}: klientas prašo kito laiko`,
+      `Naujas pageidavimas: ${when}`,
+      `Meistrai: ${fixers.join(", ") || "nėra"} (SMS: ${texted})`,
+      "Meistras pasirenka naują valandą savo pasiūlymo puslapyje.",
+    ].join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
+  );
 }
 
 /** Ops note that a fixer's offer went to the customer. */
