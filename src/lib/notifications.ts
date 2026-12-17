@@ -170,6 +170,14 @@ async function sendSms(
   }
 }
 
+/**
+ * A one-off text written by a person (or the admin assistant on the owner's
+ * word), sent from the business phone ahead of anything queued.
+ */
+export function sendManualSms(phone: string, text: string) {
+  return sendSms(phone, text, { priority: SMS_PRIORITY_CUSTOMER });
+}
+
 function requestSummary(request: Request) {
   const category = getCategory(request.category)?.label ?? request.category;
   const problems = getProblemLabels(request.category, request.problems).join(

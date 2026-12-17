@@ -37,6 +37,8 @@ import {
   resendFixerConfirmation,
 } from "@/lib/admin-service";
 import { statusUrl } from "@/lib/app-url";
+import { normalizePhone, sendManualSms } from "@/lib/notifications";
+import { plainSms, smsParts } from "@/lib/sms-gateway";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
 import { loadOffersForRequest } from "@/lib/pro/offers";
 
@@ -321,6 +323,21 @@ export const adminTools: Tool[] = [
     "Text (and email, when there is one) the booked fixer of a confirmed request once more that the job is theirs, with the link to it. Use when the first text did not reach them; check with get_texts.",
     { code },
     async (args) => resendFixerConfirmation(args.code),
+  ),
+  tool(
+    "send_text",
+    "Send one text (SMS) from the business phone to any number, for example to answer a fixer who replied by text. This sends a real text to a real person and cannot be undone: only call it on the owner's word, and for a customer only with the exact text approved. Accents are removed and the euro sign becomes EUR before sending; keep it under 160 characters when possible. Returns the text as sent and how many SMS parts it takes; it is handed to the phone, not yet delivered.",
+    { phone: z.string().min(6).max(20), text: z.string().min(1).max(459) },
+    async (args) => {
+      const phone = normalizePhone(args.phone);
+      if (!/^\+\d{8,15}$/.test(phone))
+        throw new AdminError("That does not look like a phone number.");
+      const text = plainSms(args.text.trim());
+      if (!text) throw new AdminError("The text is empty.");
+      if (!(await sendManualSms(phone, text)))
+        throw new AdminError("The business phone did not take the text.");
+      return { phone, text, parts: smsParts(text) };
+    },
   ),
   tool(
     "get_texts",
