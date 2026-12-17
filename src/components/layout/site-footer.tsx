@@ -85,6 +85,11 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/kainos" className="inline-block py-2 hover:text-white">
+                {t("prices")}
+              </Link>
+            </li>
+            <li>
               <Link href="/uzsienieciams" className="inline-block py-2 hover:text-white">
                 {newcomersCopy[locale].breadcrumb}
               </Link>
