@@ -52,6 +52,16 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("[sms inbound] reply handling failed", error);
   }
+  // No number and no text in the log: just what was decided, for checking.
+  console.info(
+    "[sms inbound]",
+    JSON.stringify({
+      lead: known !== null,
+      kind: reading?.kind ?? null,
+      by: reading?.by ?? null,
+      answered,
+    }),
+  );
   await notifyOpsInboundSms(
     sms.sender,
     sms.message,

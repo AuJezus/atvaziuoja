@@ -505,7 +505,7 @@ export async function answerYesReply(sender: string, now = Date.now()) {
   const lead = (await db.select().from(fixerLeads)).find(
     (row) => normalizePhone(row.phone) === phone,
   );
-  if (!lead || lead.status !== "new") return null;
+  if (!lead || lead.status !== "new") return "not-a-lead";
 
   const [offer] = await db
     .select()
@@ -531,10 +531,10 @@ export async function answerYesReply(sender: string, now = Date.now()) {
       id = `y-${offer.id}`;
     }
   }
-  if (!link && !lead.invitedAt && !offer) return null;
+  if (!link && !lead.invitedAt && !offer) return "nothing-to-answer";
   if (await gatewayHasMessage(config, id)) return "already";
   const sent = await sendLeadOfferSms(lead.phone, yesReplyText(link), undefined, id);
-  if (!sent) return null;
+  if (!sent) return "send-failed";
   return link ? "offer-link" : "signup-link";
 }
 

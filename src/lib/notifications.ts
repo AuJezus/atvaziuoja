@@ -622,6 +622,8 @@ export async function notifyOpsInboundSms(
     "signup-link": "↩️ Atsakyta SMS: išsiųsta registracijos nuoroda.",
     already: "↩️ Nuoroda jam jau buvo pakartota, antrą kartą nesiunčiame.",
     declined: "↩️ Pasiūlymas pažymėtas kaip atmestas. SMS atgal nesiųsta.",
+    "send-failed": "⚠️ Norėta išsiųsti nuorodą dar kartą, bet SMS neišėjo. Parašykite jam patys.",
+    "nothing-to-answer": "ℹ️ Nėra atviro pasiūlymo šiam meistrui, nuoroda nesiųsta.",
   };
   const kinds: Record<string, string> = {
     yes: "✅ sutinka",
