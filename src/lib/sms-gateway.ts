@@ -98,16 +98,21 @@ export async function gatewayQueuedTimes(
   fetchFn: typeof fetch = fetch,
 ) {
   try {
-    const res = await fetchFn(`${config.url}/messages?state=Pending&limit=100`, {
-      headers: {
-        Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+    const res = await fetchFn(
+      `${config.url}/messages?state=Pending&limit=100`,
+      {
+        headers: {
+          Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+        },
+        signal: AbortSignal.timeout(15_000),
       },
-      signal: AbortSignal.timeout(15_000),
-    });
+    );
     if (!res.ok) throw new Error(`SMS gateway messages ${res.status}`);
     const times: Date[] = [];
     for (const message of listOf(await res.json())) {
-      const due = new Date(String((message as { scheduleAt?: unknown })?.scheduleAt));
+      const due = new Date(
+        String((message as { scheduleAt?: unknown })?.scheduleAt),
+      );
       if (!Number.isNaN(due.getTime()) && due.getTime() > now - SMS_CLEAR_MS) {
         times.push(due);
       }
@@ -226,9 +231,28 @@ export function isStopMessage(text: string) {
 }
 
 const YES_WORDS = new Set([
-  "gerai", "taip", "ok", "okay", "okey", "imu", "imsiu", "paimsiu", "tinka",
-  "galiu", "galiu", "sutinku", "domina", "noriu", "yes", "da", "ага",
-  "да", "хорошо", "ок", "беру", "согласен",
+  "gerai",
+  "taip",
+  "ok",
+  "okay",
+  "okey",
+  "imu",
+  "imsiu",
+  "paimsiu",
+  "tinka",
+  "galiu",
+  "galiu",
+  "sutinku",
+  "domina",
+  "noriu",
+  "yes",
+  "da",
+  "ага",
+  "да",
+  "хорошо",
+  "ок",
+  "беру",
+  "согласен",
 ]);
 const NO_WORDS = new Set(["ne", "no", "нет", "не"]);
 
@@ -254,12 +278,15 @@ export async function gatewayHasMessage(
   id: string,
   fetchFn: typeof fetch = fetch,
 ) {
-  const res = await fetchFn(`${config.url}/messages/${encodeURIComponent(id)}`, {
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+  const res = await fetchFn(
+    `${config.url}/messages/${encodeURIComponent(id)}`,
+    {
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+      },
+      signal: AbortSignal.timeout(15_000),
     },
-    signal: AbortSignal.timeout(15_000),
-  });
+  );
   return res.ok;
 }
 
@@ -371,7 +398,8 @@ export async function gatewayReport(
       headers,
       signal: AbortSignal.timeout(15_000),
     });
-    if (!res.ok) throw new Error(`SMS gateway ${path.split("?")[0]} ${res.status}`);
+    if (!res.ok)
+      throw new Error(`SMS gateway ${path.split("?")[0]} ${res.status}`);
     return (await res.json()) as unknown;
   };
 
@@ -416,8 +444,13 @@ export async function gatewayReport(
   try {
     const devices = await get("/devices");
     for (const device of listOf(devices)) {
-      const seen = new Date(String((device as { lastSeen?: unknown })?.lastSeen));
-      if (!Number.isNaN(seen.getTime()) && (!phoneLastSeen || seen > phoneLastSeen)) {
+      const seen = new Date(
+        String((device as { lastSeen?: unknown })?.lastSeen),
+      );
+      if (
+        !Number.isNaN(seen.getTime()) &&
+        (!phoneLastSeen || seen > phoneLastSeen)
+      ) {
         phoneLastSeen = seen;
       }
     }
@@ -428,7 +461,11 @@ export async function gatewayReport(
 }
 
 /** The report as a Telegram note for ops (Lithuanian). */
-export function gatewayReportText(report: GatewayReport, now: Date, hours: number) {
+export function gatewayReportText(
+  report: GatewayReport,
+  now: Date,
+  hours: number,
+) {
   const labels: Record<string, string> = {
     Delivered: "pristatyta",
     Sent: "išsiųsta",
@@ -444,7 +481,9 @@ export function gatewayReportText(report: GatewayReport, now: Date, hours: numbe
     `📶 SMS per ${hours} val.: ${report.total}${parts.length ? ` (${parts.join(", ")})` : ""}`,
   ];
   if (report.phoneLastSeen) {
-    const minutes = Math.round((now.getTime() - report.phoneLastSeen.getTime()) / 60_000);
+    const minutes = Math.round(
+      (now.getTime() - report.phoneLastSeen.getTime()) / 60_000,
+    );
     lines.push(
       minutes > 30
         ? `⚠️ Telefonas nesijungė ${minutes} min. Atidarykite SMS Gateway programėlę ir patikrinkite internetą.`
@@ -452,7 +491,9 @@ export function gatewayReportText(report: GatewayReport, now: Date, hours: numbe
     );
   }
   if ((report.counts.Pending ?? 0) > 0 && !report.phoneLastSeen) {
-    lines.push("⚠️ Yra neišsiųstų SMS: patikrinkite, ar programėlė telefone įjungta.");
+    lines.push(
+      "⚠️ Yra neišsiųstų SMS: patikrinkite, ar programėlė telefone įjungta.",
+    );
   }
   for (const failure of report.failures.slice(0, 10)) {
     lines.push(`❌ ${failure.phone}: ${failure.error}`);
@@ -522,4 +563,88 @@ export async function gatewayTextsTo(
     });
   }
   return texts.sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0));
+}
+
+/**
+ * What the gateway has on record for receiving texts: which webhooks are
+ * registered (never the key in the address) and which phones it knows.
+ * For checking by hand when replies stop arriving.
+ */
+export async function gatewayInboundState(
+  config: SmsGatewayConfig,
+  expectedUrl: string,
+) {
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+  };
+  const [hooksRes, devicesRes] = await Promise.all([
+    fetch(`${config.url}/webhooks`, {
+      headers,
+      signal: AbortSignal.timeout(15_000),
+    }),
+    fetch(`${config.url}/devices`, {
+      headers,
+      signal: AbortSignal.timeout(15_000),
+    }),
+  ]);
+  const hooks = hooksRes.ok ? listOf(await hooksRes.json()) : [];
+  const devices = devicesRes.ok ? listOf(await devicesRes.json()) : [];
+  return {
+    hooksStatus: hooksRes.status,
+    hooks: hooks.map((raw) => {
+      const hook = raw as {
+        id?: string;
+        url?: string;
+        event?: string;
+        deviceId?: string;
+      };
+      let where = "";
+      try {
+        const parsed = new URL(hook.url ?? "");
+        where = parsed.host + parsed.pathname;
+      } catch {}
+      return {
+        id: hook.id ?? null,
+        event: hook.event ?? null,
+        where,
+        ours: hook.url === expectedUrl,
+        device: hook.deviceId ?? null,
+      };
+    }),
+    devices: devices.map((raw) => {
+      const device = raw as { id?: string; name?: string; lastSeen?: string };
+      return {
+        id: device.id ?? "",
+        name: device.name ?? null,
+        lastSeen: device.lastSeen ?? null,
+      };
+    }),
+  };
+}
+
+/**
+ * Ask a phone to report once more every text it received in a period. Each
+ * one arrives at the inbound webhook like a fresh text.
+ */
+export async function gatewayInboxReplay(
+  config: SmsGatewayConfig,
+  deviceId: string,
+  since: Date,
+  until: Date,
+) {
+  const res = await fetch(`${config.url}/messages/inbox/export`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+    },
+    body: JSON.stringify({
+      deviceId,
+      since: since.toISOString(),
+      until: until.toISOString(),
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  return { status: res.status, body: (await res.text()).slice(0, 200) };
 }
