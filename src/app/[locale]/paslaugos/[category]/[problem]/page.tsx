@@ -241,7 +241,9 @@ export default async function ProblemPage({ params }: Props) {
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
         <PageEnter>
-          <div className="site-dark page-band -mt-12 mb-10 pb-10 pt-8 sm:pb-12 sm:pt-12">
+          {/* On phones the price and the button come before the long intro,
+              so a visitor from search sees them without scrolling. */}
+          <div className="site-dark page-band -mt-12 mb-10 flex flex-col pb-10 pt-8 sm:pb-12 sm:pt-12">
           <nav
             aria-label={t("breadcrumbLabel")}
             className="text-sm text-[var(--ink-muted)]"
@@ -273,12 +275,12 @@ export default async function ProblemPage({ params }: Props) {
           <h1 className="mt-6 font-heading text-4xl font-extrabold tracking-tight text-[var(--ink)] sm:text-5xl">
             {title}
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)]">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--ink-muted)] max-sm:order-last max-sm:mt-8 max-sm:text-base">
             {tPage("intro")}
           </p>
 
           {(price || duration) && (
-            <dl className="mt-8 grid gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-2">
+            <dl className="mt-6 grid gap-4 rounded-2xl sm:mt-8 max-sm:grid-cols-2 border border-[var(--line)] bg-[var(--surface)] p-5 sm:grid-cols-2">
               {price ? (
                 <div>
                   <dt className="text-sm text-[var(--ink-muted)]">
@@ -299,7 +301,7 @@ export default async function ProblemPage({ params }: Props) {
                   </dd>
                 </div>
               ) : null}
-              <p className="sm:col-span-2 text-xs leading-relaxed text-[var(--ink-muted)]">
+              <p className="col-span-2 text-xs leading-relaxed text-[var(--ink-muted)]">
                 {t("priceDisclaimer")}
               </p>
             </dl>

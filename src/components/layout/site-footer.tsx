@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { categories } from "@/config/catalog";
 import { categorySlug } from "@/config/category-slugs";
 import { newcomersCopy } from "@/config/newcomers-page";
+import { partnersCopy } from "@/config/partners-page";
 import { Logo } from "@/components/brand/logo";
 import { CookieSettingsButton } from "@/components/analytics/cookie-settings-button";
 
@@ -92,6 +93,11 @@ export function SiteFooter() {
             <li>
               <Link href="/meistrams" className="inline-block py-2 hover:text-white">
                 {t("forPros")}
+              </Link>
+            </li>
+            <li>
+              <Link href="/partneriams" className="inline-block py-2 hover:text-white">
+                {partnersCopy[locale].breadcrumb}
               </Link>
             </li>
             <li>

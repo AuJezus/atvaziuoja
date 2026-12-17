@@ -48,6 +48,10 @@ export const routing = defineRouting({
       en: "/english-speaking-handyman-vilnius",
       ru: "/мастер-на-русском-вильнюс",
     },
+    "/partneriams": {
+      en: "/partners",
+      ru: "/партнерам",
+    },
     "/privatumas": {
       en: "/privacy",
       ru: "/конфиденциальность",
