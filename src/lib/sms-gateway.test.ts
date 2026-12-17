@@ -227,3 +227,41 @@ test("Lithuanian and English texts go out in the plain SMS alphabet", () => {
   const russian = "Atvaziuoja: мы нашли мастера";
   assert.equal(plainSms(russian), russian);
 });
+
+test("texts to one number are found by number or by its hash", async () => {
+  const { gatewayTextsTo, gatewayPhoneHash } = await import("./sms-gateway");
+  const phone = "+37060000009";
+  const fetchFn = (async () =>
+    new Response(
+      JSON.stringify([
+        {
+          id: "a",
+          state: "Failed",
+          recipients: [
+            { phoneNumber: gatewayPhoneHash(phone), state: "Failed", error: "balance insufficient" },
+          ],
+          states: { Pending: "2026-12-17T08:41:00Z", Failed: "2026-12-17T08:41:30Z" },
+        },
+        {
+          id: "b",
+          state: "Delivered",
+          recipients: [{ phoneNumber: phone, state: "Delivered" }],
+          states: { Pending: "2026-12-17T09:05:00Z" },
+        },
+        { id: "c", state: "Sent", recipients: [{ phoneNumber: "+37060000001" }] },
+      ]),
+    )) as unknown as typeof fetch;
+  const texts = await gatewayTextsTo(
+    { url: "https://gw.test", user: "u", password: "p", sim: null } as never,
+    phone,
+    new Date("2026-12-17T00:00:00Z"),
+    fetchFn,
+  );
+  assert.deepEqual(
+    texts.map((text) => [text.id, text.state, text.error]),
+    [
+      ["b", "Delivered", null],
+      ["a", "Failed", "balance insufficient"],
+    ],
+  );
+});

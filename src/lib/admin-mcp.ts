@@ -33,6 +33,8 @@ import {
   sendReply,
   setRequestStatus,
   updatePro,
+  recentTexts,
+  resendFixerConfirmation,
 } from "@/lib/admin-service";
 import { statusUrl } from "@/lib/app-url";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
@@ -312,6 +314,32 @@ export const adminTools: Tool[] = [
         throw new AdminError(`Nothing was sent: ${result.reason}`);
       return { code: row.publicCode, ...result };
     },
+  ),
+  tool(
+    "resend_fixer_confirmation",
+    "Text (and email, when there is one) the booked fixer of a confirmed request once more that the job is theirs, with the link to it. Use when the first text did not reach them; check with get_texts.",
+    { code },
+    async (args) => resendFixerConfirmation(args.code),
+  ),
+  tool(
+    "get_texts",
+    "What the business phone did with the last 24 hours of texts to the customer and the booked fixer of a request: each text's state (Pending, Processed, Sent, Delivered, Failed) and the error when it failed. A text counts as arrived only when Delivered.",
+    { code },
+    async (args) => {
+      const row = await findRequest(args.code);
+      const texts = await recentTexts(
+        [row.phone, row.meistrasPhone ?? ""].filter(Boolean),
+      );
+      if (!texts)
+        throw new AdminError("The business phone could not be asked.");
+      return {
+        code: row.publicCode,
+        customer: texts.find((entry) => entry.phone === row.phone)?.texts ?? [],
+        fixer:
+          texts.find((entry) => entry.phone === row.meistrasPhone)?.texts ?? [],
+      };
+    },
+    true,
   ),
   tool(
     "run_ai_triage",

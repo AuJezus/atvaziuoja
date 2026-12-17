@@ -42,6 +42,7 @@ import {
   sendReply,
   setRequestStatus,
   updatePro,
+  resendFixerConfirmation,
 } from "@/lib/admin-service";
 import {
   checkAdminPassword,
@@ -515,6 +516,22 @@ export async function adminConfirmVisitAction(formData: FormData) {
   }
   revalidateRequest(id);
   redirect(`/admin/${id}?visit=confirmed`);
+}
+
+/** Texts the booked fixer again that the job is theirs. */
+export async function adminResendFixerConfirmationAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  let sent = false;
+  try {
+    const told = await resendFixerConfirmation(id);
+    sent = told.sms || told.email;
+  } catch (error) {
+    if (!(error instanceof AdminError)) throw error;
+  }
+  revalidateRequest(id);
+  redirect(`/admin/${id}?fixer=${sent ? "told" : "failed"}#texts`);
 }
 
 /** Passes a fixer's accepted offer on to the customer by hand. */
