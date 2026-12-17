@@ -149,6 +149,7 @@ test("the gateway report counts states, lists failures and the phone's last cont
   assert.equal(report.total, 4);
   assert.deepEqual(report.failures, [{ id: "4", phone: "+37060000004", error: "No service" }]);
   assert.deepEqual(report.ids, ["1", "2", "3", "4"]);
+  assert.equal(report.states["4"], "Failed");
   const text = gatewayReportText(report, now, 24);
   assert.match(text, /SMS per 24 val\.: 4 \(laukia telefono: 2, pristatyta: 1, nepavyko: 1\)/);
   assert.match(text, /Telefonas nesijungė 50 min/);

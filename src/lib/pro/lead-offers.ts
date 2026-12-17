@@ -396,14 +396,18 @@ export function retryId(offerId: string, attempt: number) {
 }
 
 /**
- * Which attempt comes next for an offer whose text failed, or 0 when all
- * retries are used up. `ids` are the texts the gateway already knows.
+ * Which attempt comes next for an offer whose first text failed, or 0 when
+ * nothing should be sent: the last retry is still on its way or went out,
+ * or all retries are used up. `states` are the gateway's texts by id.
  */
-export function nextRetry(offerId: string, ids: string[]) {
+export function nextRetry(offerId: string, states: Record<string, string>) {
+  let last = 0;
   for (let attempt = 1; attempt <= OFFER_RETRIES; attempt += 1) {
-    if (!ids.includes(retryId(offerId, attempt))) return attempt;
+    if (retryId(offerId, attempt) in states) last = attempt;
   }
-  return 0;
+  if (last === 0) return 1;
+  if (states[retryId(offerId, last)] !== "Failed") return 0;
+  return last < OFFER_RETRIES ? last + 1 : 0;
 }
 
 /**
@@ -440,7 +444,7 @@ export async function retryFailedLeadOffers(
       .orderBy(desc(leadOffers.createdAt))
       .limit(1);
     if (!offer || offer.status !== "sent") continue;
-    const attempt = nextRetry(offer.id, report.ids);
+    const attempt = nextRetry(offer.id, report.states);
     if (attempt === 0) continue;
     const [request] = await db
       .select()

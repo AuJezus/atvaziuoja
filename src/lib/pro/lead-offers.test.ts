@@ -117,12 +117,23 @@ test("a long job list keeps whole problems and counts the rest", () => {
   }
 });
 
-test("a failed job text is retried a few times at most", () => {
-  assert.equal(nextRetry("abc", []), 1);
-  assert.equal(nextRetry("abc", [retryId("abc", 1), "other"]), 2);
-  assert.equal(nextRetry("abc", [retryId("abc", 1), retryId("abc", 2)]), 3);
+test("a failed job text is sent again only while its last retry failed", () => {
+  assert.equal(nextRetry("abc", {}), 1);
+  assert.equal(nextRetry("abc", { other: "Failed" }), 1);
+  // The retry is waiting, sent or delivered: leave the fixer alone.
+  for (const state of ["Pending", "Processed", "Sent", "Delivered"]) {
+    assert.equal(nextRetry("abc", { [retryId("abc", 1)]: state }), 0);
+  }
+  assert.equal(nextRetry("abc", { [retryId("abc", 1)]: "Failed" }), 2);
   assert.equal(
-    nextRetry("abc", [1, 2, 3, 4].map((attempt) => retryId("abc", attempt))),
+    nextRetry("abc", {
+      [retryId("abc", 1)]: "Failed",
+      [retryId("abc", 2)]: "Delivered",
+    }),
     0,
   );
+  const allFailed = Object.fromEntries(
+    [1, 2, 3, 4].map((attempt) => [retryId("abc", attempt), "Failed"]),
+  );
+  assert.equal(nextRetry("abc", allFailed), 0);
 });
