@@ -5,6 +5,8 @@
  * the SIM's plan charges, so this is preferred over Twilio when set up.
  */
 
+import { createHash } from "node:crypto";
+
 const CLOUD_URL = "https://api.sms-gate.app/3rdparty/v1";
 
 export type SmsGatewayConfig = {
@@ -36,7 +38,12 @@ export function smsGatewayConfig(
  * holds a text back until that moment, which is how a round of texts is
  * spread out instead of leaving the phone in one burst.
  */
-export type SmsQueueOptions = { priority?: number; sendAt?: Date };
+export type SmsQueueOptions = {
+  priority?: number;
+  sendAt?: Date;
+  /** Our own id for the text (36 chars at most), to find it again later. */
+  id?: string;
+};
 
 /** A customer waits for these: first in the queue, never delayed. */
 export const SMS_PRIORITY_CUSTOMER = 100;
@@ -83,6 +90,7 @@ export function gatewayMessageRequest(
         textMessage: { text },
         phoneNumbers: [to],
         ...(config.sim ? { simNumber: config.sim } : {}),
+        ...(options.id ? { id: options.id } : {}),
         ...(options.priority ? { priority: options.priority } : {}),
         ...(options.sendAt ? { scheduleAt: options.sendAt.toISOString() } : {}),
       }),
@@ -198,6 +206,14 @@ export async function ensureInboundWebhook(
   return "registered";
 }
 
+/**
+ * Once a text is processed the gateway keeps only the first 16 hex characters
+ * of the SHA-256 of the number as we sent it (E.164).
+ */
+export function gatewayPhoneHash(phone: string) {
+  return createHash("sha256").update(phone).digest("hex").slice(0, 16);
+}
+
 /** The gateway answers with a bare list; tolerate a wrapped one too. */
 function listOf(body: unknown): unknown[] {
   if (Array.isArray(body)) return body;
@@ -214,7 +230,10 @@ export type GatewayReport = {
   /** Texts handed to the gateway in the window, by what became of them. */
   counts: Record<string, number>;
   total: number;
-  failures: { phone: string; error: string }[];
+  /** `phone` is how the gateway keeps it: see `gatewayPhoneHash`. */
+  failures: { id: string; phone: string; error: string }[];
+  /** Ids of every text in the window, whatever became of it. */
+  ids: string[];
   /** When the phone last talked to the gateway; null when unknown. */
   phoneLastSeen: Date | null;
 };
@@ -246,15 +265,19 @@ export async function gatewayReport(
   const counts: Record<string, number> = {};
   const failures: GatewayReport["failures"] = [];
   let total = 0;
+  const ids: string[] = [];
   for (const message of listOf(messages)) {
     if (!message || typeof message !== "object") continue;
-    const { state, recipients } = message as {
+    const { id, state, recipients } = message as {
+      id?: unknown;
       state?: unknown;
       recipients?: unknown;
     };
     const name = typeof state === "string" && state ? state : "Unknown";
     counts[name] = (counts[name] ?? 0) + 1;
     total += 1;
+    const messageId = typeof id === "string" ? id : "";
+    if (messageId) ids.push(messageId);
     if (name !== "Failed" || !Array.isArray(recipients)) continue;
     for (const recipient of recipients) {
       const { phoneNumber, error } = (recipient ?? {}) as {
@@ -262,6 +285,7 @@ export async function gatewayReport(
         error?: unknown;
       };
       failures.push({
+        id: messageId,
         phone: typeof phoneNumber === "string" ? phoneNumber : "?",
         error: typeof error === "string" && error ? error.slice(0, 120) : "?",
       });
@@ -280,7 +304,7 @@ export async function gatewayReport(
   } catch (error) {
     console.error("[sms gateway devices failed]", error);
   }
-  return { counts, total, failures, phoneLastSeen };
+  return { counts, total, failures, ids, phoneLastSeen };
 }
 
 /** The report as a Telegram note for ops (Lithuanian). */

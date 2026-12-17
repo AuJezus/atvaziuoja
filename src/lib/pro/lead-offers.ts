@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { db } from "@/db";
 import {
@@ -11,8 +11,17 @@ import {
   type Request,
 } from "@/db/schema";
 import { getAppUrl } from "@/lib/app-url";
-import { notifyOpsLeadOffers, sendLeadOfferSms } from "@/lib/notifications";
-import { spreadTimes } from "@/lib/sms-gateway";
+import {
+  normalizePhone,
+  notifyOpsLeadOffers,
+  notifyOpsSmsRetried,
+  sendLeadOfferSms,
+} from "@/lib/notifications";
+import {
+  gatewayPhoneHash,
+  spreadTimes,
+  type GatewayReport,
+} from "@/lib/sms-gateway";
 import { trackLead, trackPro } from "@/lib/server-analytics";
 import {
   offerView,
@@ -367,4 +376,93 @@ export async function stopLead(leadId: string) {
     .update(fixerLeads)
     .set({ status: "stopped" })
     .where(eq(fixerLeads.id, leadId));
+}
+
+/** How many times a job text the phone failed to send is tried again. */
+const OFFER_RETRIES = 2;
+
+/** The id a retry is sent under, so the gateway's list shows it was made. */
+export function retryId(offerId: string, attempt: number) {
+  return `r${attempt}-${offerId}`;
+}
+
+/**
+ * Which attempt comes next for an offer whose text failed, or 0 when all
+ * retries are used up. `ids` are the texts the gateway already knows.
+ */
+export function nextRetry(offerId: string, ids: string[]) {
+  for (let attempt = 1; attempt <= OFFER_RETRIES; attempt += 1) {
+    if (!ids.includes(retryId(offerId, attempt))) return attempt;
+  }
+  return 0;
+}
+
+/**
+ * Job texts the phone could not send (no signal, operator refusal) go out
+ * again, spaced like any other job text. Only the still-unanswered offer of
+ * an open request is repeated, and at most OFFER_RETRIES times.
+ */
+export async function retryFailedLeadOffers(
+  report: GatewayReport,
+  now = Date.now(),
+) {
+  if (report.failures.length === 0 || !withinSmsHours(now)) return 0;
+  const failed = new Set(report.failures.map((failure) => failure.phone));
+  // The gateway lists a number in full until it has processed the text.
+  const leads = (await db.select().from(fixerLeads)).filter((lead) => {
+    const phone = normalizePhone(lead.phone);
+    return (
+      lead.status === "new" &&
+      (failed.has(phone) || failed.has(gatewayPhoneHash(phone)))
+    );
+  });
+
+  const due: { phone: string; text: string; id: string }[] = [];
+  for (const lead of leads) {
+    const [offer] = await db
+      .select()
+      .from(leadOffers)
+      .where(
+        and(
+          eq(leadOffers.leadId, lead.id),
+          gte(leadOffers.createdAt, new Date(now - 24 * HOUR)),
+        ),
+      )
+      .orderBy(desc(leadOffers.createdAt))
+      .limit(1);
+    if (!offer || offer.status !== "sent") continue;
+    const attempt = nextRetry(offer.id, report.ids);
+    if (attempt === 0) continue;
+    const [request] = await db
+      .select()
+      .from(requests)
+      .where(eq(requests.id, offer.requestId))
+      .limit(1);
+    if (!request || !requestIsOpenForOffers(request)) continue;
+    due.push({
+      phone: lead.phone,
+      text: leadSmsText(offerView(request), leadOfferUrl(offer.token)),
+      id: retryId(offer.id, attempt),
+    });
+  }
+
+  const times = spreadTimes(due.length, Date.now(), {
+    firstMs: 20_000,
+    minGapMs: 30_000,
+    maxGapMs: 60_000,
+  });
+  let sent = 0;
+  for (const [index, text] of due.entries()) {
+    if (await sendLeadOfferSms(text.phone, text.text, times[index], text.id)) {
+      sent += 1;
+    }
+  }
+  if (sent > 0) {
+    try {
+      await notifyOpsSmsRetried(sent);
+    } catch (error) {
+      console.error("notifyOpsSmsRetried failed", error);
+    }
+  }
+  return sent;
 }

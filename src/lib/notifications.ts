@@ -105,7 +105,7 @@ async function alertEmailFailure(reason: string) {
 }
 
 /** Twilio expects E.164, e.g. +37061234567 */
-function normalizePhone(phone: string) {
+export function normalizePhone(phone: string) {
   const digits = phone.replace(/\D/g, "");
   if (!digits) return "";
   if (digits.startsWith("8") && digits.length === 9) {
@@ -562,8 +562,13 @@ export async function notifyProOffer(pro: Pro, job: ProOfferJob, link: string) {
 }
 
 /** A job offer texted to a fixer who has not signed up. */
-export function sendLeadOfferSms(phone: string, text: string, sendAt?: Date) {
-  return sendSms(phone, text, { priority: SMS_PRIORITY_JOB, sendAt });
+export function sendLeadOfferSms(
+  phone: string,
+  text: string,
+  sendAt?: Date,
+  id?: string,
+) {
+  return sendSms(phone, text, { priority: SMS_PRIORITY_JOB, sendAt, id });
 }
 
 /** The one-off "join us" text to a fixer found in public listings. */
@@ -651,5 +656,12 @@ export async function notifyOpsOfferAnswer(
 export async function notifyOpsInvitesHeld(failed: number, reason?: string) {
   await sendTelegram(
     `⚠️ Kvietimai meistrams šiandien nesiunčiami: telefonas neišsiuntė ${failed} SMS${reason ? ` (${reason})` : ""}. Patikrinkite SIM sąskaitą.`,
+  );
+}
+
+/** Ops note after job texts the phone failed to send were sent again. */
+export async function notifyOpsSmsRetried(count: number) {
+  await sendTelegram(
+    `🔁 Pakartotinai siunčiami ${count} SMS meistrams, kurių telefonas neišsiuntė.`,
   );
 }
