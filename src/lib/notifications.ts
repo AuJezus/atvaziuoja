@@ -646,3 +646,10 @@ export async function notifyOpsOfferAnswer(
       : undefined,
   );
 }
+
+/** Ops note when the invitation round is held back because texts failed. */
+export async function notifyOpsInvitesHeld(failed: number, reason?: string) {
+  await sendTelegram(
+    `⚠️ Kvietimai meistrams šiandien nesiunčiami: telefonas neišsiuntė ${failed} SMS${reason ? ` (${reason})` : ""}. Patikrinkite SIM sąskaitą.`,
+  );
+}
