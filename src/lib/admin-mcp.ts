@@ -39,6 +39,7 @@ import {
 import { statusUrl } from "@/lib/app-url";
 import { normalizePhone, sendManualSms } from "@/lib/notifications";
 import { plainSms, smsParts } from "@/lib/sms-gateway";
+import { recentSms } from "@/lib/sms-history";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
 import { loadOffersForRequest } from "@/lib/pro/offers";
 
@@ -338,6 +339,19 @@ export const adminTools: Tool[] = [
         throw new AdminError("The business phone did not take the text.");
       return { phone, text, parts: smsParts(text) };
     },
+  ),
+  tool(
+    "list_texts",
+    "Read the texts (SMS) the business phone sent for the site and received, newest first: time, direction (out = we sent, in = they wrote), number and the text. With phone, only the conversation with that number. Covers texts since 2026-12-17 evening; replies sent as RCS chats and texts typed on the phone by hand are not seen. Whether a sent text arrived is in get_texts.",
+    {
+      phone: z.string().min(6).max(20).optional(),
+      limit: z.number().int().min(1).max(200).optional(),
+    },
+    async (args) => {
+      const phone = args.phone ? normalizePhone(args.phone) : null;
+      return { texts: await recentSms(phone, args.limit ?? 50) };
+    },
+    true,
   ),
   tool(
     "get_texts",

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
-import { notifyOpsInboundSms } from "@/lib/notifications";
+import { normalizePhone, notifyOpsInboundSms } from "@/lib/notifications";
+import { recordSms } from "@/lib/sms-history";
 import { leadNameByPhone, stopLeadByPhone } from "@/lib/pro/lead-invites";
 import { answerYesReply, declineByReply } from "@/lib/pro/lead-offers";
 import { readReply, readReplyByRules } from "@/lib/pro/sms-replies";
@@ -30,6 +31,8 @@ export async function POST(request: Request) {
   }
   const sms = parseInboundSms(await request.json().catch(() => null));
   if (!sms) return NextResponse.json({ ok: true, ignored: true });
+
+  await recordSms("in", normalizePhone(sms.sender) || sms.sender, sms.message);
 
   const known = await leadNameByPhone(sms.sender);
   // Only a fixer we texted is read by the model; anyone else just goes to ops.
