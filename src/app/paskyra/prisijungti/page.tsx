@@ -21,7 +21,7 @@ export default async function ProLoginPage({ searchParams }: Props) {
         </h1>
         <p className="mt-2 text-[15px] text-[var(--pro-muted)]">
           Darbai, kalendorius ir pajamos vienoje vietoje. Slaptažodžio nereikia:
-          atsiųsime nuorodą į el. paštą.
+          atsiųsime nuorodą el. paštu arba SMS žinute.
         </p>
         {klaida && (
           <p

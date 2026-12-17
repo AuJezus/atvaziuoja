@@ -46,7 +46,7 @@ const request = {
   imageUrls: ["data:image/jpeg;base64,AAAA"],
 } as unknown as Request;
 
-test("offers go to switched-on fixers of that trade who have an email", () => {
+test("offers go to switched-on fixers of that trade, with or without email", () => {
   const picked = pickProsForOffer(
     [
       pro("a"),
@@ -59,7 +59,7 @@ test("offers go to switched-on fixers of that trade who have an email", () => {
     ],
     request,
   ).map((entry) => entry.id);
-  assert.deepEqual(picked.sort(), ["a", "b"]);
+  assert.deepEqual(picked.sort(), ["a", "b", "noemail"]);
 });
 
 test("at most five fixers hear about one request", () => {

@@ -1,13 +1,20 @@
 "use server";
 
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { nanoid } from "nanoid";
 import { z } from "zod";
 import { db } from "@/db";
-import { pros, proBlocks, proClients, proJobs } from "@/db/schema";
-import { notifyProLoginLink } from "@/lib/notifications";
+import {
+  pros,
+  proBlocks,
+  proClients,
+  proJobs,
+  proLoginTokens,
+} from "@/db/schema";
+import { notifyProLoginLink, sendProLoginSms } from "@/lib/notifications";
+import { normalizeProPhone } from "@/lib/pro-schema";
 import { rateLimitAction } from "@/lib/rate-limit";
 import { trackPro } from "@/lib/server-analytics";
 import {
@@ -24,6 +31,9 @@ import { isDayKey, isTimeValue, vilniusToMs } from "@/lib/pro/time";
 
 const HOME = "/paskyra";
 
+/** A Lithuanian mobile number, as fixers type it. */
+const LT_MOBILE = /^(?:\+370|370|8|0)6\d{7}$/;
+
 /** Each request can send an email, so keep guessing and spamming slow. */
 const LOGIN_RULES = [
   { limit: 5, windowMs: 10 * 60_000 },
@@ -33,17 +43,22 @@ const LOGIN_RULES = [
 export type LoginLinkState = {
   status: "idle" | "sent" | "error";
   message?: string;
+  /** How the link went out, so the form says where to look. */
+  by?: "sms";
 };
 
 export async function requestLoginLinkAction(
   _prev: LoginLinkState,
   formData: FormData,
 ): Promise<LoginLinkState> {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  if (!z.email().safeParse(email).success) {
-    return { status: "error", message: "Įveskite el. pašto adresą." };
+  const typed = String(formData.get("email") ?? "").trim();
+  const email = typed.toLowerCase();
+  const isPhone = LT_MOBILE.test(typed.replace(/[\s\-()]/g, ""));
+  if (!isPhone && !z.email().safeParse(email).success) {
+    return {
+      status: "error",
+      message: "Įveskite el. pašto adresą arba telefono numerį.",
+    };
   }
 
   const budget = await rateLimitAction("pro-login", LOGIN_RULES);
@@ -52,6 +67,37 @@ export async function requestLoginLinkAction(
       status: "error",
       message: "Per daug bandymų. Pabandykite šiek tiek vėliau.",
     };
+  }
+
+  if (isPhone) {
+    const [pro] = await db
+      .select()
+      .from(pros)
+      .where(eq(pros.phone, normalizeProPhone(typed)))
+      .limit(1);
+    if (pro && canUseDashboard(pro)) {
+      // Each text costs money and lands on someone's phone: at most two
+      // links may be waiting for one fixer at a time.
+      const [{ waiting }] = await db
+        .select({ waiting: sql<number>`count(*)` })
+        .from(proLoginTokens)
+        .where(
+          and(
+            eq(proLoginTokens.proId, pro.id),
+            isNull(proLoginTokens.usedAt),
+            gt(
+              proLoginTokens.createdAt,
+              new Date(Date.now() - EMAIL_LINK_MINUTES * 60_000),
+            ),
+          ),
+        );
+      if (Number(waiting) < 2) {
+        const link = await createLoginLink(pro.id, EMAIL_LINK_MINUTES * 60_000);
+        await sendProLoginSms(pro.phone, link);
+        trackPro(pro, "pro_login_link_requested", { via: "sms" });
+      }
+    }
+    return { status: "sent", by: "sms" };
   }
 
   const [pro] = await db

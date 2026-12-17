@@ -43,7 +43,8 @@ import {
 } from "@/lib/notifications";
 import { getAppUrl } from "@/lib/app-url";
 import { offerUrl, offerView, quoteForRequest } from "@/lib/pro/offers";
-import { syncRequestJob } from "@/lib/pro/request-job";
+import { arrivalTimeOf } from "@/lib/pro/customer-offer-texts";
+import { fixerVisitTime, syncRequestJob } from "@/lib/pro/request-job";
 import { gatewayTextsTo, smsGatewayConfig } from "@/lib/sms-gateway";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
 import { triageRequest } from "@/lib/triage";
@@ -299,10 +300,14 @@ async function tellFixerJobIsTheirs(pro: Pro, request: Request) {
       and(eq(proOffers.requestId, request.id), eq(proOffers.proId, pro.id)),
     )
     .limit(1);
+  // The agreed hour when there is one; otherwise the customer's wish.
+  const agreed = arrivalTimeOf(request.arrivalWindow)
+    ? fixerVisitTime(request)
+    : null;
   return notifyProJobConfirmed(
     pro,
     request,
-    offerView(request).when,
+    agreed ?? offerView(request).when,
     offer ? offerUrl(offer.token) : `${getAppUrl()}/paskyra`,
   );
 }

@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { notifyOpsOfferAnswer } from "@/lib/notifications";
 import { autoOfferToCustomer } from "@/lib/pro/customer-offers";
+import {
+  cleanArrivalTime,
+  customerLocaleOf,
+  visitWhen,
+} from "@/lib/pro/customer-offer-texts";
 import { trackLead } from "@/lib/server-analytics";
 import {
   acceptLeadOffer,
@@ -41,7 +46,14 @@ export async function answerLeadOfferAction(formData: FormData) {
 
   if (answer === "accepted" && requestIsOpenForOffers(row.request)) {
     const quote = cleanQuote(formData.get("quote"));
-    const { pro, token: proToken } = await acceptLeadOffer(row, quote);
+    const arrive = cleanArrivalTime(formData.get("arrive"), row.request);
+    const { pro, token: proToken } = await acceptLeadOffer(
+      row,
+      quote,
+      arrive
+        ? visitWhen(row.request, customerLocaleOf(row.request.locale), arrive)
+        : null,
+    );
     answered("accepted");
     try {
       await notifyOpsOfferAnswer(pro, row.request, true, quote);

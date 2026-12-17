@@ -16,6 +16,8 @@ import {
   requestIsOpenForOffers,
 } from "@/lib/pro/offers";
 
+import { arrivalTimeOf, arrivalTimes } from "@/lib/pro/customer-offer-texts";
+import { ArrivalSelect } from "./arrival-select";
 import { LeadOffer } from "./lead-offer";
 import { OfferDetails } from "./offer-details";
 
@@ -117,6 +119,11 @@ export default async function OfferPage({ params }: Props) {
               Jūsų kaina: {offer.quote}
             </p>
           )}
+          {arrivalTimeOf(offer.visitWindow) && (
+            <p className="mt-1 text-[15px] font-bold">
+              Jūsų atvykimo laikas: {arrivalTimeOf(offer.visitWindow)}
+            </p>
+          )}
           <form
             action={answerOfferAction}
             className="mt-3 flex flex-wrap items-end gap-2"
@@ -136,10 +143,19 @@ export default async function OfferPage({ params }: Props) {
                 className="pro-input"
                 maxLength={60}
                 autoComplete="off"
-                required
                 placeholder="Pvz. 50 € arba 40–60 €"
               />
             </div>
+            {!offer.customerAnswer && (
+              <div className="min-w-40 flex-1">
+                <ArrivalSelect
+                  times={arrivalTimes(request)}
+                  wish={job.when}
+                  required={false}
+                  labelStyle={{ color: "var(--pro-lime-ink)" }}
+                />
+              </div>
+            )}
             <SubmitButton name="answer" value="accepted" className="pro-btn">
               Išsaugoti
             </SubmitButton>
@@ -165,6 +181,9 @@ export default async function OfferPage({ params }: Props) {
               palikite tuščią.
             </p>
           </div>
+          <div className="col-span-2">
+            <ArrivalSelect times={arrivalTimes(request)} wish={job.when} />
+          </div>
           <SubmitButton
             name="answer"
             value="accepted"
@@ -182,6 +201,7 @@ export default async function OfferPage({ params }: Props) {
               name="answer"
               value="declined"
               className="pro-btn col-span-2"
+              formNoValidate
             >
               <X aria-hidden className="size-4" />
               Netinka

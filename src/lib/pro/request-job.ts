@@ -3,7 +3,11 @@ import { nanoid } from "nanoid";
 import { db } from "@/db";
 import { proClients, proJobs, type Request } from "@/db/schema";
 import { getCategory, getProblemLabels, timeWindows } from "@/config/catalog";
-import { customerLocaleOf, visitWhen } from "@/lib/pro/customer-offer-texts";
+import {
+  arrivalTimeOf,
+  customerLocaleOf,
+  visitWhen,
+} from "@/lib/pro/customer-offer-texts";
 import { isDayKey, isTimeValue, vilniusToMs } from "@/lib/pro/time";
 
 function jobTitle(request: Request) {
@@ -14,26 +18,34 @@ function jobTitle(request: Request) {
 
 function jobStart(request: Request) {
   if (!isDayKey(request.preferredDate)) return null;
-  // No exact hour: the start of the wished part of the day, so the visit is
-  // on the calendar that day and the fixer moves it once the time is agreed.
+  // The agreed arrival hour when there is one. Otherwise the start of the
+  // wished part of the day, so the visit is on the calendar that day and the
+  // fixer moves it once the time is agreed.
   const window = timeWindows.find(
     (entry) => entry.id === request.preferredTimeWindow,
   );
-  const time = isTimeValue(request.timeFrom)
-    ? request.timeFrom
-    : isTimeValue(window?.from)
-      ? window.from
-      : null;
+  const time =
+    arrivalTimeOf(request.arrivalWindow) ??
+    (isTimeValue(request.timeFrom)
+      ? request.timeFrom
+      : isTimeValue(window?.from)
+        ? window.from
+        : null);
   return time ? new Date(vilniusToMs(request.preferredDate, time)) : null;
 }
 
 /**
  * The arrival window is written for the customer, in their language. When it
- * is the time taken from their own wish, the fixer reads it in Lithuanian.
+ * is the time taken from their wish or the hour the fixer picked, the fixer
+ * reads it in Lithuanian.
  */
-function agreedTime(request: Request) {
-  const shown = visitWhen(request, customerLocaleOf(request.locale));
-  return request.arrivalWindow === shown
+export function fixerVisitTime(request: Request) {
+  const locale = customerLocaleOf(request.locale);
+  const at = arrivalTimeOf(request.arrivalWindow);
+  if (request.arrivalWindow === visitWhen(request, locale, at)) {
+    return visitWhen(request, "lt", at);
+  }
+  return request.arrivalWindow === visitWhen(request, locale)
     ? visitWhen(request, "lt")
     : request.arrivalWindow;
 }
@@ -42,7 +54,7 @@ function jobNote(request: Request) {
   return (
     [
       request.aiSummaryLt || request.description,
-      request.arrivalWindow && `Sutartas laikas: ${agreedTime(request)}`,
+      request.arrivalWindow && `Sutartas laikas: ${fixerVisitTime(request)}`,
       request.entranceCode && `Laiptinės kodas: ${request.entranceCode}`,
       request.entryInstructions,
     ]

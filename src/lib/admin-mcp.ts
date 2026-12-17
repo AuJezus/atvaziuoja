@@ -102,6 +102,7 @@ function proSummary(pro: Pro, lastSignIn?: Date) {
 }
 
 async function detail(row: Request, now: number) {
+  const signIns = await proLastSignIns();
   const ranked = rankPros(
     (await listPros()).filter(
       (pro) =>
@@ -153,7 +154,7 @@ async function detail(row: Request, now: number) {
       customerAnswer: offer.customerAnswer,
     })),
     suggestedFixers: ranked.slice(0, 5).map((entry) => ({
-      ...proSummary(entry.pro),
+      ...proSummary(entry.pro, signIns.get(entry.pro.id)),
       doesThisTrade: entry.tradeMatch,
       worksInThisArea: entry.areaMatch,
     })),
