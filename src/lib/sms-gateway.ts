@@ -310,6 +310,8 @@ export type GatewayReport = {
   failures: { id: string; phone: string; error: string }[];
   /** Ids of every text in the window, whatever became of it. */
   ids: string[];
+  /** State of each text by id (Pending, Processed, Sent, Delivered, Failed). */
+  states: Record<string, string>;
   /** When the phone last talked to the gateway; null when unknown. */
   phoneLastSeen: Date | null;
 };
@@ -342,6 +344,7 @@ export async function gatewayReport(
   const failures: GatewayReport["failures"] = [];
   let total = 0;
   const ids: string[] = [];
+  const states: Record<string, string> = {};
   for (const message of listOf(messages)) {
     if (!message || typeof message !== "object") continue;
     const { id, state, recipients } = message as {
@@ -353,7 +356,10 @@ export async function gatewayReport(
     counts[name] = (counts[name] ?? 0) + 1;
     total += 1;
     const messageId = typeof id === "string" ? id : "";
-    if (messageId) ids.push(messageId);
+    if (messageId) {
+      ids.push(messageId);
+      states[messageId] = name;
+    }
     if (name !== "Failed" || !Array.isArray(recipients)) continue;
     for (const recipient of recipients) {
       const { phoneNumber, error } = (recipient ?? {}) as {
@@ -380,7 +386,7 @@ export async function gatewayReport(
   } catch (error) {
     console.error("[sms gateway devices failed]", error);
   }
-  return { counts, total, failures, ids, phoneLastSeen };
+  return { counts, total, failures, ids, states, phoneLastSeen };
 }
 
 /** The report as a Telegram note for ops (Lithuanian). */
