@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { normalizePhone, notifyOpsInboundSms } from "@/lib/notifications";
 import { recordSms } from "@/lib/sms-history";
+import { handleCloseoutReply } from "@/lib/closeout/service";
 import { leadNameByPhone, stopLeadByPhone } from "@/lib/pro/lead-invites";
 import { answerYesReply, declineByReply } from "@/lib/pro/lead-offers";
 import { readReply, readReplyByRules } from "@/lib/pro/sms-replies";
@@ -22,7 +23,8 @@ function authorized(request: Request) {
  * SMS gateway app). A reply from a fixer lead is read (by the model, word
  * lists as fallback): yes gets the link once more, no closes the offer,
  * stop ends all texts to that number, a question is left to a person with
- * a suggested answer. Everything is
+ * a suggested answer. A booked fixer who was asked whether the job is done
+ * answers with the price or "ne" (see handleCloseoutReply). Everything is
  * passed on to ops on Telegram so a fixer's answer is never missed.
  */
 export async function POST(request: Request) {
@@ -33,6 +35,28 @@ export async function POST(request: Request) {
   if (!sms) return NextResponse.json({ ok: true, ignored: true });
 
   await recordSms("in", normalizePhone(sms.sender) || sms.sender, sms.message);
+
+  // A booked fixer answering "is the job done?": the price, or no.
+  let closeout: Awaited<ReturnType<typeof handleCloseoutReply>> = null;
+  try {
+    closeout = await handleCloseoutReply(sms.sender, sms.message);
+  } catch (error) {
+    console.error("[sms inbound] close-out reply failed", error);
+  }
+  if (closeout?.handled) {
+    console.info(
+      "[sms inbound]",
+      JSON.stringify({ closeout: closeout.outcome }),
+    );
+    await notifyOpsInboundSms(
+      sms.sender,
+      sms.message,
+      closeout.fixer,
+      false,
+      closeout.outcome === "done" ? "closeout-done" : "closeout-no",
+    );
+    return NextResponse.json({ ok: true, closeout: closeout.outcome });
+  }
 
   const known = await leadNameByPhone(sms.sender);
   // Only a fixer we texted is read by the model; anyone else just goes to ops.
@@ -47,8 +71,11 @@ export async function POST(request: Request) {
 
   let answered: string | null = null;
   try {
-    if (reading?.kind === "yes" && who !== null) {
+    if (reading?.kind === "yes" && who !== null && !closeout) {
       answered = await answerYesReply(sms.sender);
+    } else if (closeout) {
+      // Asked whether a job is done, and the answer could not be read.
+      answered = "closeout-unclear";
     } else if (reading?.kind === "no" && who !== null) {
       answered = (await declineByReply(sms.sender)) ? "declined" : null;
     }
@@ -68,7 +95,7 @@ export async function POST(request: Request) {
   await notifyOpsInboundSms(
     sms.sender,
     sms.message,
-    who,
+    who ?? closeout?.fixer ?? null,
     stop && who !== null,
     answered,
     reading,

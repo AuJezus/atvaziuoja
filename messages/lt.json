@@ -164,6 +164,14 @@
       "title": "Esate meistras? Užsakymai jau laukia.",
       "text": "Vilniečiai kasdien palieka užklausas. Prisijunkite nemokamai ir rinkitės darbus, kurie jums tinka.",
       "cta": "Tapti meistru"
+    },
+    "reviews": {
+      "kicker": "Atsiliepimai",
+      "title": "Ką sako klientai",
+      "lead": "Atsiliepimą gali palikti tik klientas, kuriam meistras atliko darbą per Atvažiuoja.lt. Rodome visus atsiliepimus, nieko neatrenkame.",
+      "average": "{average} iš 5",
+      "count": "{count, plural, one {# atsiliepimas} few {# atsiliepimai} other {# atsiliepimų}}",
+      "starsLabel": "{rating} iš 5 žvaigždučių"
     }
   },
   "howItWorks": {
@@ -562,7 +570,33 @@
       "offerGone": "Šis pasiūlymas nebegalioja. Perkraukite puslapį.",
       "saveFailed": "Įvyko klaida. Pabandykite dar kartą arba parašykite mums.",
       "tooManyRequests": "Per daug bandymų. Pabandykite po kelių minučių."
-    }
+    },
+    "doneText": "Darbas pažymėtas kaip atliktas. Ačiū, kad naudojatės Atvažiuoja.lt!",
+    "reviewTitle": "Kaip pavyko?",
+    "reviewLead": "Jūsų meistras: {who}. Įvertinkite darbą, užtruks pusę minutės.",
+    "reviewLeadNoName": "Įvertinkite meistro darbą. Užtruks pusę minutės.",
+    "reviewStars": "Įvertinimas",
+    "reviewStar": "{count, plural, one {# žvaigždutė} few {# žvaigždutės} other {# žvaigždučių}}",
+    "reviewTextLabel": "Keli žodžiai (nebūtina)",
+    "reviewTextPlaceholder": "Kas patiko, kas galėjo būti geriau?",
+    "reviewPublicNote": "Atsiliepimą su jūsų vardu ({name}) rodysime svetainėje. Pavardės, telefono ir adreso nerodome.",
+    "reviewSend": "Paskelbti atsiliepimą",
+    "reviewSaving": "Siunčiama…",
+    "reviewThanks": "Ačiū už atsiliepimą!",
+    "reviewYours": "Jūsų atsiliepimas",
+    "reviewErrors": {
+      "notFound": "Užklausos neradome. Perkraukite puslapį.",
+      "notDone": "Atsiliepimą galima palikti, kai darbas atliktas.",
+      "exists": "Atsiliepimą jau palikote. Perkraukite puslapį.",
+      "badRating": "Pasirinkite nuo 1 iki 5 žvaigždučių.",
+      "tooManyRequests": "Per daug bandymų. Pabandykite po kelių minučių.",
+      "saveFailed": "Įvyko klaida. Pabandykite dar kartą arba parašykite mums."
+    },
+    "reportToggle": "Kažkas ne taip?",
+    "reportNoShow": "Meistras neatvyko",
+    "reportNotDone": "Darbas neatliktas",
+    "reportHint": "Praneškite mums ir susisieksime su jumis bei meistru.",
+    "reportSent": "Ačiū, kad pranešėte. Išsiaiškinsime ir su jumis susisieksime."
   },
   "cancelForm": {
     "button": "Atšaukti užklausą",
