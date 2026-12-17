@@ -7,6 +7,10 @@ import {
   gatewayReportText,
   sendViaGateway,
   smsGatewayConfig,
+  SMS_PRIORITY_CUSTOMER,
+  SMS_PRIORITY_INVITE,
+  SMS_PRIORITY_JOB,
+  type SmsQueueOptions,
 } from "@/lib/sms-gateway";
 import type { Pro, Request } from "@/db/schema";
 import {
@@ -113,7 +117,11 @@ function normalizePhone(phone: string) {
   return `+${digits}`;
 }
 
-async function sendSms(to: string, body: string) {
+async function sendSms(
+  to: string,
+  body: string,
+  queue: SmsQueueOptions = { priority: SMS_PRIORITY_CUSTOMER },
+) {
   const gateway = smsGatewayConfig();
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
@@ -132,7 +140,7 @@ async function sendSms(to: string, body: string) {
   try {
     // The business phone's own SIM comes first: real number, no per-text bill.
     if (gateway) {
-      await sendViaGateway(gateway, destination, body);
+      await sendViaGateway(gateway, destination, body, queue);
       try {
         const warning = await countSentSms();
         if (warning) await sendTelegram(warning);
@@ -554,13 +562,13 @@ export async function notifyProOffer(pro: Pro, job: ProOfferJob, link: string) {
 }
 
 /** A job offer texted to a fixer who has not signed up. */
-export function sendLeadOfferSms(phone: string, text: string) {
-  return sendSms(phone, text);
+export function sendLeadOfferSms(phone: string, text: string, sendAt?: Date) {
+  return sendSms(phone, text, { priority: SMS_PRIORITY_JOB, sendAt });
 }
 
 /** The one-off "join us" text to a fixer found in public listings. */
-export function sendLeadInviteSms(phone: string, text: string) {
-  return sendSms(phone, text);
+export function sendLeadInviteSms(phone: string, text: string, sendAt?: Date) {
+  return sendSms(phone, text, { priority: SMS_PRIORITY_INVITE, sendAt });
 }
 
 /** Ops note after the daily round of invitation texts. */

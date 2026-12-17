@@ -5,6 +5,7 @@ import {
   isStopMessage,
   parseInboundSms,
   smsGatewayConfig,
+  spreadTimes,
 } from "./sms-gateway";
 
 test("gateway is off without credentials", () => {
@@ -148,4 +149,38 @@ test("the gateway report counts states, lists failures and the phone's last cont
   assert.match(text, /SMS per 24 val\.: 4 \(laukia telefono: 2, pristatyta: 1, nepavyko: 1\)/);
   assert.match(text, /Telefonas nesijungė 50 min/);
   assert.match(text, /❌ \+37060000004: No service/);
+});
+
+test("a text can carry a queue priority and a send time", () => {
+  const config = smsGatewayConfig({
+    SMS_GATEWAY_USER: "u",
+    SMS_GATEWAY_PASSWORD: "p",
+  })!;
+  const sendAt = new Date("2026-12-17T08:31:00.000Z");
+  const { init } = gatewayMessageRequest(config, "+37060000000", "x", {
+    priority: -10,
+    sendAt,
+  });
+  assert.deepEqual(JSON.parse(init.body), {
+    textMessage: { text: "x" },
+    phoneNumbers: ["+37060000000"],
+    priority: -10,
+    scheduleAt: "2026-12-17T08:31:00.000Z",
+  });
+});
+
+test("a round is spread one text at a time, 1 to 3 minutes apart", () => {
+  const now = Date.UTC(2026, 11, 17, 8, 30);
+  const gaps = { firstMs: 60_000, minGapMs: 60_000, maxGapMs: 180_000 };
+  const times = spreadTimes(15, now, gaps).map((time) => time.getTime());
+  assert.equal(times.length, 15);
+  assert.equal(times[0], now + 60_000);
+  for (let i = 1; i < times.length; i += 1) {
+    const gap = times[i] - times[i - 1];
+    assert.ok(gap >= 60_000 && gap <= 180_000, `gap ${gap}`);
+  }
+  assert.deepEqual(
+    spreadTimes(3, now, gaps, () => 0).map((time) => time.getTime() - now),
+    [60_000, 120_000, 180_000],
+  );
 });

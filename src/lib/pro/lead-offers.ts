@@ -12,6 +12,7 @@ import {
 } from "@/db/schema";
 import { getAppUrl } from "@/lib/app-url";
 import { notifyOpsLeadOffers, sendLeadOfferSms } from "@/lib/notifications";
+import { spreadTimes } from "@/lib/sms-gateway";
 import { trackLead, trackPro } from "@/lib/server-analytics";
 import {
   offerView,
@@ -173,8 +174,15 @@ export async function offerRequestToLeads(request: Request, now = Date.now()) {
   );
   const view = offerView(request);
 
+  // Job texts go first in the phone's queue, but still 30 to 60 seconds
+  // apart: eight at once got some of them refused by the operator.
+  const times = spreadTimes(chosen.length, Date.now(), {
+    firstMs: 20_000,
+    minGapMs: 30_000,
+    maxGapMs: 60_000,
+  });
   let sent = 0;
-  for (const lead of chosen) {
+  for (const [index, lead] of chosen.entries()) {
     const [offer] = await db
       .insert(leadOffers)
       .values({
@@ -189,6 +197,7 @@ export async function offerRequestToLeads(request: Request, now = Date.now()) {
     const delivered = await sendLeadOfferSms(
       lead.phone,
       leadSmsText(view, leadOfferUrl(offer.token)),
+      times[index],
     );
     if (!delivered) {
       // Not sent (no provider, bad number): do not count it against the lead.
