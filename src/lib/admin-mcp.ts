@@ -35,6 +35,8 @@ import {
   updatePro,
 } from "@/lib/admin-service";
 import { statusUrl } from "@/lib/app-url";
+import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
+import { loadOffersForRequest } from "@/lib/pro/offers";
 
 /**
  * The admin as a set of tools for an AI assistant (Model Context Protocol).
@@ -136,6 +138,18 @@ async function detail(row: Request, now: number) {
     adminNotes: row.adminNotes,
     cancelReason: row.cancelReason,
     statusPage: statusUrl(row.publicCode),
+    // Fixers who were offered this job and what they and the customer said.
+    fixerOffers: (await loadOffersForRequest(row.id)).map(({ offer, pro }) => ({
+      proId: pro.id,
+      name: pro.name,
+      phone: pro.phone,
+      answer: offer.status,
+      price: offer.quote,
+      answeredAt: offer.respondedAt?.toISOString() ?? null,
+      sentToCustomerAt: offer.customerSentAt?.toISOString() ?? null,
+      visitTimeShownToCustomer: offer.visitWindow,
+      customerAnswer: offer.customerAnswer,
+    })),
     suggestedFixers: ranked.slice(0, 5).map((entry) => ({
       ...proSummary(entry.pro),
       doesThisTrade: entry.tradeMatch,
@@ -201,7 +215,7 @@ export const adminTools: Tool[] = [
   ),
   tool(
     "get_request",
-    "Full details of one request: customer contact, interview answers, photos, AI triage, reply draft, notes and the best-matching signed-up fixers.",
+    "Full details of one request: customer contact, interview answers, photos, AI triage, reply draft, notes, the best-matching signed-up fixers, and fixerOffers: which fixers were offered the job, their answer and price, and whether the customer was shown the offer and accepted it.",
     { code },
     async (args, now) => detail(await findRequest(args.code), now),
     true,
@@ -260,7 +274,7 @@ export const adminTools: Tool[] = [
   ),
   tool(
     "confirm_visit",
-    `Assign a fixer and an arrival window, set the request to confirmed, and tell the customer by email and SMS. Give proId for a signed-up fixer (see list_fixers) or fixerName and fixerPhone for anyone else. Only confirm after the fixer has agreed to the job. ${CUSTOMER_WARNING}`,
+    `Assign a fixer and an arrival window, set the request to confirmed, and tell the customer by email and SMS. A signed-up fixer is told too (SMS, and email when they have one) and gets the job in their account. Give proId for a signed-up fixer (see list_fixers) or fixerName and fixerPhone for anyone else. Only confirm after the fixer has agreed to the job. ${CUSTOMER_WARNING}`,
     {
       code,
       arrivalWindow: z
@@ -272,8 +286,32 @@ export const adminTools: Tool[] = [
       fixerRole: z.string().optional(),
       noteToCustomer: z.string().optional(),
     },
-    async (args, now) =>
-      summary((await confirmVisit({ ref: args.code, ...args })).request, now),
+    async (args, now) => {
+      const result = await confirmVisit({ ref: args.code, ...args });
+      return { ...summary(result.request, now), fixerTold: result.fixerTold };
+    },
+  ),
+  tool(
+    "send_offer_to_customer",
+    `Pass a fixer's accepted offer (see fixerOffers in get_request) on to the customer: they get an email and an SMS with the fixer's name, price and visit time, and accept or decline on their status page. Accepting confirms the visit, texts the fixer and puts the job in the fixer's account. This happens by itself when a fixer says yes; use this tool for an offer that was not sent, or with again to email it once more. visitWindow overrides the visit time taken from the customer's wish and must be in the customer's language. ${CUSTOMER_WARNING}`,
+    {
+      code,
+      proId: z.string(),
+      visitWindow: z.string().optional(),
+      again: z.boolean().optional(),
+    },
+    async (args) => {
+      const row = await findRequest(args.code);
+      const result = await sendOfferToCustomer({
+        requestId: row.id,
+        proId: args.proId,
+        visitWindow: args.visitWindow,
+        again: args.again,
+      });
+      if (!result.sent)
+        throw new AdminError(`Nothing was sent: ${result.reason}`);
+      return { code: row.publicCode, ...result };
+    },
   ),
   tool(
     "run_ai_triage",

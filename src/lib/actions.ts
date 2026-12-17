@@ -53,6 +53,10 @@ import { rateLimitAction } from "@/lib/rate-limit";
 import { attributionSchema } from "@/lib/attribution";
 import { waitlistSource } from "@/lib/service-area";
 import { syncRequestJob } from "@/lib/pro/request-job";
+import {
+  answerCustomerOffer,
+  sendOfferToCustomer,
+} from "@/lib/pro/customer-offers";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
 
 const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
@@ -386,6 +390,22 @@ export async function cancelRequestAction(formData: FormData) {
   return { ok: true };
 }
 
+/** The customer's yes or no to a fixer's offer, from their status page. */
+export async function answerCustomerOfferAction(formData: FormData) {
+  const publicCode = String(formData.get("publicCode") ?? "");
+  const offerId = String(formData.get("offerId") ?? "");
+  const answer = formData.get("answer");
+  if (answer !== "accepted" && answer !== "declined") {
+    return { error: "notFound" };
+  }
+
+  // Same budget as cancelling: it also stops codes being guessed here.
+  const budget = await rateLimitAction("cancel", CANCEL_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
+
+  return answerCustomerOffer(publicCode, offerId, answer === "accepted");
+}
+
 export async function adminLoginAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
 
@@ -495,6 +515,23 @@ export async function adminConfirmVisitAction(formData: FormData) {
   }
   revalidateRequest(id);
   redirect(`/admin/${id}?visit=confirmed`);
+}
+
+/** Passes a fixer's accepted offer on to the customer by hand. */
+export async function adminSendOfferToCustomerAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const proId = String(formData.get("proId") ?? "");
+  if (!id || !proId) return;
+  const result = await sendOfferToCustomer({
+    requestId: id,
+    proId,
+    again: formData.get("again") === "on",
+  });
+  revalidateRequest(id);
+  redirect(
+    `/admin/${id}?offer=${result.sent ? (result.sms || result.email ? "sent" : "shown") : "refused"}#offers`,
+  );
 }
 
 /**

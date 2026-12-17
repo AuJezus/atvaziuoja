@@ -538,7 +538,22 @@
     "estimateDisclaimer": "Prognozė gali keistis po meistro įvertinimo vietoje.",
     "briefLabel": "Ką perdavėme meistrui",
     "factsLabel": "Detalės",
-    "entranceLabel": "Laiptinės kodas"
+    "entranceLabel": "Laiptinės kodas",
+    "offerKicker": "Meistras pasiruošęs imtis jūsų darbo",
+    "offersKicker": "Meistrai, pasiruošę imtis jūsų darbo",
+    "offerWhen": "Laikas:",
+    "offerPrice": "Kaina:",
+    "offerNoPrice": "sutarsite su meistru prieš pradedant darbą",
+    "offerAccept": "Priimti pasiūlymą",
+    "offerDecline": "Netinka",
+    "offerHint": "Kol nepriimsite, vizitas neužsakytas. Priėmus atsiųsime meistro telefoną, o meistras gaus jūsų adresą.",
+    "offerSaving": "Saugoma…",
+    "offerErrors": {
+      "notFound": "Pasiūlymo neradome. Perkraukite puslapį.",
+      "offerGone": "Šis pasiūlymas nebegalioja. Perkraukite puslapį.",
+      "saveFailed": "Įvyko klaida. Pabandykite dar kartą arba parašykite mums.",
+      "tooManyRequests": "Per daug bandymų. Pabandykite po kelių minučių."
+    }
   },
   "cancelForm": {
     "button": "Atšaukti užklausą",

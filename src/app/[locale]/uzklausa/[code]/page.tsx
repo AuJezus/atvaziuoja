@@ -16,6 +16,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { PageEnter } from "@/components/layout/page-enter";
 import { CancelForm } from "@/components/status/cancel-form";
+import { OfferCard } from "@/components/status/offer-card";
+import { loadCustomerOffers } from "@/lib/pro/customer-offers";
 import { Badge } from "@/components/ui/badge";
 import { localePath } from "@/lib/seo";
 
@@ -65,6 +67,8 @@ export default async function StatusPage({ params, searchParams }: Props) {
   if (!request) notFound();
   const quote =
     request.status === "confirmed" ? await quoteForRequest(request) : null;
+
+  const offers = await loadCustomerOffers(request);
 
   const t = await getTranslations({ locale, namespace: "status" });
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
@@ -159,14 +163,33 @@ export default async function StatusPage({ params, searchParams }: Props) {
               </div>
             )}
 
-            {(request.status === "new" || request.status === "reviewing") && (
-              <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
-                <p className="text-[var(--ink)]">{t("acceptedText")}</p>
-                <p className="mt-2 text-sm text-[var(--ink-muted)]">
-                  {t("acceptedHint")}
+            {offers.length > 0 && (
+              <section className="space-y-3">
+                <p className="text-sm font-medium text-[var(--pine)]">
+                  {t(offers.length > 1 ? "offersKicker" : "offerKicker")}
                 </p>
-              </div>
+                {offers.map((offer) => (
+                  <OfferCard
+                    key={offer.id}
+                    publicCode={request.publicCode}
+                    offer={offer}
+                  />
+                ))}
+                <p className="text-sm text-[var(--ink-muted)]">
+                  {t("offerHint")}
+                </p>
+              </section>
             )}
+
+            {(request.status === "new" || request.status === "reviewing") &&
+              offers.length === 0 && (
+                <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                  <p className="text-[var(--ink)]">{t("acceptedText")}</p>
+                  <p className="mt-2 text-sm text-[var(--ink-muted)]">
+                    {t("acceptedHint")}
+                  </p>
+                </div>
+              )}
 
             {request.status === "cancelled" && (
               <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">

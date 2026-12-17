@@ -22,11 +22,18 @@ import {
 import { getCategory, getProblemLabels, statusLabels } from "@/config/catalog";
 import { getAppUrl, statusUrl } from "@/lib/app-url";
 import {
+  proJobConfirmedEmail,
   proLoginEmail,
   proOfferEmail,
   proWelcomeEmail,
   type ProOfferJob,
 } from "@/lib/pro/emails";
+import {
+  customerOfferMessage,
+  fixerSmsTime,
+  proJobConfirmedSms,
+  type CustomerOffer,
+} from "@/lib/pro/customer-offer-texts";
 import { EMAIL_LINK_MINUTES } from "@/lib/pro/auth";
 
 type TelegramButton = { text: string; url: string };
@@ -649,6 +656,99 @@ export async function notifyOpsOfferAnswer(
           },
         ]
       : undefined,
+  );
+}
+
+/**
+ * Passes one fixer's offer on to the customer, who answers on their status
+ * page. SMS only when asked: a customer with several offers gets one text.
+ */
+export async function notifyCustomerOffer(
+  request: Request,
+  offer: CustomerOffer,
+  options: { sms: boolean },
+) {
+  const { customerLink } = requestSummary(request);
+  const message = customerOfferMessage(request, offer, customerLink);
+  const [email, sms] = await Promise.all([
+    sendEmail(request.email, message.subject, message.html),
+    options.sms ? sendSms(request.phone, message.sms) : Promise.resolve(false),
+  ]);
+  return { email, sms };
+}
+
+/**
+ * Tells the booked fixer the job is theirs, by text and by email when we
+ * have one. `when` is Lithuanian, as fixers read it; `link` opens the job.
+ */
+export async function notifyProJobConfirmed(
+  pro: Pro,
+  request: Request,
+  when: string,
+  link: string,
+) {
+  const { category } = requestSummary(request);
+  const mail = proJobConfirmedEmail(
+    pro,
+    { code: request.publicCode, category, when },
+    link,
+  );
+  const [sms, email] = await Promise.all([
+    sendSms(pro.phone, proJobConfirmedSms(when, link), {
+      priority: SMS_PRIORITY_JOB,
+      sendAt: fixerSmsTime(Date.now()),
+    }),
+    pro.email
+      ? sendEmail(pro.email, mail.subject, mail.html)
+      : Promise.resolve(false),
+  ]);
+  return { sms, email };
+}
+
+/** Ops note that a fixer's offer went to the customer. */
+export async function notifyOpsCustomerOffer(
+  pro: Pro,
+  request: Request,
+  quote: string | null,
+  sent: { email: boolean; sms: boolean },
+) {
+  const channels = [sent.sms ? "SMS" : null, sent.email ? "el. paštu" : null]
+    .filter(Boolean)
+    .join(" ir ");
+  await sendTelegram(
+    [
+      `📨 ${request.publicCode}: ${pro.name} pasiūlymas ${channels ? `išsiųstas klientui (${channels})` : "rodomas klientui, bet žinutė neišsiųsta"}`,
+      `Kaina: ${quote ?? "nenurodyta"}`,
+      "Klientas patvirtina savo užklausos puslapyje.",
+    ].join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
+  );
+}
+
+/** Ops alert when the customer answers a fixer's offer. */
+export async function notifyOpsCustomerAnswer(
+  pro: Pro,
+  request: Request,
+  accepted: boolean,
+  quote: string | null,
+  told: { sms: boolean; email: boolean } | null,
+) {
+  const fixerTold = told
+    ? told.sms || told.email
+      ? `Meistrui pranešta (${[told.sms ? "SMS" : null, told.email ? "el. paštu" : null].filter(Boolean).join(" ir ")}).`
+      : `⚠️ Meistrui pranešti nepavyko: paskambinkite ${pro.phone}.`
+    : null;
+  await sendTelegram(
+    [
+      accepted
+        ? `🤝 Klientas sutiko: ${request.publicCode} atiteko ${pro.name}`
+        : `🙅 Klientas atsisakė ${pro.name} pasiūlymo (${request.publicCode})`,
+      `Kaina: ${quote ?? "nenurodyta"}`,
+      accepted ? fixerTold : "Užklausa toliau laukia meistro.",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
   );
 }
 

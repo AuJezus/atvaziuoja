@@ -313,3 +313,52 @@ ${facts
     }),
   };
 }
+
+const jobConfirmedText = {
+  lt: {
+    subject: (code: string) => `Klientas sutiko: darbas jūsų (${code})`,
+    heading: "Klientas sutiko, darbas jūsų",
+    body: (job: string, when: string) =>
+      `Klientas priėmė jūsų pasiūlymą: <strong>${job}</strong>, ${when}.`,
+    next: "Adresą, kliento telefoną ir visas detales rasite savo paskyroje. Jei laikas dar nesuderintas, paskambinkite klientui ir susitarkite.",
+    button: "Atidaryti darbą",
+  },
+  en: {
+    subject: (code: string) =>
+      `The customer agreed: the job is yours (${code})`,
+    heading: "The customer agreed, the job is yours",
+    body: (job: string, when: string) =>
+      `The customer accepted your offer: <strong>${job}</strong>, ${when}.`,
+    next: "The address, the customer's phone and all details are in your dashboard. If the time is not fixed yet, call the customer and agree on it.",
+    button: "Open the job",
+  },
+  ru: {
+    subject: (code: string) => `Клиент согласен: заказ ваш (${code})`,
+    heading: "Клиент согласен, заказ ваш",
+    body: (job: string, when: string) =>
+      `Клиент принял ваше предложение: <strong>${job}</strong>, ${when}.`,
+    next: "Адрес, телефон клиента и все детали находятся в вашем кабинете. Если время ещё не согласовано, позвоните клиенту и договоритесь.",
+    button: "Открыть заказ",
+  },
+} satisfies Record<ProEmailLocale, unknown>;
+
+/** Sent to the booked fixer when the visit is confirmed. */
+export function proJobConfirmedEmail(
+  pro: Fixer,
+  job: { code: string; category: string; when: string },
+  link: string,
+) {
+  const locale = proEmailLocale(pro.locale);
+  const t = jobConfirmedText[locale];
+  return {
+    subject: t.subject(job.code),
+    html: proEmailLayout({
+      locale,
+      preheader: t.heading,
+      heading: t.heading,
+      body:
+        p(t.body(escapeHtml(job.category), escapeHtml(job.when))) + p(t.next),
+      button: { label: t.button, url: link },
+    }),
+  };
+}

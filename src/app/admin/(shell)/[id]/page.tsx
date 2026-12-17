@@ -9,6 +9,7 @@ import { proAreaLabel, proAvailabilityLabel } from "@/config/pro-options";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   adminConfirmVisitAction,
+  adminSendOfferToCustomerAction,
   adminRetriageAction,
   adminSendReplyAction,
   adminUpdateStatusAction,
@@ -321,8 +322,12 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
         </section>
 
         {offers.length > 0 && (
-          <section className={SECTION}>
-            <h2 className={H2}>Offered to fixers by email</h2>
+          <section id="offers" className={SECTION}>
+            <h2 className={H2}>Fixers&apos; answers</h2>
+            <p className={cn("mt-1 text-sm", MUTED)}>
+              A fixer&apos;s yes goes to the customer by itself. When the
+              customer accepts, the visit is confirmed and the fixer is told.
+            </p>
             <ul className="mt-2 flex flex-col divide-y divide-[var(--pro-line)] text-sm">
               {offers.map(({ offer, pro }) => (
                 <li
@@ -353,6 +358,35 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                           ? "No answer yet"
                           : "Email failed"}
                   </span>
+                  {offer.status === "accepted" && (
+                    <span className="flex w-full flex-wrap items-center justify-between gap-2">
+                      <span className={MUTED}>
+                        {offer.customerAnswer === "accepted"
+                          ? "Customer accepted this offer"
+                          : offer.customerAnswer === "declined"
+                            ? "Customer declined this offer"
+                            : offer.customerSentAt
+                              ? `Sent to the customer (${offer.visitWindow ?? "no time"}), waiting for their answer`
+                              : "Not sent to the customer"}
+                      </span>
+                      {isOpen &&
+                        request.status !== "confirmed" &&
+                        !offer.customerAnswer && (
+                          <form action={adminSendOfferToCustomerAction}>
+                            <input type="hidden" name="id" value={request.id} />
+                            <input type="hidden" name="proId" value={pro.id} />
+                            {offer.customerSentAt && (
+                              <input type="hidden" name="again" value="on" />
+                            )}
+                            <SubmitButton className="pro-btn">
+                              {offer.customerSentAt
+                                ? "Email it again"
+                                : "Send to customer"}
+                            </SubmitButton>
+                          </form>
+                        )}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
