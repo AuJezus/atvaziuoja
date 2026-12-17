@@ -33,6 +33,12 @@ const timeToAgree: Record<CustomerLocale, string> = {
   ru: "время согласуете с мастером",
 };
 
+const about: Record<CustomerLocale, string> = {
+  lt: "apie",
+  en: "around",
+  ru: "около",
+};
+
 type WhenSource = Pick<
   Request,
   "preferredDate" | "preferredTimeWindow" | "timeFrom" | "timeTo"
@@ -51,12 +57,19 @@ function wishedHours(request: WhenSource) {
 }
 
 /**
- * The visit time shown to the customer with an offer, in their language:
- * the day and hours they asked for. It becomes the arrival window when they
- * accept, so it never promises more than they asked.
+ * The visit time shown to the customer with an offer, in their language.
+ * With the hour the fixer picked (`at`) it is that hour on the wished day;
+ * without it, the day and hours the customer asked for. It becomes the
+ * arrival window when they accept.
  */
-export function visitWhen(request: WhenSource, locale: CustomerLocale) {
-  const hours = wishedHours(request) ?? timeToAgree[locale];
+export function visitWhen(
+  request: WhenSource,
+  locale: CustomerLocale,
+  at?: string | null,
+) {
+  const hours = isTimeValue(at)
+    ? `${about[locale]} ${at}`
+    : (wishedHours(request) ?? timeToAgree[locale]);
   if (!isDayKey(request.preferredDate)) return hours;
   const [year, month, day] = request.preferredDate.split("-").map(Number);
   const date = new Intl.DateTimeFormat(dateLocales[locale], {
@@ -66,6 +79,57 @@ export function visitWhen(request: WhenSource, locale: CustomerLocale) {
     month: "long",
   }).format(new Date(Date.UTC(year, month - 1, day)));
   return `${date}, ${hours}`;
+}
+
+/** The earliest and latest arrival a fixer can pick when nothing is wished. */
+const DAY_FROM = "07:00";
+const DAY_TO = "20:00";
+
+function minutes(time: string) {
+  const [hours, mins] = time.split(":").map(Number);
+  return hours * 60 + mins;
+}
+
+/**
+ * The arrival hours a fixer chooses from when saying yes: every half hour
+ * inside the hours the customer asked for, so the customer is offered a
+ * real time instead of "to be agreed".
+ */
+export function arrivalTimes(request: WhenSource) {
+  const window = timeWindows.find(
+    (entry) => entry.id === request.preferredTimeWindow,
+  );
+  const wished =
+    isTimeValue(request.timeFrom) && isTimeValue(request.timeTo)
+      ? { from: request.timeFrom, to: request.timeTo }
+      : window?.from
+        ? { from: window.from, to: window.to }
+        : null;
+  const from = minutes(wished?.from ?? DAY_FROM);
+  const to = minutes(wished?.to ?? DAY_TO);
+  const first = Math.ceil(from / 30) * 30;
+  // The fixer arrives inside the window, so its last half hour is left out.
+  const last = Math.max(first, to - 30);
+  const times: string[] = [];
+  for (let at = first; at <= last; at += 30) {
+    times.push(
+      `${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`,
+    );
+  }
+  return times;
+}
+
+/** The arrival hour from the fixer's form, or null when it is not on offer. */
+export function cleanArrivalTime(value: unknown, request: WhenSource) {
+  return typeof value === "string" && arrivalTimes(request).includes(value)
+    ? value
+    : null;
+}
+
+/** The first clock time in an arrival window ("around 10:00" gives 10:00). */
+export function arrivalTimeOf(text: string | null | undefined) {
+  const found = text?.match(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);
+  return found ? `${found[1].padStart(2, "0")}:${found[2]}` : null;
 }
 
 export type CustomerOffer = {

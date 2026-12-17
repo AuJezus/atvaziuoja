@@ -15,6 +15,11 @@ import {
 } from "@/lib/pro/auth";
 import { isClosed } from "@/lib/admin-rules";
 import { autoOfferToCustomer } from "@/lib/pro/customer-offers";
+import {
+  cleanArrivalTime,
+  customerLocaleOf,
+  visitWhen,
+} from "@/lib/pro/customer-offer-texts";
 import { trackPro } from "@/lib/server-analytics";
 import {
   cleanQuote,
@@ -36,22 +41,40 @@ export async function answerOfferAction(formData: FormData) {
   const open = requestIsOpenForOffers(row.request);
   const quote =
     status === "accepted" ? cleanQuote(formData.get("quote")) : null;
+  // The hour the fixer picked, worded for the customer in their language.
+  const arrive =
+    status === "accepted"
+      ? cleanArrivalTime(formData.get("arrive"), row.request)
+      : null;
+  const visitWindow = arrive
+    ? visitWhen(row.request, customerLocaleOf(row.request.locale), arrive)
+    : null;
   const changed = status && status !== row.offer.status && open;
-  // An accepted fixer may still add or correct their price.
+  // An accepted fixer may still add or correct their price or arrival time.
+  const newQuote = quote !== null && quote !== row.offer.quote;
+  const newTime = visitWindow !== null && visitWindow !== row.offer.visitWindow;
   const requoted =
     !changed &&
     open &&
     status === "accepted" &&
     row.offer.status === "accepted" &&
-    quote !== null &&
-    quote !== row.offer.quote;
+    !row.offer.customerAnswer &&
+    (newQuote || newTime);
   if (requoted) {
     await db
       .update(proOffers)
-      .set({ quote })
+      .set({
+        ...(newQuote ? { quote } : {}),
+        ...(newTime ? { visitWindow } : {}),
+      })
       .where(eq(proOffers.id, row.offer.id));
     try {
-      await notifyOpsOfferAnswer(row.pro, row.request, true, quote);
+      await notifyOpsOfferAnswer(
+        row.pro,
+        row.request,
+        true,
+        quote ?? row.offer.quote,
+      );
     } catch (error) {
       console.error("notifyOpsOfferAnswer failed", error);
     }
@@ -66,7 +89,7 @@ export async function answerOfferAction(formData: FormData) {
       .set({
         status,
         respondedAt: new Date(),
-        ...(status === "accepted" ? { quote } : {}),
+        ...(status === "accepted" ? { quote, visitWindow } : {}),
       })
       .where(and(eq(proOffers.id, row.offer.id)));
     trackPro(row.pro, "offer_answered", {

@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import {
   getCategory,
@@ -20,7 +20,8 @@ import {
 import { priorityOf, rankPros } from "@/lib/admin-queue";
 import { fixerIsOn, isClosed, isTestPro } from "@/lib/admin-rules";
 import { getAppUrl } from "@/lib/app-url";
-import { notifyProOffer } from "@/lib/notifications";
+import { notifyProOffer, sendLeadOfferSms } from "@/lib/notifications";
+import { fixerSmsTime } from "@/lib/pro/customer-offer-texts";
 import { trackPro } from "@/lib/server-analytics";
 
 /** How many fixers hear about one request. */
@@ -122,10 +123,13 @@ export function requestIsOpenForOffers(request: Request) {
   return !isClosed(request.status) && request.status !== "confirmed";
 }
 
-/** Fixers who get the email: same trade, switched on, reachable by email. */
+/**
+ * Fixers who hear about the job: same trade and switched on. One who joined
+ * by answering a texted offer has no email and is texted instead.
+ */
 export function pickProsForOffer(all: Pro[], request: Request) {
   const eligible = all.filter(
-    (pro) => fixerIsOn(pro.status) && Boolean(pro.email) && !isTestPro(pro),
+    (pro) => fixerIsOn(pro.status) && !isTestPro(pro),
   );
   return rankPros(eligible, {
     category: request.category,
@@ -138,14 +142,15 @@ export function pickProsForOffer(all: Pro[], request: Request) {
 }
 
 /**
- * Emails a new request to the best matching signed-up fixers. Safe to call
- * twice: a fixer is offered a request once.
+ * Sends a new request to the best matching signed-up fixers: by email, or
+ * by SMS to those without one. Safe to call twice: a fixer is offered a
+ * request once.
  */
 export async function offerRequestToPros(request: Request) {
   if (request.aiTriage?.spamLikely || !requestIsOpenForOffers(request)) {
     return [];
   }
-  const all = await db.select().from(pros).where(isNotNull(pros.email));
+  const all = await db.select().from(pros);
   const chosen = pickProsForOffer(all, request);
   const view = offerView(request);
   const sent: ProOffer[] = [];
@@ -169,9 +174,24 @@ export async function offerRequestToPros(request: Request) {
         .set({ emailed: true })
         .where(eq(proOffers.id, offer.id));
     }
+    // No email on file: the same one-segment text an unsigned fixer gets,
+    // held until the morning when it is night.
+    let texted = false;
+    if (!pro.email) {
+      try {
+        const { leadSmsText } = await import("@/lib/pro/lead-offers");
+        texted = await sendLeadOfferSms(
+          pro.phone,
+          leadSmsText(view, offerUrl(offer.token)),
+          fixerSmsTime(Date.now()),
+        );
+      } catch (error) {
+        console.error("offer SMS to a fixer without email failed", error);
+      }
+    }
     trackPro(pro, "offer_sent", {
-      channel: "email",
-      delivered: emailed,
+      channel: pro.email ? "email" : "sms",
+      delivered: emailed || texted,
       request_id: request.id,
       category: request.category,
     });

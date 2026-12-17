@@ -5,6 +5,8 @@ import { SubmitButton } from "@/components/pro/pending";
 import { answerLeadOfferAction } from "@/lib/pro/lead-offer-actions";
 import type { loadLeadOfferByToken } from "@/lib/pro/lead-offers";
 import { offerView, requestIsOpenForOffers } from "@/lib/pro/offers";
+import { arrivalTimes } from "@/lib/pro/customer-offer-texts";
+import { ArrivalSelect } from "./arrival-select";
 import { OfferDetails } from "./offer-details";
 
 type Row = NonNullable<Awaited<ReturnType<typeof loadLeadOfferByToken>>>;
@@ -57,6 +59,7 @@ export function LeadOffer({ token, row }: { token: string; row: Row }) {
               palikite tuščią.
             </p>
           </div>
+          <ArrivalSelect times={arrivalTimes(request)} wish={job.when} />
           <SubmitButton
             name="answer"
             value="accepted"
@@ -70,7 +73,12 @@ export function LeadOffer({ token, row }: { token: string; row: Row }) {
               Pažymėjote, kad netinka. Persigalvojote? Dar galite paimti.
             </p>
           ) : (
-            <SubmitButton name="answer" value="declined" className="pro-btn">
+            <SubmitButton
+              name="answer"
+              value="declined"
+              className="pro-btn"
+              formNoValidate
+            >
               <X aria-hidden className="size-4" />
               Šis netinka
             </SubmitButton>

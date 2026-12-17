@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  arrivalTimeOf,
+  arrivalTimes,
+  cleanArrivalTime,
   customerOfferMessage,
   fixerSmsTime,
   proJobConfirmedSms,
@@ -133,5 +136,36 @@ test("fixers are not texted at night", () => {
   assert.equal(
     fixerSmsTime(Date.UTC(2026, 11, 17, 3, 0))?.toISOString(),
     "2026-12-17T06:00:00.000Z",
+  );
+});
+
+test("the fixer's picked hour replaces 'to be agreed'", () => {
+  assert.equal(
+    visitWhen(wish(), "en", "10:00"),
+    "Wednesday 23 December, around 10:00",
+  );
+  assert.match(visitWhen(wish(), "lt", "10:00"), /gruodžio 23.*apie 10:00/);
+  assert.equal(arrivalTimeOf(visitWhen(wish(), "ru", "09:30")), "09:30");
+  assert.equal(arrivalTimeOf("time to be agreed with the pro"), null);
+  assert.equal(arrivalTimeOf("rytoj 9:00–11:00"), "09:00");
+});
+
+test("the fixer picks an hour inside what the customer asked for", () => {
+  const any = arrivalTimes(wish({ timeFrom: "07:00", timeTo: "18:00" }));
+  assert.equal(any[0], "07:00");
+  assert.equal(any.at(-1), "17:30");
+  assert.deepEqual(arrivalTimes(wish({ preferredTimeWindow: "pavakarys" })), [
+    "16:00",
+    "16:30",
+    "17:00",
+    "17:30",
+  ]);
+  assert.equal(cleanArrivalTime("10:30", wish()), "10:30");
+  assert.equal(cleanArrivalTime("19:00", wish()), null);
+  assert.equal(cleanArrivalTime("", wish()), null);
+  // No wish at all: the whole working day is on offer.
+  assert.equal(
+    arrivalTimes(wish({ preferredTimeWindow: null })).at(-1),
+    "19:30",
   );
 });

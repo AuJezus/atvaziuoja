@@ -573,6 +573,18 @@ export async function notifyProOffer(pro: Pro, job: ProOfferJob, link: string) {
   return sendEmail(pro.email, subject, html);
 }
 
+/**
+ * The sign-in link by SMS, for a fixer who joined by answering a texted
+ * offer and has no email on file. One plain segment.
+ */
+export function sendProLoginSms(phone: string, link: string) {
+  return sendSms(
+    phone,
+    `Atvaziuoja.lt: prisijungimo nuoroda (galioja ${EMAIL_LINK_MINUTES} min.): ${link.replace(/^https?:\/\//, "")}`,
+    { priority: SMS_PRIORITY_JOB },
+  );
+}
+
 /** A job offer texted to a fixer who has not signed up. */
 export function sendLeadOfferSms(
   phone: string,

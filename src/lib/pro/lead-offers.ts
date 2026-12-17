@@ -304,6 +304,8 @@ export async function loadLeadOfferByToken(token: string) {
 export async function acceptLeadOffer(
   row: NonNullable<Awaited<ReturnType<typeof loadLeadOfferByToken>>>,
   quote: string | null = null,
+  /** The arrival time for the customer, from the hour the fixer picked. */
+  visitWindow: string | null = null,
 ) {
   const { lead, offer, request } = row;
   const now = new Date();
@@ -343,6 +345,7 @@ export async function acceptLeadOffer(
       status: "accepted",
       respondedAt: now,
       quote,
+      visitWindow,
     })
     .onConflictDoNothing();
   const [proOffer] = await db
