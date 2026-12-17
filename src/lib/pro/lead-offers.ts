@@ -112,6 +112,26 @@ function plain(text: string) {
     .trim();
 }
 
+/**
+ * The job in `room` characters without cutting a word in half: as many whole
+ * problems as fit plus "+N" for the rest, and only when even the first one
+ * is too long, that one cut at a word with "..".
+ */
+export function fitJob(job: string, room: number) {
+  if (job.length <= room) return job;
+  const items = job.split(", ");
+  for (let kept = items.length - 1; kept >= 1; kept -= 1) {
+    const text = `${items.slice(0, kept).join(", ")} +${items.length - kept}`;
+    if (text.length <= room) return text;
+  }
+  const more = items.length > 1 ? ` +${items.length - 1}` : "";
+  const space = Math.max(0, room - more.length - 2);
+  const cut = items[0].slice(0, space + 1);
+  const atWord = cut.lastIndexOf(" ");
+  const first = (atWord > 0 ? cut.slice(0, atWord) : cut.slice(0, space)).trim();
+  return `${first}..${more}`;
+}
+
 /** The whole offer in one plain SMS segment; the job text gives way first. */
 export function leadSmsText(view: OfferView, link: string) {
   const head = "Atvaziuoja.lt: klientas iesko meistro. ";
@@ -126,8 +146,7 @@ export function leadSmsText(view: OfferView, link: string) {
   const job = plain(view.problems || view.category);
   const rest = plain(details ? `, ${details}.` : ".");
   const room = SMS_SEGMENT - head.length - tail.length - rest.length;
-  const shown =
-    job.length <= room ? job : `${job.slice(0, Math.max(0, room - 2))}..`;
+  const shown = fitJob(job, room);
   return `${head}${shown}${rest}${tail}`;
 }
 
