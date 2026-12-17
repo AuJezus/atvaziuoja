@@ -225,6 +225,44 @@ export function isStopMessage(text: string) {
   );
 }
 
+const YES_WORDS = new Set([
+  "gerai", "taip", "ok", "okay", "okey", "imu", "imsiu", "paimsiu", "tinka",
+  "galiu", "galiu", "sutinku", "domina", "noriu", "yes", "da", "ага",
+  "да", "хорошо", "ок", "беру", "согласен",
+]);
+const NO_WORDS = new Set(["ne", "no", "нет", "не"]);
+
+/**
+ * A short reply that agrees ("gerai", "taip, imu", "ok") instead of using
+ * the link. Anything long, or with a "no" in it, is left for a person.
+ */
+export function isYesMessage(text: string) {
+  if (text.length > 60) return false;
+  const words = text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z\u0400-\u04ff]+/)
+    .filter(Boolean);
+  if (words.some((word) => NO_WORDS.has(word))) return false;
+  return words.some((word) => YES_WORDS.has(word));
+}
+
+/** True when the gateway already holds a text under this id of ours. */
+export async function gatewayHasMessage(
+  config: SmsGatewayConfig,
+  id: string,
+  fetchFn: typeof fetch = fetch,
+) {
+  const res = await fetchFn(`${config.url}/messages/${encodeURIComponent(id)}`, {
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+    },
+    signal: AbortSignal.timeout(15_000),
+  });
+  return res.ok;
+}
+
 const INBOUND_WEBHOOK_ID = "atvaziuoja-inbound";
 
 /**

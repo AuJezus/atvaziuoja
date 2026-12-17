@@ -7,6 +7,7 @@ import {
   fitJob,
   nextRetry,
   retryId,
+  yesReplyText,
   leadSmsText,
   pickLeadsForOffer,
   withinSmsHours,
@@ -136,4 +137,12 @@ test("a failed job text is sent again only while its last retry failed", () => {
     [1, 2, 3, 4].map((attempt) => [retryId("abc", attempt), "Failed"]),
   );
   assert.equal(nextRetry("abc", allFailed), 0);
+});
+
+test("the answer to a texted yes fits one plain SMS", () => {
+  for (const text of [yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"), yesReplyText(null)]) {
+    assert.ok(text.length <= 160, String(text.length));
+    assert.match(text, /^[\x20-\x7e]+$/);
+  }
+  assert.match(yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"), /atvaziuoja\.lt\/p\/abcdefghijkl$/);
 });

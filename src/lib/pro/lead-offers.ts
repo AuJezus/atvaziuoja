@@ -18,6 +18,7 @@ import {
   sendLeadOfferSms,
 } from "@/lib/notifications";
 import {
+  gatewayHasMessage,
   gatewayPhoneHash,
   gatewayQueuedTimes,
   smsGatewayConfig,
@@ -482,4 +483,57 @@ export async function retryFailedLeadOffers(
     }
   }
   return sent;
+}
+
+/** The texts that answer a "gerai": each fits one plain SMS with its link. */
+export function yesReplyText(link: string | null) {
+  return link
+    ? `Aciu! Kad darbas butu jusu, paspauskite nuoroda ir patvirtinkite: ${link.replace(/^https?:\/\//, "")}`
+    : "Aciu! Registracija trunka 2 min., po jos siusime uzsakymus: atvaziuoja.lt/meistrams";
+}
+
+/**
+ * A fixer lead answered "gerai" by text instead of using the link: one short
+ * text back with the link again. For a job offer still open that is the
+ * offer's own link; for an invitation, the sign-up page. Each offer (or
+ * invitation) is answered once. Returns what was done, for the ops note.
+ */
+export async function answerYesReply(sender: string, now = Date.now()) {
+  const config = smsGatewayConfig();
+  if (!config) return null;
+  const phone = normalizePhone(sender);
+  const lead = (await db.select().from(fixerLeads)).find(
+    (row) => normalizePhone(row.phone) === phone,
+  );
+  if (!lead || lead.status !== "new") return null;
+
+  const [offer] = await db
+    .select()
+    .from(leadOffers)
+    .where(
+      and(
+        eq(leadOffers.leadId, lead.id),
+        gte(leadOffers.createdAt, new Date(now - REQUEST_FRESH_MS)),
+      ),
+    )
+    .orderBy(desc(leadOffers.createdAt))
+    .limit(1);
+  let link: string | null = null;
+  let id = `yi-${lead.id}`.slice(0, 36);
+  if (offer && offer.status === "sent") {
+    const [request] = await db
+      .select()
+      .from(requests)
+      .where(eq(requests.id, offer.requestId))
+      .limit(1);
+    if (request && requestIsOpenForOffers(request)) {
+      link = leadOfferUrl(offer.token);
+      id = `y-${offer.id}`;
+    }
+  }
+  if (!link && !lead.invitedAt && !offer) return null;
+  if (await gatewayHasMessage(config, id)) return "already";
+  const sent = await sendLeadOfferSms(lead.phone, yesReplyText(link), undefined, id);
+  if (!sent) return null;
+  return link ? "offer-link" : "signup-link";
 }

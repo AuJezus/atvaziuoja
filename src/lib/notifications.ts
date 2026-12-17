@@ -613,12 +613,19 @@ export async function notifyOpsInboundSms(
   message: string,
   who: string | null,
   stopped: boolean,
+  answered: string | null = null,
 ) {
+  const answers: Record<string, string> = {
+    "offer-link": "↩️ Atsakyta SMS: paprašyta paspausti darbo nuorodą (nuoroda išsiųsta dar kartą).",
+    "signup-link": "↩️ Atsakyta SMS: išsiųsta registracijos nuoroda.",
+    already: "↩️ Nuoroda jam jau buvo pakartota, antrą kartą nesiunčiame.",
+  };
   await sendTelegram(
     [
       `💬 SMS nuo ${sender}${who ? ` (${who})` : ""}`,
       message.slice(0, 600),
       stopped ? "⛔ Paprašė neberašyti: daugiau SMS negaus." : null,
+      answered ? (answers[answered] ?? null) : null,
     ]
       .filter(Boolean)
       .join("\n"),
