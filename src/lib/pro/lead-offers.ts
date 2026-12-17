@@ -202,12 +202,12 @@ export async function offerRequestToLeads(request: Request, now = Date.now()) {
   );
   const view = offerView(request);
 
-  // Job texts go first in the phone's queue, but still 30 to 60 seconds
+  // Job texts go first in the phone's queue, but still 1 to 2 minutes
   // apart: eight at once got some of them refused by the operator.
   const times = spreadTimes(chosen.length, Date.now(), {
     firstMs: 20_000,
-    minGapMs: 30_000,
-    maxGapMs: 60_000,
+    minGapMs: 60_000,
+    maxGapMs: 120_000,
   });
   let sent = 0;
   for (const [index, lead] of chosen.entries()) {
@@ -448,8 +448,8 @@ export async function retryFailedLeadOffers(
 
   const times = spreadTimes(due.length, Date.now(), {
     firstMs: 20_000,
-    minGapMs: 30_000,
-    maxGapMs: 60_000,
+    minGapMs: 60_000,
+    maxGapMs: 120_000,
   });
   let sent = 0;
   for (const [index, text] of due.entries()) {
