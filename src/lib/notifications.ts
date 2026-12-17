@@ -1,3 +1,4 @@
+import { recordSms } from "@/lib/sms-history";
 import { Resend } from "resend";
 import { callSummary, type CallResult } from "@/lib/ai-calls";
 import twilio from "twilio";
@@ -154,6 +155,7 @@ async function sendSms(
       const parts = smsParts(text);
       if (parts > 1) console.warn("[sms] text takes", parts, "parts:", text.length, "chars");
       await sendViaGateway(gateway, destination, text, queue);
+      await recordSms("out", destination, text);
       try {
         const warning = await countSentSms();
         if (warning) await sendTelegram(warning);

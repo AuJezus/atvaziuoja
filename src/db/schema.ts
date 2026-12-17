@@ -601,5 +601,26 @@ export const smsLog = sqliteTable(
   (table) => [index("sms_log_created_idx").on(table.createdAt)],
 );
 
+/**
+ * Every text the business phone sent for the site and every text it
+ * received, so a conversation with a fixer or customer can be read back.
+ */
+export const smsMessages = sqliteTable(
+  "sms_messages",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    direction: text("direction", { enum: ["in", "out"] }).notNull(),
+    phone: text("phone").notNull(),
+    body: text("body").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("sms_messages_created_idx").on(table.createdAt),
+    index("sms_messages_phone_idx").on(table.phone, table.createdAt),
+  ],
+);
+
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;

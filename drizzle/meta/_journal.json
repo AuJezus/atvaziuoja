@@ -99,6 +99,13 @@
       "when": 1797495510801,
       "tag": "0013_customer_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1797528643229,
+      "tag": "0014_sms_messages",
+      "breakpoints": true
     }
   ]
 }
