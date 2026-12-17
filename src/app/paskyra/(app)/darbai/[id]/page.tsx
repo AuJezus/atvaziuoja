@@ -10,6 +10,7 @@ import {
 } from "@/components/pro/ui";
 import { completeJobAction, setJobStatusAction } from "@/lib/pro/actions";
 import { requirePro } from "@/lib/pro/auth";
+import { reviewForRequest } from "@/lib/closeout/service";
 import { loadJob } from "@/lib/pro/data";
 import {
   DOCS_PATH,
@@ -44,6 +45,11 @@ export default async function ProJobPage({ params, searchParams }: Props) {
   const hasInvoice = documents.some(
     (doc) => doc.kind === "invoice" && doc.status === "issued",
   );
+
+  const review =
+    job.requestId && job.status === "done"
+      ? await reviewForRequest(job.requestId)
+      : null;
 
   const startMs = job.startsAt?.getTime();
   const phone = client?.phone;
@@ -117,6 +123,29 @@ export default async function ProJobPage({ params, searchParams }: Props) {
               Išrašyti sąskaitą
             </Link>
           )}
+        </section>
+      )}
+
+      {review && (
+        <section className="pro-card">
+          <p className="pro-eyebrow">Kliento atsiliepimas</p>
+          <p
+            className="mt-1 text-2xl tracking-widest text-[var(--pro-lime)]"
+            aria-label={`${review.rating} iš 5`}
+          >
+            {"★".repeat(review.rating)}
+            <span className="text-[var(--pro-line)]">
+              {"★".repeat(5 - review.rating)}
+            </span>
+          </p>
+          {review.text && (
+            <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line">
+              {review.text}
+            </p>
+          )}
+          <p className="mt-2 text-sm text-[var(--pro-muted)]">
+            {review.authorName}. Atsiliepimas rodomas Atvažiuoja.lt svetainėje.
+          </p>
         </section>
       )}
 

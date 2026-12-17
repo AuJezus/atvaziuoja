@@ -41,6 +41,13 @@ import { normalizePhone, sendManualSms } from "@/lib/notifications";
 import { plainSms, smsParts } from "@/lib/sms-gateway";
 import { recentSms } from "@/lib/sms-history";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
+import {
+  adminCloseOut,
+  adminSendReviewRequest,
+  closeoutSummary,
+  listReviews,
+  setReviewHidden,
+} from "@/lib/closeout/service";
 import { loadOffersForRequest } from "@/lib/pro/offers";
 
 /**
@@ -117,8 +124,29 @@ async function detail(row: Request, now: number) {
       urgent: priorityOf(row) === "urgent",
     },
   );
+  const after = await closeoutSummary(row);
   return {
     ...summary(row, now),
+    // What happened after the visit: the fixer's answer and the review.
+    afterVisit: {
+      fixerAskedAt: after.closeout?.askedAt?.toISOString() ?? null,
+      timesAsked: after.closeout?.askCount ?? 0,
+      outcome: after.closeout?.outcome ?? null,
+      finalPriceEur: after.closeout?.finalPrice ?? null,
+      answeredVia: after.closeout?.via ?? null,
+      answeredAt: after.closeout?.answeredAt?.toISOString() ?? null,
+      reviewRequestedAt: after.closeout?.reviewAskedAt?.toISOString() ?? null,
+      customerReport: after.closeout?.customerReport ?? null,
+      review: after.review
+        ? {
+            rating: after.review.rating,
+            text: after.review.text,
+            shownAs: after.review.authorName,
+            hidden: after.review.hidden,
+            at: after.review.createdAt.toISOString(),
+          }
+        : null,
+    },
     customer: {
       name: row.name,
       phone: row.phone,
@@ -245,6 +273,62 @@ export const adminTools: Tool[] = [
         ...summary(result.request, now),
         customerNotified: result.customerNotified,
       };
+    },
+  ),
+  tool(
+    "close_out_job",
+    'Close a confirmed visit after it happened (normally the fixer does this from their link or by SMS). outcome "done" marks the request done and records finalPrice in euros; "fixer_no_show" sends the request back to finding a fixer; "customer_cancelled" closes it as cancelled. No outcome messages the customer, except done with askReview true, which sends the customer a review request by email and SMS and needs the owner\'s approval first.',
+    {
+      code,
+      outcome: z.enum(["done", "fixer_no_show", "customer_cancelled"]),
+      finalPrice: z.number().min(0).max(100000).optional(),
+      askReview: z.boolean().optional(),
+    },
+    async (args, now) => {
+      const result = await adminCloseOut({ ref: args.code, ...args });
+      return {
+        ...summary(result.request, now),
+        reviewRequest:
+          typeof result.review === "object"
+            ? result.review
+            : result.review === "already"
+              ? "already asked"
+              : "not sent",
+      };
+    },
+  ),
+  tool(
+    "send_review_request",
+    `Ask the customer of a request that is done for a review, by email and SMS, once. Fails if they were already asked or already left one. ${CUSTOMER_WARNING}`,
+    { code },
+    async (args) => adminSendReviewRequest(args.code),
+  ),
+  tool(
+    "list_reviews",
+    "Every customer review, newest first: stars, text, the first name it is shown with, the request code, the fixer, and whether it is hidden from the public site. Reviews are written only by customers of finished jobs.",
+    {},
+    async () => ({
+      reviews: (await listReviews()).map(
+        ({ review, code: requestCode, fixer }) => ({
+          code: requestCode,
+          rating: review.rating,
+          text: review.text,
+          shownAs: review.authorName,
+          fixer,
+          hidden: review.hidden,
+          at: review.createdAt.toISOString(),
+        }),
+      ),
+    }),
+    true,
+  ),
+  tool(
+    "set_review_hidden",
+    "Take a customer's review off the public site (hidden true) or put it back (false). Only for abuse or personal data in the text: low ratings stay public.",
+    { code, hidden: z.boolean() },
+    async (args) => {
+      const review = await setReviewHidden(args.code, args.hidden);
+      return { code: args.code, hidden: review.hidden };
     },
   ),
   tool(

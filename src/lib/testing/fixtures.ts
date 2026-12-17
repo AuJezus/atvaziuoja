@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import { db } from "@/db";
 import {
   fixerLeads,
+  jobCloseouts,
   leadOffers,
   proBlocks,
   proClients,
@@ -12,6 +13,7 @@ import {
   pros,
   proSessions,
   requests,
+  reviews,
   smsLog,
   smsMessages,
   type NewPro,
@@ -21,6 +23,8 @@ import {
 /** Empties every table a flow test writes to, children first. */
 export async function clearDb() {
   for (const table of [
+    reviews,
+    jobCloseouts,
     proDocuments,
     proJobs,
     proClients,
