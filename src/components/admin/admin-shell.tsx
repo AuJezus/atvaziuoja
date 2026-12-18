@@ -30,7 +30,12 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
         ),
       ),
   ]);
-  const counts = { requests: open.count, pros: newPros.count, connect: 0 };
+  const counts = {
+    requests: open.count,
+    pros: newPros.count,
+    prices: 0,
+    connect: 0,
+  };
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl">
@@ -56,7 +61,7 @@ export async function AdminShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Admin menu"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-[var(--pro-line)] bg-[var(--pro-card)]/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-[var(--pro-line)] bg-[var(--pro-card)]/95 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
       >
         <AdminTabs variant="bottom" counts={counts} />
         <form action={adminLogoutAction} className="flex">

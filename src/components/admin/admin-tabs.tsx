@@ -1,20 +1,22 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Bot, Inbox, Users, type LucideIcon } from "lucide-react";
+import { Bot, Euro, Inbox, Users, type LucideIcon } from "lucide-react";
 import { ProLink as Link } from "@/components/pro/link";
 import { cn } from "@/lib/utils";
 
-type TabId = "requests" | "pros" | "connect";
+type TabId = "requests" | "pros" | "prices" | "connect";
 
 const tabs: { id: TabId; href: string; label: string; icon: LucideIcon }[] = [
   { id: "requests", href: "/admin", label: "Requests", icon: Inbox },
   { id: "pros", href: "/admin/pros", label: "Fixers", icon: Users },
+  { id: "prices", href: "/admin/prices", label: "Prices", icon: Euro },
   { id: "connect", href: "/admin/connect", label: "Claude", icon: Bot },
 ];
 
 function activeTab(pathname: string): TabId {
   if (pathname.startsWith("/admin/pros")) return "pros";
+  if (pathname.startsWith("/admin/prices")) return "prices";
   if (pathname.startsWith("/admin/connect")) return "connect";
   return "requests";
 }
