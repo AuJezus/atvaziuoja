@@ -79,9 +79,13 @@ function refreshReviews() {
   }
 }
 
-/** The fixer question can be switched off with CLOSEOUT_ASKS=off. */
+/**
+ * The texted question "is the job done?" is off unless CLOSEOUT_ASKS=on: the
+ * fixer closes the job themselves (their link, their account, an invoice),
+ * and a visit nobody closed shows up in the admin's daily list.
+ */
 export function closeoutAsksAreOn() {
-  return process.env.CLOSEOUT_ASKS?.trim().toLowerCase() !== "off";
+  return process.env.CLOSEOUT_ASKS?.trim().toLowerCase() === "on";
 }
 
 /** Review requests can be switched off with REVIEW_REQUESTS_AUTO=off. */
@@ -349,6 +353,42 @@ export async function closeOutDone(input: {
   }
   refreshPages(request.id);
   return { request: updated, price, review };
+}
+
+/**
+ * The fixer finished the job in their account: marked it done, issued an
+ * invoice for it or marked the invoice paid. Closes the request it came
+ * from, with that amount as the final price. Never throws.
+ */
+export async function closeOutFromDashboard(input: {
+  proId: string;
+  jobId: string;
+  price: number | null;
+  /** An invoice written ahead of the visit does not finish the job. */
+  onlyAfterVisit?: boolean;
+}) {
+  try {
+    const [row] = await db
+      .select({ job: proJobs, request: requests })
+      .from(proJobs)
+      .innerJoin(requests, eq(requests.id, proJobs.requestId))
+      .where(and(eq(proJobs.id, input.jobId), eq(proJobs.proId, input.proId)))
+      .limit(1);
+    if (!row || row.request.proId !== input.proId) return false;
+    const { request, job } = row;
+    if (request.status !== "confirmed" && request.status !== "done") {
+      return false;
+    }
+    const visitAt = visitAtOf(request, job);
+    if (input.onlyAfterVisit && (visitAt === null || Date.now() < visitAt)) {
+      return false;
+    }
+    await closeOutDone({ request, price: input.price, via: "dashboard" });
+    return true;
+  } catch (error) {
+    console.error("closeOutFromDashboard failed", error);
+    return false;
+  }
 }
 
 export type NotDoneReason = "fixer_no_show" | "customer_cancelled";

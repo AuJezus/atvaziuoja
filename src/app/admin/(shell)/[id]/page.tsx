@@ -531,14 +531,25 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
               </p>
             )}
             <ul className="mt-2 space-y-1 text-sm">
-              <li>
-                <span className={MUTED}>Fixer asked if the job is done: </span>
-                {after.closeout?.askedAt
-                  ? `${dateTime(after.closeout.askedAt)}${after.closeout.askCount > 1 ? ` (asked ${after.closeout.askCount} times)` : ""}`
-                  : after.visitAt
-                    ? `not yet, they are asked about 3 hours after the visit (${dateTime(new Date(after.visitAt))})`
-                    : "not yet, the visit has no day"}
-              </li>
+              {after.closeout?.askedAt ? (
+                <li>
+                  <span className={MUTED}>
+                    Fixer asked by text if the job is done:{" "}
+                  </span>
+                  {dateTime(after.closeout.askedAt)}
+                  {after.closeout.askCount > 1
+                    ? ` (asked ${after.closeout.askCount} times)`
+                    : ""}
+                </li>
+              ) : (
+                request.status === "confirmed" && (
+                  <li className={MUTED}>
+                    The fixer closes the job themselves: on their job link, in
+                    their account, or by issuing an invoice for it. Nobody is
+                    texted about it.
+                  </li>
+                )
+              )}
               {after.closeout?.outcome && (
                 <li>
                   <span className={MUTED}>Outcome: </span>

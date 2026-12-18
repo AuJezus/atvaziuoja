@@ -16,6 +16,7 @@ import {
   type ProDocument,
   type ProDocumentKind,
 } from "@/db/schema";
+import { closeOutFromDashboard } from "@/lib/closeout/service";
 import { requirePro } from "@/lib/pro/auth";
 import { serverTrack, trackPro } from "@/lib/server-analytics";
 import {
@@ -220,9 +221,10 @@ export async function createDocumentAction(formData: FormData) {
     ? await loadDocument(pro.id, data.parentId)
     : null;
 
+  const docJobId = jobId ?? parent?.jobId ?? null;
   const id = await insertNumbered(pro, data.kind, {
     clientId,
-    jobId: jobId ?? parent?.jobId ?? null,
+    jobId: docJobId,
     parentId: parent?.kind === "quote" ? parent.id : null,
     seller,
     buyer: {
@@ -236,6 +238,17 @@ export async function createDocumentAction(formData: FormData) {
     dueDate: data.dueDate,
     note: data.note,
   });
+
+  // An invoice for an Atvažiuoja job after the visit means the job is done:
+  // the request is closed and the customer is asked for a review.
+  if (data.kind === "invoice" && docJobId) {
+    await closeOutFromDashboard({
+      proId: pro.id,
+      jobId: docJobId,
+      price: sumLines(data.lines),
+      onlyAfterVisit: true,
+    });
+  }
 
   trackPro(pro, "pro_document_created", {
     kind: data.kind,
@@ -290,6 +303,11 @@ export async function markPaidAction(formData: FormData) {
           eq(proJobs.status, "scheduled"),
         ),
       );
+    await closeOutFromDashboard({
+      proId: pro.id,
+      jobId: doc.jobId,
+      price: doc.total,
+    });
   }
 
   if (method === "cash") {

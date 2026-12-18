@@ -10,6 +10,7 @@ import {
   adminCloseOut,
   askDueCloseouts,
   closeOutDone,
+  closeOutFromDashboard,
   closeOutNotDone,
   handleCloseoutReply,
   loadCustomerAftercare,
@@ -31,6 +32,8 @@ before(migrateTestDb);
 beforeEach(async () => {
   resetOutbox();
   await clearDb();
+  // The texted question is opt-in; most tests here are about it.
+  process.env.CLOSEOUT_ASKS = "on";
 });
 afterEach(() => {
   delete process.env.REVIEW_REQUESTS_AUTO;
@@ -99,9 +102,9 @@ test("the fixer is asked once after the visit, reminded once, then left alone", 
   assert.equal((await reload(request.id)).status, "confirmed");
 });
 
-test("CLOSEOUT_ASKS=off stops the question", async () => {
+test("without CLOSEOUT_ASKS=on no fixer is texted", async () => {
   await bookedVisit();
-  process.env.CLOSEOUT_ASKS = "off";
+  delete process.env.CLOSEOUT_ASKS;
   assert.equal((await askDueCloseouts(VISIT + 4 * HOUR)).length, 0);
   assert.equal(outbox.texts.length, 0);
 });
@@ -393,4 +396,54 @@ test("the customer's no-show report reaches ops once and only after the visit ti
   );
   assert.equal(outbox.texts.length, 0);
   assert.equal((await reload(request.id)).status, "confirmed");
+});
+
+test("finishing the job in the account closes the request; an early invoice does not", async () => {
+  const { request, pro } = await bookedVisit();
+  const [job] = await db
+    .select()
+    .from(proJobs)
+    .where(eq(proJobs.requestId, request.id));
+  const other = await makePro();
+  const realNow = Date.now;
+  try {
+    Date.now = () => VISIT - HOUR;
+    assert.equal(
+      await closeOutFromDashboard({
+        proId: pro.id,
+        jobId: job.id,
+        price: 120,
+        onlyAfterVisit: true,
+      }),
+      false,
+    );
+    assert.equal((await reload(request.id)).status, "confirmed");
+    Date.now = () => VISIT + HOUR;
+    assert.equal(
+      await closeOutFromDashboard({ proId: other.id, jobId: job.id, price: 1 }),
+      false,
+      "another fixer cannot close it",
+    );
+    assert.equal(
+      await closeOutFromDashboard({
+        proId: pro.id,
+        jobId: job.id,
+        price: 120,
+        onlyAfterVisit: true,
+      }),
+      true,
+    );
+  } finally {
+    Date.now = realNow;
+  }
+  assert.equal((await reload(request.id)).status, "done");
+  const [row] = await db
+    .select()
+    .from(jobCloseouts)
+    .where(eq(jobCloseouts.requestId, request.id));
+  assert.equal(row.finalPrice, 120);
+  assert.equal(row.via, "dashboard");
+  assert.equal(emailsTo(request.email).length, 1);
+  assert.equal(textsTo(request.phone).length, 1);
+  assert.equal(textsTo(pro.phone).length, 0, "the fixer is not texted");
 });
