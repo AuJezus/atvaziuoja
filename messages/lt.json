@@ -399,7 +399,14 @@
       "descriptionOptional": "Papildoma informacija (nebūtina)",
       "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar...",
       "leadMulti": "Galite pasirinkti kelis darbus vienam vizitui. Kainos ir trukmė — prognozės.",
-      "jobsLabel": "{category} — dažniausi darbai"
+      "jobsLabel": "{category} — dažniausi darbai",
+      "describeLabel": "Aprašykite savo žodžiais",
+      "describePlaceholder": "Pvz. laša čiaupas virtuvėje arba reikia pakabinti televizorių",
+      "describeHint": "Patys parinksime tinkamą meistrą ir paklausime tik to, ko trūksta.",
+      "describeCta": "Tęsti",
+      "describeBusy": "Ieškome…",
+      "describeTooShort": "Parašykite bent kelis žodžius, kas nutiko.",
+      "orPick": "Arba pasirinkite iš sąrašo"
     },
     "schedule": {
       "title": "Kada ir kur?",
@@ -497,7 +504,9 @@
       "fallbackLead": "Kuo daugiau detalių — tuo greičiau rasime tinkamą meistrą.",
       "descriptionRequired": "Aprašykite darbą *",
       "descriptionOptional": "Aprašymas (nebūtina)",
-      "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar..."
+      "descriptionPlaceholder": "Pvz. teka po kriaukle virtuvėje, pastebėjome vakar...",
+      "jobLabel": "Darbas:",
+      "changeJob": "Keisti"
     },
     "confirm": {
       "title": "Ieškome tinkamo meistro",

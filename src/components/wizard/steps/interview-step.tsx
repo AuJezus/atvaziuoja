@@ -59,6 +59,8 @@ type Props = {
   onEditingChange: (editing: boolean) => void;
   onAnsweredCountChange: (count: number) => void;
   onUnavailableChange: (unavailable: boolean) => void;
+  /** Back to the job list: the picked job was not what the customer meant. */
+  onChangeJob: () => void;
 };
 
 const MAX_IMAGES = 5;
@@ -86,8 +88,10 @@ export function InterviewStep({
   onEditingChange,
   onAnsweredCountChange,
   onUnavailableChange,
+  onChangeJob,
 }: Props) {
   const t = useTranslations("wizard.interview");
+  const tCatalog = useTranslations("catalog");
   const tEstimates = useTranslations("wizard.estimates");
   const locale = useLocale();
   const bands = useBandLabels();
@@ -100,6 +104,8 @@ export function InterviewStep({
   /** Ignore stale assist responses after a newer send or unmount. */
   const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  /** Model errors in a row; after two the plain description form takes over. */
+  const failuresRef = useRef(0);
 
   const [input, setInput] = useState("");
   const [question, setQuestion] = useState<QuickQuestion | null>(null);
@@ -159,6 +165,20 @@ export function InterviewStep({
     }, 50);
     return () => window.clearInterval(id);
   }, [editing]);
+
+  /**
+   * One error asks for another try. A second in a row means the model is down:
+   * switch to the plain form, so "Toliau" is never locked behind a dead chat.
+   */
+  function failed() {
+    failuresRef.current += 1;
+    if (failuresRef.current >= 2) {
+      setUnavailable(true);
+      setNotice(t("aiDisabled"));
+    } else {
+      setNotice(t("aiFailed"));
+    }
+  }
 
   async function send(
     content: string,
@@ -274,10 +294,11 @@ export function InterviewStep({
       if (requestId !== requestIdRef.current) return;
 
       if (!res.ok || !data.assist) {
-        setNotice(t("aiFailed"));
+        failed();
         return;
       }
 
+      failuresRef.current = 0;
       const assist = data.assist;
       // A kickoff turn answers nothing, so an acknowledgement ("Ačiū už
       // atsakymą") would be thanking the customer for the previous job.
@@ -350,7 +371,7 @@ export function InterviewStep({
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
       if (requestId !== requestIdRef.current) return;
-      setNotice(t("aiFailed"));
+      failed();
     } finally {
       if (requestId === requestIdRef.current) setThinking(false);
     }
@@ -532,6 +553,18 @@ export function InterviewStep({
     bands,
   );
 
+  // What the questions are about, with a way out if it is the wrong job.
+  const pickedJobs =
+    values.category && values.category !== "nezinau"
+      ? (values.problems ?? [])
+          .map((id) => {
+            const key = `problems.${values.category}.${id}`;
+            return tCatalog.has(key) ? tCatalog(key) : "";
+          })
+          .filter(Boolean)
+          .join(", ")
+      : "";
+
   // AI unreachable: fall back to the plain description + photos form.
   if (unavailable) {
     return (
@@ -681,6 +714,20 @@ export function InterviewStep({
               {t("title")}
             </h1>
             <p className="mt-2 text-[var(--ink-muted)]">{t("lead")}</p>
+
+            {pickedJobs ? (
+              <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-[var(--ink)]">
+                <span className="text-[var(--ink-muted)]">{t("jobLabel")}</span>
+                <span className="font-medium">{pickedJobs}</span>
+                <button
+                  type="button"
+                  onClick={onChangeJob}
+                  className="font-medium text-[var(--pine)] underline underline-offset-2"
+                >
+                  {t("changeJob")}
+                </button>
+              </p>
+            ) : null}
 
             <div className="mt-5 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] shadow-[0_18px_50px_-38px_rgba(36,21,54,0.5)]">
               <div className="relative">

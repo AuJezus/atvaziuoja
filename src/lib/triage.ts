@@ -1,3 +1,4 @@
+import { AI_MODEL } from "@/lib/ai-model";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
 import { eq } from "drizzle-orm";
@@ -91,7 +92,7 @@ async function askGemini(request: Request, now: number) {
   const google = createGoogleGenerativeAI({ apiKey });
   const locale = replyLocale(request.locale);
   const result = await generateText({
-    model: google("gemini-2.5-flash"),
+    model: google(AI_MODEL),
     output: Output.object({ schema: triageSchema }),
     system: systemPrompt(languageNames[locale]),
     prompt: describe(request),

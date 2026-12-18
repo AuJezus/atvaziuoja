@@ -75,7 +75,7 @@ export const config = {
   brain: env("OUTREACH_BRAIN", "claude") as "claude" | "gemini",
   claudeBin: env("OUTREACH_CLAUDE_BIN", "claude"),
   claudeModel: env("OUTREACH_CLAUDE_MODEL"),
-  geminiModel: env("OUTREACH_GEMINI_MODEL", "gemini-2.5-flash"),
+  geminiModel: env("OUTREACH_GEMINI_MODEL", "gemini-3.5-flash-lite"),
   senderName,
   fromName: env("OUTREACH_FROM_NAME", `${senderName}, Atvažiuoja.lt`),
   signature: env("OUTREACH_SIGNATURE", `Pagarbiai,\n${senderName}\nAtvažiuoja.lt`).replace(/\\n/g, "\n"),

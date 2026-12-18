@@ -7,6 +7,8 @@ import { getRequiredFacts } from "@/config/job-questions";
 import { getJobFactTranslator } from "@/lib/job-fact-messages";
 import { normalizeCollectedFacts } from "@/lib/wizard-facts";
 import { rateLimit, readJsonBody } from "@/lib/rate-limit";
+import { AI_MODEL } from "@/lib/ai-model";
+import { scriptedSummary, tappedSuggestion } from "@/lib/wizard-script";
 
 /**
  * Every call here costs Gemini tokens, so this endpoint gets the tightest
@@ -205,7 +207,6 @@ export async function POST(request: Request) {
   if (!apiKey) {
     return NextResponse.json({ error: "aiDisabled" }, { status: 503 });
   }
-  const google = createGoogleGenerativeAI({ apiKey });
 
   const read = await readJsonBody<unknown>(request, MAX_BODY_BYTES);
   if (!read.ok) return read.response;
@@ -271,6 +272,70 @@ export async function POST(request: Request) {
   // the message catalog; the prompt above stays on the Lithuanian originals.
   const factText = await getJobFactTranslator(locale);
   const allowedKeys = requiredFacts.map((fact) => fact.id).join(", ");
+  const multiJob = (body.problems ?? []).length > 1;
+
+  /** The next checklist question exactly as authored: no model, no wait. */
+  const scriptedQuestion = (fact: (typeof requiredFacts)[number]) => ({
+    factId: fact.id,
+    text: asQuestion(factText.label(fact, { withProblem: multiJob })),
+    quickReplies: factText.suggestions(fact)?.slice(0, 5) ?? [],
+    allowPhoto: Boolean(fact.wantsPhoto),
+  });
+  const scriptedTurn = (
+    fact: (typeof requiredFacts)[number],
+    facts = seedFacts,
+  ) =>
+    NextResponse.json({
+      assist: {
+        offTopic: false,
+        reply: "",
+        question: scriptedQuestion(fact),
+        facts,
+        done: false,
+        summary: "",
+        summaryLt: "",
+        priceFrom: null,
+        priceTo: null,
+        durationFrom: null,
+        durationTo: null,
+        durationUnit: null,
+        confidence: "low",
+        askedCount: askedCount + 1,
+        maxQuestions,
+        scripted: true,
+      },
+    });
+
+  // Most answers are one tap on an authored chip, and the first question
+  // answers nothing at all. Neither needs the model: the checklist already
+  // says what to ask next, so the customer gets it without a wait. The model
+  // is kept for what it is good at: typed answers, photos, the customer's own
+  // description and the closing brief.
+  const userTurns = (body.messages ?? []).filter(
+    (message) => message.role === "user",
+  );
+  const describedOnly =
+    userTurns.length > 0 && seedFacts.length === 0 && !body.answeredFactId;
+  const answeredFact = requiredFacts.find(
+    (fact) => fact.id === body.answeredFactId,
+  );
+  const tapped =
+    Boolean(answeredFact && lastUserMessage) &&
+    tappedSuggestion(lastUserMessage!.content, [
+      ...(answeredFact!.suggestions ?? []),
+      ...(factText.suggestions(answeredFact!) ?? []),
+    ]);
+  const nothingToRead = images.length === 0 && !describedOnly;
+  if (
+    missingFacts.length > 0 &&
+    !mustFinish &&
+    nothingToRead &&
+    (body.kickoff ? !body.answeredFactId || tapped : tapped)
+  ) {
+    return scriptedTurn(missingFacts[0]);
+  }
+
+  const google = createGoogleGenerativeAI({ apiKey });
 
   const system = `Tu esi Atvažiuoja.lt užklausų asistentas Vilniuje. Tavo vienintelė užduotis — išsiaiškinti namų darbų užklausos detales, kad meistras galėtų tiksliai įvertinti darbą.
 
@@ -310,6 +375,7 @@ Taisyklės:
 - quickReplies privalo VISIŠKAI atsakyti į klausimą: paspaudęs vieną variantą klientas neturi likti skolingas papildomos informacijos.
 - Jei faktas turi „siūlomi atsakymai“, naudok juos kaip quickReplies ir suformuluok klausimą taip, kad KIEKVIENAS variantas būtų prasmingas atsakymas į jį.
 - NIEKADA nekartok klausimo, jei jo id jau yra „Jau žinoma informacija“ sąraše.
+- Jei klientas savo žinutėje jau pasakė tai, ko reikia kuriam nors faktui iš „Dar reikia išsiaiškinti“, įrašyk tą faktą į „facts“ pats ir to NEKLAUSK. Spėti negalima: įrašyk tik tai, kas pasakyta aiškiai.
 - Neklausk apie liftą, aukštą, medžiagų pirkimą ar kitus dalykus, kurių nėra sąraše.
 - „reply“ yra tik trumpas patvirtinimas (iki 1 sakinio) BE klausimo. Klausimas TIK „question.text“.${
     body.kickoff
@@ -345,7 +411,7 @@ ${
 
   try {
     const result = await generateText({
-      model: google("gemini-2.5-flash"),
+      model: google(AI_MODEL),
       output: Output.object({ schema: assistSchema }),
       system,
       messages: [
@@ -412,14 +478,7 @@ ${
 
     if (!done && !question && stillMissing[0]) {
       const fallback = stillMissing[0];
-      question = {
-        factId: fallback.id,
-        text: factText.label(fallback, {
-          withProblem: (body.problems ?? []).length > 1,
-        }),
-        quickReplies: factText.suggestions(fallback)?.slice(0, 5) ?? [],
-        allowPhoto: Boolean(fallback.wantsPhoto),
-      };
+      question = scriptedQuestion(fallback);
     }
 
     return NextResponse.json({
@@ -437,6 +496,74 @@ ${
     });
   } catch (error) {
     console.error("wizard assist failed", error);
+    // The checklist does not depend on the model: keep the interview moving
+    // with the authored question, or close it with a plain brief.
+    if (missingFacts.length > 0 && !mustFinish) {
+      // The customer opened with a description and the generic checklist
+      // starts with "what happened": that is already answered, so ask the
+      // next thing instead of the same thing again.
+      const [what, next] = missingFacts;
+      if (
+        describedOnly &&
+        lastUserMessage &&
+        next &&
+        what.messageKey?.startsWith("fallback.")
+      ) {
+        return scriptedTurn(next, [
+          {
+            key: what.id,
+            label: what.label,
+            value: lastUserMessage.content.slice(0, MAX_FACT_CHARS),
+          },
+        ]);
+      }
+      return scriptedTurn(what);
+    }
+    if (seedFacts.length > 0) {
+      const brief = (forLocale: boolean) =>
+        scriptedSummary(
+          (body.problems ?? []).map((id) => {
+            const problem = getProblem(body.category, id);
+            return forLocale
+              ? factText.problemLabel(body.category, id, problem?.label ?? id)
+              : (problem?.label ?? id);
+          }),
+          seedFacts.map((fact) => ({
+            label: forLocale
+              ? factText.storedLabel(body.category, fact.key, fact.label, {
+                  withProblem: multiJob,
+                })
+              : fact.label,
+            value: fact.value,
+          })),
+        );
+      return NextResponse.json({
+        assist: {
+          offTopic: false,
+          reply: "",
+          question: null,
+          facts: seedFacts,
+          done: true,
+          summary: brief(true),
+          summaryLt: brief(false),
+          priceFrom: null,
+          priceTo: null,
+          durationFrom: null,
+          durationTo: null,
+          durationUnit: null,
+          confidence: "low",
+          askedCount: askedCount + 1,
+          maxQuestions,
+          scripted: true,
+        },
+      });
+    }
     return NextResponse.json({ error: "aiFailed" }, { status: 500 });
   }
+}
+
+/** Authored labels are statements ("Kurioje patalpoje"); shown as questions. */
+function asQuestion(label: string) {
+  const text = label.trim();
+  return /[?.!:]$/.test(text) ? text : `${text}?`;
 }
