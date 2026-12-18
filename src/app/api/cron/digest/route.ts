@@ -6,6 +6,7 @@ import { ageLabel, buildQueue, isStale, waitingMs } from "@/lib/admin-queue";
 import { getCategory } from "@/config/catalog";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { notifyOpsDigest } from "@/lib/notifications";
+import { askDueCloseouts } from "@/lib/closeout/service";
 
 import { getAppUrl } from "@/lib/app-url";
 import { SITE_PHONE } from "@/lib/seo";
@@ -45,6 +46,13 @@ export async function GET(request: Request) {
     await runWatchdog();
   } catch (error) {
     console.error("runWatchdog failed", error);
+  }
+
+  // Yesterday's visits: ask the booked fixers whether the jobs are done.
+  try {
+    await askDueCloseouts();
+  } catch (error) {
+    console.error("askDueCloseouts failed", error);
   }
 
   const open = await db

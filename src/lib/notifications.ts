@@ -42,6 +42,7 @@ import {
   type CustomerOffer,
 } from "@/lib/pro/customer-offer-texts";
 import { EMAIL_LINK_MINUTES } from "@/lib/pro/auth";
+import { proCloseoutSms, reviewRequestMessage } from "@/lib/closeout/texts";
 
 type TelegramButton = { text: string; url: string };
 
@@ -705,6 +706,12 @@ export async function notifyOpsInboundSms(
       "⚠️ Norėta išsiųsti nuorodą dar kartą, bet SMS neišėjo. Parašykite jam patys.",
     "nothing-to-answer":
       "ℹ️ Nėra atviro pasiūlymo šiam meistrui, nuoroda nesiųsta.",
+    "closeout-done":
+      "🏁 Tai atsakymas į klausimą, ar darbas atliktas: pažymėjome atliktą.",
+    "closeout-no":
+      "⚠️ Tai atsakymas į klausimą, ar darbas atliktas: NEATLIKTAS.",
+    "closeout-unclear":
+      "❓ Šio meistro klausėme, ar darbas atliktas, bet atsakymo nesupratome. Pažymėkite užklausos puslapyje patys.",
   };
   const kinds: Record<string, string> = {
     yes: "✅ sutinka",
@@ -912,5 +919,157 @@ export async function notifyOpsInvitesHeld(failed: number, reason?: string) {
 export async function notifyOpsSmsRetried(count: number) {
   await sendTelegram(
     `🔁 Pakartotinai siunčiami ${count} SMS meistrams, kurių telefonas neišsiuntė.`,
+  );
+}
+
+/** Asks the booked fixer by text whether the job is done. */
+export function notifyProCloseoutAsk(pro: Pro, code: string, link: string) {
+  // The reminder a day later says the same words on purpose; the closeout
+  // service itself decides when an ask is due.
+  return sendSms(
+    pro.phone,
+    proCloseoutSms(code, link),
+    { priority: SMS_PRIORITY_JOB, sendAt: fixerSmsTime(Date.now()) },
+    true,
+  );
+}
+
+/**
+ * Asks the customer to rate a finished job: email, and a text that waits
+ * for the morning when the job is closed late in the evening.
+ */
+export async function notifyCustomerReviewRequest(request: Request) {
+  const { customerLink } = requestSummary(request);
+  const message = reviewRequestMessage(request, customerLink);
+  const [email, sms] = await Promise.all([
+    sendEmail(request.email, message.subject, message.html),
+    sendSms(request.phone, message.sms, {
+      priority: SMS_PRIORITY_CUSTOMER,
+      sendAt: fixerSmsTime(Date.now()),
+    }),
+  ]);
+  return { email, sms };
+}
+
+const viaLabels = {
+  link: "nuoroda",
+  sms: "SMS atsakymu",
+  dashboard: "paskyroje",
+  admin: "admin",
+} as const;
+
+function channelsLt(sent: { email: boolean; sms: boolean }) {
+  return [sent.sms ? "SMS" : null, sent.email ? "el. paštu" : null]
+    .filter(Boolean)
+    .join(" ir ");
+}
+
+/** Ops note that fixers were asked whether their jobs are done. */
+export async function notifyOpsCloseoutAsked(
+  asked: { code: string; fixer: string; reminder: boolean }[],
+) {
+  if (asked.length === 0) return;
+  await sendTelegram(
+    [
+      `❓ Paklausėme meistrų, ar darbai atlikti (${asked.length})`,
+      ...asked.map(
+        (entry) =>
+          `• ${entry.code}: ${entry.fixer}${entry.reminder ? " (priminimas)" : ""}`,
+      ),
+    ].join("\n"),
+  );
+}
+
+/** Ops note that a job was closed as done, and whether a review was asked. */
+export async function notifyOpsJobDone(
+  request: Request,
+  info: {
+    price: number | null;
+    via: keyof typeof viaLabels;
+    review: { email: boolean; sms: boolean } | "off" | "already";
+  },
+) {
+  const review =
+    info.review === "off"
+      ? "Atsiliepimo neprašėme."
+      : info.review === "already"
+        ? null
+        : channelsLt(info.review)
+          ? `Kliento paprašėme atsiliepimo (${channelsLt(info.review)}).`
+          : "⚠️ Atsiliepimo prašymo išsiųsti nepavyko.";
+  await sendTelegram(
+    [
+      `🏁 ${request.publicCode}: darbas atliktas (${request.meistrasName ?? "meistras"}, ${viaLabels[info.via]})`,
+      `Galutinė kaina: ${info.price !== null ? `${info.price} €` : "nenurodyta"}`,
+      review,
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
+  );
+}
+
+/** Ops alert that a confirmed visit did not end in a finished job. */
+export async function notifyOpsJobNotDone(
+  request: Request,
+  fixer: string,
+  what:
+    | { kind: "fixer_no_show" }
+    | { kind: "customer_cancelled" }
+    | { kind: "moved"; day: string }
+    | { kind: "sms_no" },
+) {
+  const lines = {
+    fixer_no_show: [
+      `🚨 ${request.publicCode}: ${fixer} neatvyko pas klientą`,
+      "Užklausa grąžinta į meistro paiešką. Klientui nepranešta: susisiekite su juo.",
+    ],
+    customer_cancelled: [
+      `↩️ ${request.publicCode}: ${fixer} sako, kad klientas atšaukė arba jo nebuvo`,
+      "Užklausa uždaryta kaip atšaukta. Klientui nieko nesiuntėme.",
+    ],
+    moved: [
+      `📅 ${request.publicCode}: ${fixer} sako, kad darbas perkeltas arba dar nebaigtas`,
+      `Nauja data: ${what.kind === "moved" ? what.day : ""}. Po jos paklausime dar kartą.`,
+    ],
+    sms_no: [
+      `⚠️ ${request.publicCode}: ${fixer} SMS atsakė, kad darbas NEATLIKTAS`,
+      "Priežasties nežinome: paskambinkite meistrui arba klientui.",
+    ],
+  }[what.kind];
+  await sendTelegram(
+    [...lines, `Klientas: ${request.name}, ${request.phone}`].join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
+  );
+}
+
+/** Ops note with every new customer review; low ratings stand out. */
+export async function notifyOpsReview(
+  request: Request,
+  review: { rating: number; text: string | null; authorName: string },
+) {
+  await sendTelegram(
+    [
+      `${review.rating <= 2 ? "🚨" : "⭐"} Naujas atsiliepimas ${request.publicCode}: ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}`,
+      `${review.authorName} apie ${request.meistrasName ?? "meistrą"}`,
+      review.text ? `„${review.text.slice(0, 600)}“` : "Be teksto.",
+      "Atsiliepimas jau rodomas svetainėje. Paslėpti galima užklausos puslapyje.",
+    ].join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}#closeout`) }],
+  );
+}
+
+/** Ops alert when the customer says the fixer did not come or did not finish. */
+export async function notifyOpsCustomerReport(
+  request: Request,
+  kind: "no_show" | "not_done",
+) {
+  await sendTelegram(
+    [
+      `🚨 ${request.publicCode}: klientas praneša, kad ${kind === "no_show" ? "meistras neatvyko" : "darbas neatliktas"}`,
+      `Meistras: ${request.meistrasName ?? "?"}${request.meistrasPhone ? `, ${request.meistrasPhone}` : ""}`,
+      `Klientas: ${request.name}, ${request.phone}`,
+    ].join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}#closeout`) }],
   );
 }

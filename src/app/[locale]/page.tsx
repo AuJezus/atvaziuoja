@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { HomeHero } from "@/components/home/home-hero";
 import { StepsSection } from "@/components/home/steps-section";
 import { ProsBand } from "@/components/home/pros-band";
+import { ReviewsSection } from "@/components/home/reviews-section";
 import { StickyCta } from "@/components/layout/sticky-cta";
 import { SeoContent } from "@/components/home/seo-content";
 import { GoogleAds } from "@/components/seo/google-ads";
@@ -23,6 +24,10 @@ import {
 type Props = {
   params: Promise<{ locale: Locale }>;
 };
+
+// The page shows customer reviews from the database. A new or hidden review
+// rebuilds it at once; the hourly refresh is only the safety net.
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -153,6 +158,7 @@ export default async function HomePage({ params }: Props) {
       <main>
         <HomeHero />
         <StepsSection />
+        <ReviewsSection />
         <SeoContent />
         <ProsBand />
       </main>

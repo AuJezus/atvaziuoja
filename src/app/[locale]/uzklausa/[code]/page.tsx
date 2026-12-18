@@ -18,6 +18,13 @@ import { PageEnter } from "@/components/layout/page-enter";
 import { CancelForm } from "@/components/status/cancel-form";
 import { OfferCard } from "@/components/status/offer-card";
 import {
+  ReportProblem,
+  ReviewForm,
+  StarRow,
+} from "@/components/status/review-form";
+import { loadCustomerAftercare } from "@/lib/closeout/service";
+import { reviewAuthorName } from "@/lib/closeout/texts";
+import {
   customerAwaitsNewTime,
   loadCustomerOffers,
 } from "@/lib/pro/customer-offers";
@@ -76,7 +83,10 @@ export default async function StatusPage({ params, searchParams }: Props) {
   const awaitsNewTime =
     offers.length === 0 && (await customerAwaitsNewTime(request));
 
+  const aftercare = await loadCustomerAftercare(request);
+
   const t = await getTranslations({ locale, namespace: "status" });
+  const tHome = await getTranslations({ locale, namespace: "home.reviews" });
   const tCatalog = await getTranslations({ locale, namespace: "catalog" });
 
   const category = getCategory(request.category);
@@ -167,6 +177,69 @@ export default async function StatusPage({ params, searchParams }: Props) {
                   </p>
                 )}
               </div>
+            )}
+
+            {request.status === "confirmed" && aftercare.canReport && (
+              <ReportProblem
+                publicCode={request.publicCode}
+                kinds={["no_show"]}
+              />
+            )}
+            {request.status === "confirmed" && aftercare.reported && (
+              <p className="text-sm font-medium text-[var(--ink)]">
+                {t("reportSent")}
+              </p>
+            )}
+
+            {request.status === "done" && (
+              <>
+                {aftercare.review ? (
+                  <div className="rounded-xl border border-[var(--pine)]/30 bg-[var(--pine-soft)] p-5 sm:p-6">
+                    <p className="text-sm font-medium text-[var(--pine)]">
+                      {t("reviewThanks")}
+                    </p>
+                    <p className="mt-2 text-sm text-[var(--ink-muted)]">
+                      {t("reviewYours")}
+                    </p>
+                    <StarRow
+                      className="mt-1"
+                      rating={aftercare.review.rating}
+                      label={tHome("starsLabel", {
+                        rating: aftercare.review.rating,
+                      })}
+                    />
+                    {aftercare.review.text && (
+                      <p className="mt-2 whitespace-pre-line text-[var(--ink)]">
+                        {aftercare.review.text}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5">
+                      <p className="text-[var(--ink)]">{t("doneText")}</p>
+                    </div>
+                    {aftercare.canReview && (
+                      <ReviewForm
+                        publicCode={request.publicCode}
+                        who={request.meistrasName}
+                        authorName={reviewAuthorName(request.name)}
+                      />
+                    )}
+                  </>
+                )}
+                {aftercare.canReport && (
+                  <ReportProblem
+                    publicCode={request.publicCode}
+                    kinds={["not_done", "no_show"]}
+                  />
+                )}
+                {aftercare.reported && (
+                  <p className="text-sm font-medium text-[var(--ink)]">
+                    {t("reportSent")}
+                  </p>
+                )}
+              </>
             )}
 
             {offers.length > 0 && (

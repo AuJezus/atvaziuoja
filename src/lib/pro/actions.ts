@@ -12,7 +12,9 @@ import {
   proClients,
   proJobs,
   proLoginTokens,
+  requests,
 } from "@/db/schema";
+import { closeOutDone } from "@/lib/closeout/service";
 import { notifyProLoginLink, sendProLoginSms } from "@/lib/notifications";
 import { normalizeProPhone } from "@/lib/pro-schema";
 import { rateLimitAction } from "@/lib/rate-limit";
@@ -276,6 +278,25 @@ export async function completeJobAction(formData: FormData) {
     .update(proJobs)
     .set({ status: "done", price, doneAt: now, updatedAt: now })
     .where(eq(proJobs.id, job.id));
+  // A job that came from an Atvažiuoja request closes the request too, and
+  // the customer is asked for a review.
+  if (job.requestId) {
+    try {
+      const [request] = await db
+        .select()
+        .from(requests)
+        .where(eq(requests.id, job.requestId))
+        .limit(1);
+      if (
+        request?.proId === pro.id &&
+        (request.status === "confirmed" || request.status === "done")
+      ) {
+        await closeOutDone({ request, price, via: "dashboard" });
+      }
+    } catch (error) {
+      console.error("completeJobAction: close-out failed", error);
+    }
+  }
   trackPro(pro, "pro_job_completed", {
     from_request: Boolean(job.requestId),
     has_price: price !== null,

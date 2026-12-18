@@ -165,6 +165,14 @@
       "title": "Are you a tradesperson? Jobs are waiting.",
       "text": "People in Vilnius leave requests every day. Join for free and pick the jobs that suit you.",
       "cta": "Become a pro"
+    },
+    "reviews": {
+      "kicker": "Reviews",
+      "title": "What customers say",
+      "lead": "Only a customer whose job was done through Atvažiuoja.lt can leave a review. We show every review and filter nothing.",
+      "average": "{average} out of 5",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "starsLabel": "{rating} out of 5 stars"
     }
   },
   "howItWorks": {
@@ -563,7 +571,33 @@
       "offerGone": "This offer is no longer available. Please reload the page.",
       "saveFailed": "Something went wrong. Please try again or write to us.",
       "tooManyRequests": "Too many attempts. Please try again in a few minutes."
-    }
+    },
+    "doneText": "The job is marked as done. Thank you for using Atvažiuoja.lt!",
+    "reviewTitle": "How did it go?",
+    "reviewLead": "Your pro: {who}. Rate the work, it takes half a minute.",
+    "reviewLeadNoName": "Rate your pro's work. It takes half a minute.",
+    "reviewStars": "Rating",
+    "reviewStar": "{count, plural, one {# star} other {# stars}}",
+    "reviewTextLabel": "A few words (optional)",
+    "reviewTextPlaceholder": "What went well, what could be better?",
+    "reviewPublicNote": "We will show the review on the site with your first name ({name}). Your surname, phone and address are never shown.",
+    "reviewSend": "Publish review",
+    "reviewSaving": "Sending…",
+    "reviewThanks": "Thank you for your review!",
+    "reviewYours": "Your review",
+    "reviewErrors": {
+      "notFound": "We could not find the request. Reload the page.",
+      "notDone": "You can leave a review once the job is done.",
+      "exists": "You have already left a review. Reload the page.",
+      "badRating": "Choose 1 to 5 stars.",
+      "tooManyRequests": "Too many attempts. Try again in a few minutes.",
+      "saveFailed": "Something went wrong. Try again or write to us."
+    },
+    "reportToggle": "Something wrong?",
+    "reportNoShow": "The pro did not come",
+    "reportNotDone": "The job was not done",
+    "reportHint": "Tell us and we will contact you and the pro.",
+    "reportSent": "Thank you for telling us. We will look into it and contact you."
   },
   "cancelForm": {
     "button": "Cancel request",

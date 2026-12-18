@@ -36,6 +36,8 @@ for (const name of [
   "LEAD_SMS_FALLBACK",
   "LEAD_SMS_FALLBACK_WAVES",
   "WATCHDOG_PHONE_OFFLINE_MIN",
+  "CLOSEOUT_ASKS",
+  "REVIEW_REQUESTS_AUTO",
 ]) {
   delete process.env[name];
 }

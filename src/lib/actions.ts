@@ -51,6 +51,14 @@ import {
   setAdminSession,
 } from "@/lib/admin-auth";
 import { rateLimitAction } from "@/lib/rate-limit";
+import {
+  adminCloseOut,
+  adminSendReviewRequest,
+  reportProblem,
+  setReviewHidden,
+  submitReview,
+} from "@/lib/closeout/service";
+import { cleanFinalPrice } from "@/lib/closeout/texts";
 import { attributionSchema } from "@/lib/attribution";
 import { waitlistSource } from "@/lib/service-area";
 import { syncRequestJob } from "@/lib/pro/request-job";
@@ -415,6 +423,36 @@ export async function answerCustomerOfferAction(formData: FormData) {
   return answerCustomerOffer(publicCode, offerId, answer === "accepted");
 }
 
+/** The customer's review of a finished job, from their status page. */
+export async function submitReviewAction(formData: FormData) {
+  const budget = await rateLimitAction("cancel", CANCEL_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
+  try {
+    return await submitReview(String(formData.get("publicCode") ?? ""), {
+      rating: formData.get("rating"),
+      text: formData.get("text"),
+    });
+  } catch (error) {
+    console.error("submitReviewAction failed", error);
+    return { error: "saveFailed" };
+  }
+}
+
+/** "The pro did not come" / "the job was not done", from the status page. */
+export async function reportProblemAction(formData: FormData) {
+  const budget = await rateLimitAction("cancel", CANCEL_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
+  try {
+    return await reportProblem(
+      String(formData.get("publicCode") ?? ""),
+      formData.get("kind"),
+    );
+  } catch (error) {
+    console.error("reportProblemAction failed", error);
+    return { error: "saveFailed" };
+  }
+}
+
 export async function adminLoginAction(formData: FormData) {
   const password = String(formData.get("password") ?? "");
 
@@ -540,6 +578,78 @@ export async function adminResendFixerConfirmationAction(formData: FormData) {
   }
   revalidateRequest(id);
   redirect(`/admin/${id}?fixer=${sent ? "told" : "failed"}#texts`);
+}
+
+/** Closes a visit by hand: done with the final price, or not done. */
+export async function adminCloseOutAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const outcome = formData.get("outcome");
+  if (
+    !id ||
+    (outcome !== "done" &&
+      outcome !== "fixer_no_show" &&
+      outcome !== "customer_cancelled")
+  ) {
+    return;
+  }
+  const typed = String(formData.get("price") ?? "").trim();
+  const price = typed ? cleanFinalPrice(typed) : null;
+  let result = "refused";
+  if (!(outcome === "done" && typed && price === null)) {
+    try {
+      const closed = await adminCloseOut({
+        ref: id,
+        outcome,
+        finalPrice: price,
+        askReview: formData.get("askReview") === "on",
+      });
+      result =
+        outcome !== "done"
+          ? "notdone"
+          : typeof closed.review === "object"
+            ? closed.review.email || closed.review.sms
+              ? "done-asked"
+              : "done-askfailed"
+            : "done";
+    } catch (error) {
+      if (!(error instanceof AdminError)) throw error;
+    }
+  } else {
+    result = "badprice";
+  }
+  revalidateRequest(id);
+  redirect(`/admin/${id}?closeout=${result}#closeout`);
+}
+
+/** Asks the customer of a finished job for a review. */
+export async function adminSendReviewRequestAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  let result = "asked";
+  try {
+    await adminSendReviewRequest(id);
+  } catch (error) {
+    if (!(error instanceof AdminError)) throw error;
+    result = "askrefused";
+  }
+  revalidateRequest(id);
+  redirect(`/admin/${id}?closeout=${result}#closeout`);
+}
+
+/** Takes a review off the public site, or puts it back. */
+export async function adminSetReviewHiddenAction(formData: FormData) {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  if (!id) return;
+  try {
+    await setReviewHidden(id, formData.get("hidden") === "1");
+  } catch (error) {
+    if (!(error instanceof AdminError)) throw error;
+  }
+  revalidateRequest(id);
+  redirect(`/admin/${id}#closeout`);
 }
 
 /** Passes a fixer's accepted offer on to the customer by hand. */

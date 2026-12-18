@@ -14,7 +14,8 @@ import { track } from "@/lib/analytics";
 
 /**
  * Non-blocking consent card. Accept and reject are equally prominent, and no
- * non-essential cookie is set until the visitor accepts.
+ * non-essential cookie is set until the visitor accepts. Kept short on
+ * phones so it does not sit on top of the page's main button.
  */
 export function CookieConsent() {
   const t = useTranslations("consent");
@@ -52,10 +53,12 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label={t("title")}
-      className="site-dark fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-4 shadow-[0_20px_60px_-20px_rgba(36,21,54,0.45)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0"
+      className="site-dark fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-3 shadow-[0_20px_60px_-20px_rgba(36,21,54,0.45)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:mx-0 sm:p-4"
     >
-      <p className="text-sm font-semibold text-[var(--ink)]">{t("title")}</p>
-      <p className="mt-1 text-sm leading-relaxed text-[var(--ink-muted)]">
+      <p className="text-sm font-semibold text-[var(--ink)] max-sm:sr-only">
+        {t("title")}
+      </p>
+      <p className="text-xs leading-snug text-[var(--ink-muted)] sm:mt-1 sm:text-sm sm:leading-relaxed">
         {t("text")}{" "}
         <Link
           href="/privatumas"
@@ -64,18 +67,18 @@ export function CookieConsent() {
           {t("more")}
         </Link>
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-2">
+      <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-3">
         <Button
           type="button"
           variant="outline"
-          className="h-11 rounded-lg"
+          className="h-10 rounded-lg sm:h-11"
           onClick={() => choose("denied")}
         >
           {t("reject")}
         </Button>
         <Button
           type="button"
-          className="h-11 rounded-lg"
+          className="h-10 rounded-lg sm:h-11"
           onClick={() => choose("granted")}
         >
           {t("accept")}
