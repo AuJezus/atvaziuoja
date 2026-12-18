@@ -139,11 +139,11 @@ export const categoryWhatWeDoRu: Record<string, (price: string | null) => string
 export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   "santechnikas.uzsikimusi-kanalizacija": {
     q: "Kada kviesti santechniką dėl užsikimšimo?",
-    a: "Kai vanduo stovi kriauklėje ar vonioje, kyla iš trapo kvapas arba kyla atgal — ypač jei banali spirale nepadeda. Nelaukite, kol užliesite savo ar kaimynų butą.",
+    a: "Kai vanduo stovi kriauklėje ar vonioje, kyla atgal arba iš trapo sklinda kvapas, o paprasta spiralė ar pompa nepadeda. Nelaukite, kol užliesite savo ar kaimynų butą.",
   },
   "santechnikas.teka-ciaupas": {
     q: "Ar lašantį čiaupą galima palikti „vėliau“?",
-    a: "Trumpam — taip, bet per savaites išauga sąskaita ir rizikuojate sugadinti kriauklę. Jei laša nuolat ar čiaupas šiltas — kvieskite greičiau.",
+    a: "Trumpam — taip, bet per savaites išauga sąskaita ir rizikuojate sugadinti kriauklę. Jei laša nuolat arba vanduo sunkiasi ties maišytuvo pagrindu, nedelskite.",
   },
   "santechnikas.bega-vanduo-tualete": {
     q: "Kada tualeto bakelio bėgimas yra skubus?",
@@ -155,7 +155,7 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "santechnikas.boileris": {
     q: "Kada boilerio gedimas pavojingas?",
-    a: "Kai teka vanduo, girdimas stiprus ūžimas ar nėra karšto vandens ilgesnį laiką. Nutekėjimas gali sugadinti lubas apačioje — neuždelskite.",
+    a: "Kai iš boilerio teka vanduo arba jis stipriai ūžia ir traška. Nutekėjęs vanduo gali užlieti kaimynus apačioje, todėl užsukite boilerio vandens čiaupą ir nedelskite.",
   },
   "santechnikas.radiatorius": {
     q: "Kada kviesti dėl šalto ar tekančio radiatoriaus?",
@@ -175,23 +175,23 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "elektrikas.sviestuvas": {
     q: "Kada šviestuvą montuoti meistrui, ne savarankiškai?",
-    a: "Kai lubos — betonas/gipsas su nežinomu tvirtinimu, šviestuvas sunkus arba reikia keisti laidus. Neteisingas tvirtinimas gali nukristi.",
+    a: "Kai šviestuvas sunkus, lubos gipso kartono arba reikia pailginti ar perjungti laidus. Blogai pritvirtintas šviestuvas gali nukristi.",
   },
   "elektrikas.jungiklis": {
     q: "Kada jungiklio keitimas sudėtingesnis?",
-    a: "Kai yra dviejų krypčių schema, protingas jungiklis arba aliuminio laidai. Tokiais atvejais elektrikas išvengia „ne tos“ lempos efekto.",
+    a: "Kai yra dviejų krypčių schema, protingas jungiklis arba aliuminio laidai. Tokiais atvejais laidus lengva supainioti, todėl darbą geriau patikėti elektrikui.",
   },
   "elektrikas.saugikliai-skydelis": {
     q: "Kada skydelio tvarkymas būtinas?",
-    a: "Kai seni kamštiniai saugikliai, dažnai išmuša automatai arba matote įkaitusius kontaktus. Tai saugumo, ne „patogumo“ darbas.",
+    a: "Kai seni kamštiniai saugikliai, dažnai išmuša automatai arba matote įkaitusius kontaktus. Tai saugumo, o ne patogumo klausimas.",
   },
   "elektrikas.nuotekio-rele": {
     q: "Kodėl RCD išmuša ir ką daryti?",
-    a: "Dažnai dėl drėgmės ar sugedusio prietaiso. Nekartokite bandymų be galo — elektrikas randa nuotėkį ir parenka tinkamą relę.",
+    a: "Dažnai dėl drėgmės ar sugedusio prietaiso. Jei relė išmuša vėl ir vėl, elektrikas suras, kur nuteka srovė, ir prireikus pakeis relę.",
   },
   "elektrikas.buitines-technikos-pajungimas": {
     q: "Kada techniką turi jungti elektrikas?",
-    a: "Kai reikia atskiros linijos (orkaitė, kaitlentė) arba nežinote skydelio galimybių. Netinkama galia gadinina automatą ir prietaisą.",
+    a: "Kai reikia atskiros linijos (orkaitė, kaitlentė) arba nežinote skydelio galimybių. Per silpna linija kaista, o automatas nuolat išsijungia.",
   },
   "baldininkas.ikea-komoda-stalas": {
     q: "Kada verta kviesti surinkėją IKEA baldams?",
@@ -203,23 +203,23 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "baldininkas.spinta-pax": {
     q: "Kada PAX spintai būtinas montuotojas?",
-    a: "Kai reikia tvirtinti prie sienos, durys stumdomos arba sienos nelygios. Blogai sumontuota spinta greitai „vaikšto“ ir braižo grindis.",
+    a: "Kai reikia tvirtinti prie sienos, durys stumdomos arba sienos nelygios. Blogai sumontuota spinta svyruoja, o jos durys nebeužsidaro lygiai.",
   },
   "baldininkas.virtuves-montavimas": {
     q: "Ar virtuvę galima montuoti be projekto?",
-    a: "Geriau su brėžiniu ar užsakymo lapu. Be matmenų rizikuojate tarpais prie sienų ir netinkamu technikų pajungimu.",
+    a: "Geriau su brėžiniu ar užsakymo lapu. Be matmenų rizikuojate tarpais prie sienų ir netinkamai paliktomis vietomis buitinei technikai.",
   },
   "baldininkas.isardymas-kraustymas": {
     q: "Kada išardyti baldus prieš kraustymą?",
     a: "Kai baldai netelpa pro duris ar liftą, arba bijote įbrėžimų. Paženklintos detalės vėliau surenkamos greičiau naujame bute.",
   },
   "baldininkas.lentynu-kabinimas": {
-    q: "Kodėl lentynų kabinimas ne „dviem kaiščiais“?",
-    a: "Gipso kartonas ir betonas laiko skirtingai. Netinkami kaiščiai — nukritusi lentyna. Meistras parenka tvirtinimą pagal apkrovą.",
+    q: "Kodėl lentynai svarbu parinkti tinkamus kaiščius?",
+    a: "Gipso kartonas ir betonas laiko skirtingai, o su netinkamais kaiščiais lentyna gali nukristi. Meistras parenka tvirtinimą pagal apkrovą.",
   },
   "baldininkas.baldu-remontas": {
     q: "Kada remontuoti baldą, o ne keisti?",
-    a: "Kai genda vyriai, bėgeliai ar fasadas, bet korpusas sveikas. Nuotrauka gedimo padeda žinoti, ar dalis yra sandėlyje.",
+    a: "Kai genda vyriai, bėgeliai ar fasadas, bet korpusas sveikas. Gedimo nuotrauka padeda suprasti, kokios dalies reikės.",
   },
   "dazytojas.sienu-perdazymas": {
     q: "Kada užtenka tik perdažyti?",
@@ -235,7 +235,7 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "dazytojas.sienos-ir-lubos": {
     q: "Ar verta dažyti sienas ir lubas kartu?",
-    a: "Taip, jei atnaujinate kambarį prieš nuomą ar pardavimą — vienas vizitas, vienodos apsaugos ir mažiau dulkių kartų.",
+    a: "Taip, jei atnaujinate kambarį prieš nuomą ar pardavimą — užtenka vieno vizito, o baldus ir grindis reikia uždengti tik kartą.",
   },
   "dazytojas.buto-dazymas": {
     q: "Kaip planuoti viso buto dažymą?",
@@ -255,7 +255,7 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "meistras.duru-remontas": {
     q: "Ar visada reikia naujų durų?",
-    a: "Ne — dažnai užtenka vyrių, reguliavimo ar sandarinimo. Jei lapas iškrypęs, meistras pasakys, ar dar verta taisyti.",
+    a: "Ne — dažnai užtenka vyrių, reguliavimo ar sandarinimo. Jei varčia iškrypusi, meistras pasakys, ar dar verta taisyti.",
   },
   "meistras.langu-reguliavimas": {
     q: "Kada langų reguliavimas taupo šildymą?",
@@ -263,11 +263,11 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "meistras.spynu-keitimas": {
     q: "Kada keisti spyną skubiai?",
-    a: "Po raktų praradimo, įsilaužimo ar kai cilindras stringa. Naują spyną galima atvežti tą pačią dieną.",
+    a: "Po raktų praradimo, įsilaužimo ar kai cilindras stringa. Jei naujos spynos neturite, užklausoje parašykite, kad ją atvežtų meistras.",
   },
   "meistras.tv-montavimas": {
     q: "Kodėl TV montavimui reikia meistro?",
-    a: "Kad laikiklis būtų į tvirtą sieną ar skersinį, o ne tik į gipsą. Neteisingas tvirtinimas — nukritęs ekranas.",
+    a: "Kad laikiklis būtų pritvirtintas prie tvirtos sienos ar karkaso, o ne vien prie gipso kartono. Blogai pritvirtintas televizorius gali nukristi.",
   },
   "meistras.lentynu-kabinimas": {
     q: "Kada kviesti meistrą keliems kabinimo darbams?",
@@ -287,14 +287,14 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "valymas.valymas-po-remonto": {
     q: "Kada valyti po remonto?",
-    a: "Kai dulkės jau nekrenta sausai, bet prieš įsikeliant. Statybinės dulkės grįžta — kartais reikia dviejų etapų.",
+    a: "Kai visi dulkėti darbai baigti ir dulkės nusėdo, bet dar prieš įsikeliant. Statybinės dulkės grįžta — kartais reikia dviejų etapų.",
   },
   "valymas.langu-valymas": {
     q: "Kada geriausia plauti langus Vilniuje?",
     a: "Pavasarį po žiemos arba prieš parduodant būstą. Aukštesniuose aukštuose svarbu saugus priėjimas prie išorės.",
   },
   "valymas.minkstu-baldu-valymas": {
-    q: "Kada cheminti sofą?",
+    q: "Kada sofai reikia cheminio valymo?",
     a: "Kai dėmės, kvapai ar gyvūnų plaukai nebeišeina įprastu valymu. Po ekstrakcijos kelias valandas nesėdėkite ant drėgno audinio.",
   },
   "valymas.kilimu-valymas": {
@@ -311,7 +311,7 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "sodas.medziu-genejimas-pjovimas": {
     q: "Kada medžių genėjimas yra saugumo klausimas?",
-    a: "Kai šakos virš stogo, laidų ar gresia virsti. Aukšti medžiai — ne savarankiškas darbas be atramos ir technikos.",
+    a: "Kai šakos virš stogo, laidų ar gresia virsti. Aukštų medžių nepjaukite patys — tam reikia įrangos ir patirties.",
   },
   "sodas.apleisto-sklypo-tvarkymas": {
     q: "Nuo ko pradėti apleistą sklypą?",
@@ -327,7 +327,7 @@ export const faqQ3Lt: Record<string, { q: string; a: string }> = {
   },
   "sodas.vaismedziu-genejimas": {
     q: "Kodėl vaismedžius genėti specialiai?",
-    a: "Nes nuo genėjimo laiko ir formos priklauso derlius. Obelis ir slyvas geni skirtingai — nurodykite rūšį, jei žinote.",
+    a: "Nes nuo genėjimo laiko ir formos priklauso derlius. Obelys ir slyvos genimos skirtingai — nurodykite rūšį, jei žinote.",
   },
   "sodas.kelmu-frezavimas": {
     q: "Ar kelmą reikia frezuoti, ar užtenka nupjauti?",
@@ -462,7 +462,7 @@ export const faqQ3En: Record<string, { q: string; a: string }> = {
   },
   "meistras.spynu-keitimas": {
     q: "When is lock replacement urgent?",
-    a: "After lost keys, a break-in or a sticking cylinder. A new lock can often be fitted the same day.",
+    a: "After lost keys, a break-in or a sticking cylinder. If you do not have a new lock, say in the request that the pro should bring one.",
   },
   "meistras.tv-montavimas": {
     q: "Why use a pro for TV mounting?",
@@ -661,7 +661,7 @@ export const faqQ3Ru: Record<string, { q: string; a: string }> = {
   },
   "meistras.spynu-keitimas": {
     q: "Когда срочно менять замок?",
-    a: "После потери ключей, взлома или если цилиндр заедает. Новый замок часто ставят в тот же день.",
+    a: "После потери ключей, взлома или если цилиндр заедает. Если нового замка нет, напишите в заявке, чтобы его привёз мастер.",
   },
   "meistras.tv-montavimas": {
     q: "Зачем мастер для монтажа ТВ?",

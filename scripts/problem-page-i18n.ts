@@ -118,7 +118,7 @@ export const en: LocaleCopy = {
   categoryExtras: {
     santechnikas: {
       callout:
-        "A plumber call-out in Vilnius is usually possible the same or next working day. In the request you pick a time window (7:00–18:00), not an exact minute — that helps us find an available pro faster. If water is running continuously or backing up from the drain, mark it as urgent.",
+        "You book a plumber in Vilnius online: in the request you pick a time window (7:00–18:00), not an exact minute — that helps us find an available pro faster. If water is running continuously or backing up from the drain, mark it as urgent.",
       pricing:
         "The prices in the table are labour only, excluding taps, hoses and other parts. The pro confirms the final amount after inspecting on site. If you have several small jobs, put them in one request — one visit is cheaper.",
       prepare:
@@ -126,7 +126,7 @@ export const en: LocaleCopy = {
     },
     elektrikas: {
       callout:
-        "An electrician visit in Vilnius is usually arranged the same or next day during working hours. If power is out or a socket is sparking, do not keep resetting the panel — submit a request and describe the symptoms.",
+        "You book an electrician in Vilnius online and pick a time window during working hours. If power is out or a socket is sparking, do not keep resetting the panel — submit a request and describe the symptoms.",
       pricing:
         "Prices are for labour. Materials (sockets, breakers, cable) are billed separately unless you agree otherwise. More complex fuse-box work is priced on site after inspection.",
       prepare:
@@ -134,7 +134,7 @@ export const en: LocaleCopy = {
     },
     baldininkas: {
       callout:
-        "You can book a furniture assembler in Vilnius for assembly, installation or dismantling when moving. You choose the time window in the request — we usually find a pro within 1–2 days.",
+        "You can book a furniture assembler in Vilnius for assembly, installation or dismantling when moving. You choose the time window in the request, and we notify you once a pro confirms the visit.",
       pricing:
         "Price depends on furniture size and complexity. The table shows labour ranges excluding parts and carrying. Kitchens and large wardrobes are quoted individually from the plan.",
       prepare:
@@ -158,7 +158,7 @@ export const en: LocaleCopy = {
     },
     valymas: {
       callout:
-        "A cleaning visit in Vilnius can often be arranged the same or next day, depending on season and size. After renovation or before handover, book earlier.",
+        "You choose the time for a cleaning visit in Vilnius in the request. For post-renovation or handover cleaning, book a few days ahead.",
       pricing:
         "Price depends on floor area and cleaning type. Standard products are usually included. Special jobs (e.g. after renovation) are assessed from the request description.",
       prepare:
@@ -179,7 +179,7 @@ export const en: LocaleCopy = {
     "santechnikas.teka-ciaupas":
       "A dripping mixer wastes tens of litres a month and stains the sink. The usual cause is a worn washer or cartridge; replacement takes about an hour. If the tap is old and spare parts are hard to find, replacing the whole mixer is often cheaper.",
     "santechnikas.bega-vanduo-tualete":
-      "A continuously running cistern is audible at night and raises the water bill. The float, seal or flush button mechanism usually fails. Pros often fix it without replacing the cistern; if the fittings are beyond repair they will fit a reliable set the same day.",
+      "A continuously running cistern is audible at night and raises the water bill. The float, seal or flush button mechanism usually fails. Pros often fix it without replacing the cistern; if the fittings are beyond repair they replace them with a new set.",
     "santechnikas.klozeto-keitimas":
       "Toilet replacement in Vilnius usually takes a few hours: remove the old one, check the outlet, fit the new toilet and test for leaks. Before booking, make sure the new toilet is already in the flat — that avoids a second visit. A photo of the soil pipe helps judge whether adapters are needed.",
     "santechnikas.boileris":
@@ -209,7 +209,7 @@ export const en: LocaleCopy = {
     "baldininkas.spinta-pax":
       "PAX-style wardrobes depend on width, door type and whether wall fixing is needed. Uneven walls and ceilings often need extra aligning. In the request state the number of sections and whether doors slide or hinge.",
     "baldininkas.virtuves-montavimas":
-      "Kitchen install is a multi-day job: carcasses, worktop, appliances, sealing. Dimensions must match the plan. Add a drawing or order sheet; the fitter will coordinate with a plumber or electrician if connections are needed.",
+      "Kitchen install is a multi-day job: carcasses, worktop, appliances, sealing. Dimensions must match the plan. Add a drawing or order sheet; say whether water, drainage or appliances need connecting.",
     "baldininkas.isardymas-kraustymas":
       "Before a move, furniture should be dismantled with parts labelled so nothing scratches. The pro dismantles, bags hardware and can help carry if needed. Say whether there is a lift and how many floors — that changes duration.",
     "baldininkas.lentynu-kabinimas":
@@ -359,7 +359,7 @@ export const ru: LocaleCopy = {
   categoryExtras: {
     santechnikas: {
       callout:
-        "Выезд сантехника в Вильнюсе обычно возможен в тот же или на следующий рабочий день. В заявке вы выбираете окно времени (7:00–18:00), а не точную минуту — так быстрее найти свободного мастера. Если вода течёт без остановки или поднимается из канализации, отметьте срочность.",
+        "Сантехника в Вильнюсе вы вызываете онлайн: в заявке выбираете окно времени (7:00–18:00), а не точную минуту — так быстрее найти свободного мастера. Если вода течёт без остановки или поднимается из канализации, отметьте срочность.",
       pricing:
         "Цены в таблице — только за работу, без смесителей, шлангов и других деталей. Итоговую сумму мастер подтверждает после осмотра. Если есть несколько мелких дел — объедините в одну заявку: один выезд дешевле.",
       prepare:
@@ -367,7 +367,7 @@ export const ru: LocaleCopy = {
     },
     elektrikas: {
       callout:
-        "Выезд электрика в Вильнюсе чаще всего согласовывают в тот же или на следующий день в рабочие часы. Если пропал свет или искрит розетка — не переключайте автоматы снова и снова; оставьте заявку и опишите симптомы.",
+        "Электрика в Вильнюсе вы вызываете онлайн и выбираете окно времени в рабочие часы. Если пропал свет или искрит розетка — не переключайте автоматы снова и снова; оставьте заявку и опишите симптомы.",
       pricing:
         "Цены указаны за работу. Материалы (розетки, автоматы, кабель) считаются отдельно, если не договоритесь иначе. Сложные работы по щитку оценивают на месте после осмотра.",
       prepare:
@@ -375,7 +375,7 @@ export const ru: LocaleCopy = {
     },
     baldininkas: {
       callout:
-        "Сборщика мебели в Вильнюсе можно вызвать на сборку, монтаж или разборку при переезде. Окно времени выбираете в заявке — обычно находим мастера за 1–2 дня.",
+        "Сборщика мебели в Вильнюсе можно вызвать на сборку, монтаж или разборку при переезде. Окно времени выбираете в заявке, а когда мастер подтвердит визит, вы получите уведомление.",
       pricing:
         "Цена зависит от размера и сложности мебели. В таблице — рамки за работу без деталей и переноски. Кухни и большие шкафы считают индивидуально по проекту.",
       prepare:
@@ -399,7 +399,7 @@ export const ru: LocaleCopy = {
     },
     valymas: {
       callout:
-        "Уборку в Вильнюсе часто можно согласовать на тот же или следующий день — зависит от сезона и площади. После ремонта или перед передачей бронируйте раньше.",
+        "Время уборки в Вильнюсе вы выбираете в заявке. Уборку после ремонта или перед сдачей жилья лучше заказывать за несколько дней.",
       pricing:
         "Цена зависит от площади и типа уборки. Стандартные средства обычно включены. Особые заказы (например, после ремонта) оценивают по описанию в заявке.",
       prepare:
@@ -420,7 +420,7 @@ export const ru: LocaleCopy = {
     "santechnikas.teka-ciaupas":
       "Капающий смеситель за месяц сливает десятки литров и портит раковину. Обычно виновата прокладка или картридж; замена занимает около часа. Если кран старый и запчасти редкие, часто дешевле сразу заменить весь смеситель.",
     "santechnikas.bega-vanduo-tualete":
-      "Постоянно текущий бачок слышен ночью и поднимает счёт за воду. Чаще всего ломается поплавок, уплотнение или механизм кнопки. Мастер нередко чинит без замены бачка; если арматура не подлежит ремонту — поставит надёжный комплект в тот же день.",
+      "Постоянно текущий бачок слышен ночью и поднимает счёт за воду. Чаще всего ломается поплавок, уплотнение или механизм кнопки. Мастер нередко чинит без замены бачка; если арматура не подлежит ремонту — заменит её новым комплектом.",
     "santechnikas.klozeto-keitimas":
       "Замена унитаза в Вильнюсе обычно занимает несколько часов: демонтаж, проверка выпуска, установка и проверка герметичности. Перед вызовом убедитесь, что новый унитаз уже в квартире — так избежите второго визита. Фото выпуска помогает понять, нужны ли переходники.",
     "santechnikas.boileris":
@@ -450,7 +450,7 @@ export const ru: LocaleCopy = {
     "baldininkas.spinta-pax":
       "Монтаж шкафов типа PAX зависит от ширины, типа дверей и необходимости крепления к стене. Кривые стены и потолки часто требуют дополнительного выравнивания. В заявке напишите число секций и тип дверей — раздвижные или распашные.",
     "baldininkas.virtuves-montavimas":
-      "Монтаж кухни — работа на несколько дней: корпуса, столешница, техника, герметизация. Важно, чтобы размеры совпали с проектом. Приложите чертёж или лист заказа; мастер согласует сантехника или электрика при необходимости.",
+      "Монтаж кухни — работа на несколько дней: корпуса, столешница, техника, герметизация. Важно, чтобы размеры совпали с проектом. Приложите чертёж или лист заказа; напишите, нужно ли подключать воду, канализацию или технику.",
     "baldininkas.isardymas-kraustymas":
       "Перед переездом мебель лучше разобрать с маркировкой деталей, чтобы ничего не поцарапать. Мастер разберёт, сложит фурнитуру в пакеты и при необходимости поможет снести. Укажите, есть ли лифт и сколько этажей — это меняет срок.",
     "baldininkas.lentynu-kabinimas":

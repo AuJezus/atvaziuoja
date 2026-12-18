@@ -118,8 +118,8 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
     {
       heading: "Kiek kainuoja tarpinių keitimas",
       paragraphs: [
-        "Darbas skaičiuojamas metrais: Vilniuje langų servisai skelbia apie 3 € už metrą be PVM, plius atvykimo mokestį. Standartinei vienos varčios lango daliai reikia maždaug 5–6 metrų tarpinės varčioje ir tiek pat rėme, todėl vieno lango tarpinių keitimas su medžiaga dažniausiai kainuoja 20–40 €.",
-        "Dviejų kambarių buto visų langų ir balkono durų tarpinių keitimas paprastai telpa į 30–90 € už darbą; tarpinės kainuoja papildomai. Tikslią sumą meistras pasako išmatavęs langus.",
+        "Darbas skaičiuojamas metrais: Vilniuje langų servisai skelbia apie 3 € už metrą be PVM, plius atvykimo mokestį. Vienos varčios langui reikia maždaug 5–6 metrų tarpinės varčioje ir tiek pat rėme, todėl vieno lango tarpinių keitimo darbas dažniausiai kainuoja apie 30–45 €.",
+        "Keičiant kelių langų tarpines per vieną vizitą, atvykimo mokestis mokamas tik kartą, todėl vieno lango kaina išeina mažesnė. Tikslią sumą meistras pasako išmatavęs langus.",
       ],
     },
     {
@@ -142,7 +142,7 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
       heading: "Kiek kainuoja durų atrakinimas Vilniuje",
       paragraphs: [
         "Vilniaus spynų meistrų skelbimuose durų atrakinimas darbo metu prasideda nuo 30 €. Tik užsitrenkusios, bet neužrakintos durys atidaromos greičiausiai ir pigiausiai. Brangiau kainuoja užrakintos saugios klasės spynos ir atvejai, kai cilindrą tenka išgręžti ir pakeisti nauju.",
-        "Prieš meistrui atvykstant paklauskite, ar į kainą įskaičiuotas atvykimas ir ar naujas cilindras skaičiuojamas atskirai — taip išvengsite netikėtumų.",
+        "Naujas cilindras, jei jo prireikia, skaičiuojamas atskirai. Galutinę kainą meistras pasako prieš pradėdamas darbą.",
       ],
     },
     {
@@ -176,7 +176,7 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
     {
       heading: "Ką paruošti prieš meistro atvykimą",
       paragraphs: [
-        "Indaplovė turi būti atvežta ir stovėti virtuvėje. Šalia, ne toliau kaip per 1,5 m, reikalinga įžeminta rozetė — indaplovės negalima jungti per ilgintuvą. Užklausoje pridėkite spintelės po kriaukle nuotrauką: iš jos matysime, ar yra čiaupas vandeniui ir atvadas nuotekoms, ar šias dalis meistrui reikės atsivežti.",
+        "Indaplovė turi būti atvežta ir stovėti virtuvėje. Šalia, ne toliau kaip per 1,5 m, reikalinga įžeminta rozetė — indaplovės nepatartina jungti per ilgintuvą. Užklausoje pridėkite spintelės po kriaukle nuotrauką: iš jos matysime, ar yra čiaupas vandeniui ir atvadas nuotekoms, ar šias dalis meistrui reikės atsivežti.",
       ],
     },
   ],
@@ -307,7 +307,7 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
     {
       heading: "Vienkartinis valymas ar visas sezonas",
       paragraphs: [
-        "Po didelio snygio meistrai būna užimti, todėl užklausą pateikite kuo anksčiau ryte arba dar iš vakaro, kai prognozuojamas sniegas. Jei patys valyti negalite visą žiemą, užklausoje parašykite, kad ieškote nuolatinio žmogaus — reguliarus valymas po kiekvieno snygio paprastai kainuoja mažiau nei pavieniai iškvietimai.",
+        "Po didelio snygio meistrai būna užimti, todėl užklausą pateikite kuo anksčiau ryte arba dar iš vakaro, kai prognozuojamas sniegas. Jei sniegą reikės valyti visą žiemą, parašykite tai užklausoje — su meistru galėsite susitarti dėl nuolatinio valymo po kiekvieno snygio.",
       ],
     },
     {

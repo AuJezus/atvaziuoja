@@ -267,13 +267,13 @@
         "q1": "How much does a plumber cost in Vilnius?",
         "a1": "It depends on the job: a dripping tap is around €25–45, a blocked drain €40–100, replacing a toilet €30–70, and water heater repair €30–100. These are labour-only prices, excluding parts. The pro confirms the exact amount after seeing the job.",
         "q2": "How quickly can a plumber arrive?",
-        "a2": "Usually the same or the next day. In the request you pick a time window inside working hours (07:00–18:00) rather than an exact time, which helps us find an available pro faster. If water is running continuously and causing damage, mark the request as urgent.",
+        "a2": "In the request you pick a time window inside working hours (07:00–18:00) rather than an exact time, which helps us find an available pro faster. If water is running continuously and causing damage, mark the request as urgent.",
         "q3": "Do I need to buy the parts myself?",
         "a3": "Not necessarily. If you know what's needed — a mixer, a hose, or toilet cistern parts — you can buy it in advance. Otherwise the pro brings the parts and adds them to the final invoice. A photo in the request helps a lot here.",
         "q4": "Is it worth calling a plumber for something small?",
         "a4": "Yes. Connecting a washing machine, replacing a seal, or cleaning a trap takes about an hour and starts from €20. If you have several small jobs, list them all in one request and the pro will handle them in the same visit."
       },
-      "callout": "A plumber call-out in Vilnius is usually possible the same or next working day. In the request you pick a time window (7:00–18:00), not an exact minute — that helps us find an available pro faster. If water is running continuously or backing up from the drain, mark it as urgent.",
+      "callout": "You book a plumber in Vilnius online: in the request you pick a time window (7:00–18:00), not an exact minute — that helps us find an available pro faster. If water is running continuously or backing up from the drain, mark it as urgent.",
       "pricing": "The prices in the table are labour only, excluding taps, hoses and other parts. The pro confirms the final amount after inspecting on site. If you have several small jobs, put them in one request — one visit is cheaper.",
       "prepare": "Before the visit, clear access to the sink, trap or area where the fault is. If possible, shut off the water. A photo and short description in the request help the pro bring the right parts the first time."
     },
@@ -289,7 +289,7 @@
         "q4": "Can you connect an oven or a hob?",
         "a4": "Yes, connecting an appliance costs around €40–100 and takes 1–2 hours. If the appliance needs its own higher-capacity circuit, the electrician will tell you on site whether the existing wiring is enough or a new line is required."
       },
-      "callout": "An electrician visit in Vilnius is usually arranged the same or next day during working hours. If power is out or a socket is sparking, do not keep resetting the panel — submit a request and describe the symptoms.",
+      "callout": "You book an electrician in Vilnius online and pick a time window during working hours. If power is out or a socket is sparking, do not keep resetting the panel — submit a request and describe the symptoms.",
       "pricing": "Prices are for labour. Materials (sockets, breakers, cable) are billed separately unless you agree otherwise. More complex fuse-box work is priced on site after inspection.",
       "prepare": "Clear access to the consumer unit and the fault location. If you know which breaker trips, write it down. Keep children and pets away while the pro works with live circuits."
     },
@@ -305,7 +305,7 @@
         "q4": "Do you dismantle furniture for a move?",
         "a4": "Yes, dismantling furniture for a move costs €25–80 and takes 1–3 hours. In your request, say how many items need dismantling and whether the building has a lift, as that directly affects how long the job takes."
       },
-      "callout": "You can book a furniture assembler in Vilnius for assembly, installation or dismantling when moving. You choose the time window in the request — we usually find a pro within 1–2 days.",
+      "callout": "You can book a furniture assembler in Vilnius for assembly, installation or dismantling when moving. You choose the time window in the request, and we notify you once a pro confirms the visit.",
       "pricing": "Price depends on furniture size and complexity. The table shows labour ranges excluding parts and carrying. Kitchens and large wardrobes are quoted individually from the plan.",
       "prepare": "Keep flat-pack boxes in the room where assembly will happen. Clear floor space. If parts are missing, check before the visit so the pro does not arrive for nothing."
     },
@@ -353,7 +353,7 @@
         "q4": "How is post-renovation cleaning different from a deep clean?",
         "a4": "Renovation leaves fine construction dust that settles on every surface and keeps returning even after several passes. That is why it is done in stages, covers windows, frames, radiators and the inside of cupboards, and takes considerably longer than a deep clean."
       },
-      "callout": "A cleaning visit in Vilnius can often be arranged the same or next day, depending on season and size. After renovation or before handover, book earlier.",
+      "callout": "You choose the time for a cleaning visit in Vilnius in the request. For post-renovation or handover cleaning, book a few days ahead.",
       "pricing": "Price depends on floor area and cleaning type. Standard products are usually included. Special jobs (e.g. after renovation) are assessed from the request description.",
       "prepare": "Clear floors of clutter and ensure access to the flat (key or entrance code). If you have allergies to cleaning products, mention that in the request."
     },
@@ -2306,7 +2306,7 @@
       "bega-vanduo-tualete": {
         "title": "Running toilet repair in Vilnius",
         "metaTitle": "Running toilet repair in Vilnius – price €30–70",
-        "intro": "A continuously running cistern is audible at night and raises the water bill. The float, seal or flush button mechanism usually fails. Pros often fix it without replacing the cistern; if the fittings are beyond repair they will fit a reliable set the same day. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "intro": "A continuously running cistern is audible at night and raises the water bill. The float, seal or flush button mechanism usually fails. Pros often fix it without replacing the cistern; if the fittings are beyond repair they replace them with a new set. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Running toilet repair in Vilnius: labour €30–70, materials extra. Request online and we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Fix the cistern float, seal or flush mechanism without unnecessary replacement",
@@ -2710,7 +2710,7 @@
       "virtuves-montavimas": {
         "title": "Kitchen furniture installation in Vilnius",
         "metaTitle": "Kitchen furniture installation in Vilnius – price €150–450",
-        "intro": "Kitchen install is a multi-day job: carcasses, worktop, appliances, sealing. Dimensions must match the plan. Add a drawing or order sheet; the fitter will coordinate with a plumber or electrician if connections are needed. Indicative price in Vilnius: €150–450 for labour (excl. materials). Typical duration: about 1–2 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "intro": "Kitchen install is a multi-day job: carcasses, worktop, appliances, sealing. Dimensions must match the plan. Add a drawing or order sheet; say whether water, drainage or appliances need connecting. Indicative price in Vilnius: €150–450 for labour (excl. materials). Typical duration: about 1–2 days. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
         "metaDescription": "Kitchen furniture installation in Vilnius: labour €150–450, materials extra. Request online and we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Install kitchen carcasses and worktop, coordinating connections",
@@ -3008,7 +3008,7 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Lock replacement usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is lock replacement urgent?",
-          "a3": "After lost keys, a break-in or a sticking cylinder. A new lock can often be fitted the same day."
+          "a3": "After lost keys, a break-in or a sticking cylinder. If you do not have a new lock, say in the request that the pro should bring one."
         }
       },
       "tv-montavimas": {
