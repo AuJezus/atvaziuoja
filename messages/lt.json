@@ -267,13 +267,13 @@
         "q1": "Kiek kainuoja santechniko iškvietimas Vilniuje?",
         "a1": "Priklauso nuo darbo: lašantis čiaupas — apie 25–45 €, užsikimšusi kanalizacija — 40–100 €, klozeto keitimas — 30–70 €, boilerio remontas — 30–100 €. Tai kainos tik už darbą, be dalių. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.",
         "q2": "Per kiek laiko atvyksta santechnikas?",
-        "a2": "Dažniausiai tą pačią arba kitą dieną. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią valandą — taip greičiau randame laisvą meistrą. Jei vanduo bėga nuolat ir gadina patalpas, pažymėkite, kad skubu.",
+        "a2": "Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią valandą — taip greičiau randame laisvą meistrą. Jei vanduo bėga nuolat ir gadina patalpas, pažymėkite, kad skubu.",
         "q3": "Ar dalis reikia pirkti pačiam?",
         "a3": "Nebūtinai. Jei žinote, ko reikia — maišytuvo, žarnelės ar klozeto bakelio armatūros — galite nupirkti iš anksto. Kitu atveju meistras dalis atveža pats ir įtraukia jas į galutinę sąskaitą. Nuotrauka užklausoje čia labai padeda.",
         "q4": "Ar verta kviesti santechniką dėl smulkmenos?",
         "a4": "Taip. Skalbimo mašinos pajungimas, tarpinės keitimas ar sifono perrinkimas trunka apie valandą ir kainuoja nuo 20 €. Jei turite kelis smulkius darbus, surašykite juos visus į vieną užklausą — meistras sutvarkys per tą patį atvykimą."
       },
-      "callout": "Santechniko iškvietimas Vilniuje paprastai įmanomas tą pačią arba kitą darbo dieną. Užklausoje pasirenkate laiko langą (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą. Jei vanduo bėga be perstojo ar kyla iš kanalizacijos, pažymėkite, kad skubu.",
+      "callout": "Santechniką Vilniuje kviečiate internetu: užklausoje pasirenkate laiko langą (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą. Jei vanduo bėga be perstojo ar kyla iš kanalizacijos, pažymėkite, kad skubu.",
       "pricing": "Orientacinės kainos lentelėje — tik už darbą, be maišytuvų, žarnelių ar kitų dalių. Galutinę sumą meistras patvirtina apžiūrėjęs vietoje. Jei turite kelis smulkius darbus, sudėkite juos į vieną užklausą — vienas atvykimas pigesnis.",
       "prepare": "Prieš atvykstant atlaisvinkite prieigą prie kriauklės, sifono ar skydelio, kur gedimas. Jei įmanoma, užsukite vandenį. Nuotrauka ir trumpas aprašymas užklausoje padeda meistrui pasiimti tinkamas dalis iš karto."
     },
@@ -289,7 +289,7 @@
         "q4": "Ar galima pajungti orkaitę ar kaitlentę?",
         "a4": "Taip, buitinės technikos pajungimas kainuoja apie 40–100 € ir trunka 1–2 valandas. Jei prietaisui reikia atskiros galingesnės linijos, meistras vietoje pasakys, ar užteks esamos instaliacijos, ar teks tiesti naują."
       },
-      "callout": "Elektriko iškvietimas Vilniuje dažniausiai suderinamas tą pačią ar kitą dieną darbo valandomis. Dingus srovei ar kibirkščiuojant lizdui — nežaiskite su skydeliu pakartotinai; pateikite užklausą ir aprašykite simptomus.",
+      "callout": "Elektriką Vilniuje kviečiate internetu ir pasirenkate laiko langą darbo valandomis. Dingus srovei ar kibirkščiuojant lizdui, nebejunginėkite automatų skydelyje — pateikite užklausą ir aprašykite, kas nutiko.",
       "pricing": "Kainos nurodytos už darbą. Medžiagos (lizdai, automatai, kabelis) skaičiuojamos atskirai, nebent sutarsite kitaip. Sudėtingesni skydelio darbai įvertinami vietoje po apžiūros.",
       "prepare": "Paruoškite prieigą prie skydelio ir gedimo vietos. Jei žinote, kuris automatas išmuša, užrašykite. Vaikams ir gyvūnams saugiau būti atokiau, kol meistras dirba su įtampa."
     },
@@ -305,7 +305,7 @@
         "q4": "Ar išardote baldus kraustantis?",
         "a4": "Taip, baldų išardymas kraustantis kainuoja 25–80 € ir trunka 1–3 valandas. Užklausoje nurodykite, kiek baldų reikia išardyti ir ar name yra liftas — nuo to tiesiogiai priklauso darbo trukmė."
       },
-      "callout": "Baldininką Vilniuje galite kviesti surinkimui, montavimui ar išardymui kraustantis. Laiko langą pasirenkate užklausoje — dažniausiai randame meistrą per 1–2 dienas.",
+      "callout": "Baldininką Vilniuje galite kviesti surinkimui, montavimui ar išardymui kraustantis. Laiko langą pasirenkate užklausoje, o kai meistras patvirtina vizitą, gaunate pranešimą.",
       "pricing": "Kaina priklauso nuo baldo dydžio ir sudėtingumo. Lentelėje — darbo rėžiai be detalių ir vežimo. Virtuvės ir didelės spintos skaičiuojamos individualiai pagal projektą.",
       "prepare": "Baldų pakuotes laikykite toje patalpoje, kur bus surenkama. Atlaisvinkite vietos ant grindų. Jei trūksta detalių — patikrinkite prieš vizitą, kad meistras nevažiuotų veltui."
     },
@@ -321,7 +321,7 @@
         "q4": "Ar dažytojas nuima senus tapetus?",
         "a4": "Taip, tapetų nuėmimas kartu su sienų paruošimu ir dažymu kainuoja 250–800 € ir trunka 2–4 dienas. Kaina priklauso nuo to, kaip tvirtai laikosi tapetai ir kokios būklės lieka siena po jų nuėmimo."
       },
-      "callout": "Dažymo darbai planuojami iš anksto, nes reikia džiūvimo tarp sluoksnių. Užklausą pateikite keliomis dienomis anksčiau; skubiems smulkiems kambariams kartais pavyksta greičiau.",
+      "callout": "Dažymo darbai planuojami iš anksto, nes reikia džiūvimo tarp sluoksnių. Užklausą pateikite keliomis dienomis anksčiau; mažą kambarį kartais pavyksta perdažyti ir greičiau.",
       "pricing": "Kainos — už darbą be dažų ir glaisto. Medžiagas galite pirkti patys pagal meistro sąrašą. Plotas ir sienų būklė labiausiai keičia galutinę sumą.",
       "prepare": "Išneškite ar sustumkite baldus, nuimkite užuolaidas. Užtikrinkite vėdinimą. Jei dažote prieš įsikraustant — palikite švarų priėjimą vandeniui ir elektrai."
     },
@@ -339,7 +339,7 @@
       },
       "callout": "Namų meistro iškvietimas Vilniuje tinka keliems smulkiems darbams per vieną vizitą. Surinkite sąrašą iš anksto — taip sutaupysite ir laiką, ir pinigus.",
       "pricing": "Smulkūs darbai prasideda nuo orientacinės kainos lentelėje. Medžiagos (spynos, laikikliai) — atskirai. Keli darbai viename užsakyme dažnai išeina pigiau nei keli atvykimai.",
-      "prepare": "Paruoškite įrankių nereikia — meistras atsiveža savo. Turėkite medžiagas, jei jas pirkote patys, ir parodykite visas vietas, kurias reikia sutvarkyti."
+      "prepare": "Įrankių ruošti nereikia — meistras atsiveža savo. Turėkite medžiagas, jei jas pirkote patys, ir parodykite visas vietas, kurias reikia sutvarkyti."
     },
     "valymas": {
       "intro": "Valymo paslaugos Vilniuje dažniausiai užsakomos trimis atvejais: reguliariai tvarkai, generaliniam valymui prieš šventes arba po ilgesnio laiko ir tvarkai po remonto ar nuomininkų. Skirtumas didelis — įprastas valymas trunka kelias valandas, o po remonto reikia išplauti statybines dulkes nuo visų paviršių, langų ir radiatorių. Užklausoje nurodykite buto kvadratūrą ir kambarių skaičių: nuo to tiesiogiai priklauso ir kaina, ir trukmė.",
@@ -353,7 +353,7 @@
         "q4": "Kuo valymas po remonto skiriasi nuo generalinio?",
         "a4": "Po remonto lieka smulkios statybinės dulkės, kurios sėda ant visų paviršių ir grįžta net kelis kartus jas nuvalius. Todėl toks valymas atliekamas etapais, apima langus, rėmus, radiatorius bei spintų vidų ir trunka gerokai ilgiau nei generalinis."
       },
-      "callout": "Valymo vizitą Vilniuje galite suderinti tą pačią ar kitą dieną, priklausomai nuo sezono ir ploto. Po remonto ar prieš perdavimą — rezervuokite anksčiau.",
+      "callout": "Valymo laiką Vilniuje pasirenkate užklausoje. Valymą po remonto ar prieš perduodant būstą verta užsakyti keliomis dienomis anksčiau.",
       "pricing": "Kaina priklauso nuo kvadratūros ir valymo tipo. Standartinės priemonės paprastai įskaičiuotos. Specialūs užsakymai (pvz. po remonto) įvertinami pagal užklausos aprašymą.",
       "prepare": "Atlaisvinkite grindis nuo smulkmenų, užtikrinkite patekimą į butą (raktas ar laiptinės kodas). Jei turite alergijų priemonėms — parašykite užklausoje."
     },
@@ -2280,7 +2280,7 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „kanalizacijos valymas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada kviesti santechniką dėl užsikimšimo?",
-          "a3": "Kai vanduo stovi kriauklėje ar vonioje, kyla iš trapo kvapas arba kyla atgal — ypač jei banali spirale nepadeda. Nelaukite, kol užliesite savo ar kaimynų butą."
+          "a3": "Kai vanduo stovi kriauklėje ar vonioje, kyla atgal arba iš trapo sklinda kvapas, o paprasta spiralė ar pompa nepadeda. Nelaukite, kol užliesite savo ar kaimynų butą."
         }
       },
       "teka-ciaupas": {
@@ -2300,13 +2300,13 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „lašančio čiaupo remontas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar lašantį čiaupą galima palikti „vėliau“?",
-          "a3": "Trumpam — taip, bet per savaites išauga sąskaita ir rizikuojate sugadinti kriauklę. Jei laša nuolat ar čiaupas šiltas — kvieskite greičiau."
+          "a3": "Trumpam — taip, bet per savaites išauga sąskaita ir rizikuojate sugadinti kriauklę. Jei laša nuolat arba vanduo sunkiasi ties maišytuvo pagrindu, nedelskite."
         }
       },
       "bega-vanduo-tualete": {
         "title": "Bėga vanduo tualete – bakelio remontas Vilniuje",
         "metaTitle": "Bėga vanduo tualete – bakelio remontas Vilniuje, kaina 30–70 €",
-        "intro": "Nuolat bėgantis bakelis girdimas naktį ir kelia vandens sąskaitą. Dažniausiai genda plūdė, sandariklis arba nuleidimo mygtuko mechanizmas. Meistras dažnai sutvarko be bakelio keitimo; jei armatūra nepataisoma, pasiūlys patikimą komplektą ir sumontuos tą pačią dieną. Orientacinė kaina Vilniuje — 30–70 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Nuolat bėgantis bakelis girdimas naktį ir kelia vandens sąskaitą. Dažniausiai genda plūdė, sandariklis arba nuleidimo mygtuko mechanizmas. Meistras dažnai sutvarko be bakelio keitimo; jei armatūra nepataisoma, ją pakeis nauju komplektu. Orientacinė kaina Vilniuje — 30–70 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Bėga vanduo tualete – bakelio remontas Vilniuje: darbas 30–70 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Sutvarkome bakelio armatūrą, plūdę ar sandariklį be nereikalingo keitimo",
@@ -2326,7 +2326,7 @@
       "klozeto-keitimas": {
         "title": "Klozeto keitimas Vilniuje",
         "metaTitle": "Klozeto keitimas Vilniuje – kaina 30–70 €",
-        "intro": "Klozeto keitimas Vilniuje paprastai užtrunka kelias valandas: seną išmontuoja, patikrina išvadą, sumontuoja naują ir patikrina sandarumą. Prieš kviesdami įsitikinkite, kad naujas klozetas jau yra bute — taip išvengsite antro atvykimo. Nuotrauka eslapio ir išvado padeda įvertinti, ar reikės adapterių. Orientacinė kaina Vilniuje — 30–70 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Klozeto keitimas Vilniuje paprastai užtrunka kelias valandas: seną išmontuoja, patikrina išvadą, sumontuoja naują ir patikrina sandarumą. Prieš kviesdami įsitikinkite, kad naujas klozetas jau yra bute — taip išvengsite antro atvykimo. Seno klozeto ir išvado nuotrauka padeda įvertinti, ar reikės adapterių. Orientacinė kaina Vilniuje — 30–70 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Klozeto keitimas Vilniuje: darbas 30–70 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Išmontuojame seną klozetą, sumontuojame naują ir patikriname sandarumą",
@@ -2360,7 +2360,7 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „boilerio remontas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada boilerio gedimas pavojingas?",
-          "a3": "Kai teka vanduo, girdimas stiprus ūžimas ar nėra karšto vandens ilgesnį laiką. Nutekėjimas gali sugadinti lubas apačioje — neuždelskite."
+          "a3": "Kai iš boilerio teka vanduo arba jis stipriai ūžia ir traška. Nutekėjęs vanduo gali užlieti kaimynus apačioje, todėl užsukite boilerio vandens čiaupą ir nedelskite."
         }
       },
       "radiatorius": {
@@ -2386,7 +2386,7 @@
       "skalbimo-masinos-pajungimas": {
         "title": "Skalbimo mašinos pajungimas Vilniuje",
         "metaTitle": "Skalbimo mašinos pajungimas Vilniuje – kaina 20–45 €",
-        "intro": "Pajungimas apima vandens įvadą, nuotekas ir horizontaliai išlygintą korpusą. Klaidingas sifono sujungimas vėliau kelia kvapus ar užliejimus. Turėkite vietą prie vandens ir kanalizacijos; jei reikia ilgesnių žarnelių ar čiaupo, meistras gali atvežti dalis. Orientacinė kaina Vilniuje — 20–45 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Pajungimas apima vandens įvadą, nuotekas ir horizontaliai išlygintą korpusą. Klaidingas sifono sujungimas vėliau kelia kvapus ar užliejimus. Turėkite vietą prie vandens ir kanalizacijos; jei reikia ilgesnių žarnelių ar čiaupo, parašykite tai užklausoje. Orientacinė kaina Vilniuje — 20–45 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Skalbimo mašinos pajungimas Vilniuje: darbas 20–45 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Pajungiame vandens įvadą, nuotekas ir išlyginame korpusą",
@@ -2501,7 +2501,7 @@
           {
             "heading": "Ką paruošti prieš meistro atvykimą",
             "paragraphs": [
-              "Indaplovė turi būti atvežta ir stovėti virtuvėje. Šalia, ne toliau kaip per 1,5 m, reikalinga įžeminta rozetė — indaplovės negalima jungti per ilgintuvą. Užklausoje pridėkite spintelės po kriaukle nuotrauką: iš jos matysime, ar yra čiaupas vandeniui ir atvadas nuotekoms, ar šias dalis meistrui reikės atsivežti."
+              "Indaplovė turi būti atvežta ir stovėti virtuvėje. Šalia, ne toliau kaip per 1,5 m, reikalinga įžeminta rozetė — indaplovės nepatartina jungti per ilgintuvą. Užklausoje pridėkite spintelės po kriaukle nuotrauką: iš jos matysime, ar yra čiaupas vandeniui ir atvadas nuotekoms, ar šias dalis meistrui reikės atsivežti."
             ]
           }
         ]
@@ -2593,7 +2593,7 @@
       "kistukinis-lizdas": {
         "title": "Rozetės keitimas ir montavimas Vilniuje",
         "metaTitle": "Rozetės keitimas ir montavimas Vilniuje – kaina 15–35 €",
-        "intro": "Kibirkščiuojantis, kibantis ar šiltas lizdas — ženklas keisti, ne „palaukti“. Keitimas trunka neilgai, bet seni aliuminio laidai reikalauja atsargesnio sujungimo. Jei keičiate kelis lizdus vienu metu, sudėkite juos į vieną užklausą — pigiau nei keli atvykimai. Orientacinė kaina Vilniuje — 15–35 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Kibirkščiuojantis, klibantis ar šiltas lizdas — ženklas, kad jį reikia keisti, o ne laukti. Keitimas trunka neilgai, bet seni aliuminio laidai reikalauja atsargesnio sujungimo. Jei keičiate kelis lizdus vienu metu, sudėkite juos į vieną užklausą — pigiau nei keli atvykimai. Orientacinė kaina Vilniuje — 15–35 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Rozetės keitimas ir montavimas Vilniuje: darbas 15–35 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Saugiai pakeičiame kibirkščiuojantį ar atsilaisvinusį lizdą",
@@ -2613,7 +2613,7 @@
       "sviestuvas": {
         "title": "Šviestuvo montavimas ir pajungimas Vilniuje",
         "metaTitle": "Šviestuvo montavimas ir pajungimas Vilniuje – kaina 20–50 €",
-        "intro": "Šviestuvo pakabinimas apima saugų tvirtinimą į lubas ir teisingą fazės/nulinio sujungimą. Sunkesniems šviestuvams reikia inkarų arba skersinės atramos. Pridėkite nuotrauką lubų tipo (betonas, gipsas) ir šviestuvo svorio — meistras atvyks su tinkamu tvirtinimu. Orientacinė kaina Vilniuje — 20–50 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Šviestuvo pakabinimas apima saugų tvirtinimą į lubas ir teisingą fazės/nulinio sujungimą. Sunkesniems šviestuvams reikia inkarų arba skersinės atramos. Užklausoje nurodykite lubų tipą (betonas ar gipso kartonas) ir apytikslį šviestuvo svorį — meistras pasiims tinkamus tvirtinimus. Orientacinė kaina Vilniuje — 20–50 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Šviestuvo montavimas ir pajungimas Vilniuje: darbas 20–50 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Tvirtiname šviestuvą pagal lubų tipą ir teisingai sujungiame laidus",
@@ -2627,13 +2627,13 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „šviestuvo montavimas“ dažniausiai užtrunka apie 0,5–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada šviestuvą montuoti meistrui, ne savarankiškai?",
-          "a3": "Kai lubos — betonas/gipsas su nežinomu tvirtinimu, šviestuvas sunkus arba reikia keisti laidus. Neteisingas tvirtinimas gali nukristi."
+          "a3": "Kai šviestuvas sunkus, lubos gipso kartono arba reikia pailginti ar perjungti laidus. Blogai pritvirtintas šviestuvas gali nukristi."
         }
       },
       "jungiklis": {
         "title": "Jungiklio keitimas ir montavimas Vilniuje",
         "metaTitle": "Jungiklio keitimas ir montavimas Vilniuje – kaina 15–30 €",
-        "intro": "Jungiklio keitimas — vienas greičiausių elektros darbų, bet dviejų krypčių ar protingi jungikliai reikalauja teisingos schemos. Jei po keitimo „ne ta“ lemputė reaguoja, tai laidų klaida, ne „blogas“ jungiklis. Nurodykite, kiek taškų valdo šviesa. Orientacinė kaina Vilniuje — 15–30 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Jungiklio keitimas — vienas greičiausių elektros darbų, bet dviejų krypčių ar protingi jungikliai reikalauja teisingos schemos. Jei po keitimo įsijungia ne ta lempa, kalti supainioti laidai, o ne jungiklis. Nurodykite, kiek taškų valdo šviesa. Orientacinė kaina Vilniuje — 15–30 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Jungiklio keitimas ir montavimas Vilniuje: darbas 15–30 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Keičiame jungiklį pagal schemą (įskaitant dviejų krypčių)",
@@ -2647,7 +2647,7 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „jungiklio keitimas“ dažniausiai užtrunka apie 0,5–1 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada jungiklio keitimas sudėtingesnis?",
-          "a3": "Kai yra dviejų krypčių schema, protingas jungiklis arba aliuminio laidai. Tokiais atvejais elektrikas išvengia „ne tos“ lempos efekto."
+          "a3": "Kai yra dviejų krypčių schema, protingas jungiklis arba aliuminio laidai. Tokiais atvejais laidus lengva supainioti, todėl darbą geriau patikėti elektrikui."
         }
       },
       "saugikliai-skydelis": {
@@ -2667,13 +2667,13 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „elektros skydelio tvarkymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada skydelio tvarkymas būtinas?",
-          "a3": "Kai seni kamštiniai saugikliai, dažnai išmuša automatai arba matote įkaitusius kontaktus. Tai saugumo, ne „patogumo“ darbas."
+          "a3": "Kai seni kamštiniai saugikliai, dažnai išmuša automatai arba matote įkaitusius kontaktus. Tai saugumo, o ne patogumo klausimas."
         }
       },
       "nuotekio-rele": {
         "title": "Nuotėkio relės montavimas Vilniuje",
         "metaTitle": "Nuotėkio relės montavimas Vilniuje – kaina 25–55 €",
-        "intro": "Nuotėkio relė (RCD) apsaugo nuo smūgio, kai srovė „bėga“ į žemę. Ji dažnai išmuša dėl drėgmės vonioje ar sugedusio prietaiso. Įrengimas ar keitimas reikalauja skydelio vietos ir teisingo jautrumo parinkimo — tai ne „priedų“ darbas savarankiškai. Orientacinė kaina Vilniuje — 25–55 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Nuotėkio relė (RCD) apsaugo nuo smūgio, kai srovė „bėga“ į žemę. Ji dažnai išmuša dėl drėgmės vonioje ar sugedusio prietaiso. Relei reikia laisvos vietos skydelyje ir teisingai parinkto jautrumo, todėl šį darbą palikite elektrikui. Orientacinė kaina Vilniuje — 25–55 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Nuotėkio relės montavimas Vilniuje: darbas 25–55 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Parenkame ir įrengiame tinkamo jautrumo RCD skydelyje",
@@ -2687,7 +2687,7 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „nuotėkio relės montavimas“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl RCD išmuša ir ką daryti?",
-          "a3": "Dažnai dėl drėgmės ar sugedusio prietaiso. Nekartokite bandymų be galo — elektrikas randa nuotėkį ir parenka tinkamą relę."
+          "a3": "Dažnai dėl drėgmės ar sugedusio prietaiso. Jei relė išmuša vėl ir vėl, elektrikas suras, kur nuteka srovė, ir prireikus pakeis relę."
         }
       },
       "buitines-technikos-pajungimas": {
@@ -2707,7 +2707,7 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „buitinės technikos pajungimas prie elektros“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada techniką turi jungti elektrikas?",
-          "a3": "Kai reikia atskiros linijos (orkaitė, kaitlentė) arba nežinote skydelio galimybių. Netinkama galia gadinina automatą ir prietaisą."
+          "a3": "Kai reikia atskiros linijos (orkaitė, kaitlentė) arba nežinote skydelio galimybių. Per silpna linija kaista, o automatas nuolat išsijungia."
         }
       },
       "kaitlentes-orkaites-pajungimas": {
@@ -2811,13 +2811,13 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „spintos surinkimas“ dažniausiai užtrunka apie 2–5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada PAX spintai būtinas montuotojas?",
-          "a3": "Kai reikia tvirtinti prie sienos, durys stumdomos arba sienos nelygios. Blogai sumontuota spinta greitai „vaikšto“ ir braižo grindis."
+          "a3": "Kai reikia tvirtinti prie sienos, durys stumdomos arba sienos nelygios. Blogai sumontuota spinta svyruoja, o jos durys nebeužsidaro lygiai."
         }
       },
       "virtuves-montavimas": {
         "title": "Virtuvės baldų montavimas Vilniuje",
         "metaTitle": "Virtuvės baldų montavimas Vilniuje – kaina 150–450 €",
-        "intro": "Virtuvės montavimas — kelių dienų darbas: korpusai, stalviršis, buitinė technika, silikonavimas. Svarbu, kad matmenys sutaptų su projektu. Pridėkite brėžinį ar užsakymo lapą; meistras derins su santechniku ar elektriku, jei reikia pajungimų. Orientacinė kaina Vilniuje — 150–450 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 d. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Virtuvės montavimas — kelių dienų darbas: korpusai, stalviršis, buitinė technika, silikonavimas. Svarbu, kad matmenys sutaptų su projektu. Pridėkite brėžinį ar užsakymo lapą ir parašykite, ar reikia prijungti vandenį, kanalizaciją ar buitinę techniką. Orientacinė kaina Vilniuje — 150–450 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 d. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Virtuvės baldų montavimas Vilniuje: darbas 150–450 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Montuojame virtuvės korpusus, stalviršį ir deriname su pajungimais",
@@ -2831,13 +2831,13 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „virtuvės baldų montavimas“ dažniausiai užtrunka apie 1–2 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar virtuvę galima montuoti be projekto?",
-          "a3": "Geriau su brėžiniu ar užsakymo lapu. Be matmenų rizikuojate tarpais prie sienų ir netinkamu technikų pajungimu."
+          "a3": "Geriau su brėžiniu ar užsakymo lapu. Be matmenų rizikuojate tarpais prie sienų ir netinkamai paliktomis vietomis buitinei technikai."
         }
       },
       "isardymas-kraustymas": {
         "title": "Baldų išardymas ir surinkimas kraustantis Vilniuje",
         "metaTitle": "Baldų išardymas ir surinkimas kraustantis Vilniuje – kaina 25–80 €",
-        "intro": "Prieš kraustymą baldus verta išardyti taip, kad detalės būtų paženklintos ir nesibraižytų. Meistras išardo, sudeda furnitūrą į maišelius ir, jei reikia, padeda nunešti. Nurodykite, ar yra liftas ir kiek aukštų — tai keičia trukmę. Orientacinė kaina Vilniuje — 25–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Prieš kraustymą baldus verta išardyti taip, kad detalės būtų paženklintos ir nesibraižytų. Meistras išardo baldus ir sudeda furnitūrą į maišelius. Nurodykite, ar yra liftas ir kiek aukštų — tai keičia trukmę. Orientacinė kaina Vilniuje — 25–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Baldų išardymas ir surinkimas kraustantis Vilniuje: darbas 25–80 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Išardome baldus, paženklindami detales saugiam kraustymui",
@@ -2857,7 +2857,7 @@
       "lentynu-kabinimas": {
         "title": "Lentynų ir spintelių kabinimas Vilniuje",
         "metaTitle": "Lentynų ir spintelių kabinimas Vilniuje – kaina 25–60 €",
-        "intro": "Lentynų laikomumas priklauso nuo sienos tipo: betonas, plyta ir gipso kartonas reikalauja skirtingų kaiščių. Meistras atvyksta su perforatoriumi ir lygiu. Parašykite, ką laikysite lentynoje — knygos ir indai reikalauja tvirtesnio tvirtinimo. Orientacinė kaina Vilniuje — 25–60 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Lentynų laikomumas priklauso nuo sienos tipo: betonas, plyta ir gipso kartonas reikalauja skirtingų kaiščių. Meistras atsiveža perforatorių ir gulsčiuką. Parašykite, ką laikysite lentynoje — knygos ir indai reikalauja tvirtesnio tvirtinimo. Orientacinė kaina Vilniuje — 25–60 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Lentynų ir spintelių kabinimas Vilniuje: darbas 25–60 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Pakabiname lentynas su kaiščiais pagal sienos tipą ir apkrovą",
@@ -2870,14 +2870,14 @@
           "a1": "Orientacinė kaina už darbą „lentynų ar spintelių kabinimas“ Vilniuje — 25–60 €. Tai suma tik už darbą: medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.",
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „lentynų ar spintelių kabinimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
-          "q3": "Kodėl lentynų kabinimas ne „dviem kaiščiais“?",
-          "a3": "Gipso kartonas ir betonas laiko skirtingai. Netinkami kaiščiai — nukritusi lentyna. Meistras parenka tvirtinimą pagal apkrovą."
+          "q3": "Kodėl lentynai svarbu parinkti tinkamus kaiščius?",
+          "a3": "Gipso kartonas ir betonas laiko skirtingai, o su netinkamais kaiščiais lentyna gali nukristi. Meistras parenka tvirtinimą pagal apkrovą."
         }
       },
       "baldu-remontas": {
         "title": "Baldų remontas (vyriai, fasadai) Vilniuje",
         "metaTitle": "Baldų remontas (vyriai, fasadai) Vilniuje – kaina 30–90 €",
-        "intro": "Vyrių reguliavimas, fasadų taisymas ar iškritusių bėgelių keitimas dažnai pigesnis už naują baldą. Pridėkite nuotrauką gedimo ir baldo markę, jei žinote. Kartais dalis reikia užsisakyti — tada derinamas antras vizitas. Orientacinė kaina Vilniuje — 30–90 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Vyrių reguliavimas, fasadų taisymas ar iškritusių bėgelių keitimas dažnai pigesnis už naują baldą. Pridėkite gedimo nuotrauką ir baldo gamintoją, jei žinote. Kartais dalis reikia užsisakyti — tada derinamas antras vizitas. Orientacinė kaina Vilniuje — 30–90 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Baldų remontas (vyriai, fasadai) Vilniuje: darbas 30–90 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Sureguliuojame vyrius, bėgelius ar pataisome fasadus",
@@ -2891,7 +2891,7 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „baldų remontas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada remontuoti baldą, o ne keisti?",
-          "a3": "Kai genda vyriai, bėgeliai ar fasadas, bet korpusas sveikas. Nuotrauka gedimo padeda žinoti, ar dalis yra sandėlyje."
+          "a3": "Kai genda vyriai, bėgeliai ar fasadas, bet korpusas sveikas. Gedimo nuotrauka padeda suprasti, kokios dalies reikės."
         }
       }
     },
@@ -2939,7 +2939,7 @@
       "lubu-dazymas": {
         "title": "Lubų dažymas Vilniuje",
         "metaTitle": "Lubų dažymas Vilniuje – kaina 80–350 €",
-        "intro": "Lubų dažymas reikalauja kėlimo ir atsargumo dėl lašėjimo. Jei lubos su įtrūkimais, pirmiausia reikės glaistyti. Parašykite patalpos dydį ir lubų aukštį — aukštesnėms patalpoms reikia pastolių ar ilgesnių kotų. Orientacinė kaina Vilniuje — 80–350 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 d. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Dažant lubas reikia kopėčių ar pastolių ir gerai uždengtų grindų bei baldų. Jei lubos su įtrūkimais, pirmiausia reikės glaistyti. Parašykite patalpos dydį ir lubų aukštį — aukštesnėms patalpoms reikia pastolių ar ilgesnių kotų. Orientacinė kaina Vilniuje — 80–350 € už darbą (be medžiagų). Tipinė trukmė — apie 1–2 d. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Lubų dažymas Vilniuje: darbas 80–350 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Dažome lubas be dryžių, su tinkamu pasiekimu",
@@ -2973,7 +2973,7 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „kambario dažymas“ dažniausiai užtrunka apie 1–3 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar verta dažyti sienas ir lubas kartu?",
-          "a3": "Taip, jei atnaujinate kambarį prieš nuomą ar pardavimą — vienas vizitas, vienodos apsaugos ir mažiau dulkių kartų."
+          "a3": "Taip, jei atnaujinate kambarį prieš nuomą ar pardavimą — užtenka vieno vizito, o baldus ir grindis reikia uždengti tik kartą."
         }
       },
       "buto-dazymas": {
@@ -3019,7 +3019,7 @@
       "tapetu-nuemimas-dazymas": {
         "title": "Tapetų nuėmimas ir sienų dažymas Vilniuje",
         "metaTitle": "Tapetų nuėmimas ir sienų dažymas Vilniuje – kaina 250–800 €",
-        "intro": "Senų tapetų nuėmimas gali atskleisti nelygias sienas — tada reikia glaistyti prieš dažymą. Darbas trunka ilgiau nei paprastas perdažymas. Nuotrauka esamos sienos padeda įvertinti, ar tapetai nusiima lengvai. Orientacinė kaina Vilniuje — 250–800 € už darbą (be medžiagų). Tipinė trukmė — apie 2–4 d. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Senų tapetų nuėmimas gali atskleisti nelygias sienas — tada reikia glaistyti prieš dažymą. Darbas trunka ilgiau nei paprastas perdažymas. Sienos nuotrauka padeda įvertinti, ar tapetai nusiims lengvai. Orientacinė kaina Vilniuje — 250–800 € už darbą (be medžiagų). Tipinė trukmė — apie 2–4 d. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Tapetų nuėmimas ir sienų dažymas Vilniuje: darbas 250–800 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Nuimame senus tapetus, paruošiame sienas ir perdažome",
@@ -3075,7 +3075,7 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „durų remontas ar reguliavimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar visada reikia naujų durų?",
-          "a3": "Ne — dažnai užtenka vyrių, reguliavimo ar sandarinimo. Jei lapas iškrypęs, meistras pasakys, ar dar verta taisyti."
+          "a3": "Ne — dažnai užtenka vyrių, reguliavimo ar sandarinimo. Jei varčia iškrypusi, meistras pasakys, ar dar verta taisyti."
         },
         "guide": [
           {
@@ -3157,7 +3157,7 @@
       "spynu-keitimas": {
         "title": "Spynų keitimas Vilniuje",
         "metaTitle": "Spynų keitimas Vilniuje – kaina 30–80 €",
-        "intro": "Spynos keitimas — greitas saugumo darbas po raktų praradimo ar įsilaužimo. Meistras pritaiko spyną prie esamos durų storio. Jei keičiate įcilindrą, turėkite naują modelį arba paprašykite meistro atvežti tipinį. Orientacinė kaina Vilniuje — 30–80 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Spynos keitimas — greitas saugumo darbas po raktų praradimo ar įsilaužimo. Meistras parenka spyną pagal durų storį. Jei keičiate tik cilindrą, nusipirkite naują iš anksto arba užklausoje paprašykite, kad jį atvežtų meistras. Orientacinė kaina Vilniuje — 30–80 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Spynų keitimas Vilniuje: darbas 30–80 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Pakeičiame spyną ar cilindrą pagal durų storį",
@@ -3171,13 +3171,13 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „spynų keitimas“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada keisti spyną skubiai?",
-          "a3": "Po raktų praradimo, įsilaužimo ar kai cilindras stringa. Naują spyną galima atvežti tą pačią dieną."
+          "a3": "Po raktų praradimo, įsilaužimo ar kai cilindras stringa. Jei naujos spynos neturite, užklausoje parašykite, kad ją atvežtų meistras."
         }
       },
       "tv-montavimas": {
         "title": "Televizoriaus (TV) montavimas ant sienos Vilniuje",
         "metaTitle": "Televizoriaus (TV) montavimas ant sienos Vilniuje – kaina 30–70 €",
-        "intro": "TV montavimas ant sienos reikalauja teisingo laikiklio ir kabelių paslėpimo. Gipso kartono sienoms reikia specialių ankerių arba tvirtinimo į karkasą. Parašykite televizoriaus dydį coliais ir sienos tipą. Orientacinė kaina Vilniuje — 30–70 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Televizoriui pakabinti reikia jo dydžiui ir svoriui tinkamo laikiklio; laidus galima paslėpti kabelių kanale. Gipso kartono sienoms reikia specialių ankerių arba tvirtinimo į karkasą. Parašykite televizoriaus dydį coliais ir sienos tipą. Orientacinė kaina Vilniuje — 30–70 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–1,5 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Televizoriaus (TV) montavimas ant sienos Vilniuje: darbas 30–70 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Pakabiname TV su tinkamu laikikliu ir tvarkingais laidais",
@@ -3191,13 +3191,13 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „televizoriaus montavimas ant sienos“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl TV montavimui reikia meistro?",
-          "a3": "Kad laikiklis būtų į tvirtą sieną ar skersinį, o ne tik į gipsą. Neteisingas tvirtinimas — nukritęs ekranas."
+          "a3": "Kad laikiklis būtų pritvirtintas prie tvirtos sienos ar karkaso, o ne vien prie gipso kartono. Blogai pritvirtintas televizorius gali nukristi."
         }
       },
       "lentynu-kabinimas": {
         "title": "Lentynų, karnizų ir veidrodžių kabinimas Vilniuje",
         "metaTitle": "Lentynų, karnizų ir veidrodžių kabinimas Vilniuje – kaina 25–60 €",
-        "intro": "Namų meistras pakabins lentynas, karnizus ar veidrodžius pagal lygį ir sienos tipą. Surinkite visus taškus į vieną užklausą — vienas atvykimas pigesnis. Pridėkite nuotraukas vietų, kur planuojate montuoti. Orientacinė kaina Vilniuje — 25–60 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Namų meistras pakabins lentynas, karnizus ar veidrodžius pagal lygį ir sienos tipą. Surinkite visus taškus į vieną užklausą — vienas atvykimas pigesnis. Pridėkite vietų, kur planuojate kabinti, nuotraukas. Orientacinė kaina Vilniuje — 25–60 € už darbą (be medžiagų). Tipinė trukmė — apie 0,5–2 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Lentynų, karnizų ir veidrodžių kabinimas Vilniuje: darbas 25–60 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Pakabiname lentynas, karnizus ar veidrodžius pagal sąrašą",
@@ -3307,8 +3307,8 @@
           {
             "heading": "Kiek kainuoja tarpinių keitimas",
             "paragraphs": [
-              "Darbas skaičiuojamas metrais: Vilniuje langų servisai skelbia apie 3 € už metrą be PVM, plius atvykimo mokestį. Standartinei vienos varčios lango daliai reikia maždaug 5–6 metrų tarpinės varčioje ir tiek pat rėme, todėl vieno lango tarpinių keitimas su medžiaga dažniausiai kainuoja 20–40 €.",
-              "Dviejų kambarių buto visų langų ir balkono durų tarpinių keitimas paprastai telpa į 30–90 € už darbą; tarpinės kainuoja papildomai. Tikslią sumą meistras pasako išmatavęs langus."
+              "Darbas skaičiuojamas metrais: Vilniuje langų servisai skelbia apie 3 € už metrą be PVM, plius atvykimo mokestį. Vienos varčios langui reikia maždaug 5–6 metrų tarpinės varčioje ir tiek pat rėme, todėl vieno lango tarpinių keitimo darbas dažniausiai kainuoja apie 30–45 €.",
+              "Keičiant kelių langų tarpines per vieną vizitą, atvykimo mokestis mokamas tik kartą, todėl vieno lango kaina išeina mažesnė. Tikslią sumą meistras pasako išmatavęs langus."
             ]
           },
           {
@@ -3351,7 +3351,7 @@
             "heading": "Kiek kainuoja durų atrakinimas Vilniuje",
             "paragraphs": [
               "Vilniaus spynų meistrų skelbimuose durų atrakinimas darbo metu prasideda nuo 30 €. Tik užsitrenkusios, bet neužrakintos durys atidaromos greičiausiai ir pigiausiai. Brangiau kainuoja užrakintos saugios klasės spynos ir atvejai, kai cilindrą tenka išgręžti ir pakeisti nauju.",
-              "Prieš meistrui atvykstant paklauskite, ar į kainą įskaičiuotas atvykimas ir ar naujas cilindras skaičiuojamas atskirai — taip išvengsite netikėtumų."
+              "Naujas cilindras, jei jo prireikia, skaičiuojamas atskirai. Galutinę kainą meistras pasako prieš pradėdamas darbą."
             ]
           },
           {
@@ -3467,13 +3467,13 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „valymas po remonto“ dažniausiai užtrunka apie 0,5–1 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada valyti po remonto?",
-          "a3": "Kai dulkės jau nekrenta sausai, bet prieš įsikeliant. Statybinės dulkės grįžta — kartais reikia dviejų etapų."
+          "a3": "Kai visi dulkėti darbai baigti ir dulkės nusėdo, bet dar prieš įsikeliant. Statybinės dulkės grįžta — kartais reikia dviejų etapų."
         }
       },
       "langu-valymas": {
         "title": "Langų valymas Vilniuje",
         "metaTitle": "Langų valymas Vilniuje – kaina 30–80 €",
-        "intro": "Langų valymas Vilniuje populiarus pavasarį ir prieš parduodant būstą. Aukštesniems aukštams ar balkonų stiklams reikia saugaus prieigos. Parašykite langu skaičių ir ar reikia ir išorės, ir vidaus. Orientacinė kaina Vilniuje — 30–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Langų valymas Vilniuje populiarus pavasarį ir prieš parduodant būstą. Aukštesniuose aukštuose langai iš lauko plaunami tik ten, kur juos galima saugiai pasiekti. Parašykite langų skaičių ir ar plauti reikia ir iš vidaus, ir iš lauko. Orientacinė kaina Vilniuje — 30–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Langų valymas Vilniuje: darbas 30–80 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Išvalome langus iš vidaus ir, jei saugu, išorės",
@@ -3506,7 +3506,7 @@
           "a1": "Orientacinė kaina už darbą „minkštų baldų cheminis valymas“ Vilniuje — 40–120 €. Tai suma tik už darbą: medžiagos ir dalys skaičiuojamos atskirai. Tikslią sumą meistras patvirtina apžiūrėjęs vietoje.",
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „minkštų baldų cheminis valymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
-          "q3": "Kada cheminti sofą?",
+          "q3": "Kada sofai reikia cheminio valymo?",
           "a3": "Kai dėmės, kvapai ar gyvūnų plaukai nebeišeina įprastu valymu. Po ekstrakcijos kelias valandas nesėdėkite ant drėgno audinio."
         }
       },
@@ -3577,7 +3577,7 @@
       "vejos-pjovimas": {
         "title": "Vejos ir žolės pjovimas Vilniuje",
         "metaTitle": "Vejos ir žolės pjovimas Vilniuje – kaina 40–80 €",
-        "intro": "Vejos pjovimas Vilniuje sezono metu užsakomas reguliariai arba po atostogų, kai žolė ūgtelėjusi. Aukšta žolė trunka ilgiau ir gali reikalauti dviejų praėjimų. Nurodykite sklypo plotą ir ar reikia surinkti nupjautą žolę. Orientacinė kaina Vilniuje — 40–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Vejos pjovimas Vilniuje sezono metu užsakomas reguliariai arba po atostogų, kai žolė ūgtelėjusi. Aukštą žolę pjauti trunka ilgiau, kartais ją tenka pjauti du kartus. Nurodykite sklypo plotą ir ar reikia surinkti nupjautą žolę. Orientacinė kaina Vilniuje — 40–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Vejos ir žolės pjovimas Vilniuje: darbas 40–80 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Nupjauname veją ir surenkame žolę, jei susitarta",
@@ -3597,7 +3597,7 @@
       "medziu-genejimas-pjovimas": {
         "title": "Medžių pjovimas ir genėjimas Vilniuje",
         "metaTitle": "Medžių pjovimas ir genėjimas Vilniuje – kaina 60–200 €",
-        "intro": "Medžių genėjimas ir pjovimas — saugumo darbas, ypač prie namo ar laidų. Aukštiems medžiams reikia atramos ir teisingos technikos. Parašykite apytikslį aukštį ir ar medis džiūsta, ar trukdo pastatui. Orientacinė kaina Vilniuje — 60–200 € už darbą (be medžiagų). Tipinė trukmė — apie 2–6 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Medžių genėjimas ir pjovimas — saugumo darbas, ypač prie namo ar laidų. Aukštiems medžiams reikia alpinistinės įrangos arba keltuvo. Parašykite apytikslį aukštį ir ar medis džiūsta, ar trukdo pastatui. Orientacinė kaina Vilniuje — 60–200 € už darbą (be medžiagų). Tipinė trukmė — apie 2–6 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Medžių pjovimas ir genėjimas Vilniuje: darbas 60–200 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Genime ar nupjauname medžius saugiai prie pastato / laidų",
@@ -3611,7 +3611,7 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „medžių pjovimas ar genėjimas“ dažniausiai užtrunka apie 2–6 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada medžių genėjimas yra saugumo klausimas?",
-          "a3": "Kai šakos virš stogo, laidų ar gresia virsti. Aukšti medžiai — ne savarankiškas darbas be atramos ir technikos."
+          "a3": "Kai šakos virš stogo, laidų ar gresia virsti. Aukštų medžių nepjaukite patys — tam reikia įrangos ir patirties."
         },
         "guide": [
           {
@@ -3685,7 +3685,7 @@
       "sniego-valymas": {
         "title": "Sniego valymas Vilniuje",
         "metaTitle": "Sniego valymas Vilniuje – kaina 30–80 €",
-        "intro": "Po snygio takai ir įvažiavimai greitai apledėja, jei sniegas nepatraukiamas. Užklausą verta pateikti anksti — paklausa tą pačią rytą būna didelė. Parašykite, ar reikia barstyti druską ar smėlį. Orientacinė kaina Vilniuje — 30–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Po snygio takai ir įvažiavimai greitai apledėja, jei sniegas nepatraukiamas. Užklausą verta pateikti anksti — po snygio norinčiųjų būna daug. Parašykite, ar reikia barstyti druską ar smėlį. Orientacinė kaina Vilniuje — 30–80 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Sniego valymas Vilniuje: darbas 30–80 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Nuvalome takus ir įvažiavimą, prireikus barstome",
@@ -3712,7 +3712,7 @@
           {
             "heading": "Vienkartinis valymas ar visas sezonas",
             "paragraphs": [
-              "Po didelio snygio meistrai būna užimti, todėl užklausą pateikite kuo anksčiau ryte arba dar iš vakaro, kai prognozuojamas sniegas. Jei patys valyti negalite visą žiemą, užklausoje parašykite, kad ieškote nuolatinio žmogaus — reguliarus valymas po kiekvieno snygio paprastai kainuoja mažiau nei pavieniai iškvietimai."
+              "Po didelio snygio meistrai būna užimti, todėl užklausą pateikite kuo anksčiau ryte arba dar iš vakaro, kai prognozuojamas sniegas. Jei sniegą reikės valyti visą žiemą, parašykite tai užklausoje — su meistru galėsite susitarti dėl nuolatinio valymo po kiekvieno snygio."
             ]
           },
           {
@@ -3740,13 +3740,13 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „vaismedžių genėjimas“ dažniausiai užtrunka apie 2–4 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl vaismedžius genėti specialiai?",
-          "a3": "Nes nuo genėjimo laiko ir formos priklauso derlius. Obelis ir slyvas geni skirtingai — nurodykite rūšį, jei žinote."
+          "a3": "Nes nuo genėjimo laiko ir formos priklauso derlius. Obelys ir slyvos genimos skirtingai — nurodykite rūšį, jei žinote."
         }
       },
       "kelmu-frezavimas": {
         "title": "Kelmų frezavimas ir rovimas Vilniuje",
         "metaTitle": "Kelmų frezavimas ir rovimas Vilniuje – kaina 40–150 €",
-        "intro": "Kelmų frezavimas pašalina kelmą žemiau žemės lygio, kad vietą būtų galima apželdinti. Dydis ir šaknų tipas keičia trukmę. Pridėkite nuotrauką ir skersmens apytikslį matą. Orientacinė kaina Vilniuje — 40–150 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
+        "intro": "Kelmų frezavimas pašalina kelmą žemiau žemės lygio, kad vietą būtų galima apželdinti. Dydis ir šaknų tipas keičia trukmę. Pridėkite nuotrauką ir apytikslį kelmo skersmenį. Orientacinė kaina Vilniuje — 40–150 € už darbą (be medžiagų). Tipinė trukmė — apie 1–3 val. Pateikite užklausą Atvažiuoja.lt — pasirinksite laiką, o mes pranešime, kuris meistras atvyks.",
         "metaDescription": "Kelmų frezavimas ir rovimas Vilniuje: darbas 40–150 €, medžiagos atskirai. Užklausa internetu – surasime meistrą ir pranešime, kada atvyks.",
         "whatWeDo": [
           "Nufrezuojame kelmą žemiau žemės lygio naujam sodinimui",
