@@ -440,7 +440,8 @@
       "notePlaceholder": "Pvz. šunys namuose, skambinti prieš atvykstant...",
       "termsAgree": "Sutinku su <terms>naudojimo sąlygomis</terms> *",
       "privacyAgree": "Sutinku su <privacy>privatumo politika</privacy> *",
-      "marketingAgree": "Sutinku gauti naudingus priminimus ir pasiūlymus el. paštu (nebūtina)"
+      "marketingAgree": "Sutinku gauti naudingus priminimus ir pasiūlymus el. paštu (nebūtina)",
+      "phoneAbroadHint": "Į užsienio numerį SMS nesiunčiame: viską gausite el. paštu, o meistras jums paskambins."
     },
     "back": "Atgal",
     "next": "Toliau",
@@ -452,7 +453,7 @@
       "urgency": "Pasirinkite skubumą.",
       "problems": "Pasirinkite bent vieną problemą.",
       "phoneRequired": "Įveskite telefono numerį.",
-      "phoneInvalid": "Įveskite galiojantį lietuvišką mobilųjį numerį, pvz. +37061234567 arba 061234567.",
+      "phoneInvalid": "Įveskite galiojantį mobilųjį numerį, pvz. +37061234567 arba 061234567. Užsienio numerį rašykite su šalies kodu, pvz. +44…",
       "descriptionTooLong": "Aprašymas per ilgas (maks. 2000 simbolių).",
       "descriptionRequired": "Aprašykite problemą bent keliais žodžiais.",
       "noteTooLong": "Pastaba per ilga (maks. 1000 simbolių).",

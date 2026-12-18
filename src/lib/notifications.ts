@@ -1,3 +1,4 @@
+import { canText, normalizePhone } from "@/lib/notifications-phone";
 import { createHash } from "node:crypto";
 import { nanoid } from "nanoid";
 import { claimMark } from "@/lib/ops-marks";
@@ -153,18 +154,7 @@ export function adminLink(path = "") {
   return adminUrl(path);
 }
 
-/** Twilio expects E.164, e.g. +37061234567 */
-export function normalizePhone(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (!digits) return "";
-  if (digits.startsWith("8") && digits.length === 9) {
-    return `+370${digits.slice(1)}`;
-  }
-  if (digits.startsWith("0") && digits.length === 9) {
-    return `+370${digits.slice(1)}`;
-  }
-  return `+${digits}`;
-}
+export { normalizePhone };
 
 /** The same text to the same number within this time is one text too many. */
 const SAME_TEXT_MS = 5 * 60_000;
@@ -188,6 +178,12 @@ async function sendSms(
   const destination = normalizePhone(to);
   if (!destination) {
     console.error("[sms error] invalid phone", to);
+    return false;
+  }
+  // A text abroad is billed outside the SIM's plan: those customers get the
+  // same news by email instead.
+  if (!canText(destination)) {
+    console.info("[sms skipped] number outside Lithuania");
     return false;
   }
 
