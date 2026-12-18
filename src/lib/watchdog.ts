@@ -706,3 +706,17 @@ export async function runWatchdog(now = Date.now()) {
   console.info("[watchdog]", JSON.stringify(result));
   return result;
 }
+
+/** However often it is asked, the watchdog runs at most this often. */
+const TICK_EVERY_MS = 4 * MIN;
+
+/**
+ * Runs the watchdog unless it ran in the last minutes. Called by /api/tick
+ * and after anything that shows the site is awake (a received text), so the
+ * checks do not depend on one caller keeping its schedule.
+ */
+export async function tickIfDue(now = Date.now()) {
+  if (!(await claimMark("tick", TICK_EVERY_MS, now))) return false;
+  await runWatchdog(now);
+  return true;
+}

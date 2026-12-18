@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["dub1"],
+  "regions": [
+    "dub1"
+  ],
   "crons": [
     {
       "path": "/api/cron/digest",
@@ -17,6 +19,66 @@
     {
       "path": "/api/cron/sms-inbox",
       "schedule": "0 3 1 1 *"
+    },
+    {
+      "path": "/api/tick?h=5",
+      "schedule": "20 5 * * *"
+    },
+    {
+      "path": "/api/tick?h=6",
+      "schedule": "20 6 * * *"
+    },
+    {
+      "path": "/api/tick?h=7",
+      "schedule": "20 7 * * *"
+    },
+    {
+      "path": "/api/tick?h=8",
+      "schedule": "20 8 * * *"
+    },
+    {
+      "path": "/api/tick?h=9",
+      "schedule": "20 9 * * *"
+    },
+    {
+      "path": "/api/tick?h=10",
+      "schedule": "20 10 * * *"
+    },
+    {
+      "path": "/api/tick?h=11",
+      "schedule": "20 11 * * *"
+    },
+    {
+      "path": "/api/tick?h=12",
+      "schedule": "20 12 * * *"
+    },
+    {
+      "path": "/api/tick?h=13",
+      "schedule": "20 13 * * *"
+    },
+    {
+      "path": "/api/tick?h=14",
+      "schedule": "20 14 * * *"
+    },
+    {
+      "path": "/api/tick?h=15",
+      "schedule": "20 15 * * *"
+    },
+    {
+      "path": "/api/tick?h=16",
+      "schedule": "20 16 * * *"
+    },
+    {
+      "path": "/api/tick?h=17",
+      "schedule": "20 17 * * *"
+    },
+    {
+      "path": "/api/tick?h=18",
+      "schedule": "20 18 * * *"
+    },
+    {
+      "path": "/api/tick?h=19",
+      "schedule": "20 19 * * *"
     }
   ]
 }

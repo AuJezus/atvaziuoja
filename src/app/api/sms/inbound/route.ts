@@ -6,7 +6,7 @@ import {
   sendOpsAlert,
 } from "@/lib/notifications";
 import { claimMark, clearMark, ONCE, setMark } from "@/lib/ops-marks";
-import { reportFailedTexts } from "@/lib/watchdog";
+import { reportFailedTexts, tickIfDue } from "@/lib/watchdog";
 import { recordSms } from "@/lib/sms-history";
 import { handleCloseoutReply } from "@/lib/closeout/service";
 import { leadNameByPhone, stopLeadByPhone } from "@/lib/pro/lead-invites";
@@ -62,6 +62,14 @@ export async function POST(request: Request) {
   if (hookKey && !(await claimMark(hookKey, ONCE))) {
     return NextResponse.json({ ok: true, duplicate: true });
   }
+  // Anything from the phone is a good moment for the regular checks.
+  after(async () => {
+    try {
+      await tickIfDue();
+    } catch (error) {
+      console.error("[sms inbound] tick failed", error);
+    }
+  });
   try {
     return await handle(body);
   } catch (error) {
