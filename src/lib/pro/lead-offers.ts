@@ -7,6 +7,7 @@ import {
   proOffers,
   pros,
   requests,
+  smsMessages,
   type FixerLead,
   type Request,
 } from "@/db/schema";
@@ -91,11 +92,14 @@ export function pickLeadsForOffer(
   request: Request,
   now: number,
   limit: number,
+  /** Numbers to leave alone for now, see phonesResting. */
+  resting: Set<string> = new Set(),
 ) {
   return all
     .filter(
       (lead) =>
         lead.status === "new" &&
+        !resting.has(normalizePhone(lead.phone)) &&
         lead.unanswered < LEAD_MAX_UNANSWERED &&
         (!lead.lastSmsAt || now - lead.lastSmsAt.getTime() >= LEAD_REST_MS) &&
         leadFitsJob(lead, request),
@@ -107,6 +111,41 @@ export function pickLeadsForOffer(
         a.id.localeCompare(b.id),
     )
     .slice(0, Math.max(0, limit));
+}
+
+/** After a "no" (by text or on the link) a lead gets no job texts this long. */
+export const LEAD_DECLINE_REST_MS = 7 * 24 * HOUR;
+
+/**
+ * Numbers a job text must skip right now, read from what really happened
+ * and not from the lead row alone: anyone we texted in the last two days
+ * (also by hand through the admin tools) and anyone who said no to a job in
+ * the last week ("busy until Christmas" should not get the next job two
+ * days later).
+ */
+export async function phonesResting(now = Date.now()) {
+  const texted = await db
+    .selectDistinct({ phone: smsMessages.phone })
+    .from(smsMessages)
+    .where(
+      and(
+        eq(smsMessages.direction, "out"),
+        gte(smsMessages.createdAt, new Date(now - LEAD_REST_MS)),
+      ),
+    );
+  const declined = await db
+    .selectDistinct({ phone: fixerLeads.phone })
+    .from(leadOffers)
+    .innerJoin(fixerLeads, eq(fixerLeads.id, leadOffers.leadId))
+    .where(
+      and(
+        eq(leadOffers.status, "declined"),
+        gte(leadOffers.respondedAt, new Date(now - LEAD_DECLINE_REST_MS)),
+      ),
+    );
+  return new Set(
+    [...texted, ...declined].map((row) => normalizePhone(row.phone)),
+  );
 }
 
 /** One SMS segment is 160 plain characters; accents would halve that. */
@@ -210,6 +249,7 @@ export async function offerRequestToLeads(
     request,
     now,
     Math.min(perRequest, budget),
+    await phonesResting(now),
   );
   const view = offerView(request);
 
@@ -590,7 +630,20 @@ export async function declineByReply(sender: string, now = Date.now()) {
     )
     .orderBy(desc(leadOffers.createdAt))
     .limit(1);
-  if (!offer || offer.status !== "sent") return null;
+  if (!offer || offer.status !== "sent") {
+    // Nothing open to refuse: the "no" answers our invitation, and whoever
+    // is not interested in joining should not get job texts either.
+    if (
+      !offer &&
+      lead.status === "new" &&
+      lead.invitedAt &&
+      now - lead.invitedAt.getTime() < LEAD_DECLINE_REST_MS
+    ) {
+      await stopLead(lead.id);
+      return lead.name;
+    }
+    return null;
+  }
   await declineLeadOffer(offer.id, lead.id);
   return lead.name;
 }

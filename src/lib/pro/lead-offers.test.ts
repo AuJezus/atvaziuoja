@@ -51,6 +51,20 @@ test("only leads of that trade who may still be texted are picked", () => {
   );
 });
 
+test("resting numbers (just texted, or said no this week) are skipped", () => {
+  const leads = [lead("a"), lead("bb"), lead("ccc")];
+  assert.deepEqual(
+    pickLeadsForOffer(
+      leads,
+      request,
+      NOW,
+      8,
+      new Set([leads[1].phone]),
+    ).map((entry) => entry.id),
+    ["a", "ccc"],
+  );
+});
+
 test("a specialist only hears about their own kind of job", () => {
   assert.deepEqual(
     ids([

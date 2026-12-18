@@ -1,8 +1,14 @@
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, ne, or, sql } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import { proTradeIds } from "@/config/pro-options";
 import { db } from "@/db";
-import { fixerLeads, pros, type FixerLead } from "@/db/schema";
+import {
+  fixerLeads,
+  leadOffers,
+  pros,
+  smsMessages,
+  type FixerLead,
+} from "@/db/schema";
 import { getAppUrl } from "@/lib/app-url";
 import {
   notifyOpsInvitesHeld,
@@ -17,6 +23,7 @@ import {
   spreadTimes,
 } from "@/lib/sms-gateway";
 import { neverLeftPhone, withinSmsHours } from "@/lib/pro/lead-offers";
+import { normalizePhone } from "@/lib/notifications-phone";
 import { PRO_TZ } from "@/lib/pro/time";
 
 /**
@@ -80,20 +87,32 @@ export function isQuietDay(now: number) {
 }
 
 /**
+ * A lead who got any text from us this recently is left alone by the cold
+ * invitation: a "who are we" text hours after a job offer reads as spam.
+ */
+export const INVITE_QUIET_MS = 7 * 24 * 3_600_000;
+
+/**
  * Never-invited leads: the trades we are shortest of first (inviteRank),
- * oldest in the list first within a trade.
+ * oldest in the list first within a trade. Skipped: anyone texted in the
+ * last week (lastSmsAt) and anyone `inTouch`, the numbers that have written
+ * to us, answered an offer, or were texted lately by hand.
  */
 export function pickLeadsToInvite(
   all: FixerLead[],
   signedUpPhones: Set<string>,
   limit: number,
+  known: { now?: number; inTouch?: Set<string> } = {},
 ) {
+  const now = known.now ?? Date.now();
   return all
     .filter(
       (lead) =>
         lead.status === "new" &&
         !lead.invitedAt &&
-        !signedUpPhones.has(lead.phone),
+        !signedUpPhones.has(lead.phone) &&
+        !known.inTouch?.has(normalizePhone(lead.phone)) &&
+        !(lead.lastSmsAt && now - lead.lastSmsAt.getTime() < INVITE_QUIET_MS),
     )
     .sort(
       (a, b) =>
@@ -102,6 +121,32 @@ export function pickLeadsToInvite(
         a.id.localeCompare(b.id),
     )
     .slice(0, Math.max(0, limit));
+}
+
+/**
+ * Numbers the invitation must skip, read from what really happened rather
+ * than from the lead row alone: every number that ever wrote to us, every
+ * number we texted in the last week (job offers, reminders, texts sent by
+ * hand through the admin tools), and every lead who answered a job offer.
+ */
+export async function phonesInTouch(now = Date.now()) {
+  const texted = await db
+    .selectDistinct({ phone: smsMessages.phone })
+    .from(smsMessages)
+    .where(
+      or(
+        eq(smsMessages.direction, "in"),
+        gte(smsMessages.createdAt, new Date(now - INVITE_QUIET_MS)),
+      ),
+    );
+  const answered = await db
+    .selectDistinct({ phone: fixerLeads.phone })
+    .from(leadOffers)
+    .innerJoin(fixerLeads, eq(fixerLeads.id, leadOffers.leadId))
+    .where(ne(leadOffers.status, "sent"));
+  return new Set(
+    [...texted, ...answered].map((row) => normalizePhone(row.phone)),
+  );
 }
 
 /** Sends today's invitations. Returns how many the phone took and how many leads still wait. */
@@ -142,7 +187,10 @@ export async function sendLeadInvites(now = Date.now()) {
   const signedUp = new Set(
     (await db.select({ phone: pros.phone }).from(pros)).map((row) => row.phone),
   );
-  const chosen = pickLeadsToInvite(all, signedUp, limit);
+  const chosen = pickLeadsToInvite(all, signedUp, limit, {
+    now,
+    inTouch: await phonesInTouch(now),
+  });
 
   // One text every 5 to 10 minutes, and never within a minute of a job text
   // already queued: the operator limits a SIM that texts many numbers fast.
