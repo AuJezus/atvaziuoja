@@ -49,26 +49,27 @@ export function needsProblemDescription(
 }
 
 /**
- * Popular problems + labor price bands sourced from paslaugos.lt Vilnius
- * listings / subcategory rates (2026) and typical private-home visit sizes.
+ * Popular problems + labor price bands for Vilnius private homes.
  * Trailing `kiti` is the less-common catch-all (no estimate until described).
  *
- * Jobs added 2026-12 (Search Console + winter demand), bands read 2026-12-17:
- * - indaplovės pajungimas 20–50 €, radiatorių pajungimas 30–70 €:
- *   paslaugos.lt/santechnikos-darbai/vilniuje price table.
- * - gartraukio pajungimas 20–50 € (listings 30–60 €):
- *   paslaugos.lt/gartraukio-pajungimas/vilniuje.
- * - orkaitės / kaitlentės pajungimas, listings 25–60 €:
- *   paslaugos.lt/orkaites-pajungimas/vilniuje.
- * - langų remontas: 5–10 € per window, 10–15 €/h, call-out 15 €; tarpinės
- *   about 3 €/m + VAT: paslaugos.lt/langu-remontas/vilniuje and the
- *   "Langų servisas" listing there.
- * - durų atrakinimas from 30 €, category 10–50 €/h:
- *   paslaugos.lt/avarinis-atrakinimas/vilniuje.
- * - žaliuzių / roletų / karnizų montavimas 5–10 €/m, about 25 € a visit:
- *   paslaugos.lt/karnizu-montavimas/vilniuje.
- * - maišytuvo keitimas and vonios silikonavimas have no table row; bands are
- *   1–2 h at the 15–30 €/h "santechnikas į namus" rate from the same table.
+ * Bands re-checked 2026-12-18. The first version copied the paslaugos.lt
+ * category tables, which are "from" prices and sat below what a visit costs.
+ * A band is now what one visit for that job realistically costs:
+ * - floor: listed Vilnius hourly rates (handyman 20–40 €/h, plumber 25–45,
+ *   electrician 30–50; paslaugos.lt listings, urbanfix.lt/kainos) times a
+ *   one-hour minimum with travel, so no job starts under 25–30 €.
+ * - per-job ranges: urbanfix.lt/kainos/* (tap 30–80, toilet 60–180, radiator
+ *   80–200, light 25–70, PAX 60–180, kitchen 200–700, interior door 80–200),
+ *   santechnikasvilnius.lt/kainos (tap from 50, toilet from 80, washing
+ *   machine from 70), statybuapzvalga.lt 2026 tables, paslaugos.lt tables as
+ *   the low end.
+ * - cleaning: 2–3 €/m² listings for a deep clean, svarosinvazija.lt flat-size
+ *   table, and our first real fixer quote (250–300 € for a move-out clean
+ *   with windows and a sofa in a 40 m² flat).
+ * - painting and garden bands matched the market and were left as they were.
+ * Details that still hold from 2026-12-17: window adjustment 5–10 € a window
+ * plus a 15 € call-out, gaskets about 3 €/m + VAT, door unlocking from 30 €
+ * in working hours (paslaugos.lt listings).
  */
 export const categories: Category[] = [
   {
@@ -80,8 +81,8 @@ export const categories: Category[] = [
       {
         id: "uzsikimusi-kanalizacija",
         label: "Užsikimšusi kanalizacija",
-        priceFrom: 40,
-        priceTo: 100,
+        priceFrom: 50,
+        priceTo: 120,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -89,8 +90,8 @@ export const categories: Category[] = [
       {
         id: "teka-ciaupas",
         label: "Teka / laša čiaupas",
-        priceFrom: 25,
-        priceTo: 45,
+        priceFrom: 35,
+        priceTo: 70,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -98,8 +99,8 @@ export const categories: Category[] = [
       {
         id: "bega-vanduo-tualete",
         label: "Bėga vanduo tualete",
-        priceFrom: 30,
-        priceTo: 70,
+        priceFrom: 40,
+        priceTo: 80,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -107,8 +108,8 @@ export const categories: Category[] = [
       {
         id: "klozeto-keitimas",
         label: "Klozeto keitimas",
-        priceFrom: 30,
-        priceTo: 70,
+        priceFrom: 60,
+        priceTo: 130,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -116,8 +117,8 @@ export const categories: Category[] = [
       {
         id: "boileris",
         label: "Boilerio problema",
-        priceFrom: 30,
-        priceTo: 100,
+        priceFrom: 50,
+        priceTo: 130,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -125,8 +126,8 @@ export const categories: Category[] = [
       {
         id: "radiatorius",
         label: "Radiatoriaus problema",
-        priceFrom: 30,
-        priceTo: 70,
+        priceFrom: 40,
+        priceTo: 100,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -134,8 +135,8 @@ export const categories: Category[] = [
       {
         id: "skalbimo-masinos-pajungimas",
         label: "Skalbimo mašinos pajungimas",
-        priceFrom: 20,
-        priceTo: 45,
+        priceFrom: 35,
+        priceTo: 70,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -143,8 +144,8 @@ export const categories: Category[] = [
       {
         id: "maisytuvo-keitimas",
         label: "Maišytuvo keitimas",
-        priceFrom: 25,
-        priceTo: 50,
+        priceFrom: 40,
+        priceTo: 80,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -152,8 +153,8 @@ export const categories: Category[] = [
       {
         id: "indaploves-pajungimas",
         label: "Indaplovės pajungimas",
-        priceFrom: 20,
-        priceTo: 50,
+        priceFrom: 35,
+        priceTo: 75,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -161,8 +162,8 @@ export const categories: Category[] = [
       {
         id: "radiatoriaus-keitimas",
         label: "Radiatoriaus keitimas / montavimas",
-        priceFrom: 30,
-        priceTo: 70,
+        priceFrom: 80,
+        priceTo: 180,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -170,8 +171,8 @@ export const categories: Category[] = [
       {
         id: "vonios-silikonavimas",
         label: "Vonios siūlių silikonavimas",
-        priceFrom: 25,
-        priceTo: 60,
+        priceFrom: 40,
+        priceTo: 80,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -188,8 +189,8 @@ export const categories: Category[] = [
       {
         id: "nera-sroves",
         label: "Nėra srovės / gedimas",
-        priceFrom: 45,
-        priceTo: 90,
+        priceFrom: 50,
+        priceTo: 120,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -197,8 +198,8 @@ export const categories: Category[] = [
       {
         id: "kistukinis-lizdas",
         label: "Kištukinis lizdas",
-        priceFrom: 15,
-        priceTo: 35,
+        priceFrom: 25,
+        priceTo: 50,
         durationFrom: 0.5,
         durationTo: 1.5,
         durationUnit: "hours",
@@ -206,8 +207,8 @@ export const categories: Category[] = [
       {
         id: "sviestuvas",
         label: "Šviestuvo montavimas",
-        priceFrom: 20,
-        priceTo: 50,
+        priceFrom: 30,
+        priceTo: 70,
         durationFrom: 0.5,
         durationTo: 2,
         durationUnit: "hours",
@@ -215,8 +216,8 @@ export const categories: Category[] = [
       {
         id: "jungiklis",
         label: "Jungiklis",
-        priceFrom: 15,
-        priceTo: 30,
+        priceFrom: 25,
+        priceTo: 45,
         durationFrom: 0.5,
         durationTo: 1,
         durationUnit: "hours",
@@ -224,8 +225,8 @@ export const categories: Category[] = [
       {
         id: "saugikliai-skydelis",
         label: "Saugikliai / skydelis",
-        priceFrom: 40,
-        priceTo: 150,
+        priceFrom: 50,
+        priceTo: 200,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -233,8 +234,8 @@ export const categories: Category[] = [
       {
         id: "nuotekio-rele",
         label: "Nuotėkio relė",
-        priceFrom: 25,
-        priceTo: 55,
+        priceFrom: 35,
+        priceTo: 70,
         durationFrom: 0.5,
         durationTo: 1.5,
         durationUnit: "hours",
@@ -251,8 +252,8 @@ export const categories: Category[] = [
       {
         id: "kaitlentes-orkaites-pajungimas",
         label: "Kaitlentės / orkaitės pajungimas",
-        priceFrom: 30,
-        priceTo: 60,
+        priceFrom: 35,
+        priceTo: 70,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -269,8 +270,8 @@ export const categories: Category[] = [
       {
         id: "ikea-komoda-stalas",
         label: "IKEA / gamyklinių baldų surinkimas",
-        priceFrom: 25,
-        priceTo: 60,
+        priceFrom: 30,
+        priceTo: 80,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -278,8 +279,8 @@ export const categories: Category[] = [
       {
         id: "lova-sofa",
         label: "Lovos / sofos surinkimas",
-        priceFrom: 30,
-        priceTo: 80,
+        priceFrom: 40,
+        priceTo: 90,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -287,8 +288,8 @@ export const categories: Category[] = [
       {
         id: "spinta-pax",
         label: "Spintos surinkimas (PAX ir pan.)",
-        priceFrom: 50,
-        priceTo: 150,
+        priceFrom: 60,
+        priceTo: 180,
         durationFrom: 2,
         durationTo: 5,
         durationUnit: "hours",
@@ -296,8 +297,8 @@ export const categories: Category[] = [
       {
         id: "virtuves-montavimas",
         label: "Virtuvės baldų montavimas",
-        priceFrom: 150,
-        priceTo: 450,
+        priceFrom: 200,
+        priceTo: 700,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "days",
@@ -305,8 +306,8 @@ export const categories: Category[] = [
       {
         id: "isardymas-kraustymas",
         label: "Baldų išardymas kraustantis",
-        priceFrom: 25,
-        priceTo: 80,
+        priceFrom: 30,
+        priceTo: 90,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -314,8 +315,8 @@ export const categories: Category[] = [
       {
         id: "lentynu-kabinimas",
         label: "Lentynų / spintelių kabinimas",
-        priceFrom: 25,
-        priceTo: 60,
+        priceFrom: 30,
+        priceTo: 70,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -323,7 +324,7 @@ export const categories: Category[] = [
       {
         id: "baldu-remontas",
         label: "Baldų remontas (vyriai, fasadai)",
-        priceFrom: 30,
+        priceFrom: 35,
         priceTo: 90,
         durationFrom: 1,
         durationTo: 3,
@@ -413,8 +414,8 @@ export const categories: Category[] = [
       {
         id: "duru-montavimas",
         label: "Durų montavimas",
-        priceFrom: 50,
-        priceTo: 120,
+        priceFrom: 80,
+        priceTo: 180,
         durationFrom: 2,
         durationTo: 4,
         durationUnit: "hours",
@@ -422,7 +423,7 @@ export const categories: Category[] = [
       {
         id: "duru-remontas",
         label: "Durų remontas / reguliavimas",
-        priceFrom: 30,
+        priceFrom: 35,
         priceTo: 80,
         durationFrom: 1,
         durationTo: 2,
@@ -431,7 +432,7 @@ export const categories: Category[] = [
       {
         id: "langu-reguliavimas",
         label: "Langų reguliavimas (žiema–vasara)",
-        priceFrom: 25,
+        priceFrom: 30,
         priceTo: 70,
         durationFrom: 0.5,
         durationTo: 2,
@@ -440,8 +441,8 @@ export const categories: Category[] = [
       {
         id: "spynu-keitimas",
         label: "Spynų keitimas",
-        priceFrom: 30,
-        priceTo: 80,
+        priceFrom: 35,
+        priceTo: 90,
         durationFrom: 0.5,
         durationTo: 1.5,
         durationUnit: "hours",
@@ -449,8 +450,8 @@ export const categories: Category[] = [
       {
         id: "tv-montavimas",
         label: "TV montavimas",
-        priceFrom: 30,
-        priceTo: 70,
+        priceFrom: 35,
+        priceTo: 80,
         durationFrom: 0.5,
         durationTo: 1.5,
         durationUnit: "hours",
@@ -458,8 +459,8 @@ export const categories: Category[] = [
       {
         id: "lentynu-kabinimas",
         label: "Lentynų, karnizų, veidrodžių kabinimas",
-        priceFrom: 25,
-        priceTo: 60,
+        priceFrom: 30,
+        priceTo: 70,
         durationFrom: 0.5,
         durationTo: 2,
         durationUnit: "hours",
@@ -467,8 +468,8 @@ export const categories: Category[] = [
       {
         id: "buitines-technikos-pajungimas",
         label: "Buitinės technikos pajungimas (meistras)",
-        priceFrom: 25,
-        priceTo: 50,
+        priceFrom: 35,
+        priceTo: 70,
         durationFrom: 0.5,
         durationTo: 1.5,
         durationUnit: "hours",
@@ -476,8 +477,8 @@ export const categories: Category[] = [
       {
         id: "langu-remontas",
         label: "Langų remontas (rankenos, furnitūra)",
-        priceFrom: 25,
-        priceTo: 70,
+        priceFrom: 30,
+        priceTo: 80,
         durationFrom: 0.5,
         durationTo: 2,
         durationUnit: "hours",
@@ -485,8 +486,8 @@ export const categories: Category[] = [
       {
         id: "langu-tarpiniu-keitimas",
         label: "Langų tarpinių keitimas",
-        priceFrom: 30,
-        priceTo: 90,
+        priceFrom: 35,
+        priceTo: 100,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -494,8 +495,8 @@ export const categories: Category[] = [
       {
         id: "duru-atrakinimas",
         label: "Durų atrakinimas (užsitrenkė, stringa)",
-        priceFrom: 30,
-        priceTo: 80,
+        priceFrom: 35,
+        priceTo: 90,
         durationFrom: 0.5,
         durationTo: 1,
         durationUnit: "hours",
@@ -503,8 +504,8 @@ export const categories: Category[] = [
       {
         id: "gartraukio-montavimas",
         label: "Gartraukio montavimas",
-        priceFrom: 30,
-        priceTo: 60,
+        priceFrom: 35,
+        priceTo: 80,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -512,8 +513,8 @@ export const categories: Category[] = [
       {
         id: "zaliuziu-roletu-montavimas",
         label: "Žaliuzių / roletų montavimas",
-        priceFrom: 25,
-        priceTo: 60,
+        priceFrom: 30,
+        priceTo: 70,
         durationFrom: 1,
         durationTo: 2,
         durationUnit: "hours",
@@ -530,8 +531,8 @@ export const categories: Category[] = [
       {
         id: "iprastas-valymas",
         label: "Įprastas / periodinis valymas",
-        priceFrom: 45,
-        priceTo: 90,
+        priceFrom: 50,
+        priceTo: 100,
         durationFrom: 2,
         durationTo: 4,
         durationUnit: "hours",
@@ -539,8 +540,8 @@ export const categories: Category[] = [
       {
         id: "generalinis-valymas",
         label: "Generalinis valymas",
-        priceFrom: 90,
-        priceTo: 220,
+        priceFrom: 110,
+        priceTo: 260,
         durationFrom: 4,
         durationTo: 8,
         durationUnit: "hours",
@@ -548,8 +549,8 @@ export const categories: Category[] = [
       {
         id: "valymas-po-remonto",
         label: "Valymas po remonto",
-        priceFrom: 120,
-        priceTo: 280,
+        priceFrom: 140,
+        priceTo: 350,
         durationFrom: 0.5,
         durationTo: 1,
         durationUnit: "days",
@@ -557,8 +558,8 @@ export const categories: Category[] = [
       {
         id: "langu-valymas",
         label: "Langų valymas",
-        priceFrom: 30,
-        priceTo: 80,
+        priceFrom: 40,
+        priceTo: 100,
         durationFrom: 1,
         durationTo: 3,
         durationUnit: "hours",
@@ -584,8 +585,8 @@ export const categories: Category[] = [
       {
         id: "valymas-po-nuomininku",
         label: "Valymas po nuomininkų / išsikraustymo",
-        priceFrom: 80,
-        priceTo: 200,
+        priceFrom: 110,
+        priceTo: 260,
         durationFrom: 4,
         durationTo: 8,
         durationUnit: "hours",

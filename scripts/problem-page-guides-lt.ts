@@ -118,7 +118,7 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
     {
       heading: "Kiek kainuoja tarpinių keitimas",
       paragraphs: [
-        "Darbas skaičiuojamas metrais: Vilniuje langų servisai skelbia apie 3 € už metrą be PVM, plius atvykimo mokestį. Vienos varčios langui reikia maždaug 5–6 metrų tarpinės varčioje ir tiek pat rėme, todėl vieno lango tarpinių keitimo darbas dažniausiai kainuoja apie 30–45 €.",
+        "Darbas skaičiuojamas metrais: Vilniuje langų servisai skelbia apie 3 € už metrą be PVM, plius atvykimo mokestį. Vienos varčios langui reikia maždaug 5–6 metrų tarpinės varčioje ir tiek pat rėme, todėl vieno lango tarpinių keitimo darbas su atvykimu dažniausiai kainuoja apie 35–50 €.",
         "Keičiant kelių langų tarpines per vieną vizitą, atvykimo mokestis mokamas tik kartą, todėl vieno lango kaina išeina mažesnė. Tikslią sumą meistras pasako išmatavęs langus.",
       ],
     },
@@ -191,7 +191,7 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
       heading: "Nuo ko priklauso maišytuvo keitimo kaina",
       paragraphs: [
         "Virtuvės ar praustuvo maišytuvo keitimas paprastai trunka apie valandą. Ilgiau užtrunka, kai senos veržlės po kriaukle prirūdijusios, nėra uždaromųjų ventilių arba prie jungčių sunku prieiti. Vonios maišytuvas ant sienos keičiamas greitai, jei tinka esami ekscentrikai; potinkinis maišytuvas — atskiras, didesnis darbas.",
-        "Santechnikai Vilniuje dažniausiai skaičiuoja 15–30 € už valandą, todėl vieno maišytuvo keitimas telpa į 25–50 €. Maišytuvas, lanksčios žarnelės ir ventiliai perkami atskirai.",
+        "Santechnikai Vilniuje dažniausiai skaičiuoja 25–45 € už valandą ir ima ne mažiau kaip už vieną valandą su atvykimu, todėl vieno maišytuvo keitimas paprastai kainuoja 40–80 €. Maišytuvas, lanksčios žarnelės ir ventiliai perkami atskirai.",
       ],
     },
     {
@@ -219,7 +219,7 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
     {
       heading: "Kiek kainuoja radiatoriaus keitimas",
       paragraphs: [
-        "Vieno radiatoriaus prijungimas Vilniuje kainuoja apie 30–70 €. Kaina arčiau viršutinės ribos, kai reikia nupjauti ir išnešti sunkų ketaus radiatorių, pakeisti ventilius ar pritaikyti vamzdžius prie kito atstumo tarp jungčių. Keičiant kelis radiatorius per vieną vizitą, vieno kaina paprastai mažesnė. Radiatorius, ventiliai, termostatinė galvutė ir laikikliai perkami atskirai.",
+        "Vieno radiatoriaus keitimas Vilniuje kainuoja apie 80–180 €. Kaina arčiau viršutinės ribos, kai reikia nupjauti ir išnešti sunkų ketaus radiatorių, pakeisti ventilius ar pritaikyti vamzdžius prie kito atstumo tarp jungčių. Keičiant kelis radiatorius per vieną vizitą, vieno kaina paprastai mažesnė. Radiatorius, ventiliai, termostatinė galvutė ir laikikliai perkami atskirai.",
       ],
     },
   ],
