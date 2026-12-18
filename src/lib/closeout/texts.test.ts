@@ -140,7 +140,7 @@ test("the review request is in the customer's language and escapes names", () =>
   );
   assert.match(lt.subject, /ATV-1/);
   assert.match(lt.html, /&lt;b&gt;Ona/);
-  assert.match(lt.html, /Jonas pažymėjo/);
+  assert.match(lt.html, /class="notranslate">Jonas<\/span> pažymėjo/);
   assert.match(lt.sms, /uzklausa\/ATV-1$/);
   const en = reviewRequestMessage(
     { ...base, locale: "en", meistrasName: null },

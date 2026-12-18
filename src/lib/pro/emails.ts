@@ -25,16 +25,41 @@ const MUTED = "#6b6475";
 const FONT =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
+/**
+ * Mail apps offer to translate an email and then translate everything in it:
+ * Gmail turned "Atvažiuoja.lt" into ".lt is coming" and "Julija" into "July".
+ * Text wrapped here is marked as not to be translated. Trusted HTML in,
+ * so escape anything that came from a person first.
+ */
+export function noTranslate(html: string) {
+  return `<span translate="no" class="notranslate">${html}</span>`;
+}
+
+/** The brand as it is written inside email text: never translated. */
+export const BRAND = noTranslate("Atvažiuoja.lt");
+
+/** A person's name (or anything they typed), escaped and never translated. */
+export function personName(name: string) {
+  return noTranslate(escapeHtml(name));
+}
+
+/**
+ * The header wordmark is a picture, because a translator cannot touch a
+ * picture. With pictures switched off the alt text shows in the same style.
+ */
+const LOGO_URL = "https://atvaziuoja.lt/brand/atvaziuoja-email-logo.png";
+
 const footer: Record<ProEmailLocale, string> = {
-  lt: "Atvažiuoja.lt · meistrai į namus Vilniuje",
-  en: "Atvažiuoja.lt · home repair pros in Vilnius",
-  ru: "Atvažiuoja.lt · мастера на дом в Вильнюсе",
+  lt: `${BRAND} · meistrai į namus Vilniuje`,
+  en: `${BRAND} · home repair pros in Vilnius`,
+  ru: `${BRAND} · мастера на дом в Вильнюсе`,
 };
 
 type Layout = {
   locale: ProEmailLocale;
-  /** Shown by mail apps next to the subject. */
+  /** Shown by mail apps next to the subject. Trusted HTML, like the body. */
   preheader: string;
+  /** Trusted HTML, like the body. */
   heading: string;
   /** Trusted HTML: callers escape anything that came from a person. */
   body: string;
@@ -45,8 +70,9 @@ type Layout = {
 
 /**
  * One look for every fixer email: ink header with the wordmark, white card,
- * one lime button. Tables and inline styles only, and no images, so it reads
- * the same in Gmail, Outlook and on a phone with pictures switched off.
+ * one lime button. Tables and inline styles only, and the wordmark is the
+ * only picture, so it reads the same in Gmail, Outlook and on a phone with
+ * pictures switched off.
  */
 export function proEmailLayout(layout: Layout) {
   const { locale, preheader, heading, body, button, note } = layout;
@@ -58,13 +84,13 @@ export function proEmailLayout(layout: Layout) {
 <meta name="color-scheme" content="light">
 </head>
 <body style="margin:0;padding:0;background:#f4f2f6;font-family:${FONT};color:${INK}">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(preheader)}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${preheader}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2f6">
 <tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:${INK};padding:18px 24px;font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#ffffff">Atvažiuoja<span style="color:${LIME}">.lt</span></td></tr>
+<tr><td style="background:${INK};padding:18px 24px;font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#ffffff" translate="no" class="notranslate"><img src="${LOGO_URL}" width="125" alt="Atvažiuoja.lt" translate="no" class="notranslate" style="display:block;width:125px;height:auto;border:0;outline:none;line-height:32px;font-size:20px;font-weight:800;letter-spacing:-0.02em;color:#ffffff"></td></tr>
 <tr><td style="padding:28px 24px 8px;font-size:16px;line-height:1.55">
-<h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;letter-spacing:-0.01em">${escapeHtml(heading)}</h1>
+<h1 style="margin:0 0 14px;font-size:22px;line-height:1.25;letter-spacing:-0.01em">${heading}</h1>
 ${body}
 ${
   button
@@ -82,17 +108,17 @@ ${note ? `<p style="margin:12px 0 0;font-size:13px;line-height:1.5;color:${MUTED
 }
 
 /** Where a fixer signs in later; a real link so it can be tapped. */
-const SIGN_IN_LINK = `<a href="https://atvaziuoja.lt/paskyra" style="color:${INK};font-weight:600;text-decoration:underline">atvaziuoja.lt/paskyra</a>`;
+const SIGN_IN_LINK = `<a href="https://atvaziuoja.lt/paskyra" style="color:${INK};font-weight:600;text-decoration:underline" translate="no" class="notranslate">atvaziuoja.lt/paskyra</a>`;
 
 const p = (html: string) => `<p style="margin:0 0 12px">${html}</p>`;
 
-const firstName = (name: string) => escapeHtml(name.trim().split(/\s+/)[0]);
+const firstName = (name: string) => personName(name.trim().split(/\s+/)[0]);
 
 type Fixer = { name: string; locale?: string | null };
 
 const welcomeText = {
   lt: {
-    subject: "Sveiki prisijungę prie Atvažiuoja.lt",
+    subject: "Sveiki prisijungę! Jūsų anketa gauta",
     preheader: "Jūsų anketa gauta. Štai kas bus toliau.",
     heading: (name: string) => `Sveiki, ${name}`,
     intro: "Ačiū, kad užsiregistravote. Jūsų anketa gauta.",
@@ -105,7 +131,7 @@ const welcomeText = {
     note: `Mygtukas veikia 7 dienas. Norėdami prisijungti vėliau, atidarykite ${SIGN_IN_LINK} ir įveskite savo el. paštą: atsiųsime naują prisijungimo nuorodą.`,
   },
   en: {
-    subject: "Welcome to Atvažiuoja.lt",
+    subject: "Welcome! We have your details",
     preheader: "We have your details. Here is what happens next.",
     heading: (name: string) => `Welcome, ${name}`,
     intro: "Thanks for signing up. We have your details.",
@@ -118,7 +144,7 @@ const welcomeText = {
     note: `The button works for 7 days. To sign in later, open ${SIGN_IN_LINK} and enter your email: we send you a fresh sign-in link.`,
   },
   ru: {
-    subject: "Добро пожаловать в Atvažiuoja.lt",
+    subject: "Добро пожаловать! Ваша анкета получена",
     preheader: "Анкета получена. Вот что будет дальше.",
     heading: (name: string) => `Здравствуйте, ${name}`,
     intro: "Спасибо за регистрацию. Ваша анкета получена.",
@@ -157,7 +183,7 @@ export function proWelcomeEmail(
 
 const loginText = {
   lt: {
-    subject: "Prisijungimas prie Atvažiuoja paskyros",
+    subject: "Jūsų prisijungimo nuoroda",
     heading: "Prisijunkite vienu paspaudimu",
     body: "Paspauskite mygtuką ir atsidarys jūsų paskyra.",
     button: "Prisijungti prie paskyros",
@@ -165,7 +191,7 @@ const loginText = {
       `Nuoroda galioja ${minutes} minučių ir veikia vieną kartą. Jei prisijungimo neprašėte, šį laišką tiesiog ignoruokite.`,
   },
   en: {
-    subject: "Your Atvažiuoja dashboard sign-in link",
+    subject: "Your dashboard sign-in link",
     heading: "Sign in with one tap",
     body: "Press the button and your dashboard opens.",
     button: "Open my dashboard",
@@ -173,7 +199,7 @@ const loginText = {
       `The link works for ${minutes} minutes and only once. If you did not ask to sign in, just ignore this email.`,
   },
   ru: {
-    subject: "Вход в кабинет Atvažiuoja",
+    subject: "Ссылка для входа в кабинет",
     heading: "Войдите одним нажатием",
     body: "Нажмите кнопку, и откроется ваш кабинет.",
     button: "Открыть кабинет",
@@ -216,7 +242,7 @@ const offerText = {
   lt: {
     subject: (urgent: boolean) => (urgent ? "Skubus darbas" : "Naujas darbas"),
     heading: (name: string) => `${name}, ar imtumėte šį darbą?`,
-    intro: "Atvažiuoja.lt klientas ieško meistro.",
+    intro: `${BRAND} klientas ieško meistro.`,
     job: "Darbas",
     where: "Vieta",
     when: "Kada",
@@ -231,7 +257,7 @@ const offerText = {
   en: {
     subject: (urgent: boolean) => (urgent ? "Urgent job" : "New job"),
     heading: (name: string) => `${name}, would you take this job?`,
-    intro: "An Atvažiuoja.lt customer is looking for a pro.",
+    intro: `An ${BRAND} customer is looking for a pro.`,
     job: "Job",
     where: "Where",
     when: "When",
@@ -246,7 +272,7 @@ const offerText = {
   ru: {
     subject: (urgent: boolean) => (urgent ? "Срочный заказ" : "Новый заказ"),
     heading: (name: string) => `${name}, возьмёте этот заказ?`,
-    intro: "Клиент Atvažiuoja.lt ищет мастера.",
+    intro: `Клиент ${BRAND} ищет мастера.`,
     job: "Работа",
     where: "Где",
     when: "Когда",
@@ -265,10 +291,13 @@ export function proOfferEmail(pro: Fixer, job: ProOfferJob, link: string) {
   const locale = proEmailLocale(pro.locale);
   const t = offerText[locale];
   const rows = [
-    [t.job, [job.category, job.problems].filter(Boolean).join(": ")],
-    [t.where, job.area],
-    [t.when, job.when],
-    job.price ? [t.price, job.price] : null,
+    [
+      t.job,
+      escapeHtml([job.category, job.problems].filter(Boolean).join(": ")),
+    ],
+    [t.where, noTranslate(escapeHtml(job.area))],
+    [t.when, escapeHtml(job.when)],
+    job.price ? [t.price, escapeHtml(job.price)] : null,
   ].filter((row): row is string[] => Boolean(row));
   const facts = job.facts ?? [];
   const photoCount = job.photos?.length ?? 0;
@@ -279,7 +308,7 @@ export function proOfferEmail(pro: Fixer, job: ProOfferJob, link: string) {
 ${rows
   .map(
     ([label, value]) =>
-      `<tr><td style="padding:4px 14px 4px 0;color:${MUTED};vertical-align:top;white-space:nowrap">${label}</td><td style="padding:4px 0"><strong>${escapeHtml(value)}</strong></td></tr>`,
+      `<tr><td style="padding:4px 14px 4px 0;color:${MUTED};vertical-align:top;white-space:nowrap">${label}</td><td style="padding:4px 0"><strong>${value}</strong></td></tr>`,
   )
   .join("\n")}
 </table>`,

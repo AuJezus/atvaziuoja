@@ -1,5 +1,6 @@
 import { timeWindows } from "@/config/catalog";
 import type { Request } from "@/db/schema";
+import { BRAND, personName } from "@/lib/pro/emails";
 import {
   addDays,
   dayKey,
@@ -261,12 +262,12 @@ export function customerOfferMessage(
       : "";
   return {
     subject: t.subject(request.publicCode),
-    html: `<p>${t.hello(escapeHtml(request.name))}</p>
+    html: `<p>${t.hello(personName(request.name))}</p>
 <p>${t.found(request.publicCode)}</p>
-<p>${t.who}: <strong>${escapeHtml(offer.who)}</strong><br/>${t.when}: <strong>${escapeHtml(offer.when)}</strong><br/>${t.price}: <strong>${escapeHtml(offer.quote ?? t.noPrice)}</strong></p>
+<p>${t.who}: <strong>${personName(offer.who)}</strong><br/>${t.when}: <strong>${escapeHtml(offer.when)}</strong><br/>${t.price}: <strong>${escapeHtml(offer.quote ?? t.noPrice)}</strong></p>
 <p><a href="${link}"><strong>${t.button}</strong></a></p>
 <p>${t.note}</p>
-<p>Atvažiuoja.lt</p>`,
+<p>${BRAND}</p>`,
     sms: t.sms(price, link),
   };
 }
