@@ -11,6 +11,12 @@ import { OfferDetails } from "./offer-details";
 
 type Row = NonNullable<Awaited<ReturnType<typeof loadLeadOfferByToken>>>;
 
+const NEXT_STEPS = [
+  "Jūsų kainą ir atvykimo laiką iškart nusiunčiame klientui.",
+  "Klientui sutikus gaunate SMS su jo adresu ir telefonu.",
+  "Atvykstate, padarote darbą ir dėl visko tariatės su klientu tiesiogiai.",
+];
+
 /** A job offer opened from an SMS by a fixer who has not signed up. */
 export function LeadOffer({ token, row }: { token: string; row: Row }) {
   const { offer, request, lead } = row;
@@ -89,6 +95,22 @@ export function LeadOffer({ token, row }: { token: string; row: Row }) {
             nekainuoja: pirmus tris mėnesius jokio mokesčio neimame.
           </p>
         </form>
+      )}
+
+      {open && (
+        <section className="pro-card">
+          <h2 className="text-sm font-bold">Kas bus, jei paimsite</h2>
+          <ol className="mt-2 grid gap-2.5">
+            {NEXT_STEPS.map((step, index) => (
+              <li key={step} className="flex gap-3 text-sm">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[var(--pro-raised)] text-xs font-bold">
+                  {index + 1}
+                </span>
+                <span className="text-[var(--pro-muted)]">{step}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       )}
 
       <section className="pro-card">

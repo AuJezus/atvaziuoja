@@ -21,11 +21,17 @@ import {
   arrivalTimes,
   visitWishLt,
 } from "@/lib/pro/customer-offer-texts";
+import { closeoutSummary } from "@/lib/closeout/service";
+import { formatEuro, serverNow, todayKey } from "@/lib/pro/time";
 import { ArrivalSelect } from "./arrival-select";
+import { CloseoutForm } from "./closeout-form";
 import { LeadOffer } from "./lead-offer";
 import { OfferDetails } from "./offer-details";
 
-type Props = { params: Promise<{ token: string }> };
+type Props = {
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ klaida?: string }>;
+};
 
 /** Link previews and mail scanners open the page too; count people only. */
 async function trackOfferView(record: () => void) {
@@ -35,8 +41,9 @@ async function trackOfferView(record: () => void) {
   record();
 }
 
-export default async function OfferPage({ params }: Props) {
+export default async function OfferPage({ params, searchParams }: Props) {
   const { token } = await params;
+  const { klaida } = await searchParams;
   if (!/^[\w-]{10,40}$/.test(token)) notFound();
   const row = await loadOfferByToken(token);
   if (!row) {
@@ -58,6 +65,11 @@ export default async function OfferPage({ params }: Props) {
   const job = offerView(request);
   const open = requestIsOpenForOffers(request);
   const mine = request.proId === pro.id;
+  const after = mine ? await closeoutSummary(request) : null;
+  // The question appears once the visit has started, not before.
+  const visitStarted =
+    after !== null && (after.visitAt === null || serverNow() >= after.visitAt);
+  const offeredPrice = offer.quote?.match(/^(\d+(?:[.,]\d{1,2})?)\s*€?$/)?.[1];
   await trackOfferView(() =>
     trackPro(pro, "offer_viewed", {
       kind: "pro",
@@ -84,22 +96,64 @@ export default async function OfferPage({ params }: Props) {
 
       <OfferDetails job={job} />
 
-      {mine ? (
+      {mine && request.status === "done" ? (
         <section className="rounded-3xl bg-[var(--pro-lime)] p-5 text-[var(--pro-lime-ink)]">
           <p className="flex items-center gap-2 text-lg font-bold">
             <Check aria-hidden className="size-6" />
-            Klientas sutiko. Šis darbas jūsų.
+            Darbas užbaigtas. Ačiū!
           </p>
           <p className="mt-1 text-[15px] font-semibold">
-            Adresą, kliento telefoną ir visas detales rasite paskyroje.
+            {after?.closeout?.finalPrice != null
+              ? `Jūsų nurodyta suma: ${formatEuro(after.closeout.finalPrice)}.`
+              : "Sumos nenurodėte."}{" "}
+            Kliento paprašėme jus įvertinti.
           </p>
+          {after?.review && !after.review.hidden && (
+            <p className="mt-3 text-[15px] font-bold">
+              Kliento įvertinimas: {"★".repeat(after.review.rating)}
+              {"☆".repeat(5 - after.review.rating)}
+              {after.review.text ? ` „${after.review.text}“` : ""}
+            </p>
+          )}
           <form action={openDashboardFromOfferAction} className="mt-3">
             <input type="hidden" name="token" value={token} />
             <SubmitButton className="pro-btn min-h-12 w-full text-base">
-              Atidaryti darbą paskyroje
+              Atidaryti paskyrą
             </SubmitButton>
           </form>
         </section>
+      ) : mine && request.status === "cancelled" ? (
+        <p className="pro-card text-base font-semibold">
+          Šis darbas atšauktas. Ačiū, kad pranešėte.
+        </p>
+      ) : mine ? (
+        <>
+          <section className="rounded-3xl bg-[var(--pro-lime)] p-5 text-[var(--pro-lime-ink)]">
+            <p className="flex items-center gap-2 text-lg font-bold">
+              <Check aria-hidden className="size-6" />
+              Klientas sutiko. Šis darbas jūsų.
+            </p>
+            <p className="mt-1 text-[15px] font-semibold">
+              Adresą, kliento telefoną ir visas detales rasite paskyroje.
+            </p>
+            <form action={openDashboardFromOfferAction} className="mt-3">
+              <input type="hidden" name="token" value={token} />
+              <SubmitButton className="pro-btn min-h-12 w-full text-base">
+                Atidaryti darbą paskyroje
+              </SubmitButton>
+            </form>
+          </section>
+          {visitStarted && (
+            <CloseoutForm
+              token={token}
+              defaultPrice={offeredPrice ?? ""}
+              today={todayKey()}
+              error={
+                klaida === "kaina" ? "price" : klaida === "diena" ? "day" : null
+              }
+            />
+          )}
+        </>
       ) : !open ? (
         <p className="pro-card text-base font-semibold">
           Šis darbas jau nebeaktualus: jį paėmė kitas meistras arba klientas

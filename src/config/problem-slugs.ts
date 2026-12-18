@@ -253,6 +253,56 @@ export const problemSlugs: Record<
     en: "stump-grinding",
     ru: "фрезерование-пней",
   },
+  "santechnikas.maisytuvo-keitimas": {
+    lt: "maisytuvo-keitimas",
+    en: "tap-replacement",
+    ru: "замена-смесителя",
+  },
+  "santechnikas.indaploves-pajungimas": {
+    lt: "indaploves-pajungimas",
+    en: "dishwasher-installation",
+    ru: "подключение-посудомоечной-машины",
+  },
+  "santechnikas.radiatoriaus-keitimas": {
+    lt: "radiatoriaus-keitimas",
+    en: "radiator-replacement",
+    ru: "замена-радиатора",
+  },
+  "santechnikas.vonios-silikonavimas": {
+    lt: "vonios-silikonavimas",
+    en: "bathroom-resealing",
+    ru: "замена-силикона-в-ванной",
+  },
+  "elektrikas.kaitlentes-orkaites-pajungimas": {
+    lt: "kaitlentes-orkaites-pajungimas",
+    en: "hob-oven-installation",
+    ru: "подключение-варочной-панели-духовки",
+  },
+  "meistras.langu-remontas": {
+    lt: "langu-remontas",
+    en: "window-repair",
+    ru: "ремонт-окон",
+  },
+  "meistras.langu-tarpiniu-keitimas": {
+    lt: "langu-tarpiniu-keitimas",
+    en: "window-seal-replacement",
+    ru: "замена-уплотнителей-окон",
+  },
+  "meistras.duru-atrakinimas": {
+    lt: "duru-atrakinimas",
+    en: "door-unlocking",
+    ru: "вскрытие-двери",
+  },
+  "meistras.gartraukio-montavimas": {
+    lt: "gartraukio-montavimas",
+    en: "cooker-hood-installation",
+    ru: "установка-вытяжки",
+  },
+  "meistras.zaliuziu-roletu-montavimas": {
+    lt: "zaliuziu-roletu-montavimas",
+    en: "blinds-installation",
+    ru: "установка-жалюзи-рулонных-штор",
+  },
 };
 
 export const problemSlugKeys = Object.keys(problemSlugs) as ProblemSlugKey[];

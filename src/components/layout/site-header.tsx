@@ -10,7 +10,7 @@ export function SiteHeader() {
   const tFooter = useTranslations("footer");
 
   return (
-    <header className="site-dark relative z-20 flex items-center justify-between gap-2 bg-[var(--night)] px-4 py-4 sm:px-6 lg:px-10">
+    <header className="site-dark relative z-20 flex items-center justify-between gap-2 bg-[var(--night)] px-4 py-4 max-[359px]:px-3 sm:px-6 lg:px-10">
       <Link href="/" className="shrink-0" aria-label="Atvažiuoja.lt">
         <Logo priority onDark />
       </Link>
@@ -36,7 +36,7 @@ export function SiteHeader() {
         <div className="hidden sm:block">
           <LanguageSwitcher />
         </div>
-        <Button asChild className="h-10 rounded-lg bg-[var(--hivis)] px-3.5 text-sm font-bold text-[var(--night)] hover:bg-[var(--hivis)] hover:brightness-95 sm:px-4">
+        <Button asChild className="h-10 rounded-lg bg-[var(--hivis)] px-3.5 text-sm font-bold max-[359px]:px-2 max-[359px]:text-xs text-[var(--night)] hover:bg-[var(--hivis)] hover:brightness-95 sm:px-4">
           <Link href="/uzklausa">{t("cta")}</Link>
         </Button>
         <MobileMenu

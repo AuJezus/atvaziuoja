@@ -67,7 +67,8 @@
     "servicesTitle": "Services",
     "companyTitle": "About",
     "forPros": "For pros",
-    "cookieSettings": "Cookie settings"
+    "cookieSettings": "Cookie settings",
+    "prices": "Prices"
   },
   "languageSwitcher": {
     "label": "Language"
@@ -164,6 +165,14 @@
       "title": "Are you a tradesperson? Jobs are waiting.",
       "text": "People in Vilnius leave requests every day. Join for free and pick the jobs that suit you.",
       "cta": "Become a pro"
+    },
+    "reviews": {
+      "kicker": "Reviews",
+      "title": "What customers say",
+      "lead": "Only a customer whose job was done through Atvažiuoja.lt can leave a review. We show every review and filter nothing.",
+      "average": "{average} out of 5",
+      "count": "{count, plural, one {# review} other {# reviews}}",
+      "starsLabel": "{rating} out of 5 stars"
     }
   },
   "howItWorks": {
@@ -571,7 +580,33 @@
       "offerGone": "This offer is no longer available. Please reload the page.",
       "saveFailed": "Something went wrong. Please try again or write to us.",
       "tooManyRequests": "Too many attempts. Please try again in a few minutes."
-    }
+    },
+    "doneText": "The job is marked as done. Thank you for using Atvažiuoja.lt!",
+    "reviewTitle": "How did it go?",
+    "reviewLead": "Your pro: {who}. Rate the work, it takes half a minute.",
+    "reviewLeadNoName": "Rate your pro's work. It takes half a minute.",
+    "reviewStars": "Rating",
+    "reviewStar": "{count, plural, one {# star} other {# stars}}",
+    "reviewTextLabel": "A few words (optional)",
+    "reviewTextPlaceholder": "What went well, what could be better?",
+    "reviewPublicNote": "We will show the review on the site with your first name ({name}). Your surname, phone and address are never shown.",
+    "reviewSend": "Publish review",
+    "reviewSaving": "Sending…",
+    "reviewThanks": "Thank you for your review!",
+    "reviewYours": "Your review",
+    "reviewErrors": {
+      "notFound": "We could not find the request. Reload the page.",
+      "notDone": "You can leave a review once the job is done.",
+      "exists": "You have already left a review. Reload the page.",
+      "badRating": "Choose 1 to 5 stars.",
+      "tooManyRequests": "Too many attempts. Try again in a few minutes.",
+      "saveFailed": "Something went wrong. Try again or write to us."
+    },
+    "reportToggle": "Something wrong?",
+    "reportNoShow": "The pro did not come",
+    "reportNotDone": "The job was not done",
+    "reportHint": "Tell us and we will contact you and the pro.",
+    "reportSent": "Thank you for telling us. We will look into it and contact you."
   },
   "cancelForm": {
     "button": "Cancel request",
@@ -627,6 +662,10 @@
         "boileris": "Boiler / water heater issue",
         "radiatorius": "Radiator issue",
         "skalbimo-masinos-pajungimas": "Washing machine hookup",
+        "maisytuvo-keitimas": "Tap replacement",
+        "indaploves-pajungimas": "Dishwasher hookup",
+        "radiatoriaus-keitimas": "Radiator replacement / installation",
+        "vonios-silikonavimas": "Bathroom silicone resealing",
         "kiti": "Other plumbing jobs"
       },
       "elektrikas": {
@@ -637,6 +676,7 @@
         "saugikliai-skydelis": "Breakers / fuse box",
         "nuotekio-rele": "RCD / residual-current device",
         "buitines-technikos-pajungimas": "Appliance electrical hookup",
+        "kaitlentes-orkaites-pajungimas": "Hob / oven hookup",
         "kiti": "Other electrical jobs"
       },
       "baldininkas": {
@@ -662,11 +702,16 @@
       "meistras": {
         "duru-montavimas": "Door installation",
         "duru-remontas": "Door repair / adjustment",
-        "langu-reguliavimas": "Window adjustment / repair",
+        "langu-reguliavimas": "Window adjustment (winter/summer)",
         "spynu-keitimas": "Lock replacement",
         "tv-montavimas": "TV wall mounting",
         "lentynu-kabinimas": "Shelves, rails, mirrors hanging",
         "buitines-technikos-pajungimas": "Appliance hookup",
+        "langu-remontas": "Window repair (handles, hardware)",
+        "langu-tarpiniu-keitimas": "Window seal replacement",
+        "duru-atrakinimas": "Door unlocking (locked out, jammed)",
+        "gartraukio-montavimas": "Cooker hood installation",
+        "zaliuziu-roletu-montavimas": "Blinds installation",
         "kiti": "Other handyman jobs"
       },
       "valymas": {
@@ -2357,6 +2402,86 @@
           "q3": "Can I hook up a washing machine myself?",
           "a3": "Only if you are sure about the trap and stopcock. A wrong drain connection often ends in a flood — a pro pressure-checks on site."
         }
+      },
+      "maisytuvo-keitimas": {
+        "title": "Tap and mixer replacement in Vilnius",
+        "metaTitle": "Tap and mixer replacement in Vilnius – price €25–50",
+        "intro": "Replace a tap when it still drips after a new cartridge, the body wobbles, the spout is scaled up, or you are refreshing the kitchen or bathroom. The plumber shuts the water off, removes the old tap, fits the new one with fresh flexible hoses and checks every joint is dry. Tell us where the tap is (kitchen, basin, bath or shower) and whether you already have the new one. Indicative price in Vilnius: €25–50 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Tap and mixer replacement in Vilnius: labour €25–50, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Remove the old tap and fit the new one with new flexible hoses",
+          "Fix it with our own tools (indicative €25–50 for labour)",
+          "Check for leaks and explain whether parts are needed",
+          "Leave the area dry and answer your questions"
+        ],
+        "faq": {
+          "q1": "How much does tap replacement cost in Vilnius?",
+          "a1": "For tap replacement in Vilnius, the indicative labour price is €25–50. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does the plumbing job take?",
+          "a2": "Tap and mixer replacement usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "Should I buy the tap myself or can the plumber bring one?",
+          "a3": "Either works. If you buy it yourself, check the fixing type: kitchen and basin taps sit in a single hole, bath mixers are usually wall-mounted with 15 cm between the connections. If you want the plumber to bring a tap, say so in the request and add a photo of the old one."
+        }
+      },
+      "indaploves-pajungimas": {
+        "title": "Dishwasher installation and hookup in Vilnius",
+        "metaTitle": "Dishwasher installation and hookup in Vilnius – price €20–50",
+        "intro": "A dishwasher needs three connections: cold water with its own valve, a drain into the sink trap or a waste spigot, and an earthed socket. The plumber connects the hoses, loops the drain hose high enough to stop water flowing back, levels the machine and runs a test cycle. For an integrated dishwasher the furniture door panel is fitted as well. Indicative price in Vilnius: €20–50 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Dishwasher installation and hookup in Vilnius: labour €20–50, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Connect the dishwasher to water and drain and check for leaks",
+          "Fix it with our own tools (indicative €20–50 for labour)",
+          "Check for leaks and explain whether parts are needed",
+          "Leave the area dry and answer your questions"
+        ],
+        "faq": {
+          "q1": "How much does dishwasher installation cost in Vilnius?",
+          "a1": "For dishwasher installation in Vilnius, the indicative labour price is €20–50. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does the plumbing job take?",
+          "a2": "Dishwasher installation and hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "What if the kitchen has no dishwasher connection?",
+          "a3": "Usually it is enough to swap the sink trap for one with a spigot and add a tee with a valve on the cold supply. That is done in the same visit; parts are billed separately. If water or drainage is more than 1.5 m away, give the distance in the request because longer hoses will be needed."
+        }
+      },
+      "radiatoriaus-keitimas": {
+        "title": "Radiator replacement and installation in Vilnius",
+        "metaTitle": "Radiator replacement and installation in Vilnius – price €30–70",
+        "intro": "When an old cast-iron or rusted steel radiator is replaced, the key is matching the distance between connections and a similar heat output. The plumber disconnects the old radiator, hangs the new one on brackets, fits valves with a thermostatic head and checks for leaks. In an apartment block the riser has to be shut and drained by the building's heating maintenance company first, so the swap is easiest to plan outside the heating season. Indicative price in Vilnius: €30–70 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Radiator replacement and installation in Vilnius: labour €30–70, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Remove the old radiator and fit the new one with valves",
+          "Fix it with our own tools (indicative €30–70 for labour)",
+          "Check for leaks and explain whether parts are needed",
+          "Leave the area dry and answer your questions"
+        ],
+        "faq": {
+          "q1": "How much does radiator replacement cost in Vilnius?",
+          "a1": "For radiator replacement in Vilnius, the indicative labour price is €30–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does the plumbing job take?",
+          "a2": "Radiator replacement and installation usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "Can a radiator be replaced during the heating season?",
+          "a3": "Yes, but in an apartment block you need to arrange in advance for the building administrator or heating maintenance company to shut and drain the riser, and they often charge a separate fee. If the radiator has both isolating valves and they hold, it can be swapped without draining the riser. In a private house the plumber drains the system himself."
+        }
+      },
+      "vonios-silikonavimas": {
+        "title": "Bathroom silicone resealing in Vilnius",
+        "metaTitle": "Bathroom silicone resealing in Vilnius – price €25–60",
+        "intro": "Blackened or peeling silicone around a bath, shower tray or basin lets water get behind the tiles and down to the neighbours. The pro removes the old silicone, cleans and dries the joint, then applies new sanitary silicone with mould inhibitor. Tell us roughly how many metres of joint need redoing and add a photo. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Bathroom silicone resealing in Vilnius: labour €25–60, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Strip the old silicone and reseal the bath or shower joints",
+          "Fix it with our own tools (indicative €25–60 for labour)",
+          "Check for leaks and explain whether parts are needed",
+          "Leave the area dry and answer your questions"
+        ],
+        "faq": {
+          "q1": "How much does bathroom resealing cost in Vilnius?",
+          "a1": "For bathroom resealing in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does the plumbing job take?",
+          "a2": "Bathroom silicone resealing usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "When can I use the bath or shower after resealing?",
+          "a3": "Sanitary silicone skins over within a few hours but takes about a day to cure fully, so it is best not to use the bath or shower for 24 hours. The joint has to be dry before the pro arrives, so avoid showering for at least a few hours before the visit."
+        }
       }
     },
     "elektrikas": {
@@ -2498,6 +2623,26 @@
           "a2": "Appliance electrical hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When must an electrician connect appliances?",
           "a3": "When a dedicated circuit is needed (oven, hob) or you do not know the board capacity. Wrong rating damages both breaker and appliance."
+        }
+      },
+      "kaitlentes-orkaites-pajungimas": {
+        "title": "Hob and oven installation in Vilnius",
+        "metaTitle": "Hob and oven installation in Vilnius – price €30–60",
+        "intro": "An electric or induction hob is usually wired not into a socket but straight to its own circuit with a dedicated breaker; an oven normally just needs an earthed socket. The electrician checks the circuit cable and breaker, wires the hob to the manufacturer's diagram (single or three phase) and tests every zone. We do not connect gas hobs: only certified gas engineers may do that. Indicative price in Vilnius: €30–60 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Hob and oven installation in Vilnius: labour €30–60, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Wire the hob or oven to a suitable circuit and test it",
+          "Carry out the electrical work to code, indicative €30–60",
+          "Explain whether breakers, wiring or only the point need changing",
+          "Leave the board/point tidy and give a short briefing"
+        ],
+        "faq": {
+          "q1": "How much does hob or oven installation cost in Vilnius?",
+          "a1": "For hob or oven installation in Vilnius, the indicative labour price is €30–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does the electrical job take?",
+          "a2": "Hob and oven installation usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "Does an induction hob need its own circuit?",
+          "a3": "Almost always. A standard 60 cm induction hob draws about 7 kW, so it needs a dedicated cable from the consumer unit with its own breaker; only low-power hobs sold with a plug go into an ordinary socket. In the request give the hob's power from the rating label and say whether a cable is already in place in the kitchen."
         }
       }
     },
@@ -2827,10 +2972,10 @@
         }
       },
       "langu-reguliavimas": {
-        "title": "Window adjustment and repair in Vilnius",
-        "metaTitle": "Window adjustment and repair in Vilnius – price €25–70",
+        "title": "Window adjustment (winter and summer mode) in Vilnius",
+        "metaTitle": "Window adjustment (winter and summer mode) in Vilnius – price €25–70",
         "intro": "Window opening problems in winter mean draughts and higher heating bills. Adjustment and gasket replacement often restore the seal. Give the number of windows and whether they are PVC or timber. Indicative price in Vilnius: €25–70 for labour (excl. materials). Typical duration: about 0.5–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
-        "metaDescription": "Window adjustment and repair in Vilnius: labour €25–70, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "metaDescription": "Window adjustment (winter and summer mode) in Vilnius: labour €25–70, materials extra. Request online and we find a pro and confirm when they arrive.",
         "whatWeDo": [
           "Adjust windows and gaskets against draughts",
           "Handle the small repairs (€25–70)",
@@ -2841,7 +2986,7 @@
           "q1": "How much does window adjustment cost in Vilnius?",
           "a1": "For window adjustment in Vilnius, the indicative labour price is €25–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
           "q2": "How long does a handyman visit take?",
-          "a2": "Window adjustment and repair usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "a2": "Window adjustment (winter and summer mode) usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When does window adjustment save heat?",
           "a3": "When winter draughts come under the frame or the sash will not close. Adjustment and gaskets beat heat loss."
         }
@@ -2924,6 +3069,106 @@
           "a2": "Appliance hookup usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Handyman or plumber/electrician?",
           "a3": "Simple washer or dishwasher hookup is often a handyman job. New circuits or board work need a specialist."
+        }
+      },
+      "langu-remontas": {
+        "title": "Window repair in Vilnius",
+        "metaTitle": "Window repair in Vilnius – price €25–70",
+        "intro": "PVC windows most often need repair because of a broken or stuck handle, a dropped sash, failed scissor hinges or hardware that has gone out of adjustment, so the window opens in both tilt and turn at once or will not close. A window fitter fixes this on site: replaces the failed part, then lubricates and adjusts the hardware. Tell us how many windows and what happened, and add a photo of the handle and hinges. Indicative price in Vilnius: €25–70 for labour (excl. materials). Typical duration: about 0.5–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Window repair in Vilnius: labour €25–70, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Fix window handles, hardware and dropped sashes",
+          "Handle the small repairs (€25–70)",
+          "Flag if a plumber or electrician is needed instead",
+          "Leave the area tidy and suggest what to bundle next time"
+        ],
+        "faq": {
+          "q1": "How much does window repair cost in Vilnius?",
+          "a1": "For window repair in Vilnius, the indicative labour price is €25–70. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does a handyman visit take?",
+          "a2": "Window repair usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "The window opened in tilt and turn at once. Is it broken?",
+          "a3": "Usually not. It happens when the handle is turned while the sash is still open. Press the top corner of the sash against the frame, turn the handle to the turn position and close the window. If it keeps happening or the handle will not move, the hardware needs adjusting or the handle lock replacing, which is a job for a window fitter."
+        }
+      },
+      "langu-tarpiniu-keitimas": {
+        "title": "Window seal and gasket replacement in Vilnius",
+        "metaTitle": "Window seal and gasket replacement in Vilnius – price €30–90",
+        "intro": "Window seals harden, crack and stop compressing after 8–10 years, so the window lets in draughts and street noise and the glass mists up in winter. The fitter pulls the old gaskets out of the sash and frame, fits new ones matched to the window profile and adjusts the closing pressure. Gaskets are billed separately by the metre, so tell us how many windows and balcony doors you want done. Indicative price in Vilnius: €30–90 for labour (excl. materials). Typical duration: about 1–3 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Window seal and gasket replacement in Vilnius: labour €30–90, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Replace hardened window and balcony door gaskets with new ones",
+          "Handle the small repairs (€30–90)",
+          "Flag if a plumber or electrician is needed instead",
+          "Leave the area tidy and suggest what to bundle next time"
+        ],
+        "faq": {
+          "q1": "How much does window seal replacement cost in Vilnius?",
+          "a1": "For window seal replacement in Vilnius, the indicative labour price is €30–90. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does a handyman visit take?",
+          "a2": "Window seal and gasket replacement usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "How do I know the seals need replacing, not just adjusting?",
+          "a3": "Squeeze the gasket between your fingers: a good one is soft and springs back, an old one is hard, flattened or cracked at the corners. Another test is to shut the window on a sheet of paper: if the paper still slides out easily after adjustment, the gasket no longer seals. If the gaskets are still elastic, a window adjustment is often enough."
+        }
+      },
+      "duru-atrakinimas": {
+        "title": "Door unlocking and lockout help in Vilnius",
+        "metaTitle": "Door unlocking and lockout help in Vilnius – price €30–80",
+        "intro": "The door slammed shut, the key snapped in the lock or the cylinder will not turn: the locksmith opens the door aiming to leave both the door and the lock undamaged, and if the cylinder is beyond use he replaces it in the same visit. We work during working hours, 7:00 to 18:00; mark the request as urgent so we start looking for a pro straight away. Before opening, the locksmith will ask you to confirm that you have the right to enter the home. Indicative price in Vilnius: €30–80 for labour (excl. materials). Typical duration: about 0.5–1 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Door unlocking and lockout help in Vilnius: labour €30–80, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Open a slammed door or jammed lock and replace the cylinder if needed",
+          "Handle the small repairs (€30–80)",
+          "Flag if a plumber or electrician is needed instead",
+          "Leave the area tidy and suggest what to bundle next time"
+        ],
+        "faq": {
+          "q1": "How much does door unlocking cost in Vilnius?",
+          "a1": "For door unlocking in Vilnius, the indicative labour price is €30–80. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does a handyman visit take?",
+          "a2": "Door unlocking and lockout help usually takes about 0.5–1 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "Do you open doors at night?",
+          "a3": "No. Atvažiuoja.lt pros come during working hours, 7:00 to 18:00, so late in the evening or at night call a 24-hour emergency locksmith. We are the right choice when you can wait for working hours: an interior or storage door is stuck, the lock jams more and more often, or you lost the spare key and want the cylinder changed."
+        }
+      },
+      "gartraukio-montavimas": {
+        "title": "Cooker hood installation in Vilnius",
+        "metaTitle": "Cooker hood installation in Vilnius – price €30–60",
+        "intro": "A cooker hood is fixed to the wall or built into the cabinet above the hob at the height the manufacturer specifies, usually 65–75 cm. The pro fixes the body, connects the duct to the ventilation shaft or sets the hood up for recirculation with carbon filters, and plugs it in. Tell us the hood type (wall, built-in or island) and whether the kitchen already has a ventilation outlet. Indicative price in Vilnius: €30–60 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Cooker hood installation in Vilnius: labour €30–60, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Fix the hood, connect the duct and the power",
+          "Handle the small repairs (€30–60)",
+          "Flag if a plumber or electrician is needed instead",
+          "Leave the area tidy and suggest what to bundle next time"
+        ],
+        "faq": {
+          "q1": "How much does cooker hood installation cost in Vilnius?",
+          "a1": "For cooker hood installation in Vilnius, the indicative labour price is €30–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does a handyman visit take?",
+          "a2": "Cooker hood installation usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "Can the hood be ducted into the flat's ventilation shaft?",
+          "a3": "In most apartment blocks yes, but the outlet must not be fully blocked, because the flat still needs natural ventilation, so a grille with a non-return flap is fitted. In some buildings the homeowners' association does not allow it; then the hood runs in recirculation mode with carbon filters and needs no duct."
+        }
+      },
+      "zaliuziu-roletu-montavimas": {
+        "title": "Blinds and roller blind installation in Vilnius",
+        "metaTitle": "Blinds and roller blind installation in Vilnius – price €25–60",
+        "intro": "Roller blinds, Venetian blinds and Roman blinds can be fixed to the window sash, the frame, the wall or the ceiling, which decides whether drilling is needed. The pro measures up, fixes the brackets level, hangs the blind and adjusts the mechanism so it rolls straight. Tell us the number of windows, the blind type (roller, day-night, horizontal or vertical) and whether you already have them. Indicative price in Vilnius: €25–60 for labour (excl. materials). Typical duration: about 1–2 h. Request a pro on Atvažiuoja.lt — pick a time window and we will confirm who is coming.",
+        "metaDescription": "Blinds and roller blind installation in Vilnius: labour €25–60, materials extra. Request online and we find a pro and confirm when they arrive.",
+        "whatWeDo": [
+          "Fit roller, Venetian or Roman blinds to the window, wall or ceiling",
+          "Handle the small repairs (€25–60)",
+          "Flag if a plumber or electrician is needed instead",
+          "Leave the area tidy and suggest what to bundle next time"
+        ],
+        "faq": {
+          "q1": "How much does blinds installation cost in Vilnius?",
+          "a1": "For blinds installation in Vilnius, the indicative labour price is €25–60. Materials and parts are billed separately. The pro confirms the final amount after seeing the job on site.",
+          "q2": "How long does a handyman visit take?",
+          "a2": "Blinds and roller blind installation usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
+          "q3": "Can roller blinds be fitted without drilling the window?",
+          "a3": "Yes, if the blinds are made for opening sashes: they hook on with special brackets or stick on with double-sided tape, so the PVC frame stays intact. On fixed windows, walls or ceilings the brackets are screwed in. In a rented flat, hook-on blinds are the safer choice."
         }
       }
     },
@@ -3317,5 +3562,36 @@
     "more": "Learn more",
     "accept": "Accept",
     "reject": "Essential only"
+  },
+  "pricesPage": {
+    "metaTitle": "Handyman, plumber and electrician prices in Vilnius",
+    "metaDescription": "What a plumber, electrician, furniture assembly, painting, cleaning and other home jobs cost in Vilnius: indicative prices and duration for common jobs.",
+    "title": "Home service prices in Vilnius",
+    "lead": "What a plumber, electrician, handyman or cleaner costs in Vilnius: indicative prices and duration for the most common jobs in one place.",
+    "note": "Prices are for labour only, excluding materials and parts. They are indicative Vilnius market ranges based on publicly listed tradespeople's rates, reviewed in December 2026. The pro confirms the final amount after seeing the job on site. Click a job to see what it includes.",
+    "jumpLabel": "Service areas",
+    "categoryHeading": "{category}: prices",
+    "colJob": "Job",
+    "colPrice": "Labour price",
+    "colDuration": "Duration",
+    "howTitle": "How the price is worked out",
+    "how1Title": "Labour and materials are separate",
+    "how1Text": "The tables show the labour price only. You can buy the tap, lock, paint, brackets or other parts yourself, or ask the pro to bring them, in which case they are added to the bill at the receipt price.",
+    "how2Title": "Why a range and not one figure",
+    "how2Text": "The same job does not always take the same time: old pipework, a concrete or plasterboard wall, or a hard-to-reach spot change the duration. The lower figure is the simple case, the upper one the more complicated case.",
+    "how3Title": "Several jobs in one visit",
+    "how3Text": "Travel makes up a noticeable share of the price of a small job. If you have several small jobs, list them in one request. That is almost always cheaper than calling a pro out several times.",
+    "how4Title": "The price is confirmed before work starts",
+    "how4Text": "When you submit a request you see an indicative amount. On arrival the pro looks at the job and tells you the final price before starting, and you can decline if it does not suit you.",
+    "cta": "Request a pro",
+    "faqTitle": "Common questions about prices",
+    "q1": "What is the hourly rate for a tradesperson in Vilnius?",
+    "a1": "Plumbers and handymen in Vilnius mostly advertise €15–30 per hour, and electricians' rates are similar or slightly higher. Small jobs are more often charged at a fixed price, so the tables show the price of the whole job rather than an hourly rate.",
+    "q2": "Is the call-out charged separately?",
+    "a2": "The ranges in the tables cover a typical visit within Vilnius city. If the pro charges a separate call-out fee or has to travel outside the city, they tell you before coming.",
+    "q3": "Do the prices include VAT?",
+    "a3": "Many pros work as sole traders and are not VAT payers, so the amount shown is the final labour price. If a VAT-registered company does the job, the price including VAT is confirmed in advance.",
+    "q4": "What if my job is not on the list?",
+    "a4": "Submit a request and describe the job in your own words, and add a photo. We will assess it individually and give you an indicative price before the visit."
   }
 }

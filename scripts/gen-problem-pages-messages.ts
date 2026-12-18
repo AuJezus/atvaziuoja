@@ -11,14 +11,14 @@ import {
 } from "../src/config/catalog";
 import {
   categoryExtrasLt,
-  problemBlurbsLt,
+  problemBlurbsLt as baseBlurbsLt,
 } from "./problem-page-blurbs-lt";
-import { en, ru, type LocaleCopy } from "./problem-page-i18n";
+import { en as baseEn, ru as baseRu, type LocaleCopy } from "./problem-page-i18n";
 import { problemGuidesLt, type GuideSection } from "./problem-page-guides-lt";
 import {
-  problemSeoEn,
-  problemSeoLt,
-  problemSeoRu,
+  problemSeoEn as baseSeoEn,
+  problemSeoLt as baseSeoLt,
+  problemSeoRu as baseSeoRu,
   resolveSeo,
   sentence,
 } from "./problem-page-seo";
@@ -26,13 +26,39 @@ import {
   categoryWhatWeDoEn,
   categoryWhatWeDoLt,
   categoryWhatWeDoRu,
-  faqQ3En,
-  faqQ3Lt,
-  faqQ3Ru,
-  whatWeDoFocusEn,
-  whatWeDoFocusLt,
-  whatWeDoFocusRu,
+  faqQ3En as baseFaqQ3En,
+  faqQ3Lt as baseFaqQ3Lt,
+  faqQ3Ru as baseFaqQ3Ru,
+  whatWeDoFocusEn as baseFocusEn,
+  whatWeDoFocusLt as baseFocusLt,
+  whatWeDoFocusRu as baseFocusRu,
 } from "./problem-page-uniqueness";
+import {
+  jobs2026Blurbs,
+  jobs2026Faq3,
+  jobs2026Focus,
+  jobs2026Seo,
+} from "./problem-page-jobs-2026-12";
+
+// Jobs added 2026-12 keep their copy in one file; merge it into the base maps.
+const problemBlurbsLt = { ...baseBlurbsLt, ...jobs2026Blurbs("lt") };
+const en: LocaleCopy = {
+  ...baseEn,
+  problemBlurbs: { ...baseEn.problemBlurbs, ...jobs2026Blurbs("en") },
+};
+const ru: LocaleCopy = {
+  ...baseRu,
+  problemBlurbs: { ...baseRu.problemBlurbs, ...jobs2026Blurbs("ru") },
+};
+const problemSeoLt = { ...baseSeoLt, ...jobs2026Seo("lt") };
+const problemSeoEn = { ...baseSeoEn, ...jobs2026Seo("en") };
+const problemSeoRu = { ...baseSeoRu, ...jobs2026Seo("ru") };
+const faqQ3Lt = { ...baseFaqQ3Lt, ...jobs2026Faq3("lt") };
+const faqQ3En = { ...baseFaqQ3En, ...jobs2026Faq3("en") };
+const faqQ3Ru = { ...baseFaqQ3Ru, ...jobs2026Faq3("ru") };
+const whatWeDoFocusLt = { ...baseFocusLt, ...jobs2026Focus("lt") };
+const whatWeDoFocusEn = { ...baseFocusEn, ...jobs2026Focus("en") };
+const whatWeDoFocusRu = { ...baseFocusRu, ...jobs2026Focus("ru") };
 
 const faqQ2ByCategoryLt: Record<string, string> = {
   santechnikas: "Kiek trunka santechnikos darbas?",
@@ -395,7 +421,7 @@ for (const locale of ["lt", "en", "ru"] as const) {
     (n, pages) => n + Object.keys(pages).length,
     0,
   );
-  if (count !== 49) throw new Error(`${locale}: expected 49 problems, got ${count}`);
+  if (count !== 59) throw new Error(`${locale}: expected 59 problems, got ${count}`);
   applyBundle(locale, bundle);
   console.log(`wrote ${locale} (${count} problem pages)`);
 }

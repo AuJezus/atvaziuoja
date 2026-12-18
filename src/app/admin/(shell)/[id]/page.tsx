@@ -1,3 +1,4 @@
+import { closeoutSummary } from "@/lib/closeout/service";
 import { loadOffersForRequest } from "@/lib/pro/offers";
 import { recentTexts } from "@/lib/admin-service";
 import { ProLink as Link } from "@/components/pro/link";
@@ -9,7 +10,10 @@ import { pros, requests } from "@/db/schema";
 import { proAreaLabel, proAvailabilityLabel } from "@/config/pro-options";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
+  adminCloseOutAction,
   adminConfirmVisitAction,
+  adminSendReviewRequestAction,
+  adminSetReviewHiddenAction,
   adminResendFixerConfirmationAction,
   adminSendOfferToCustomerAction,
   adminRetriageAction,
@@ -41,10 +45,57 @@ const statusLabels: Record<string, string> = {
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reply?: string; problem?: string; visit?: string }>;
+  searchParams: Promise<{
+    reply?: string;
+    problem?: string;
+    visit?: string;
+    closeout?: string;
+  }>;
 };
 
 const SECTION = "pro-card scroll-mt-6 md:p-5";
+
+const outcomeLabels = {
+  done: "Job done",
+  fixer_no_show: "Fixer did not come",
+  customer_cancelled: "Customer cancelled or was not there",
+} as const;
+
+const closeoutNotes: Record<string, { ok: boolean; text: string }> = {
+  done: { ok: true, text: "Closed as done. The customer was not messaged." },
+  "done-asked": {
+    ok: true,
+    text: "Closed as done. The customer was asked for a review.",
+  },
+  "done-askfailed": {
+    ok: false,
+    text: "Closed as done, but the review request could not be sent.",
+  },
+  notdone: { ok: true, text: "Saved. The customer was not messaged." },
+  badprice: {
+    ok: false,
+    text: "Nothing was saved: the price must be a number, for example 80 or 80,50.",
+  },
+  refused: {
+    ok: false,
+    text: "Nothing was saved: this visit cannot be closed that way.",
+  },
+  asked: { ok: true, text: "The customer was asked for a review." },
+  askrefused: {
+    ok: false,
+    text: "Nothing was sent: the customer was already asked, already left a review, or the message failed.",
+  },
+};
+
+function dateTime(date: Date) {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Vilnius",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+}
 const H2 = "font-heading text-lg font-bold";
 const MUTED = "text-[var(--pro-muted)]";
 
@@ -56,6 +107,7 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
     reply: replyResult,
     problem: problemParam,
     visit: visitResult,
+    closeout: closeoutResult,
   } = await searchParams;
   const problem = isAdminProblem(problemParam) ? problemParam : null;
   const [request] = await db
@@ -107,6 +159,11 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
 
   const category = getCategory(request.category);
   const problems = getProblemLabels(request.category, request.problems);
+  const after = await closeoutSummary(request);
+  const showCloseout =
+    request.status === "confirmed" ||
+    request.status === "done" ||
+    Boolean(after.closeout || after.review);
   // Closed requests are history: no need to ask the phone about them.
   const texts = isOpen
     ? await recentTexts([request.phone, request.meistrasPhone ?? ""])
@@ -161,13 +218,9 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
             </form>
           )}
           {request.status === "confirmed" && (
-            <form action={adminUpdateStatusAction}>
-              <input type="hidden" name="id" value={request.id} />
-              <input type="hidden" name="status" value="done" />
-              <SubmitButton className="pro-btn pro-btn-sm pro-btn-primary">
-                Mark done
-              </SubmitButton>
-            </form>
+            <a href="#closeout" className="pro-btn pro-btn-sm pro-btn-primary">
+              Close out the visit
+            </a>
           )}
         </div>
 
@@ -373,9 +426,9 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                             ? "Customer declined this offer"
                             : offer.customerAnswer === "retime"
                               ? "Customer asked for another time, waiting for the fixer to pick an hour"
-                            : offer.customerSentAt
-                              ? `Sent to the customer (${offer.visitWindow ?? "no time"}), waiting for their answer`
-                              : "Not sent to the customer"}
+                              : offer.customerSentAt
+                                ? `Sent to the customer (${offer.visitWindow ?? "no time"}), waiting for their answer`
+                                : "Not sent to the customer"}
                       </span>
                       {isOpen &&
                         request.status !== "confirmed" &&
@@ -458,6 +511,169 @@ export default async function AdminDetailPage({ params, searchParams }: Props) {
                 </SubmitButton>
               </form>
             )}
+          </section>
+        )}
+
+        {showCloseout && (
+          <section id="closeout" className={SECTION}>
+            <h2 className={H2}>After the visit</h2>
+            {closeoutResult && closeoutNotes[closeoutResult] && (
+              <p
+                role="status"
+                className={cn(
+                  "adm-note mt-3",
+                  closeoutNotes[closeoutResult].ok
+                    ? "adm-note-ok"
+                    : "adm-note-bad",
+                )}
+              >
+                {closeoutNotes[closeoutResult].text}
+              </p>
+            )}
+            <ul className="mt-2 space-y-1 text-sm">
+              <li>
+                <span className={MUTED}>Fixer asked if the job is done: </span>
+                {after.closeout?.askedAt
+                  ? `${dateTime(after.closeout.askedAt)}${after.closeout.askCount > 1 ? ` (asked ${after.closeout.askCount} times)` : ""}`
+                  : after.visitAt
+                    ? `not yet, they are asked about 3 hours after the visit (${dateTime(new Date(after.visitAt))})`
+                    : "not yet, the visit has no day"}
+              </li>
+              {after.closeout?.outcome && (
+                <li>
+                  <span className={MUTED}>Outcome: </span>
+                  <strong>{outcomeLabels[after.closeout.outcome]}</strong>
+                  {after.closeout.via ? ` (by ${after.closeout.via})` : ""}
+                  {after.closeout.answeredAt
+                    ? `, ${dateTime(after.closeout.answeredAt)}`
+                    : ""}
+                </li>
+              )}
+              {after.closeout?.outcome === "done" && (
+                <li>
+                  <span className={MUTED}>Final price: </span>
+                  <strong>
+                    {after.closeout.finalPrice != null
+                      ? `${after.closeout.finalPrice} €`
+                      : "not given"}
+                  </strong>
+                </li>
+              )}
+              {request.status === "done" && (
+                <li>
+                  <span className={MUTED}>Customer asked for a review: </span>
+                  {after.closeout?.reviewAskedAt
+                    ? dateTime(after.closeout.reviewAskedAt)
+                    : "no"}
+                </li>
+              )}
+              {after.closeout?.customerReport && (
+                <li className="font-bold text-[var(--pro-danger)]">
+                  Customer reported:{" "}
+                  {after.closeout.customerReport === "no_show"
+                    ? "the fixer did not come"
+                    : "the job was not done"}
+                  {after.closeout.customerReportAt
+                    ? ` (${dateTime(after.closeout.customerReportAt)})`
+                    : ""}
+                </li>
+              )}
+            </ul>
+
+            {after.review && (
+              <div className="mt-3 rounded-2xl border border-[var(--pro-line)] p-3">
+                <p className="text-sm font-bold">
+                  Review by {after.review.authorName}:{" "}
+                  <span className="text-[var(--pro-lime)]">
+                    {"★".repeat(after.review.rating)}
+                  </span>
+                  {"☆".repeat(5 - after.review.rating)}{" "}
+                  <span className={cn("font-normal", MUTED)}>
+                    {dateTime(after.review.createdAt)} ·{" "}
+                    {after.review.hidden
+                      ? "hidden from the site"
+                      : "shown on the site"}
+                  </span>
+                </p>
+                {after.review.text && (
+                  <p className="mt-1 text-sm whitespace-pre-line">
+                    {after.review.text}
+                  </p>
+                )}
+                <form action={adminSetReviewHiddenAction} className="mt-2">
+                  <input type="hidden" name="id" value={request.id} />
+                  <input
+                    type="hidden"
+                    name="hidden"
+                    value={after.review.hidden ? "0" : "1"}
+                  />
+                  <SubmitButton className="pro-btn pro-btn-sm">
+                    {after.review.hidden
+                      ? "Show on the site again"
+                      : "Hide from the site"}
+                  </SubmitButton>
+                </form>
+              </div>
+            )}
+
+            {request.status === "confirmed" && (
+              <form action={adminCloseOutAction} className="mt-4 grid gap-3">
+                <input type="hidden" name="id" value={request.id} />
+                <div>
+                  <label htmlFor="closeout-price" className="pro-label">
+                    Final price the customer paid, €
+                  </label>
+                  <input
+                    id="closeout-price"
+                    name="price"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder="e.g. 80"
+                    className="pro-input"
+                  />
+                </div>
+                <label className="flex items-start gap-2 text-sm">
+                  <input type="checkbox" name="askReview" className="mt-1" />
+                  <span>
+                    Ask the customer for a review (sends them an email and a
+                    text)
+                  </span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <SubmitButton
+                    name="outcome"
+                    value="done"
+                    className="pro-btn pro-btn-primary"
+                  >
+                    Job done
+                  </SubmitButton>
+                  <SubmitButton
+                    name="outcome"
+                    value="fixer_no_show"
+                    className="pro-btn"
+                  >
+                    Fixer did not come (back to finding)
+                  </SubmitButton>
+                  <SubmitButton
+                    name="outcome"
+                    value="customer_cancelled"
+                    className="pro-btn"
+                  >
+                    Customer cancelled (close, no message)
+                  </SubmitButton>
+                </div>
+              </form>
+            )}
+            {request.status === "done" &&
+              !after.review &&
+              !after.closeout?.reviewAskedAt && (
+                <form action={adminSendReviewRequestAction} className="mt-3">
+                  <input type="hidden" name="id" value={request.id} />
+                  <SubmitButton className="pro-btn">
+                    Ask the customer for a review (email and text)
+                  </SubmitButton>
+                </form>
+              )}
           </section>
         )}
 
