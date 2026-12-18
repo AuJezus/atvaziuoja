@@ -48,6 +48,7 @@ import {
   listReviews,
   setReviewHidden,
 } from "@/lib/closeout/service";
+import { loadPriceData, type PriceGroup } from "@/lib/closeout/prices";
 import { loadOffersForRequest } from "@/lib/pro/offers";
 import { flowHealth } from "@/lib/watchdog";
 
@@ -321,6 +322,57 @@ export const adminTools: Tool[] = [
         }),
       ),
     }),
+    true,
+  ),
+  tool(
+    "job_price_stats",
+    "The price dataset built from real jobs: per trade and per exact job, how many were booked, the final price customers paid (min, median, max), the median fixer quote, the median estimate the site showed, and how often the final price landed below, inside or above that estimate. Also every job behind it (estimate, quote, final price). roughHours is only a guess, from the agreed arrival time to when the fixer marked the job done the same day; null when it cannot be guessed. Test fixers are left out. Use it to check the site's price estimates.",
+    {},
+    async () => {
+      const data = await loadPriceData();
+      const stats = (group: PriceGroup) => ({
+        service: group.service,
+        job: group.job,
+        problemIds: group.problemIds,
+        jobs: group.jobs,
+        withFinalPrice: group.withFinalPrice,
+        finalPriceEur: {
+          min: group.finalMin,
+          median: group.finalMedian,
+          max: group.finalMax,
+        },
+        medianQuoteEur: group.quoteMedian,
+        medianSiteEstimateEur: group.estimateMedian,
+        finalVsSiteEstimate: {
+          below: group.belowEstimate,
+          inside: group.insideEstimate,
+          above: group.aboveEstimate,
+        },
+        medianRoughHours: group.roughHoursMedian,
+      });
+      return {
+        all: stats(data.all),
+        byJobType: data.groups.map((group) => ({
+          category: group.category,
+          ...stats(group),
+        })),
+        jobs: data.rows.map((row) => ({
+          code: row.code,
+          category: row.category,
+          service: row.service,
+          problems: row.problems,
+          status: row.status,
+          siteEstimateEur: row.estimate,
+          fixerQuote: row.quoteText,
+          fixerQuoteEur: row.quote,
+          finalPriceEur: row.finalPrice,
+          siteEstimateHours: row.estimatedHours,
+          roughHours: row.roughHours,
+          fixer: row.fixer,
+          closedAt: row.closedAt?.toISOString() ?? null,
+        })),
+      };
+    },
     true,
   ),
   tool(
