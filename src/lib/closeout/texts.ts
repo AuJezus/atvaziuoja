@@ -3,6 +3,7 @@ import {
   customerLocaleOf,
   type CustomerLocale,
 } from "@/lib/pro/customer-offer-texts";
+import { BRAND, personName } from "@/lib/pro/emails";
 
 /**
  * Words and rules of the step after a visit: the question to the fixer
@@ -134,13 +135,6 @@ export function cleanRating(value: unknown) {
   return Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : null;
 }
 
-function escapeHtml(text: string) {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
 const reviewTexts: Record<
   CustomerLocale,
   {
@@ -197,14 +191,15 @@ export function reviewRequestMessage(
 ) {
   const locale = customerLocaleOf(request.locale);
   const t = reviewTexts[locale];
-  const who = request.meistrasName?.trim() || fallbackWho[locale];
+  const fixer = request.meistrasName?.trim();
+  const who = fixer ? personName(fixer) : fallbackWho[locale];
   return {
     subject: t.subject(request.publicCode),
-    html: `<p>${t.hello(escapeHtml(request.name))}</p>
-<p>${escapeHtml(t.body(who))}</p>
+    html: `<p>${t.hello(personName(request.name))}</p>
+<p>${t.body(who)}</p>
 <p><a href="${link}"><strong>${t.button}</strong></a></p>
 <p>${t.note}</p>
-<p>Atvažiuoja.lt</p>`,
+<p>${BRAND}</p>`,
     sms: t.sms(link),
   };
 }

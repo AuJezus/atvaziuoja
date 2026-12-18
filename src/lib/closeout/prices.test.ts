@@ -142,6 +142,12 @@ test("the dataset: estimate, quote and final price per job type", async () => {
     .update(jobCloseouts)
     .set({ answeredAt: new Date(Date.UTC(2026, 11, 18, 11, 0)) })
     .where(eq(jobCloseouts.requestId, a.request.id));
+  // Job B was closed days later, so its duration says nothing. Without a
+  // fixed time it is "now", which counts as a duration on the visit day.
+  await db
+    .update(jobCloseouts)
+    .set({ answeredAt: new Date(Date.UTC(2026, 11, 21, 11, 0)) })
+    .where(eq(jobCloseouts.requestId, b.request.id));
 
   // Job B was closed days later, which says nothing about its length. Set
   // here so the test does not depend on the day it runs.

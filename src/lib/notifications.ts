@@ -29,6 +29,8 @@ import {
 import { getCategory, getProblemLabels, statusLabels } from "@/config/catalog";
 import { getAppUrl, statusUrl } from "@/lib/app-url";
 import {
+  BRAND,
+  personName,
   proJobConfirmedEmail,
   proLoginEmail,
   proOfferEmail,
@@ -285,11 +287,11 @@ const customerTexts = {
       problems: string,
       link: string,
     ) =>
-      `<p>Sveiki, ${r.name},</p>
+      `<p>Sveiki, ${personName(r.name)},</p>
        <p>Jūsų užklausa <strong>${r.publicCode}</strong> priimta. Ieškome meistro Vilniuje.</p>
        <p>Paslauga: ${category}<br/>Problema: ${problems}</p>
        <p>Statusą galite sekti čia: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+       <p>${BRAND}</p>`,
     createdSms: (code: string, link: string) =>
       `Atvažiuoja: užklausa ${code} priimta. Stebėkite: ${link}`,
     confirmedSubject: (code: string) => `Užklausa patvirtinta — ${code}`,
@@ -301,14 +303,14 @@ const customerTexts = {
       link: string,
       price: string,
     ) =>
-      `<p>Sveiki, ${r.name},</p>
+      `<p>Sveiki, ${personName(r.name)},</p>
        <p>Jūsų užklausa <strong>${r.publicCode}</strong> patvirtinta.</p>
-       <p><strong>${role} ${who}</strong> atvyks <strong>${when}</strong> adresu ${r.address}, ${r.city}.</p>
+       <p><strong>${role} ${who}</strong> atvyks <strong>${when}</strong> adresu ${personName(`${r.address}, ${r.city}`)}.</p>
        ${r.meistrasPhone ? `<p>Meistro tel.: ${r.meistrasPhone}</p>` : ""}
        ${price}
        ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
        <p>Detalės: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+       <p>${BRAND}</p>`,
     confirmedSms: (role: string, who: string, when: string, link: string) =>
       `Atvažiuoja: užklausa patvirtinta. ${role} ${who} atvyks ${when}. ${link}`,
     priceLabel: "Meistro kaina",
@@ -316,7 +318,7 @@ const customerTexts = {
     fallbackWhen: "sutartu laiku",
     cancelledSubject: (code: string) => `Užklausa atšaukta — ${code}`,
     cancelledHtml: (r: Request, appUrl: string) =>
-      `<p>Sveiki, ${r.name},</p>
+      `<p>Sveiki, ${personName(r.name)},</p>
        <p>Užklausa <strong>${r.publicCode}</strong> atšaukta${
          r.cancelReason ? ` (${r.cancelReason})` : ""
        }.</p>
@@ -332,10 +334,10 @@ const customerTexts = {
       _problems: string,
       link: string,
     ) =>
-      `<p>Hello ${r.name},</p>
+      `<p>Hello ${personName(r.name)},</p>
        <p>We have received your request <strong>${r.publicCode}</strong> and are looking for a pro in Vilnius.</p>
        <p>You can follow the status here: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+       <p>${BRAND}</p>`,
     createdSms: (code: string, link: string) =>
       `Atvaziuoja: request ${code} received. Track it: ${link}`,
     confirmedSubject: (code: string) => `Request confirmed — ${code}`,
@@ -347,14 +349,14 @@ const customerTexts = {
       link: string,
       price: string,
     ) =>
-      `<p>Hello ${r.name},</p>
+      `<p>Hello ${personName(r.name)},</p>
        <p>Your request <strong>${r.publicCode}</strong> is confirmed.</p>
-       <p>Your pro: <strong>${who}</strong><br/>Arrival: <strong>${when}</strong><br/>Address: ${r.address}, ${r.city}</p>
+       <p>Your pro: <strong>${who}</strong><br/>Arrival: <strong>${when}</strong><br/>Address: ${personName(`${r.address}, ${r.city}`)}</p>
        ${r.meistrasPhone ? `<p>Pro's phone: ${r.meistrasPhone}</p>` : ""}
        ${price}
        ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
        <p>Details: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+       <p>${BRAND}</p>`,
     confirmedSms: (_role: string, who: string, when: string, link: string) =>
       `Atvaziuoja: request confirmed. Pro: ${who}. Arrival: ${when}. ${link}`,
     priceLabel: "Pro's price",
@@ -362,7 +364,7 @@ const customerTexts = {
     fallbackWhen: "at the agreed time",
     cancelledSubject: (code: string) => `Request cancelled — ${code}`,
     cancelledHtml: (r: Request, appUrl: string) =>
-      `<p>Hello ${r.name},</p>
+      `<p>Hello ${personName(r.name)},</p>
        <p>Request <strong>${r.publicCode}</strong> has been cancelled${
          r.cancelReason ? ` (${r.cancelReason})` : ""
        }.</p>
@@ -378,10 +380,10 @@ const customerTexts = {
       _problems: string,
       link: string,
     ) =>
-      `<p>Здравствуйте, ${r.name}!</p>
+      `<p>Здравствуйте, ${personName(r.name)}!</p>
        <p>Ваша заявка <strong>${r.publicCode}</strong> принята. Ищем мастера в Вильнюсе.</p>
        <p>Статус можно отслеживать здесь: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+       <p>${BRAND}</p>`,
     createdSms: (code: string, link: string) =>
       `Atvaziuoja: заявка ${code} принята. Статус: ${link}`,
     confirmedSubject: (code: string) => `Заявка подтверждена — ${code}`,
@@ -393,14 +395,14 @@ const customerTexts = {
       link: string,
       price: string,
     ) =>
-      `<p>Здравствуйте, ${r.name}!</p>
+      `<p>Здравствуйте, ${personName(r.name)}!</p>
        <p>Ваша заявка <strong>${r.publicCode}</strong> подтверждена.</p>
-       <p>Мастер: <strong>${who}</strong><br/>Время приезда: <strong>${when}</strong><br/>Адрес: ${r.address}, ${r.city}</p>
+       <p>Мастер: <strong>${who}</strong><br/>Время приезда: <strong>${when}</strong><br/>Адрес: ${personName(`${r.address}, ${r.city}`)}</p>
        ${r.meistrasPhone ? `<p>Телефон мастера: ${r.meistrasPhone}</p>` : ""}
        ${price}
        ${r.meistrasNote ? `<p>${r.meistrasNote}</p>` : ""}
        <p>Подробности: <a href="${link}">${link}</a></p>
-       <p>Atvažiuoja.lt</p>`,
+       <p>${BRAND}</p>`,
     confirmedSms: (_role: string, who: string, when: string, link: string) =>
       `Atvaziuoja: заявка подтверждена. Мастер: ${who}. Приезд: ${when}. ${link}`,
     priceLabel: "Цена мастера",
@@ -408,7 +410,7 @@ const customerTexts = {
     fallbackWhen: "в согласованное время",
     cancelledSubject: (code: string) => `Заявка отменена — ${code}`,
     cancelledHtml: (r: Request, appUrl: string) =>
-      `<p>Здравствуйте, ${r.name}!</p>
+      `<p>Здравствуйте, ${personName(r.name)}!</p>
        <p>Заявка <strong>${r.publicCode}</strong> отменена${
          r.cancelReason ? ` (${r.cancelReason})` : ""
        }.</p>
@@ -545,7 +547,16 @@ export async function notifyVisitConfirmed(
     sendEmail(
       request.email,
       texts.confirmedSubject(request.publicCode),
-      texts.confirmedHtml(request, role, who, when, customerLink, priceHtml),
+      texts.confirmedHtml(
+        request,
+        role,
+        request.meistrasName
+          ? personName(request.meistrasName)
+          : texts.fallbackWho,
+        when,
+        customerLink,
+        priceHtml,
+      ),
     ),
     sendSms(
       request.phone,
