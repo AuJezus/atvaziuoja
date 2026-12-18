@@ -143,6 +143,13 @@ test("the dataset: estimate, quote and final price per job type", async () => {
     .set({ answeredAt: new Date(Date.UTC(2026, 11, 18, 11, 0)) })
     .where(eq(jobCloseouts.requestId, a.request.id));
 
+  // Job B was closed days later, which says nothing about its length. Set
+  // here so the test does not depend on the day it runs.
+  await db
+    .update(jobCloseouts)
+    .set({ answeredAt: new Date(Date.UTC(2026, 11, 21, 11, 0)) })
+    .where(eq(jobCloseouts.requestId, b.request.id));
+
   const data = await loadPriceData();
   const codes = data.rows.map((row) => row.code);
   assert.equal(data.rows.length, 5);
