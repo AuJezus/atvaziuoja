@@ -22,6 +22,12 @@ import {
 } from "@/lib/pro/customer-offer-texts";
 import { trackPro } from "@/lib/server-analytics";
 import {
+  closeOutDone,
+  closeOutNotDone,
+  moveVisit,
+} from "@/lib/closeout/service";
+import { cleanFinalPrice } from "@/lib/closeout/texts";
+import {
   cleanQuote,
   loadOfferByToken,
   requestIsOpenForOffers,
@@ -43,9 +49,7 @@ export async function answerOfferAction(formData: FormData) {
     status === "accepted" ? cleanQuote(formData.get("quote")) : null;
   // The hour the fixer picked, worded for the customer in their language.
   const arrive =
-    status === "accepted"
-      ? cleanArrivalTime(formData.get("arrive"))
-      : null;
+    status === "accepted" ? cleanArrivalTime(formData.get("arrive")) : null;
   const visitWindow = arrive
     ? visitWhen(row.request, customerLocaleOf(row.request.locale), arrive)
     : null;
@@ -172,4 +176,43 @@ export async function openDashboardFromOfferAction(formData: FormData) {
     if (job) redirect(`/paskyra/darbai/${job.id}`);
   }
   redirect("/paskyra");
+}
+
+/**
+ * After the visit, on the booked fixer's own link: the job is done (with
+ * what they were paid), moved to another day, or did not happen.
+ */
+export async function closeOutFromOfferAction(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const row = /^[\w-]{20,40}$/.test(token)
+    ? await loadOfferByToken(token)
+    : null;
+  if (!row) redirect("/");
+  const back = `/p/${token}`;
+  const { request, pro } = row;
+  // Only the fixer booked on a visit that is still open can close it.
+  if (request.proId !== pro.id || request.status !== "confirmed") {
+    redirect(back);
+  }
+  const outcome = formData.get("outcome");
+  if (outcome === "done") {
+    const typed = String(formData.get("price") ?? "").trim();
+    const price = typed ? cleanFinalPrice(typed) : null;
+    if (typed && price === null) redirect(`${back}?klaida=kaina#uzbaigti`);
+    await closeOutDone({ request, price, via: "link" });
+    trackPro(pro, "pro_job_completed", {
+      from_request: true,
+      has_price: price !== null,
+      via: "offer_link",
+    });
+  } else if (outcome === "moved") {
+    const moved = await moveVisit({
+      request,
+      day: String(formData.get("day") ?? ""),
+    });
+    if (!moved) redirect(`${back}?klaida=diena#uzbaigti`);
+  } else if (outcome === "customer_cancelled" || outcome === "fixer_no_show") {
+    await closeOutNotDone({ request, reason: outcome, via: "link" });
+  }
+  redirect(back);
 }

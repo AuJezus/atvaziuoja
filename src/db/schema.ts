@@ -624,3 +624,74 @@ export const smsMessages = sqliteTable(
 
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;
+
+export const closeoutOutcomes = [
+  "done",
+  "fixer_no_show",
+  "customer_cancelled",
+] as const;
+export type CloseoutOutcome = (typeof closeoutOutcomes)[number];
+/** How the answer reached us. */
+export type CloseoutVia = "link" | "sms" | "dashboard" | "admin";
+
+/**
+ * What happened after a confirmed visit, one row per request. The booked
+ * fixer is asked once the visit time has passed; their answer closes the
+ * request and, when the job was done, the customer is asked for a review.
+ */
+export const jobCloseouts = sqliteTable("job_closeouts", {
+  requestId: text("request_id")
+    .primaryKey()
+    .references(() => requests.id),
+  proId: text("pro_id").references(() => pros.id),
+  /** When the fixer was last asked "is the job done?"; null means not yet. */
+  askedAt: integer("asked_at", { mode: "timestamp_ms" }),
+  askCount: integer("ask_count").notNull().default(0),
+  outcome: text("outcome").$type<CloseoutOutcome>(),
+  /** Euros the customer paid, as the fixer reported it. */
+  finalPrice: real("final_price"),
+  via: text("via").$type<CloseoutVia>(),
+  answeredAt: integer("answered_at", { mode: "timestamp_ms" }),
+  /** When the customer was asked for a review; null means never. */
+  reviewAskedAt: integer("review_asked_at", { mode: "timestamp_ms" }),
+  /** The customer's own report from the status page: no-show or not done. */
+  customerReport: text("customer_report").$type<"no_show" | "not_done">(),
+  customerReportAt: integer("customer_report_at", { mode: "timestamp_ms" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
+
+export type JobCloseout = typeof jobCloseouts.$inferSelect;
+
+/**
+ * A customer's review of a finished job. Only the customer of a request that
+ * was closed as done can write one, once, so every review on the site is
+ * from a real visit. Nothing is ever written here by us.
+ */
+export const reviews = sqliteTable(
+  "reviews",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .unique()
+      .references(() => requests.id),
+    proId: text("pro_id").references(() => pros.id),
+    /** 1 to 5 stars. */
+    rating: integer("rating").notNull(),
+    text: text("text"),
+    /** The customer's first name, as shown publicly. */
+    authorName: text("author_name").notNull(),
+    category: text("category").notNull(),
+    locale: text("locale").notNull().default("lt"),
+    /** Taken off the public site by the admin (abuse, personal data). */
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("reviews_created_idx").on(table.createdAt)],
+);
+
+export type Review = typeof reviews.$inferSelect;

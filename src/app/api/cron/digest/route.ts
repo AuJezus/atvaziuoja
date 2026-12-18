@@ -7,6 +7,7 @@ import { getCategory } from "@/config/catalog";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { notifyOpsDigest } from "@/lib/notifications";
 import { offerWaitingRequestsToLeads } from "@/lib/pro/lead-offers";
+import { askDueCloseouts } from "@/lib/closeout/service";
 
 import { getAppUrl } from "@/lib/app-url";
 import { SITE_PHONE } from "@/lib/seo";
@@ -44,6 +45,13 @@ export async function GET(request: Request) {
     await offerWaitingRequestsToLeads();
   } catch (error) {
     console.error("offerWaitingRequestsToLeads failed", error);
+  }
+
+  // Yesterday's visits: ask the booked fixers whether the jobs are done.
+  try {
+    await askDueCloseouts();
+  } catch (error) {
+    console.error("askDueCloseouts failed", error);
   }
 
   const open = await db

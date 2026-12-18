@@ -36,6 +36,10 @@ export const routing = defineRouting({
       en: "/how-it-works",
       ru: "/как-это-работает",
     },
+    "/kainos": {
+      en: "/prices",
+      ru: "/цены",
+    },
     "/kontaktai": {
       en: "/contacts",
       ru: "/контакты",
@@ -47,6 +51,10 @@ export const routing = defineRouting({
     "/uzsienieciams": {
       en: "/english-speaking-handyman-vilnius",
       ru: "/мастер-на-русском-вильнюс",
+    },
+    "/partneriams": {
+      en: "/partners",
+      ru: "/партнерам",
     },
     "/privatumas": {
       en: "/privacy",

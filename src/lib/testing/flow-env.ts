@@ -33,6 +33,8 @@ for (const name of [
   "LEAD_SMS_PER_REQUEST",
   "LEAD_SMS_MONTHLY_CAP",
   "CUSTOMER_OFFERS_AUTO",
+  "CLOSEOUT_ASKS",
+  "REVIEW_REQUESTS_AUTO",
 ]) {
   delete process.env[name];
 }
