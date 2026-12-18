@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { FixerLead } from "@/db/schema";
 import {
+  inviteRank,
   isQuietDay,
-  LEAD_INVITE_TEXT,
+  leadInviteText,
+  leadOwnName,
   pickLeadsToInvite,
 } from "./lead-invites";
 
@@ -24,11 +26,29 @@ function lead(id: string, over: Partial<FixerLead> = {}): FixerLead {
   };
 }
 
-test("invite is one plain SMS with the sign-up link and a way out", () => {
-  assert.ok(LEAD_INVITE_TEXT.length <= 160);
-  assert.match(LEAD_INVITE_TEXT, /^[\x20-\x7e]+$/);
-  assert.match(LEAD_INVITE_TEXT, /atvaziuoja\.lt\/meistrams/);
-  assert.match(LEAD_INVITE_TEXT, /STOP/);
+test("invite is one plain SMS with the lead's own join link and a way out", () => {
+  // The longest id a lead can have: nanoid(12) with its widest characters.
+  const text = leadInviteText("W_-WWWWWWWWW", "https://atvaziuoja.lt");
+  assert.ok(text.length <= 160, String(text.length));
+  assert.match(text, /^[\x20-\x7e]+$/);
+  assert.match(text, /atvaziuoja\.lt\/k\/W_-WWWWWWWWW /);
+  assert.match(text, /STOP/);
+});
+
+test("handymen are invited first, one-job specialists behind generalists", () => {
+  const all = [
+    lead("1", { trades: ["valymas"] }),
+    lead("2", { trades: ["santechnikas"] }),
+    lead("3", { trades: ["meistras"], onlyProblems: ["spynu-keitimas"] }),
+    lead("4", { trades: ["baldininkas", "meistras"] }),
+    lead("5", { trades: ["baldininkas"] }),
+    lead("6", { trades: ["elektrikas"], createdAt: new Date(500) }),
+  ];
+  assert.deepEqual(
+    pickLeadsToInvite(all, new Set(), 10).map((l) => l.id),
+    ["4", "3", "6", "2", "5", "1"],
+  );
+  assert.ok(inviteRank(all[3]) < inviteRank(all[2]));
 });
 
 test("only fresh leads are invited, once, up to the daily limit", () => {
@@ -55,4 +75,14 @@ test("no invitations over Christmas and New Year, Vilnius time", () => {
   assert.equal(isQuietDay(Date.UTC(2026, 11, 28, 8, 30)), false);
   // 23:30 UTC on the 23rd is already the 24th in Vilnius.
   assert.equal(isQuietDay(Date.UTC(2026, 11, 23, 23, 30)), true);
+});
+
+test("the join page pre-fills a real name, not the label of an ad", () => {
+  assert.equal(leadOwnName("Meistras į namus (skelbiu.lt 85850190)"), "");
+  assert.equal(leadOwnName("Santechnikas, 28 m. patirtis (skelbiu.lt 1)"), "");
+  assert.equal(leadOwnName("Elektrikas Vilniuje (Linksmoji g.)"), "");
+  assert.equal(leadOwnName("Ignas (santechnikas / meistras į namus)"), "Ignas");
+  assert.equal(leadOwnName("Meistras Edvardas (Edvardas Baškys)"), "");
+  assert.equal(leadOwnName("FIXUP"), "FIXUP");
+  assert.equal(leadOwnName("Siarhei Sakun (santechnikas)"), "Siarhei Sakun");
 });
