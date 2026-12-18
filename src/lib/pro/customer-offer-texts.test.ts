@@ -195,3 +195,34 @@ test("the fixer picks an hour inside what the customer asked for", () => {
     "19:30",
   );
 });
+
+test("a fixer's 'not your job' text is one plain part and names the job", async () => {
+  const { proReleasedSms } = await import("./customer-offer-texts");
+  const long = "Skalbimo mašina neišleidžia vandens ir stipriai triukšmauja";
+  const when = "šeštadienis, gruodžio 19 d., apie 10:00";
+  for (const reason of [
+    "taken",
+    "declined",
+    "cancelled",
+    "visitCancelled",
+  ] as const) {
+    for (const job of ["Teka čiaupas", long]) {
+      const text = proReleasedSms(reason, job, "Buitinė technika", when);
+      assert.ok(text.length <= 160, `${reason}: ${text.length}`);
+      assert.ok(/^[\x20-\x7e]+$/.test(text), "plain alphabet");
+    }
+  }
+  assert.match(
+    proReleasedSms("taken", "Teka čiaupas", "Santechnika"),
+    /darbui "Teka ciaupas" klientas si karta pasirinko kita meistra/,
+  );
+  // A name too long for one part gives way to the trade, never half a word.
+  assert.match(
+    proReleasedSms("declined", long, "Buitinė technika"),
+    /darbui "Buitine technika"\./,
+  );
+  assert.match(
+    proReleasedSms("visitCancelled", long, "Buitinė technika", when),
+    /atsauke vizita \(sestadienis, gruodzio 19 d\., apie 10:00\), vaziuoti nereikia/,
+  );
+});

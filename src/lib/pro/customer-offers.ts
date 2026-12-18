@@ -25,6 +25,7 @@ import {
   visitWhen,
   visitWishLt,
 } from "@/lib/pro/customer-offer-texts";
+import { releaseDeclinedFixer } from "@/lib/pro/offer-release";
 import { offerUrl, requestIsOpenForOffers } from "@/lib/pro/offers";
 import { addDays, dayKey, isDayKey } from "@/lib/pro/time";
 import { trackRequest } from "@/lib/server-analytics";
@@ -47,7 +48,7 @@ function refreshPages(requestId: string) {
 }
 
 /** A customer is messaged about this many offers; later ones only show. */
-export const CUSTOMER_OFFER_MESSAGES = 3;
+export const CUSTOMER_OFFER_MESSAGES = 5;
 
 type Row = { offer: ProOffer; pro: Pro; request: Request };
 
@@ -92,10 +93,11 @@ export type SendOfferResult =
   | { sent: false; reason: string };
 
 /**
- * Shows a fixer's accepted offer to the customer and messages them about it:
- * SMS and email for the first offer on a request, email only for the next
- * ones, so several fixers saying yes do not turn into a row of texts.
- * `again` re-sends an offer the customer already has (a changed price).
+ * Shows a fixer's accepted offer to the customer and messages them about it
+ * by SMS and email. Every new offer is texted, the later ones worded as "one
+ * more fixer answered", because an email alone is easily missed.
+ * `again` re-sends an offer the customer already has (a changed price), by
+ * email only.
  */
 export async function sendOfferToCustomer(input: {
   requestId: string;
@@ -147,7 +149,7 @@ export async function sendOfferToCustomer(input: {
     delivered = await notifyCustomerOffer(
       request,
       { who: pro.name, when: visitWindow, quote: offer.quote },
-      { sms: others === 0 && !offer.customerSentAt },
+      { sms: !offer.customerSentAt, another: others > 0 },
     );
   }
   trackRequest(request, "customer_offer_sent", {
@@ -239,7 +241,13 @@ export async function customerAwaitsNewTime(request: Request) {
 }
 
 /** The parts of the day a customer can ask for instead of the offered time. */
-const RETIME_WINDOWS = ["rytas", "priespietis", "popiet", "pavakarys", "betkada"];
+const RETIME_WINDOWS = [
+  "rytas",
+  "priespietis",
+  "popiet",
+  "pavakarys",
+  "betkada",
+];
 
 /**
  * "Another time suits me better" on the customer's status page: their wish
@@ -365,6 +373,8 @@ export async function answerCustomerOffer(
   if (!answered) return { error: "offerGone" };
 
   let fixerTold: { sms: boolean; email: boolean } | null = null;
+  // A fixer the customer turned down is told, so they stop waiting.
+  if (!accepted) await releaseDeclinedFixer(request, pro);
   if (accepted) {
     try {
       const result = await confirmVisit({

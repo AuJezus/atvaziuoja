@@ -215,6 +215,12 @@ const texts = {
     note: "Kol nepatvirtinsite, vizitas neužsakytas. Jei pasiūlymas netinka, tame pačiame puslapyje galite jo atsisakyti ir ieškosime toliau.",
     sms: (price: string, link: string) =>
       `Atvažiuoja: radome meistrą jūsų užklausai.${price} Patvirtinkite: ${link}`,
+    anotherSubject: (code: string) => `Dar vienas meistro pasiūlymas — ${code}`,
+    anotherFound: (code: string) =>
+      `Jūsų užklausai <strong>${code}</strong> atsiliepė dar vienas meistras. Galite palyginti pasiūlymus ir pasirinkti jums tinkamiausią.`,
+    anotherButton: "Palyginti pasiūlymus ir pasirinkti",
+    anotherSms: (price: string, link: string) =>
+      `Atvažiuoja: atsiliepė dar vienas meistras.${price} Palyginkite pasiūlymus ir pasirinkite: ${link}`,
   },
   en: {
     subject: (code: string) => `A pro is ready for your request — ${code}`,
@@ -229,6 +235,12 @@ const texts = {
     note: "Nothing is booked until you confirm. If the offer does not suit you, you can decline it on the same page and we will keep looking.",
     sms: (price: string, link: string) =>
       `Atvaziuoja: a pro is ready for your request.${price} Please confirm here: ${link}`,
+    anotherSubject: (code: string) => `Another pro's offer — ${code}`,
+    anotherFound: (code: string) =>
+      `One more pro can take your request <strong>${code}</strong>. You can compare the offers and pick the one that suits you best.`,
+    anotherButton: "Compare the offers and choose",
+    anotherSms: (price: string, link: string) =>
+      `Atvaziuoja: one more pro can take your job.${price} Compare the offers and choose: ${link}`,
   },
   ru: {
     subject: (code: string) => `Мы нашли мастера — ${code}`,
@@ -243,17 +255,28 @@ const texts = {
     note: "Пока вы не подтвердите, визит не забронирован. Если предложение не подходит, откажитесь от него на той же странице, и мы продолжим поиск.",
     sms: (price: string, link: string) =>
       `Atvaziuoja: мы нашли мастера для вашей заявки.${price} Подтвердите: ${link}`,
+    anotherSubject: (code: string) => `Ещё одно предложение мастера — ${code}`,
+    anotherFound: (code: string) =>
+      `На вашу заявку <strong>${code}</strong> откликнулся ещё один мастер. Сравните предложения и выберите подходящее.`,
+    anotherButton: "Сравнить предложения и выбрать",
+    anotherSms: (price: string, link: string) =>
+      `Atvaziuoja: откликнулся ещё один мастер.${price} Сравните и выберите: ${link}`,
   },
 } as const;
 
 /** A long free-text price would add a paid SMS part; the link shows it. */
 const SMS_PRICE_MAX = 24;
 
-/** The email and SMS that pass one fixer's offer on to the customer. */
+/**
+ * The email and SMS that pass one fixer's offer on to the customer.
+ * `another` is for a customer who already has an offer: the words say one
+ * more fixer answered, so the second text does not read like a repeat.
+ */
 export function customerOfferMessage(
   request: Pick<Request, "name" | "publicCode" | "locale">,
   offer: CustomerOffer,
   link: string,
+  another = false,
 ) {
   const t = texts[customerLocaleOf(request.locale)];
   const price =
@@ -261,14 +284,16 @@ export function customerOfferMessage(
       ? ` ${t.price}: ${offer.quote}.`
       : "";
   return {
-    subject: t.subject(request.publicCode),
+    subject: another
+      ? t.anotherSubject(request.publicCode)
+      : t.subject(request.publicCode),
     html: `<p>${t.hello(personName(request.name))}</p>
-<p>${t.found(request.publicCode)}</p>
+<p>${another ? t.anotherFound(request.publicCode) : t.found(request.publicCode)}</p>
 <p>${t.who}: <strong>${personName(offer.who)}</strong><br/>${t.when}: <strong>${escapeHtml(offer.when)}</strong><br/>${t.price}: <strong>${escapeHtml(offer.quote ?? t.noPrice)}</strong></p>
-<p><a href="${link}"><strong>${t.button}</strong></a></p>
+<p><a href="${link}"><strong>${another ? t.anotherButton : t.button}</strong></a></p>
 <p>${t.note}</p>
 <p>${BRAND}</p>`,
-    sms: t.sms(price, link),
+    sms: another ? t.anotherSms(price, link) : t.sms(price, link),
   };
 }
 
@@ -308,6 +333,53 @@ export function proOtherTimeSms(when: string, link: string) {
   const room = SMS_SEGMENT - head.length - tail.length - 3;
   const time = plain(when);
   return `${head}${time && time.length <= room ? `: ${time}.` : "."}${tail}`;
+}
+
+/** Why a fixer who said yes is not getting the job after all. */
+export type ReleaseReason =
+  /** The customer booked another fixer. */
+  | "taken"
+  /** The customer said no to this fixer's offer. */
+  | "declined"
+  /** The request was cancelled before anyone was booked. */
+  | "cancelled"
+  /** The request was cancelled and this fixer was the one booked. */
+  | "visitCancelled";
+
+const THANKS = " Aciu, kad atsiliepete - kita darba atsiusime, kai tik bus.";
+
+/**
+ * The text a fixer gets when a job they said yes to is not theirs: one plain
+ * segment that names the job, so they stop holding the time for it. `job`
+ * is the kind of work, `trade` its shorter name for when `job` does not
+ * fit; `when` is the booked time of a cancelled visit.
+ */
+export function proReleasedSms(
+  reason: ReleaseReason,
+  job: string,
+  trade: string,
+  when?: string | null,
+) {
+  const build = (name: string) => {
+    const about = name ? ` "${name}"` : "";
+    if (reason === "taken")
+      return `Atvaziuoja.lt: darbui${about} klientas si karta pasirinko kita meistra.${THANKS}`;
+    if (reason === "declined")
+      return `Atvaziuoja.lt: klientas si karta nepasirinko jusu pasiulymo darbui${about}.${THANKS}`;
+    if (reason === "cancelled")
+      return `Atvaziuoja.lt: klientas atsauke uzklausa${about}, sis darbas nebeaktualus.${THANKS}`;
+    return `Atvaziuoja.lt: klientas atsauke vizita${name ? ` (${name})` : ""}, vaziuoti nereikia. Atsiprasome - kita darba atsiusime, kai tik bus.`;
+  };
+  const time = reason === "visitCancelled" && when ? plain(when) : "";
+  // The fullest name that still fits one segment; none at all if need be.
+  const names = time
+    ? [`${plain(job)}, ${time}`, `${plain(trade)}, ${time}`, time]
+    : [plain(job), plain(trade)];
+  for (const name of names) {
+    const text = build(name);
+    if (name && text.length <= SMS_SEGMENT) return text;
+  }
+  return build("");
 }
 
 /** Fixers are not texted at night: a late yes reaches them in the morning. */

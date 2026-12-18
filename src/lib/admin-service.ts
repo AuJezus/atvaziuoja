@@ -44,6 +44,10 @@ import {
 import { getAppUrl } from "@/lib/app-url";
 import { offerUrl, offerView, quoteForRequest } from "@/lib/pro/offers";
 import { arrivalTimeOf } from "@/lib/pro/customer-offer-texts";
+import {
+  releaseFixersOnCancel,
+  releaseOtherFixers,
+} from "@/lib/pro/offer-release";
 import { fixerVisitTime, syncRequestJob } from "@/lib/pro/request-job";
 import { gatewayTextsTo, smsGatewayConfig } from "@/lib/sms-gateway";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
@@ -150,6 +154,8 @@ export async function setRequestStatus(input: {
   cancelReason?: string;
   /** Cancelling messages the customer only when this is true. */
   notifyCustomer?: boolean;
+  /** A fixer who reported the cancellation and needs no text about it. */
+  fixerWhoKnows?: string | null;
 }) {
   if (!requestStatuses.includes(input.status as RequestStatus)) {
     throw new AdminError(
@@ -208,6 +214,10 @@ export async function setRequestStatus(input: {
     existing.status !== "cancelled" &&
     input.notifyCustomer === true;
   if (notified) await notifyCancelled(updated, "admin");
+  // Fixers who said yes hear the job is off, however quietly it was closed.
+  if (status === "cancelled" && existing.status !== "cancelled") {
+    await releaseFixersOnCancel(existing, { knows: input.fixerWhoKnows });
+  }
   if (status !== existing.status) {
     trackRequest(updated, "request_status_changed", {
       status,
@@ -435,6 +445,8 @@ export async function confirmVisit(input: {
       fixerTold = { sms: false, email: false };
     }
   }
+  // Everyone else who said yes hears the customer chose another fixer.
+  if (existing.status !== "confirmed") await releaseOtherFixers(updated);
   return { request: updated, customerNotified: notified, fixerTold };
 }
 
@@ -471,6 +483,7 @@ export async function closeAbandonedRequests() {
       by: "admin",
       abandoned: true,
     });
+    await releaseFixersOnCancel(row);
     await syncRequestJob(updated);
     closed.push(updated.publicCode);
   }

@@ -17,7 +17,7 @@ import {
   proOffers,
   requests,
 } from "@/db/schema";
-import { confirmVisit } from "@/lib/admin-service";
+import { confirmVisit, setRequestStatus } from "@/lib/admin-service";
 import { notifyRequestCreated } from "@/lib/notifications";
 import {
   answerCustomerOffer,
@@ -266,6 +266,121 @@ test("the customer says no: the request stays open for the next fixer", async ()
   await autoOfferToCustomer(request.id, pro.id);
   assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 1);
   assert.equal((await loadCustomerOffers(await reload(request.id))).length, 1);
+});
+
+/** Every lead offered this request says yes, in the order they were asked. */
+async function allLeadsSayYes(requestId: string) {
+  const offers = await db
+    .select()
+    .from(leadOffers)
+    .where(eq(leadOffers.requestId, requestId))
+    .orderBy(leadOffers.id);
+  const fixers = [];
+  for (const [index, offer] of offers.entries()) {
+    const row = await loadLeadOfferByToken(offer.token);
+    const { pro } = await acceptLeadOffer(
+      row!,
+      `${40 + index * 5} €`,
+      `gruodžio 18 d., apie 1${index}:00`,
+    );
+    await autoOfferToCustomer(requestId, pro.id);
+    fixers.push(pro);
+  }
+  return fixers;
+}
+
+const releaseTexts = (phone: string) =>
+  outbox.texts.filter(
+    (t) => t.to === phone && /kita meistra|nepasirinko|atsauke/.test(t.text),
+  );
+
+test("every fixer's offer is texted to the customer, later ones as one more", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(3);
+  await offerRequestToLeads(request, NOON);
+  resetOutbox();
+  await allLeadsSayYes(request.id);
+  const texts = outbox.texts.filter((t) => t.to === request.phone);
+  assert.equal(texts.length, 3);
+  assert.match(texts[0].text, /radome meistra/);
+  assert.match(texts[1].text, /dar vienas meistras/);
+  assert.match(texts[2].text, /dar vienas meistras/);
+  for (const text of texts) {
+    assert.ok(text.text.length <= 160, "one SMS part");
+    assert.ok(/^[\x20-\x7e]+$/.test(text.text), "plain alphabet");
+  }
+  assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 3);
+  assert.equal((await loadCustomerOffers(await reload(request.id))).length, 3);
+});
+
+test("the customer picks one fixer: the others are told once, the winner is not", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(3);
+  await offerRequestToLeads(request, NOON);
+  const [first, second, third] = await allLeadsSayYes(request.id);
+  resetOutbox();
+  await answerCustomerOffer(
+    request.publicCode,
+    await customerOfferId(request.id, second.id),
+    true,
+  );
+  for (const loser of [first, third]) {
+    const told = releaseTexts(loser.phone);
+    assert.equal(told.length, 1);
+    assert.match(told[0].text, /pasirinko kita meistra/);
+    assert.ok(told[0].text.length <= 160, "one SMS part");
+    assert.ok(/^[\x20-\x7e]+$/.test(told[0].text), "plain alphabet");
+  }
+  assert.equal(releaseTexts(second.phone).length, 0);
+  assert.ok(outbox.telegram.some((note) => note.includes("darbas ne jų")));
+
+  // The customer then cancels: only the booked fixer hears, the others
+  // already know the job is not theirs.
+  resetOutbox();
+  await setRequestStatus({ ref: request.id, status: "cancelled" });
+  assert.equal(releaseTexts(first.phone).length, 0);
+  assert.equal(releaseTexts(third.phone).length, 0);
+  const off = releaseTexts(second.phone);
+  assert.equal(off.length, 1);
+  assert.match(off[0].text, /atsauke vizita.*vaziuoti nereikia/);
+  assert.ok(off[0].text.length <= 160, "one SMS part");
+});
+
+test("a fixer the customer turns down is told, and not again later", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(2);
+  await offerRequestToLeads(request, NOON);
+  const [first, second] = await allLeadsSayYes(request.id);
+  resetOutbox();
+  await answerCustomerOffer(
+    request.publicCode,
+    await customerOfferId(request.id, first.id),
+    false,
+  );
+  assert.equal(releaseTexts(first.phone).length, 1);
+  assert.match(releaseTexts(first.phone)[0].text, /nepasirinko/);
+  assert.equal(releaseTexts(second.phone).length, 0);
+  await answerCustomerOffer(
+    request.publicCode,
+    await customerOfferId(request.id, second.id),
+    true,
+  );
+  assert.equal(releaseTexts(first.phone).length, 1);
+});
+
+test("a cancelled request frees every fixer who said yes", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(2);
+  await offerRequestToLeads(request, NOON);
+  const fixers = await allLeadsSayYes(request.id);
+  resetOutbox();
+  await setRequestStatus({ ref: request.id, status: "cancelled" });
+  for (const fixer of fixers) {
+    const told = releaseTexts(fixer.phone);
+    assert.equal(told.length, 1);
+    assert.match(told[0].text, /atsauke uzklausa/);
+    assert.ok(told[0].text.length <= 160, "one SMS part");
+  }
 });
 
 test("a fixer who answers after the job is taken is not passed on", async () => {
