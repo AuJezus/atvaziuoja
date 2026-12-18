@@ -143,6 +143,7 @@ test("the answer to a texted yes fits one plain SMS", () => {
   for (const text of [
     yesReplyText("https://atvaziuoja.lt/p/abcdefghijkl"),
     yesReplyText(null),
+    yesReplyText(null, "https://atvaziuoja.lt/k/W_-WWWWWWWWW"),
   ]) {
     assert.ok(text.length <= 160, String(text.length));
     assert.match(text, /^[\x20-\x7e]+$/);

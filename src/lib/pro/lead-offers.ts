@@ -507,9 +507,13 @@ export async function retryFailedLeadOffers(
 }
 
 /** The texts that answer a "gerai": each fits one plain SMS with its link. */
-export function yesReplyText(link: string | null) {
-  return link
-    ? `Aciu! Kad darbas butu jusu, paspauskite nuoroda ir patvirtinkite: ${link.replace(/^https?:\/\//, "")}`
+export function yesReplyText(link: string | null, joinLink?: string) {
+  const bare = (url: string) => url.replace(/^https?:\/\//, "");
+  if (link) {
+    return `Aciu! Kad darbas butu jusu, paspauskite nuoroda ir patvirtinkite: ${bare(link)}`;
+  }
+  return joinLink
+    ? `Aciu! Patvirtinkite vienu paspaudimu ir siusime jums uzsakymus: ${bare(joinLink)}`
     : "Aciu! Registracija trunka 2 min., po jos siusime uzsakymus: atvaziuoja.lt/meistrams";
 }
 
@@ -556,7 +560,7 @@ export async function answerYesReply(sender: string, now = Date.now()) {
   if (await gatewayHasMessage(config, id)) return "already";
   const sent = await sendLeadOfferSms(
     lead.phone,
-    yesReplyText(link),
+    yesReplyText(link, `${getAppUrl()}/k/${lead.id}`),
     undefined,
     id,
   );
