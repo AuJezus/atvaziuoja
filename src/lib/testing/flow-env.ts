@@ -33,6 +33,9 @@ for (const name of [
   "LEAD_SMS_PER_REQUEST",
   "LEAD_SMS_MONTHLY_CAP",
   "CUSTOMER_OFFERS_AUTO",
+  "LEAD_SMS_FALLBACK",
+  "LEAD_SMS_FALLBACK_WAVES",
+  "WATCHDOG_PHONE_OFFLINE_MIN",
   "CLOSEOUT_ASKS",
   "REVIEW_REQUESTS_AUTO",
 ]) {
@@ -79,6 +82,7 @@ export function resetOutbox() {
   providers.gatewayDown = false;
   providers.emailError = null;
   providers.phoneLastSeen = new Date();
+  webhooks.length = 0;
 }
 
 const json = (body: unknown, status = 200) =>
@@ -88,6 +92,8 @@ const json = (body: unknown, status = 200) =>
   });
 
 let counter = 0;
+/** Webhooks registered at the fake gateway. */
+export const webhooks: { id: string; url: string; event: string }[] = [];
 
 async function fakeGateway(url: URL, init: RequestInit | undefined) {
   if (providers.gatewayDown) return json({ message: "down" }, 500);
@@ -153,7 +159,15 @@ async function fakeGateway(url: URL, init: RequestInit | undefined) {
         : [],
     );
   }
-  if (route === "/webhooks") return json([]);
+  if (route === "/webhooks") {
+    if (method === "POST") {
+      webhooks.push(
+        JSON.parse(String(init?.body)) as (typeof webhooks)[number],
+      );
+      return json({}, 201);
+    }
+    return json(webhooks);
+  }
   return json({}, 404);
 }
 

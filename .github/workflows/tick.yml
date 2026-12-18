@@ -1,0 +1,25 @@
+name: Watchdog tick
+
+# Calls the site's watchdog every ten minutes: phone offline, failed texts,
+# jobs without a fixer, the next round of fixers. See src/lib/watchdog.ts.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: watchdog-tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Call the watchdog
+        run: |
+          curl --fail --silent --show-error --max-time 150 \
+            --retry 2 --retry-delay 20 \
+            https://atvaziuoja.lt/api/tick
