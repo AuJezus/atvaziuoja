@@ -4,6 +4,7 @@ import {
   fixerLeads,
   jobCloseouts,
   leadOffers,
+  opsMarks,
   proBlocks,
   proClients,
   proDocuments,
@@ -38,6 +39,7 @@ export async function clearDb() {
     pros,
     smsMessages,
     smsLog,
+    opsMarks,
   ]) {
     await db.delete(table);
   }
@@ -46,10 +48,7 @@ export async function clearDb() {
 let serial = 0;
 
 /** A customer request as the wizard saves it: a leaking tap in Vilnius. */
-export async function makeRequest(
-  now: number,
-  over: Partial<NewRequest> = {},
-) {
+export async function makeRequest(now: number, over: Partial<NewRequest> = {}) {
   serial += 1;
   const [row] = await db
     .insert(requests)

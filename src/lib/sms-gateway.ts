@@ -217,6 +217,42 @@ export function parseInboundSms(body: unknown) {
   return { sender, message: payload.message };
 }
 
+/** What the app posts when a text of ours could not be sent. */
+export function parseFailedSms(body: unknown) {
+  if (!body || typeof body !== "object") return null;
+  const { event, payload } = body as {
+    event?: unknown;
+    payload?: { messageId?: unknown; recipient?: unknown; reason?: unknown };
+  };
+  if (event !== "sms:failed" || !payload) return null;
+  if (typeof payload.messageId !== "string" || !payload.messageId) return null;
+  return {
+    id: payload.messageId,
+    phone: typeof payload.recipient === "string" ? payload.recipient : "?",
+    error:
+      typeof payload.reason === "string" && payload.reason
+        ? payload.reason.slice(0, 120)
+        : "?",
+  };
+}
+
+/**
+ * The operator's own text saying the SIM account is empty ("Jūsų sąskaitoje
+ * nepakanka pinigų"). It arrives like any other text.
+ */
+export function isBalanceWarning(text: string) {
+  const plain = text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  return (
+    /nepakanka (pinigu|lesu|kredito)/.test(plain) ||
+    /(likutis|saskaitos likutis) (yra )?(nepakankamas|per mazas)/.test(plain) ||
+    /insufficient (funds|balance|credit)/.test(plain) ||
+    /papildykite (savo )?saskaita/.test(plain)
+  );
+}
+
 /** "STOP", "stop.", "Stop!" and the Lithuanian "nerašykit(e)" all count. */
 export function isStopMessage(text: string) {
   const plain = text
@@ -345,6 +381,56 @@ export async function ensureInboundWebhook(
     );
   }
   return "registered";
+}
+
+/** Other things the phone tells the same address about. */
+const EVENT_WEBHOOKS = [
+  { id: "atvaziuoja-failed", event: "sms:failed" },
+  { id: "atvaziuoja-ping", event: "system:ping" },
+] as const;
+
+/**
+ * Registers the webhooks for failed texts and the phone's pings, next to
+ * the one for received texts. Does nothing once they are there. Returns the
+ * ids it registered.
+ */
+export async function ensureEventWebhooks(
+  appUrl: string,
+  env: Record<string, string | undefined> = process.env,
+) {
+  const config = smsGatewayConfig(env);
+  const secret = env.SMS_INBOUND_SECRET?.trim();
+  if (!config || !secret || !appUrl.startsWith("https://")) return "skipped";
+  const url = `${appUrl}/api/sms/inbound?key=${encodeURIComponent(secret)}`;
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: `Basic ${Buffer.from(`${config.user}:${config.password}`).toString("base64")}`,
+  };
+  const listed = await fetch(`${config.url}/webhooks`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!listed.ok) throw new Error(`SMS gateway webhooks ${listed.status}`);
+  const hooks = listOf(await listed.json()) as { id?: string; url?: string }[];
+  const registered: string[] = [];
+  for (const wanted of EVENT_WEBHOOKS) {
+    if (hooks.some((hook) => hook.id === wanted.id && hook.url === url)) {
+      continue;
+    }
+    const res = await fetch(`${config.url}/webhooks`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ ...wanted, url }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) {
+      throw new Error(
+        `SMS gateway webhook ${wanted.event} ${res.status}: ${(await res.text()).slice(0, 200)}`,
+      );
+    }
+    registered.push(wanted.id);
+  }
+  return registered;
 }
 
 /**
