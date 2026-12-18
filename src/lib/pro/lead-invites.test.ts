@@ -68,6 +68,30 @@ test("only fresh leads are invited, once, up to the daily limit", () => {
   );
 });
 
+test("a lead we are already talking to does not get the cold invitation", () => {
+  const now = Date.UTC(2026, 11, 18, 9, 0);
+  const hour = 3_600_000;
+  const all = [
+    // Texted a job offer this morning.
+    lead("1", { lastSmsAt: new Date(now - 3 * hour) }),
+    // Texted by hand (not on the lead row), seen in the text history.
+    lead("2"),
+    // Answered an offer on its link days ago.
+    lead("3", { lastSmsAt: new Date(now - 20 * 24 * hour) }),
+    // Last job text long ago, never a word back: may be invited.
+    lead("4", { lastSmsAt: new Date(now - 8 * 24 * hour) }),
+    lead("5"),
+  ];
+  const picked = pickLeadsToInvite(all, new Set(), 10, {
+    now,
+    inTouch: new Set([all[1].phone, all[2].phone]),
+  });
+  assert.deepEqual(
+    picked.map((l) => l.id),
+    ["4", "5"],
+  );
+});
+
 test("no invitations over Christmas and New Year, Vilnius time", () => {
   assert.equal(isQuietDay(Date.UTC(2026, 11, 23, 8, 30)), false);
   assert.equal(isQuietDay(Date.UTC(2026, 11, 24, 8, 30)), true);

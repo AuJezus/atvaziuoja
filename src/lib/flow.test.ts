@@ -26,6 +26,7 @@ import {
 } from "@/lib/pro/customer-offers";
 import {
   acceptLeadOffer,
+  declineByReply,
   loadLeadOfferByToken,
   offerRequestToLeads,
   retryFailedLeadOffers,
@@ -37,6 +38,7 @@ import {
 } from "@/lib/pro/lead-invites";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { gatewayReport, smsGatewayConfig } from "@/lib/sms-gateway";
+import { recordSms } from "@/lib/sms-history";
 import { clearDb, makeLeads, makePro, makeRequest } from "./testing/fixtures";
 
 /**
@@ -298,6 +300,68 @@ test("a rejected email still leaves the customer their text, and ops are told", 
   assert.equal(outbox.emails.length, 0);
   assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
   assert.ok(outbox.telegram.some((note) => note.includes("neišsiųstas")));
+});
+
+test("the cold invitation skips fixers we are already talking to", async () => {
+  // Three handymen get a job offer; a fourth wrote to us; a fifth is fresh.
+  const offered = await makeLeads(3, "meistras");
+  const request = await makeRequest(NOON, { category: "meistras" });
+  assert.equal(await offerRequestToLeads(request, NOON), 3);
+  const [wrote, fresh] = await makeLeads(2, "meistras");
+  await recordSms("in", wrote.phone, "Kas cia?");
+  resetOutbox();
+
+  process.env.LEAD_INVITES_PER_DAY = "15";
+  try {
+    const round = await sendLeadInvites(NOON + 3 * 3_600_000);
+    assert.equal(round.sent, 1);
+  } finally {
+    delete process.env.LEAD_INVITES_PER_DAY;
+  }
+  assert.deepEqual(
+    outbox.texts.map((text) => text.to),
+    [fresh.phone],
+  );
+  const phones = new Set(outbox.texts.map((text) => text.to));
+  for (const lead of offered) assert.equal(phones.has(lead.phone), false);
+});
+
+test("a fixer who said no, or was just texted by hand, is not sent the next job", async () => {
+  const [refuser, handTexted, free] = await makeLeads(3, "meistras");
+  const first = await makeRequest(NOON, { category: "meistras" });
+  assert.equal(await offerRequestToLeads(first, NOON, { limit: 1 }), 1);
+  const asked = outbox.texts[0].to;
+  // Whoever got the first job answers "busy" by text.
+  assert.ok(await declineByReply(asked, NOON + 3_600_000));
+  const others = [refuser, handTexted, free].filter((l) => l.phone !== asked);
+  // One of the others gets a text typed by hand through the admin tools.
+  await recordSms("out", others[0].phone, "Sveiki, ar dar domina?");
+  resetOutbox();
+
+  // Three days on (past the two-day rest of the lead row) a new job comes.
+  const later = NOON + 3 * 24 * 3_600_000;
+  const second = await makeRequest(later, { category: "meistras" });
+  assert.equal(await offerRequestToLeads(second, later), 1);
+  assert.deepEqual(
+    outbox.texts.map((text) => text.to),
+    [others[1].phone],
+  );
+});
+
+test("a no to the invitation ends all texts to that fixer", async () => {
+  const [lead] = await makeLeads(1, "meistras");
+  process.env.LEAD_INVITES_PER_DAY = "5";
+  try {
+    assert.equal((await sendLeadInvites(NOON)).sent, 1);
+  } finally {
+    delete process.env.LEAD_INVITES_PER_DAY;
+  }
+  assert.ok(await declineByReply(lead.phone, NOON + 3_600_000));
+  const [after] = await db
+    .select()
+    .from(fixerLeads)
+    .where(eq(fixerLeads.id, lead.id));
+  assert.equal(after.status, "stopped");
 });
 
 test("an invited fixer joins from their own link with one tap and then gets jobs as a fixer", async () => {
