@@ -42,6 +42,8 @@ import {
   fixerSmsTime,
   proJobConfirmedSms,
   proOtherTimeSms,
+  proReleasedSms,
+  type ReleaseReason,
   type CustomerOffer,
 } from "@/lib/pro/customer-offer-texts";
 import { EMAIL_LINK_MINUTES } from "@/lib/pro/auth";
@@ -803,10 +805,15 @@ export async function notifyOpsOfferAnswer(
 export async function notifyCustomerOffer(
   request: Request,
   offer: CustomerOffer,
-  options: { sms: boolean },
+  options: { sms: boolean; another?: boolean },
 ) {
   const { customerLink } = requestSummary(request);
-  const message = customerOfferMessage(request, offer, customerLink);
+  const message = customerOfferMessage(
+    request,
+    offer,
+    customerLink,
+    options.another,
+  );
   const [email, sms] = await Promise.all([
     sendEmail(request.email, message.subject, message.html),
     options.sms ? sendSms(request.phone, message.sms) : Promise.resolve(false),
@@ -840,6 +847,42 @@ export async function notifyProJobConfirmed(
       : Promise.resolve(false),
   ]);
   return { sms, email };
+}
+
+/**
+ * Tells a fixer who said yes that the job is not theirs after all. `id`
+ * names this one text, so the caller can see it already went out.
+ */
+export function notifyProReleased(
+  pro: Pro,
+  reason: ReleaseReason,
+  job: { name: string; trade: string },
+  when: string | null,
+  id: string,
+) {
+  return sendSms(pro.phone, proReleasedSms(reason, job.name, job.trade, when), {
+    priority: SMS_PRIORITY_JOB,
+    sendAt: fixerSmsTime(Date.now()),
+    id,
+  });
+}
+
+/** Ops note that fixers who said yes were told the job is gone. */
+export async function notifyOpsFixersReleased(
+  request: Request,
+  reason: ReleaseReason,
+  names: string[],
+) {
+  const why =
+    reason === "taken"
+      ? "klientas pasirinko kitą meistrą"
+      : reason === "declined"
+        ? "klientas nepasirinko jo pasiūlymo"
+        : "užklausa atšaukta";
+  await sendTelegram(
+    `📭 ${request.publicCode}: ${names.join(", ")} gavo SMS, kad darbas ne jų (${why}).`,
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
+  );
 }
 
 /** Asks a fixer to pick a new hour after the customer asked for another time. */

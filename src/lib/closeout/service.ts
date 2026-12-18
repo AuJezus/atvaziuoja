@@ -430,6 +430,8 @@ export async function closeOutNotDone(input: {
         ? `${fixer} said they could not come (${via}).`
         : `${fixer} said the customer cancelled or was not there (${via}).`,
     notifyCustomer: false,
+    // On their own link or account the fixer said it themselves.
+    fixerWhoKnows: via === "admin" ? null : request.proId,
   });
   trackRequest(request, "job_closed_out", { outcome: reason, via });
   // The admin does not need to be told what they just did themselves.

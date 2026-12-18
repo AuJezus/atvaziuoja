@@ -31,6 +31,7 @@ import {
 } from "@/lib/notifications";
 import { createLoginLink, WELCOME_LINK_DAYS } from "@/lib/pro/auth";
 import { offerRequestToLeads } from "@/lib/pro/lead-offers";
+import { releaseFixersOnCancel } from "@/lib/pro/offer-release";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { triageRequest } from "@/lib/triage";
 import {
@@ -389,6 +390,7 @@ export async function cancelRequestAction(formData: FormData) {
     .returning();
 
   await notifyCancelled(updated, "customer");
+  await releaseFixersOnCancel(existing);
   trackRequest(updated, "request_status_changed", {
     status: "cancelled",
     from: existing.status,
