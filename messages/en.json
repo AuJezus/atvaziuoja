@@ -440,7 +440,8 @@
       "notePlaceholder": "e.g. dogs at home, call before arriving...",
       "termsAgree": "I agree to the <terms>terms of use</terms> *",
       "privacyAgree": "I agree to the <privacy>privacy policy</privacy> *",
-      "marketingAgree": "Send me useful tips and offers by email (optional)"
+      "marketingAgree": "Send me useful tips and offers by email (optional)",
+      "phoneAbroadHint": "We don’t text numbers outside Lithuania: you’ll get everything by email, and the pro will call you."
     },
     "back": "Back",
     "next": "Next",
@@ -452,7 +453,7 @@
       "urgency": "Choose the urgency.",
       "problems": "Choose at least one problem.",
       "phoneRequired": "Enter a phone number.",
-      "phoneInvalid": "Enter a valid Lithuanian mobile number, e.g. +37061234567 or 061234567.",
+      "phoneInvalid": "Enter a valid mobile number, e.g. +37061234567 or 061234567. Write a foreign number with its country code, e.g. +44…",
       "descriptionTooLong": "Description is too long (max 2000 characters).",
       "descriptionRequired": "Describe the problem in at least a few words.",
       "noteTooLong": "Note is too long (max 1000 characters).",

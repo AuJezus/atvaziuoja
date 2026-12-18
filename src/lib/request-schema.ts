@@ -1,4 +1,5 @@
 import { looksLikeAddress } from "@/lib/address-match";
+import { isAcceptedPhone } from "@/lib/phone";
 import { isServedAddress } from "@/lib/service-area";
 import { z } from "zod";
 import {
@@ -33,18 +34,13 @@ const urgencySchema = z.enum(urgencyIds, { message: "urgency" });
 const timeWindowSchema = z.enum(timeWindowIds, { message: "timeWindow" });
 const problemsSchema = z.array(z.string().min(1)).min(1, "problems");
 
-// Lithuanian mobile: +370 6XX XXXXX. Accepted prefixes: +370 / 370 / 8 / 0,
-// always followed by 6 and exactly 7 more digits.
-const LT_MOBILE_REGEX = /^(?:\+370|370|8|0)6\d{7}$/;
-
+// A Lithuanian mobile in any usual spelling, or a full number from another
+// country (see src/lib/phone.ts).
 const phoneSchema = z
   .string()
   .trim()
   .min(1, "phoneRequired")
-  .refine(
-    (value) => LT_MOBILE_REGEX.test(value.replace(/[\s\-()]/g, "")),
-    "phoneInvalid",
-  );
+  .refine((value) => isAcceptedPhone(value), "phoneInvalid");
 
 const descriptionSchema = z
   .string()

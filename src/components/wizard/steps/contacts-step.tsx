@@ -7,6 +7,7 @@ import type {
 } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { isForeignPhone } from "@/lib/phone";
 import type { WizardFormValues } from "@/lib/request-schema";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -22,6 +23,7 @@ type Props = {
   errors: FieldErrors<WizardFormValues>;
   register: UseFormRegister<WizardFormValues>;
   setValue: UseFormSetValue<WizardFormValues>;
+  phone: string;
   acceptedTerms: boolean;
   acceptedPrivacy: boolean;
   marketingConsent: boolean;
@@ -37,6 +39,7 @@ export function ContactsStep({
   errors,
   register,
   setValue,
+  phone,
   acceptedTerms,
   acceptedPrivacy,
   marketingConsent,
@@ -75,6 +78,11 @@ export function ContactsStep({
               placeholder="+3706..."
               autoComplete="tel"
             />
+            {isForeignPhone(phone ?? "") && !errors.phone ? (
+              <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                {t("phoneAbroadHint")}
+              </p>
+            ) : null}
             <FieldError errors={[errors.phone]} />
           </Field>
 
