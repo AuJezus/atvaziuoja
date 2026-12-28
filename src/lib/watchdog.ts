@@ -33,6 +33,7 @@ import {
   smsGatewayConfig,
   type GatewayReport,
 } from "@/lib/sms-gateway";
+import { textsPaused, textsPauseState } from "@/lib/sms-pause";
 import { sentTextsByGatewayId } from "@/lib/sms-history";
 
 /**
@@ -292,6 +293,11 @@ async function sendRound(request: Request, now: number, limit?: number) {
 export async function sendFallbackRounds(now = Date.now()) {
   const maxWaves = fallbackWaves();
   const done = { first: 0, next: 0, exhausted: 0 };
+  // With texts paused only signed-up fixers hear of a job (by email), and
+  // the call for a person says why nobody else was written to.
+  const paused = (await textsPaused())
+    ? " SMS siuntimas sustabdytas, todėl SMS pasiūlymai meistrams neišėjo."
+    : "";
   for (const request of await openRequests(now)) {
     const facts = await searchFacts(request);
     const step = waveStep(request, facts, now, maxWaves);
@@ -307,7 +313,7 @@ export async function sendFallbackRounds(now = Date.now()) {
         (await claimMark(`wave-out:${request.id}`, ONCE, now))
       ) {
         await sendOpsAlert(
-          `🆘 ${label(request)}: nėra nė vieno tinkamo meistro, kuriam būtų galima išsiųsti pasiūlymą. Ieškokite meistro ranka.`,
+          `🆘 ${label(request)}: nėra nė vieno tinkamo meistro, kuriam būtų galima išsiųsti pasiūlymą. Ieškokite meistro ranka.${paused}`,
           requestButton(request),
         );
         done.exhausted += 1;
@@ -325,7 +331,7 @@ export async function sendFallbackRounds(now = Date.now()) {
         );
       } else if (await claimMark(`wave-out:${request.id}`, ONCE, now)) {
         await sendOpsAlert(
-          `🆘 ${label(request)}: parašyta ${facts.told} meistrų, niekas nesutiko, o daugiau tinkamų nebėra. Ieškokite meistro ranka arba perspėkite klientą.`,
+          `🆘 ${label(request)}: parašyta ${facts.told} meistrų, niekas nesutiko, o daugiau tinkamų nebėra. Ieškokite meistro ranka arba perspėkite klientą.${paused}`,
           requestButton(request),
         );
         done.exhausted += 1;
@@ -646,6 +652,7 @@ export async function flowHealth(now = Date.now()) {
     });
   }
   return {
+    textsPaused: Boolean(await textsPauseState()),
     watchdogLastRanMinutesAgo: tick
       ? Math.round((now - tick.at.getTime()) / MIN)
       : null,

@@ -22,6 +22,7 @@ import {
   smsGatewayConfig,
   spreadTimes,
 } from "@/lib/sms-gateway";
+import { textsPaused } from "@/lib/sms-pause";
 import { neverLeftPhone, withinSmsHours } from "@/lib/pro/lead-offers";
 import { normalizePhone } from "@/lib/notifications-phone";
 import { PRO_TZ } from "@/lib/pro/time";
@@ -156,7 +157,8 @@ export async function sendLeadInvites(now = Date.now()) {
     limit === 0 ||
     !smsGatewayConfig() ||
     !withinSmsHours(now) ||
-    isQuietDay(now)
+    isQuietDay(now) ||
+    (await textsPaused())
   ) {
     return { sent: 0, left: 0, skipped: true };
   }
