@@ -21,6 +21,7 @@ import {
 } from "@/lib/pro/lead-offers";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { isBalanceWarning, parseFailedSms } from "@/lib/sms-gateway";
+import { setTextsPaused, textsPaused } from "@/lib/sms-pause";
 import { clearDb, makeLeads, makePro, makeRequest } from "./testing/fixtures";
 import {
   checkJobs,
@@ -399,6 +400,29 @@ test("the same words to the same number are not sent twice in a row", async () =
   await sendManualSms("+37060000001", "Labas");
   await sendManualSms("+37060000001", "Labas");
   assert.equal(outbox.texts.length, 3);
+});
+
+test("the pause switch stops every text, keeps email, and resumes cleanly", async () => {
+  const request = await makeRequest(NOON);
+  await makeLeads(3);
+  await setTextsPaused(true, "test");
+
+  await notifyRequestCreated(request);
+  assert.equal(await sendManualSms("+37060000001", "Labas"), false);
+  assert.equal(await offerRequestToLeads(request, NOON), 0);
+  await sendFallbackRounds(at(NOON + 10 * MIN));
+  assert.equal(outbox.texts.length, 0);
+  // The customer still hears by email, and no lead was marked as told.
+  assert.equal(outbox.emails.length, 1);
+  assert.equal((await db.select().from(leadOffers)).length, 0);
+
+  // Back on: the request that reached nobody gets its round.
+  await setTextsPaused(false);
+  assert.equal(await textsPaused(), false);
+  assert.equal((await sendFallbackRounds(at(NOON + 45 * MIN))).first, 1);
+  assert.equal(outbox.texts.length, 3);
+
+  assert.equal(await textsPaused({ SMS_PAUSED: "1" }), true);
 });
 
 test("one run does everything, registers the webhooks, and survives a dead gateway", async () => {

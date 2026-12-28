@@ -26,6 +26,7 @@ import {
   spreadTimes,
   type GatewayReport,
 } from "@/lib/sms-gateway";
+import { textsPaused } from "@/lib/sms-pause";
 import { trackLead, trackPro } from "@/lib/server-analytics";
 import {
   offerView,
@@ -224,7 +225,8 @@ export async function offerRequestToLeads(
     request.aiTriage?.spamLikely ||
     !requestIsOpenForOffers(request) ||
     now - request.createdAt.getTime() > REQUEST_FRESH_MS ||
-    !withinSmsHours(now)
+    !withinSmsHours(now) ||
+    (await textsPaused())
   ) {
     return 0;
   }
@@ -484,7 +486,8 @@ export async function retryFailedLeadOffers(
   const unsent = report.failures.filter((failure) =>
     neverLeftPhone(failure.error),
   );
-  if (unsent.length === 0 || !withinSmsHours(now)) return 0;
+  if (unsent.length === 0 || !withinSmsHours(now) || (await textsPaused()))
+    return 0;
   const failed = new Set(unsent.map((failure) => failure.phone));
   // The gateway lists a number in full until it has processed the text.
   const leads = (await db.select().from(fixerLeads)).filter((lead) => {
@@ -597,6 +600,7 @@ export async function answerYesReply(sender: string, now = Date.now()) {
     }
   }
   if (!link && !lead.invitedAt && !offer) return "nothing-to-answer";
+  if (await textsPaused()) return "send-failed";
   if (await gatewayHasMessage(config, id)) return "already";
   const sent = await sendLeadOfferSms(
     lead.phone,

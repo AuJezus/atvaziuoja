@@ -31,6 +31,7 @@ import {
 } from "@/lib/notifications";
 import { createLoginLink, WELCOME_LINK_DAYS } from "@/lib/pro/auth";
 import { offerRequestToLeads } from "@/lib/pro/lead-offers";
+import { setTextsPaused } from "@/lib/sms-pause";
 import { releaseFixersOnCancel } from "@/lib/pro/offer-release";
 import { offerRequestToPros } from "@/lib/pro/offers";
 import { triageRequest } from "@/lib/triage";
@@ -528,6 +529,13 @@ export async function adminCloseAbandonedAction() {
   await closeAbandonedRequests();
   revalidatePath("/admin");
   revalidatePath(STATUS_PAGE_ROUTE, "page");
+}
+
+/** The admin switch that stops or resumes every text the site sends. */
+export async function adminSetTextsPausedAction(formData: FormData) {
+  await requireAdmin();
+  await setTextsPaused(formData.get("paused") === "1", "admin page");
+  revalidatePath("/admin");
 }
 
 export async function adminConfirmVisitAction(formData: FormData) {

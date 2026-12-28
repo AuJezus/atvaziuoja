@@ -38,6 +38,7 @@ import {
 } from "@/lib/admin-service";
 import { statusUrl } from "@/lib/app-url";
 import { normalizePhone, sendManualSms } from "@/lib/notifications";
+import { setTextsPaused, textsPaused, textsPauseState } from "@/lib/sms-pause";
 import { plainSms, smsParts } from "@/lib/sms-gateway";
 import { recentSms } from "@/lib/sms-history";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
@@ -472,9 +473,39 @@ export const adminTools: Tool[] = [
         throw new AdminError("That does not look like a phone number.");
       const text = plainSms(args.text.trim());
       if (!text) throw new AdminError("The text is empty.");
+      if (await textsPaused())
+        throw new AdminError(
+          "All texts are paused (see set_texts_paused). Nothing was sent.",
+        );
       if (!(await sendManualSms(phone, text)))
         throw new AdminError("The business phone did not take the text.");
       return { phone, text, parts: smsParts(text) };
+    },
+  ),
+  tool(
+    "set_texts_paused",
+    "The one switch for every text (SMS) the site sends. paused true stops all of them at once: customer news, job offers and invitations to fixers, retries, automatic replies and send_text. Customers and signed-up fixers still get their emails, received texts are still read, Telegram alerts still arrive; fixers known only by phone number hear of no jobs meanwhile. paused false sends texts again: requests of the last 48 hours that reached no fixer get their round at the next check, and invitations continue at the next weekday round. Texts not sent while paused are not sent later. Only on the owner's word. Without paused, just reports the state.",
+    {
+      paused: z.boolean().optional(),
+      reason: z.string().max(200).optional(),
+    },
+    async (args) => {
+      const state =
+        args.paused === undefined
+          ? await textsPauseState()
+          : await setTextsPaused(args.paused, args.reason?.trim() || null);
+      return state
+        ? {
+            paused: true,
+            since: state.since,
+            reason: state.note,
+            ...(state.byEnv
+              ? {
+                  note: "Paused by SMS_PAUSED=1 in the site's environment: remove it in Vercel and redeploy to send texts again.",
+                }
+              : {}),
+          }
+        : { paused: false };
     },
   ),
   tool(

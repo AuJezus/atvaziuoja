@@ -7,6 +7,7 @@ import { requests, type Request } from "@/db/schema";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {
   adminCloseAbandonedAction,
+  adminSetTextsPausedAction,
   adminUpdateStatusAction,
 } from "@/lib/actions";
 import {
@@ -22,6 +23,7 @@ import {
 import { getCategory, getProblemLabels } from "@/config/catalog";
 import { cn } from "@/lib/utils";
 import { attributionLabel } from "@/lib/attribution";
+import { textsPauseState } from "@/lib/sms-pause";
 
 // Always read the session cookie and the table at request time.
 export const dynamic = "force-dynamic";
@@ -254,9 +256,41 @@ export default async function AdminPage({ searchParams }: Props) {
   const queue = buildQueue(open, now);
   const abandoned = open.filter((row) => isAbandoned(row, now)).length;
   const flat = searched ?? (view === "closed" ? closed : all);
+  const pause = await textsPauseState();
 
   return (
     <>
+      <form
+        action={adminSetTextsPausedAction}
+        className={cn(
+          "pro-card mb-4 flex flex-wrap items-center justify-between gap-3",
+          !pause && "border-dashed",
+        )}
+      >
+        <input type="hidden" name="paused" value={pause ? "0" : "1"} />
+        <p className="text-sm text-[var(--ink-muted)]">
+          {pause ? (
+            <>
+              <strong className="text-[var(--pro-text)]">
+                Texts (SMS) are paused.
+              </strong>{" "}
+              Nothing is sent from the phone; customers and signed-up fixers
+              still get email.
+              {pause.byEnv &&
+                " Paused by SMS_PAUSED in Vercel: remove it there and redeploy."}
+            </>
+          ) : (
+            "Texts (SMS) are being sent."
+          )}
+        </p>
+        {!pause?.byEnv && (
+          <SubmitButton
+            className={cn("pro-btn pro-btn-sm", pause && "pro-btn-primary")}
+          >
+            {pause ? "Send texts again" : "Pause all texts"}
+          </SubmitButton>
+        )}
+      </form>
       <div className="pro-rise">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-1">

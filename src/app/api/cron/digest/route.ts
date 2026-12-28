@@ -11,6 +11,7 @@ import { askDueCloseouts } from "@/lib/closeout/service";
 import { getAppUrl } from "@/lib/app-url";
 import { SITE_PHONE } from "@/lib/seo";
 import { ensureInboundWebhook } from "@/lib/sms-gateway";
+import { textsPaused } from "@/lib/sms-pause";
 import { runWatchdog } from "@/lib/watchdog";
 export const dynamic = "force-dynamic";
 
@@ -33,10 +34,16 @@ export async function GET(request: Request) {
   }
 
   try {
-    await ensureInboundWebhook(getAppUrl(), process.env, {
-      to: SITE_PHONE,
-      text: "Atvaziuoja.lt: telefonas prijungtas, SMS siuntimas veikia.",
-    });
+    await ensureInboundWebhook(
+      getAppUrl(),
+      process.env,
+      (await textsPaused())
+        ? null
+        : {
+            to: SITE_PHONE,
+            text: "Atvaziuoja.lt: telefonas prijungtas, SMS siuntimas veikia.",
+          },
+    );
   } catch (error) {
     console.error("ensureInboundWebhook failed", error);
   }

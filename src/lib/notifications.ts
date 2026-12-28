@@ -163,6 +163,8 @@ export { normalizePhone };
 /** The same text to the same number within this time is one text too many. */
 const SAME_TEXT_MS = 5 * 60_000;
 
+import { textsPaused } from "@/lib/sms-pause";
+
 async function sendSms(
   to: string,
   body: string,
@@ -176,6 +178,12 @@ async function sendSms(
   const from = process.env.TWILIO_FROM_NUMBER;
   if (!gateway && (!sid || !token || !from)) {
     console.info("[sms skipped]", to, body.slice(0, 80));
+    return false;
+  }
+
+  // The one switch for every text: nothing leaves while it is on.
+  if (await textsPaused()) {
+    console.info("[sms paused]", body.slice(0, 40));
     return false;
   }
 
