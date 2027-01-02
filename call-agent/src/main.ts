@@ -41,6 +41,13 @@ const GREETING_WAIT_MS = 12_000;
 /** "We cannot answer right now, you will get a text", recorded in Lithuanian. */
 const SORRY_AUDIO = fileURLToPath(new URL('../assets/sorry-lt.wav', import.meta.url));
 
+/** What a lookup returned, for the log: role and counts only, no personal data. */
+function lookupSummary(found: Record<string, unknown> | null) {
+  if (!found) return 'no answer';
+  const count = (key: string) => (Array.isArray(found[key]) ? (found[key] as unknown[]).length : 0);
+  return `role=${String(found.role)} orders=${count('orders')} jobs=${count('jobs')}`;
+}
+
 function errorText(error: unknown) {
   const text = error instanceof Error ? error.message : String(error);
   return text.replace(/\s+/g, ' ').slice(0, 200);
@@ -58,6 +65,12 @@ export default defineAgent({
     const passed = new Set<string>();
     let lookedUp = false;
     let endWarned = false;
+    let lookup: Promise<Record<string, unknown> | null> | null = null;
+    let lookupAt = 0;
+    const startLookup = () => {
+      lookupAt = Date.now();
+      lookup = askSite('context', { caller, test });
+    };
     /** When the confirmed order was saved: after it only the closing is left. */
     let savedAt: number | null = null;
     let ending = false;
@@ -119,6 +132,7 @@ export default defineAgent({
             // the assistant forgets to come back after the read-back.
             const first = !job;
             job = saved;
+            console.log('[save_job]', caller_confirmed ? 'confirmed' : first ? 'draft' : 'updated');
             if (caller_confirmed) savedAt = Date.now();
             if (!caller_confirmed && first) {
               return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
@@ -133,9 +147,13 @@ export default defineAgent({
           parameters: z.object({}),
           execute: async () => {
             lookedUp = true;
-            const found = await askSite('context', { caller, test });
-            if (!found) return 'The lookup is not working right now. Offer to pass a message on.';
-            return JSON.stringify(found);
+            // Asked for when the call began, so the answer is there at once;
+            // asked again when the caller wants a re-check.
+            if (!lookup || Date.now() - lookupAt > 20_000) startLookup();
+            const found = await lookup;
+            console.log('[lookup]', lookupSummary(found));
+            if (!found) return 'The lookup is not working right now. Say so, do not say that nothing was found, and offer to pass a message on.';
+            return `LOOKUP RESULT for the calling number. This is the only truth about this caller; if you said anything different before it arrived, correct yourself now. ${JSON.stringify(found)}`;
           },
         }),
         tool({
@@ -147,6 +165,7 @@ export default defineAgent({
           }),
           execute: async ({ code }) => {
             const done = await askSite('action', { caller, test, kind: 'link', code: code ?? null });
+            console.log('[send_my_link]', done?.ok ? 'sent' : (done?.reason ?? 'failed'));
             if (done?.ok) {
               actions.push({ kind: 'nuoroda išsiųsta SMS', text: code ?? '' });
               return 'Sent. Tell the caller the link is on its way by SMS to the number on the order.';
@@ -203,6 +222,7 @@ export default defineAgent({
             const nothingDone = !job && !lookedUp && actions.length === 0 && !pendingPass;
             if (nothingDone && !endWarned && Date.now() - started > 45_000) {
               endWarned = true;
+              console.log('[end_call] refused once: nothing saved');
               return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
             }
             if (!ending) {
@@ -359,6 +379,8 @@ export default defineAgent({
 
     const participant = await ctx.waitForParticipant();
     caller = callerNumber(participant.attributes);
+    // Who is calling is usually asked seconds into the call: have it ready.
+    startLookup();
 
     if (startError) {
       await giveUp(`AI asistentas nepasileido: ${errorText(startError)}`);
