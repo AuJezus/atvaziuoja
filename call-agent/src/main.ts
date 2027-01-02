@@ -1,4 +1,4 @@
-import { ServerOptions, beta, cli, defineAgent, tool, voice } from '@livekit/agents';
+import { ServerOptions, cli, defineAgent, tool, voice } from '@livekit/agents';
 import * as google from '@livekit/agents-plugin-google';
 import dotenv from 'dotenv';
 import { existsSync } from 'node:fs';
@@ -32,6 +32,8 @@ const WRAP_UP_MS = 4 * 60_000;
 const HARD_STOP_MS = 5 * 60_000;
 /** The caller finished a sentence and the assistant has not started to answer. */
 const ANSWER_WAIT_MS = 10_000;
+/** Quiet for this long after a saved order and its closing: hang up. */
+const AFTER_CLOSING_MS = 12_000;
 /** Nobody has said anything for this long. */
 const SILENCE_MS = 20_000;
 /** A greeting that has not started by now is treated as a failed call. */
@@ -56,6 +58,8 @@ export default defineAgent({
     const passed = new Set<string>();
     let lookedUp = false;
     let endWarned = false;
+    /** When the confirmed order was saved: after it only the closing is left. */
+    let savedAt: number | null = null;
     let ending = false;
 
     // A practice call by our own test caller: the site answers with made-up
@@ -71,15 +75,16 @@ export default defineAgent({
       }),
     });
 
-    // The library's hang-up (waits for the last words, then closes the room
-    // for the phone caller too), called through our own end_call below.
-    const hangUp = (
-      beta.createEndCallTool({
-        deleteRoom: true,
-        endInstructions:
-          'The call is ending. If you have not said goodbye yet, say one short goodbye now. If you already did, say nothing more.',
-      }) as unknown as { tools: { execute: (args: unknown, options: unknown) => Promise<unknown> }[] }
-    ).tools[0]!;
+    // Hanging up: let the last words finish, then close the room, which
+    // disconnects the phone caller too and sends the report.
+    const hangUpSoon = async () => {
+      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      await pause(1500);
+      const waitUntil = Date.now() + 20_000;
+      while (session.agentState === 'speaking' && Date.now() < waitUntil) await pause(200);
+      await pause(800);
+      await ctx.deleteRoom().catch(() => {});
+    };
 
     const agent = voice.Agent.create({
       instructions: CALL_INSTRUCTIONS,
@@ -114,6 +119,7 @@ export default defineAgent({
             // the assistant forgets to come back after the read-back.
             const first = !job;
             job = saved;
+            if (caller_confirmed) savedAt = Date.now();
             if (!caller_confirmed && first) {
               return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
             }
@@ -191,7 +197,7 @@ export default defineAgent({
           description:
             'Ends the call and hangs up. Call it only after the caller is done, everything they asked for has been saved with save_job or passed on with pass_to_team, and you have spoken the closing. Once called, nothing more can be said.',
           parameters: z.object({}),
-          execute: async (args, options) => {
+          execute: async () => {
             // A call that sounded like an order but saved nothing: one chance
             // to save it before the line is closed.
             const nothingDone = !job && !lookedUp && actions.length === 0 && !pendingPass;
@@ -199,15 +205,11 @@ export default defineAgent({
               endWarned = true;
               return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
             }
-            ending = true;
-            // The closing is often still being spoken when the model asks to
-            // hang up: let it finish, so the caller hears all of it.
-            const waitUntil = Date.now() + 15_000;
-            await new Promise((resolve) => setTimeout(resolve, 600));
-            while (session.agentState === 'speaking' && Date.now() < waitUntil) {
-              await new Promise((resolve) => setTimeout(resolve, 200));
+            if (!ending) {
+              ending = true;
+              void hangUpSoon();
             }
-            return hangUp.execute(args, options);
+            return 'The call is ending. If you have not said goodbye yet, say one short goodbye now. If you already did, say nothing more.';
           },
         }),
       ],
@@ -273,6 +275,18 @@ export default defineAgent({
     const watchdog = setInterval(() => {
       if (gaveUp || ending || !spoke) return;
       const now = Date.now();
+      // The order is saved, the closing is said and nobody speaks: the call
+      // is over even when the assistant forgets to hang up.
+      if (
+        savedAt &&
+        now - savedAt > 8_000 &&
+        session.agentState !== 'speaking' &&
+        session.agentState !== 'thinking' &&
+        now - lastHeard > AFTER_CLOSING_MS
+      ) {
+        ending = true;
+        return void ctx.deleteRoom();
+      }
       // While the assistant talks, nothing is owed: a caller's sentence whose
       // text arrives late must not count as unanswered once the answer ends.
       if (session.agentState === 'speaking') {
