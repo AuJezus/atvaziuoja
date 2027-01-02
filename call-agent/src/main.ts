@@ -69,6 +69,7 @@ export default defineAgent({
     let pendingPass: { topic: string; text: string } | null = null;
     const passed = new Set<string>();
     let lookedUp = false;
+    let timeChangeRefused = false;
     let endWarned = false;
     let lookup: Promise<Record<string, unknown> | null> | null = null;
     let lookupAt = 0;
@@ -128,10 +129,10 @@ export default defineAgent({
           parameters: z.object({
             problem: z
               .string()
-              .describe("What is broken or what work is needed, as the caller described it, in the caller's language and in plain standard words. Do not guess the cause or the part: if they said the toilet runs, write that, not the cistern."),
+              .describe("What is broken or what work is needed, as the caller described it, in the caller's language, written in that language's own alphabet (Russian in Cyrillic, never in Latin letters), in plain standard words. Do not guess the cause or the part: if they said the toilet runs, write that, not the cistern."),
             address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
-            name: z.string().optional().describe("Caller's name"),
+            name: z.string().optional().describe("Caller's name, written as in the caller's language (a Russian name in Cyrillic)"),
             caller_confirmed: z
               .boolean()
               .describe(
@@ -217,9 +218,9 @@ export default defineAgent({
             if (passed.has(text)) return 'Already passed on. Do not pass it again.';
             // A fixer moves his own job through the job link, where the
             // customer is asked to agree; the team is not the way.
-            if (lookupRole === 'fixer' && !sentToLink && /laik|perkel|kit[aą] dien/i.test(`${topic} ${text}`)) {
-              sentToLink = true;
-              return 'Not passed on. A fixer changes the time of his job himself: call send_my_link with that job code and tell him the SMS link lets him pick the new day and hour, and that the customer has to agree; until then the old time stands. Use pass_to_team only for being late or not being able to come at all.';
+            if (lookupRole === 'fixer' && !timeChangeRefused && /laik|perkel|kit[aą] dien/i.test(`${topic} ${text}`)) {
+              timeChangeRefused = true;
+              return 'Not passed on. A fixer changes the time of his job himself: call send_my_link with that job code (again, if the link was sent earlier) and tell him the SMS link lets him pick the new day and hour, and that the customer has to agree; until then the old time stands. If he also said he is late or cannot come, pass only that part with pass_to_team, without the time change.';
             }
             if (!caller_confirmed && !askedToConfirm) {
               askedToConfirm = true;
@@ -324,7 +325,9 @@ export default defineAgent({
       if (event.isFinal) {
         if (event.transcript.trim()) {
           lastCallerWords = now;
-          callerSaidBye = GOODBYE.test(event.transcript) ? now : null;
+          if (GOODBYE.test(event.transcript)) callerSaidBye = now;
+          // Only a real new sentence takes a goodbye back, not a "thanks".
+          else if (event.transcript.trim().split(/\s+/).length > 3) callerSaidBye = null;
         }
         const answered = lastSpeechStart >= turnBegan;
         turnBegan = null;
