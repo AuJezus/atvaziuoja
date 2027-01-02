@@ -67,6 +67,11 @@ export default defineAgent({
     let endWarned = false;
     let lookup: Promise<Record<string, unknown> | null> | null = null;
     let lookupAt = 0;
+    let lookupRole: string | null = null;
+    let sentToLink = false;
+    /** When the assistant last began to speak, and when the caller last finished a sentence. */
+    let lastSpeechStart = 0;
+    let lastCallerWords = 0;
     const startLookup = () => {
       lookupAt = Date.now();
       lookup = askSite('context', { caller, test });
@@ -90,12 +95,21 @@ export default defineAgent({
 
     // Hanging up: let the last words finish, then close the room, which
     // disconnects the phone caller too and sends the report.
-    const hangUpSoon = async () => {
+    const hangUpSoon = async (saidGoodbye: boolean) => {
       const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-      await pause(1500);
+      const speaking = () => session.agentState === 'speaking';
       const waitUntil = Date.now() + 20_000;
-      while (session.agentState === 'speaking' && Date.now() < waitUntil) await pause(200);
-      await pause(800);
+      if (saidGoodbye) {
+        // Let the goodbye that is being spoken finish; a new reply is not
+        // given time to start, so nothing is said twice.
+        await pause(300);
+        while (speaking() && Date.now() < waitUntil) await pause(200);
+        await pause(500);
+      } else {
+        await pause(2500);
+        while (speaking() && Date.now() < waitUntil) await pause(200);
+        await pause(800);
+      }
       await ctx.deleteRoom().catch(() => {});
     };
 
@@ -109,7 +123,7 @@ export default defineAgent({
           parameters: z.object({
             problem: z
               .string()
-              .describe("What is broken or what work is needed, in the caller's language. Must mean the same as what the caller confirmed: no cause or part they did not name."),
+              .describe("What is broken or what work is needed, as the caller described it, in the caller's language and in plain standard words. Do not guess the cause or the part: if they said the toilet runs, write that, not the cistern."),
             address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
             name: z.string().optional().describe("Caller's name"),
@@ -137,7 +151,7 @@ export default defineAgent({
             if (!caller_confirmed && first) {
               return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
             }
-            return "Saved. If you have not said the closing yet, say ONE short closing now, in the caller's language: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye. If you already said the closing, say nothing more, in any language. Call end_call only after you have finished speaking.";
+            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Say it in the language the caller speaks, then say goodbye. Call end_call only after you have finished speaking the closing. Never say the closing a second time, in any language.';
           },
         }),
         tool({
@@ -152,6 +166,7 @@ export default defineAgent({
             if (!lookup || Date.now() - lookupAt > 20_000) startLookup();
             const found = await lookup;
             console.log('[lookup]', lookupSummary(found));
+            lookupRole = found ? String(found.role) : null;
             if (!found) return 'The lookup is not working right now. Say so, do not say that nothing was found, and offer to pass a message on.';
             return `LOOKUP RESULT for the calling number. This is the only truth about this caller; if you said anything different before it arrived, correct yourself now. ${JSON.stringify(found)}`;
           },
@@ -165,6 +180,7 @@ export default defineAgent({
           }),
           execute: async ({ code }) => {
             const done = await askSite('action', { caller, test, kind: 'link', code: code ?? null });
+            sentToLink = true;
             console.log('[send_my_link]', done?.ok ? 'sent' : (done?.reason ?? 'failed'));
             if (done?.ok) {
               actions.push({ kind: 'nuoroda išsiųsta SMS', text: code ?? '' });
@@ -178,7 +194,7 @@ export default defineAgent({
         tool({
           name: 'pass_to_team',
           description:
-            'Hand something to the Atvažiuoja.lt team that you must not settle yourself: a cancellation, a complaint, anything about money or payment, a fixer who cannot come or is running late, or anything you are not sure about. The team gets it at once. Not for moving a visit to another time, by a customer or a fixer: that is done only with send_my_link.',
+            'Hand something to the Atvažiuoja.lt team that you must not settle yourself: a cancellation, a complaint, anything about money or payment, a fixer who cannot come or wants another time, or anything you are not sure about. The team gets it at once.',
           parameters: z.object({
             topic: z
               .string()
@@ -194,6 +210,12 @@ export default defineAgent({
           }),
           execute: async ({ topic, text, caller_confirmed }) => {
             if (passed.has(text)) return 'Already passed on. Do not pass it again.';
+            // A fixer moves his own job through the job link, where the
+            // customer is asked to agree; the team is not the way.
+            if (lookupRole === 'fixer' && !sentToLink && /laik|perkel|kit[aą] dien/i.test(`${topic} ${text}`)) {
+              sentToLink = true;
+              return 'Not passed on. A fixer changes the time of his job himself: call send_my_link with that job code and tell him the SMS link lets him pick the new day and hour, and that the customer has to agree; until then the old time stands. Use pass_to_team only for being late or not being able to come at all.';
+            }
             if (!caller_confirmed && !askedToConfirm) {
               askedToConfirm = true;
               // Kept, and sent when the call ends if it is never confirmed.
@@ -205,6 +227,7 @@ export default defineAgent({
             passed.add(text);
             actions.push({ kind: `perduota: ${topic}`, text });
             const done = await askSite('action', { caller, test, kind: 'pass', topic, text });
+            console.log('[pass_to_team]', done?.ok ? 'passed' : 'noted only');
             return done?.ok
               ? 'Passed on. Tell the caller the team got it and will answer by SMS.'
               : 'Noted for the team. Tell the caller it will be passed on and answered by SMS.';
@@ -225,11 +248,16 @@ export default defineAgent({
               console.log('[end_call] refused once: nothing saved');
               return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
             }
+            // Already said something after the caller's last words: that was
+            // the goodbye, so nothing more may be spoken.
+            const saidGoodbye = lastSpeechStart > lastCallerWords;
             if (!ending) {
               ending = true;
-              void hangUpSoon();
+              void hangUpSoon(saidGoodbye);
             }
-            return 'The call is ending. If you have not said goodbye yet, say one short goodbye now. If you already did, say nothing more.';
+            return saidGoodbye
+              ? 'The call is ending. Do not say anything more.'
+              : 'The call is ending. Say one short goodbye in the language the caller speaks, nothing else.';
           },
         }),
       ],
@@ -269,7 +297,6 @@ export default defineAgent({
     // assistant has already answered it, so a sentence counts as unanswered
     // only when the assistant has not started speaking since it began.
     let turnBegan: number | null = null;
-    let lastSpeechStart = 0;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
       if (event.newState === 'speaking') {
@@ -287,6 +314,7 @@ export default defineAgent({
       // Still talking: the wait starts over with every new piece of text.
       if (waitingSince) waitingSince = now;
       if (event.isFinal) {
+        if (event.transcript.trim()) lastCallerWords = now;
         const answered = lastSpeechStart >= turnBegan;
         turnBegan = null;
         waitingSince = event.transcript.trim() && !answered ? now : null;
