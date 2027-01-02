@@ -28,8 +28,8 @@
       "description": "Check the status of your Atvažiuoja.lt request."
     },
     "service": {
-      "title": "{title} – prices from €{price}",
-      "description": "{title}: {details}. Submit a request online – we'll find the right specialist and let you know when they arrive.",
+      "title": "{title} – book in English, from €{price}",
+      "description": "{title}: {details}. Send a request online in English – we find the right specialist and confirm who is coming and when.",
       "notFoundTitle": "Service not found",
       "notFoundDescription": "This service does not exist."
     },
