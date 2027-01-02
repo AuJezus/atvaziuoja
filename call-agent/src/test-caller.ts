@@ -84,6 +84,49 @@ room.on(RoomEvent.Disconnected, () => void finish('the assistant ended the call'
 room.on(RoomEvent.ParticipantDisconnected, () => void finish('the assistant left'));
 setTimeout(() => void finish('time limit reached'), MAX_MS);
 
+// A real caller does not wait in a dead line: after a long silence they say
+// "hello?" a few times and then hang up. Without this, a stalled assistant
+// and the test caller just wait for each other until the time limit.
+const SILENCE_MS = 15_000;
+const started = Date.now();
+let lastSound = Date.now();
+let nudges = 0;
+const heard = () => (lastSound = Date.now());
+session.on(voice.AgentSessionEventTypes.ConversationItemAdded, (event) => {
+  heard();
+  const [line] = transcriptOf([event.item]);
+  const at = Math.round((Date.now() - started) / 1000);
+  if (line) console.log(`[+${at}s] ${line.who === 'ai' ? 'CALLER' : 'ASSISTANT'}: ${line.text}`);
+});
+session.on(voice.AgentSessionEventTypes.AgentStateChanged, heard);
+session.on(voice.AgentSessionEventTypes.UserStateChanged, heard);
+setInterval(() => {
+  if (Date.now() - lastSound < SILENCE_MS) return;
+  if (nudges >= 3) return void finish('the caller hung up after a long silence');
+  nudges += 1;
+  heard();
+  console.log(`[+${Math.round((Date.now() - started) / 1000)}s] (silence, caller asks if anyone is there: ${nudges})`);
+  session.generateReply({
+    instructions:
+      'The line has been silent for a long time. Ask briefly whether the assistant can still hear you, and repeat your last answer in one short sentence.',
+  });
+}, 1000);
+
+// The assistant publishes live captions of the call: its own words, and the
+// caller's words as it heard them. They show its last words before it hangs
+// up, which the caller-side history above misses, and any mishearing.
+room.registerTextStreamHandler('lk.transcription', (reader, { identity }) => {
+  void reader.readAll().then(
+    (text) => {
+      if (!text.trim()) return;
+      const mine = identity === room.localParticipant?.identity;
+      const at = Math.round((Date.now() - started) / 1000);
+      console.log(`[+${at}s] caption, ${mine ? 'assistant heard the caller say' : 'assistant said'}: ${text.trim()}`);
+    },
+    () => {},
+  );
+});
+
 await room.connect(url, token);
 await session.start({
   agent: caller,

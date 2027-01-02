@@ -35,3 +35,11 @@ export const GREETING_INSTRUCTIONS =
 
 export const WRAP_UP_INSTRUCTIONS =
   'Pokalbio laikas baigiasi. Jei turi užsakymo duomenis, iškviesk save_job. Tada trumpai pasakyk, kad atsakymą gaus SMS žinute, atsisveikink ir iškviesk end_call.';
+
+/** The caller has spoken and heard nothing back for several seconds. */
+export const ANSWER_NUDGE_INSTRUCTIONS =
+  'Skambinantysis ką tik kalbėjo ir laukia atsakymo. Atsakyk į jo paskutinius žodžius ir tęsk pokalbį nuo tos vietos, kur sustojote. Jei jau turi visus užsakymo duomenis, iškviesk save_job. Kalbėk ta kalba, kuria kalba skambinantysis.';
+
+/** Nobody has said anything for a while. */
+export const STILL_THERE_INSTRUCTIONS =
+  'Linijoje jau kurį laiką tylu. Trumpai paklausk, ar skambinantysis dar girdi, ta kalba, kuria kalbėjote, ir pakartok savo paskutinį klausimą vienu sakiniu.';
