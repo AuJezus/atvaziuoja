@@ -339,4 +339,156 @@ export const problemGuidesLt: Record<string, GuideSection[]> = {
       ],
     },
   ],
+  // 2027-01: pages Search Console shows on page 1-2 without a guide yet.
+  "meistras.tv-montavimas": [
+    {
+      heading: "Ką apima televizoriaus pakabinimas ant sienos",
+      paragraphs: [
+        "Meistras kartu su jumis parenka vietą ir aukštį, pažymi ir išgręžia skyles, pritvirtina laikiklį sienos tipui tinkamais ankeriais, pakabina televizorių, išlygina jį pagal gulsčiuką ir sutvarko laidus.",
+        "Jei laikiklio dar neturite, užklausoje parašykite televizoriaus įstrižainę ir VESA matmenis — atstumą tarp tvirtinimo skylių nugarėlėje, pavyzdžiui, 400 × 400 mm. Pagal juos ir televizoriaus svorį parenkamas tinkamas laikiklis.",
+      ],
+    },
+    {
+      heading: "Nuo ko priklauso TV montavimo kaina",
+      paragraphs: [
+        "Paprasčiausia kabinti ant betono ar plytų sienos su fiksuotu laikikliu. Gipso kartono sienai reikia specialių ankerių arba tvirtinimo į karkasą, todėl darbas trunka ilgiau. Ištraukiamas ir pasukamas laikiklis tvirtinamas kruopščiau nei fiksuotas, nes sieną veikia didesnė apkrova.",
+        "Kainą taip pat didina didelė įstrižainė (sunkų televizorių kelia du žmonės), laidų slėpimas ir papildomi darbai: garso kolonėlės ar lentynėlės priedėliui tvirtinimas. Kabelių kanalas ant sienos kainuoja mažiau nei laidų vedimas sienos viduje.",
+      ],
+    },
+    {
+      heading: "Kokiame aukštyje kabinti televizorių",
+      paragraphs: [
+        "Svetainėje ekrano centras paprastai turėtų būti akių lygyje sėdint ant sofos — maždaug 100–110 cm nuo grindų. Miegamajame televizorius kabinamas aukščiau, todėl patogiau rinktis pakreipiamą laikiklį.",
+        "Prieš gręžiant patikrinama, kur sienoje eina elektros laidai: tiesiai virš rozečių ir jungiklių bei po jais gręžti rizikinga. Jei žinote, kur sienoje yra instaliacija ar vamzdžiai, pasakykite tai meistrui.",
+      ],
+    },
+    {
+      heading: "Ką parašyti užklausoje",
+      paragraphs: [
+        "Nurodykite televizoriaus įstrižainę coliais, sienos tipą (betonas, plytos, gipso kartonas), ar jau turite laikiklį, ar reikia paslėpti laidus ir ar šalia yra rozetė. Sienos nuotrauka padeda meistrui pasiimti tinkamus ankerius.",
+      ],
+    },
+  ],
+  "meistras.gartraukio-montavimas": [
+    {
+      heading: "Ką apima gartraukio montavimas",
+      paragraphs: [
+        "Meistras pažymi aukštį virš kaitlentės, pritvirtina korpusą prie sienos arba įmontuoja jį į spintelę, sujungia ortakį su ventiliacijos anga arba paruošia recirkuliacinį režimą, prijungia gartraukį prie rozetės ir patikrina, kaip jis traukia.",
+        "Jei reikia išmontuoti seną gartraukį arba pritaikyti dekoratyvinį kaminą prie lubų aukščio, parašykite tai užklausoje, kad meistras suplanuotų tam laiko.",
+      ],
+    },
+    {
+      heading: "Nuo ko priklauso gartraukio pajungimo kaina",
+      paragraphs: [
+        "Pigiausia montuoti sieninį gartraukį, kai ventiliacijos anga ir rozetė yra šalia. Įmontuojamam gartraukiui dažnai reikia pritaikyti spintelę ir išpjauti angą ortakiui, o salos gartraukis tvirtinamas prie lubų ir yra sudėtingiausias.",
+        "Kaina didėja, kai ortakis ilgas ar su keliomis alkūnėmis, kai reikia gręžti sieną arba kai šalia nėra rozetės. Ortakis, grotelės su atbuliniu vožtuvu ir anglies filtrai yra medžiagos, jos skaičiuojamos atskirai.",
+      ],
+    },
+    {
+      heading: "Ortakis ar recirkuliacija",
+      paragraphs: [
+        "Ištraukimas į ventiliacijos kanalą kvapus ir drėgmę pašalina geriau. Kad gartraukis veiktų tyliai ir efektyviai, ortakis turi būti kuo trumpesnis, su kuo mažiau alkūnių ir ne siauresnis už gartraukio atvamzdį, dažniausiai 120–150 mm.",
+        "Recirkuliacinis režimas pasirenkamas, kai ventiliacijos angos nėra arba jos naudoti negalima. Tada oras valomas anglies filtrais ir grąžinamas į virtuvę, o filtrus reikia keisti gamintojo nurodytu dažnumu.",
+      ],
+    },
+    {
+      heading: "Ką parašyti užklausoje",
+      paragraphs: [
+        "Nurodykite gartraukio tipą ir plotį, ar virtuvėje yra ventiliacijos anga ir kokiu atstumu nuo gartraukio, ar šalia yra rozetė ir ar reikia išmontuoti seną gartraukį. Pridėkite vietos virš kaitlentės nuotrauką.",
+      ],
+    },
+  ],
+  "dazytojas.tapetu-klijavimas": [
+    {
+      heading: "Ką apima tapetų klijavimas",
+      paragraphs: [
+        "Meistras apžiūri ir nugruntuoja sienas, supjausto tapetus pagal raštą, suklijuoja juos derindamas siūles, prispaudžia kraštus ir tvarkingai apipjauna prie lubų, grindjuosčių, rozečių ir jungiklių.",
+        "Senų tapetų nuėmimas ir sienų glaistymas yra atskiri darbai. Jei sienos nelygios arba ant jų dar yra senų tapetų, parašykite tai užklausoje, kad meistras suplanuotų daugiau laiko.",
+      ],
+    },
+    {
+      heading: "Nuo ko priklauso tapetavimo kaina",
+      paragraphs: [
+        "Pagrindiniai veiksniai yra sienų plotas ir jų būklė. Flizelininiai tapetai klijuojami greičiau, nes klijai tepami ant sienos. Popieriniai tapetai ir tapetai su stambiu raštu reikalauja daugiau derinimo, todėl darbas trunka ilgiau.",
+        "Daugiau laiko prireikia ir aukštoms luboms, kambariams su daug kampų, langų ar durų angų, taip pat fototapetams, kuriuos reikia tiksliai sulygiuoti.",
+      ],
+    },
+    {
+      heading: "Kiek tapetų pirkti",
+      paragraphs: [
+        "Standartinis rulonas yra 0,53 m pločio ir 10,05 m ilgio, tad jo užtenka maždaug 5 m² sienos. Tapetų su raštu pirkite su apie 10 % atsarga, nes derinant raštą dalis rulono nupjaunama.",
+        "Patikrinkite, kad visų rulonų partijos numeris būtų tas pats — skirtingų partijų atspalvis gali šiek tiek skirtis. Klijus rinkitės pagal tapetų tipą, nurodytą ant etiketės.",
+      ],
+    },
+    {
+      heading: "Ką parašyti užklausoje",
+      paragraphs: [
+        "Nurodykite, kiek kambarių ar sienų reikia tapetuoti ir apytikslį jų plotą, lubų aukštį, tapetų tipą, ar sienos jau paruoštos ir ar reikia nuimti senus tapetus. Sienų nuotraukos padeda tiksliau įvertinti darbą.",
+      ],
+    },
+  ],
+  "sodas.gyvatvoriu-karpymas": [
+    {
+      heading: "Ką apima gyvatvorių karpymas",
+      paragraphs: [
+        "Meistras apkarpo gyvatvorės šonus ir viršų pagal norimą aukštį ir formą, o nukarptas šakas sugrėbia. Atliekų išvežimas galimas susitarus — parašykite užklausoje, jei jo reikia.",
+        "Seniai nekarpytos, peraugusios gyvatvorės žeminimas yra didesnis darbas nei kasmetinis formavimas, todėl jis vertinamas pagal nuotrauką.",
+      ],
+    },
+    {
+      heading: "Nuo ko priklauso gyvatvorės karpymo kaina",
+      paragraphs: [
+        "Kainą lemia gyvatvorės ilgis, aukštis ir plotis. Aukštesnei nei maždaug 2 m gyvatvorei reikia kopėčių ar teleskopinių žirklių, o plačią gyvatvorę tenka karpyti iš abiejų pusių.",
+        "Svarbu ir augalų rūšis bei tankumas, tai, kada gyvatvorė karpyta paskutinį kartą, ar galima prieiti iš kaimynų pusės ir ar reikia išvežti šakas.",
+      ],
+    },
+    {
+      heading: "Kada karpyti gyvatvorę",
+      paragraphs: [
+        "Lapuočių gyvatvorės, pavyzdžiui, ligustrų ar skroblų, dažniausiai karpomos du kartus: vasaros pradžioje po pirmojo augimo ir vasaros pabaigoje. Tujos ir kiti spygliuočiai karpomi pavasarį ir vasaros viduryje.",
+        "Tujų nereikėtų karpyti iki senos rudos medienos, nes iš jos nauji ūgliai nebeatauga. Per karščius ir vėlai rudenį karpyti nepatartina, o pavasarį verta patikrinti, ar gyvatvorėje neperi paukščiai.",
+      ],
+    },
+    {
+      heading: "Ką parašyti užklausoje",
+      paragraphs: [
+        "Nurodykite gyvatvorės ilgį metrais, dabartinį ir norimą aukštį, augalų rūšį, ar reikia karpyti iš abiejų pusių ir ar išvežti šakas. Pridėkite nuotrauką, kurioje matyti visa gyvatvorė.",
+      ],
+    },
+  ],
+  "meistras.spynu-keitimas": [
+    {
+      heading: "Cilindro ar visos spynos keitimas",
+      paragraphs: [
+        "Pametus raktus ar išsikrausčius nuomininkams dažniausiai užtenka pakeisti spynos cilindrą, dar vadinamą šerdele. Tai greičiausias ir pigiausias būdas: mechanizmas lieka tas pats, o seni raktai nebetinka.",
+        "Visa spyna keičiama, kai stringa liežuvis, rankena nebegrįžta į vietą, mechanizmas sulūžęs arba spyna sugadinta po įsilaužimo.",
+      ],
+    },
+    {
+      heading: "Ką apima spynos keitimas",
+      paragraphs: [
+        "Meistras išima seną cilindrą ar visą spyną, pagal durų storį ir tipą įstato naują, sureguliuoja ją su atmušėju staktoje ir patikrina, ar durys lengvai rakinasi visais raktais iš abiejų pusių.",
+      ],
+    },
+    {
+      heading: "Nuo ko priklauso spynos keitimo kaina",
+      paragraphs: [
+        "Cilindro keitimas kainuoja mažiausiai. Brangiau, kai keičiamas visas mechanizmas, kai durys šarvuotos ir turi kelis užraktus arba kai nauja spyna kitokių matmenų ir jai reikia pritaikyti durų išpjovą.",
+        "Pati spyna ar cilindras yra medžiaga ir skaičiuojama atskirai. Jos kaina priklauso nuo saugumo klasės ir gamintojo.",
+      ],
+    },
+    {
+      heading: "Kaip išmatuoti cilindrą",
+      paragraphs: [
+        "Cilindro ilgis matuojamas nuo tvirtinimo varžto centro iki kiekvieno galo ir užrašomas dviem skaičiais, pavyzdžiui, 30/40 mm. Jei perkate cilindrą patys, išmatuokite senąjį arba durų storį su apkaustais.",
+        "Jei matuoti sudėtinga, užklausoje pridėkite durų krašto su spyna nuotrauką ir parašykite, kad spyną ar cilindrą atvežtų meistras.",
+      ],
+    },
+    {
+      heading: "Ką parašyti užklausoje",
+      paragraphs: [
+        "Nurodykite, ar durys medinės, plastikinės ar šarvuotos, kiek spynų reikia pakeisti, ar keičiamas tik cilindras ir ar naują spyną jau turite. Jei durys šiuo metu užrakintos ir negalite patekti į vidų, rinkitės durų atrakinimo paslaugą.",
+      ],
+    },
+  ],
 };
