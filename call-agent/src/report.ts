@@ -22,6 +22,8 @@ export type CallReport = {
   problem: string | null;
   /** Set for a practice call by our own test caller: who it pretends to be. */
   test: TestRole | null;
+  /** True when the assistant could not talk and the caller got the recorded message. */
+  failed: boolean;
 };
 
 export const TEST_ROLES = ['unknown', 'customer', 'fixer', 'lead'] as const;

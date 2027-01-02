@@ -1,6 +1,7 @@
 import { ServerOptions, beta, cli, defineAgent, tool, voice } from '@livekit/agents';
 import * as google from '@livekit/agents-plugin-google';
 import dotenv from 'dotenv';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
@@ -22,6 +23,15 @@ dotenv.config({ path: '.env.local' });
 /** The assistant is nudged to finish here and the line is cut soon after. */
 const WRAP_UP_MS = 4 * 60_000;
 const HARD_STOP_MS = 5 * 60_000;
+/** A greeting that has not started by now is treated as a failed call. */
+const GREETING_WAIT_MS = 12_000;
+/** "We cannot answer right now, you will get a text", recorded in Lithuanian. */
+const SORRY_AUDIO = fileURLToPath(new URL('../assets/sorry-lt.wav', import.meta.url));
+
+function errorText(error: unknown) {
+  const text = error instanceof Error ? error.message : String(error);
+  return text.replace(/\s+/g, ' ').slice(0, 200);
+}
 
 export default defineAgent({
   entry: async (ctx) => {
@@ -125,8 +135,42 @@ export default defineAgent({
       ],
     });
 
+    // When the assistant cannot talk (Gemini is down or its daily limit is
+    // used up), the caller must not sit in silence: they hear a recorded
+    // message, the line is closed, and the site texts them the order form.
+    const player = new voice.BackgroundAudioPlayer();
+    let spoke = false;
+    let gaveUp = false;
+    const giveUp = async (why: string) => {
+      if (gaveUp) return;
+      gaveUp = true;
+      problem = why;
+      console.error('[call given up]', why);
+      try {
+        if (existsSync(SORRY_AUDIO)) {
+          await Promise.race([
+            player.play(SORRY_AUDIO).waitForPlayout(),
+            new Promise((resolve) => setTimeout(resolve, 20_000)),
+          ]);
+        }
+      } catch (error) {
+        console.error('[sorry message failed]', error);
+      }
+      await ctx.deleteRoom().catch(() => {});
+    };
+
+    session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
+      if (event.newState === 'speaking') spoke = true;
+    });
     session.on(voice.AgentSessionEventTypes.Error, (event) => {
-      problem = `Klaida pokalbio metu: ${String(event.error).slice(0, 200)}`;
+      const failure = event.error as { error?: unknown; recoverable?: boolean };
+      const text = errorText(failure.error ?? event.error);
+      problem = `Klaida pokalbio metu: ${text}`;
+      // A failure the session cannot get over means nobody is going to
+      // answer this caller; a passing one is caught by the greeting check.
+      if (failure.recoverable === false) {
+        void giveUp(`AI asistentas negalėjo kalbėti: ${text}`);
+      }
     });
 
     // Whatever ends the call (caller hangs up, goodbye, failure), ops hear of it.
@@ -139,16 +183,34 @@ export default defineAgent({
         transcript: transcriptOf(session.history.items),
         problem,
         test,
+        failed: gaveUp,
       });
     });
 
-    await session.start({ agent, room: ctx.room });
+    let startError: unknown = null;
+    try {
+      await session.start({ agent, room: ctx.room });
+    } catch (error) {
+      startError = error;
+    }
     await ctx.connect();
+    await player
+      .start({ room: ctx.room })
+      .catch((error) => console.error('[sorry message player failed]', error));
 
     const participant = await ctx.waitForParticipant();
     caller = callerNumber(participant.attributes);
 
+    if (startError) {
+      await giveUp(`AI asistentas nepasileido: ${errorText(startError)}`);
+      return;
+    }
+
     session.generateReply({ instructions: GREETING_INSTRUCTIONS });
+    // No greeting within a few seconds is silence to the caller.
+    const greetingCheck = setTimeout(() => {
+      if (!spoke) void giveUp(`AI asistentas neprabilo per ${GREETING_WAIT_MS / 1000} s`);
+    }, GREETING_WAIT_MS);
 
     const wrapUp = setTimeout(() => {
       session.generateReply({ instructions: WRAP_UP_INSTRUCTIONS });
@@ -157,6 +219,7 @@ export default defineAgent({
     session.on(voice.AgentSessionEventTypes.Close, () => {
       clearTimeout(wrapUp);
       clearTimeout(hardStop);
+      clearTimeout(greetingCheck);
     });
   },
 });

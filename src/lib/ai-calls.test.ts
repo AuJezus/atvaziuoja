@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   callDraftValues,
   callFollowUpText,
+  callSorryText,
   callSummary,
   isCallAgent,
   parseCallResult,
@@ -54,6 +55,7 @@ test("a call without a saved job still reaches ops", () => {
     transcript: [],
     problem: null,
     test: null,
+    failed: false,
   });
   assert.match(callSummary(result!), /Užsakymas neužrašytas/);
   assert.equal(parseCallResult("nope"), null);
@@ -140,4 +142,21 @@ test("a practice call is marked, and only for a known role", () => {
   assert.equal(practice("admin"), null);
   assert.equal(practice(true), null);
   assert.equal(practice(undefined), null);
+});
+
+test("a call the assistant could not take tells ops and texts the caller one plain SMS", () => {
+  const result = parseCallResult({
+    caller: "+37061234567",
+    seconds: 14,
+    failed: true,
+    problem: "AI asistentas neprabilo per 12 s",
+  });
+  assert.equal(result!.failed, true);
+  assert.match(callSummary(result!, "sent"), /NEGALĖJO atsiliepti/);
+  assert.match(callSummary(result!, "sent"), /gavo SMS/);
+  assert.match(callSummary(result!, "not-sent"), /NEIŠSIŲSTA/);
+  const text = callSorryText("https://atvaziuoja.lt/uzklausa");
+  assert.ok(text.length <= 160, String(text.length));
+  assert.ok(/^[\x20-\x7e]+$/.test(text));
+  assert.match(text, /atvaziuoja\.lt\/uzklausa$/);
 });
