@@ -101,18 +101,14 @@ export default defineAgent({
     // disconnects the phone caller too and sends the report.
     const hangUpSoon = async (saidGoodbye: boolean) => {
       const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-      const speaking = () => session.agentState === 'speaking';
       const waitUntil = Date.now() + 20_000;
-      if (saidGoodbye) {
-        // Let the goodbye that is being spoken finish; a new reply is not
-        // given time to start, so nothing is said twice.
-        await pause(300);
-        while (speaking() && Date.now() < waitUntil) await pause(200);
-        await pause(500);
-      } else {
-        await pause(2500);
-        while (speaking() && Date.now() < waitUntil) await pause(200);
-        await pause(800);
+      // The state drops out of "speaking" for a moment around a tool call, so
+      // the line closes only after a steady quiet spell, never mid-sentence.
+      await pause(saidGoodbye ? 300 : 2500);
+      let quietSince = Date.now();
+      while (Date.now() < waitUntil && Date.now() - quietSince < 1500) {
+        if (session.agentState === 'speaking') quietSince = Date.now();
+        await pause(150);
       }
       await ctx.deleteRoom().catch(() => {});
     };
