@@ -84,8 +84,37 @@ export function parseCallResult(body: unknown): CallResult | null {
   };
 }
 
+/**
+ * What the caller's request form starts with: the words the assistant wrote
+ * down, for the caller to check. The address is left for the form to look
+ * up, so a half-heard street never becomes the job's address unchecked.
+ */
+export function callDraftValues(job: SavedJob, caller: string) {
+  const description = [
+    job.problem,
+    job.when ? `Laikas: ${job.when}` : null,
+    job.note,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  return {
+    description,
+    address: job.address ?? "",
+    name: job.name ?? "",
+    phone: caller,
+  };
+}
+
+/** The text a caller gets after the call, with their form's link. */
+export function callFollowUpText(link: string) {
+  return `Atvaziuoja.lt: aciu uz skambuti. Patikrinkite uzsakyma, nurodykite tikslu adresa ir issiuskite: ${link.replace(/^https?:\/\//, "")}`;
+}
+
+/** What became of the text to the caller, for the ops note. */
+export type CallFollowUp = "sent" | "not-sent" | null;
+
 /** The Telegram note ops get after every answered call. */
-export function callSummary(result: CallResult) {
+export function callSummary(result: CallResult, followUp: CallFollowUp = null) {
   const { job } = result;
   const lines = [
     `📞 AI atsiliepė į skambutį${result.caller ? ` nuo ${result.caller}` : ""} (${result.seconds} s)`,
@@ -96,9 +125,17 @@ export function callSummary(result: CallResult) {
     if (job.when) lines.push(`🕐 ${job.when}`);
     if (job.name) lines.push(`👤 ${job.name}`);
     if (job.note) lines.push(`📝 ${job.note}`);
-    lines.push("Perskambinkite ir patvirtinkite laiką bei kainą.");
+    lines.push(
+      followUp === "sent"
+        ? "✉️ Klientui išsiųsta SMS su nuoroda užsakymui patikrinti ir išsiųsti."
+        : followUp === "not-sent"
+          ? "⚠️ SMS su nuoroda klientui NEIŠSIŲSTA. Parašykite arba perskambinkite."
+          : "Perskambinkite ir patvirtinkite laiką bei kainą.",
+    );
   } else {
-    lines.push("Užsakymas neužrašytas. Perskambinkite, jei numeris nepažįstamas.");
+    lines.push(
+      "Užsakymas neužrašytas. Perskambinkite, jei numeris nepažįstamas.",
+    );
   }
   if (result.problem) lines.push(`⚠️ ${result.problem}`);
   if (result.transcript.length) {
