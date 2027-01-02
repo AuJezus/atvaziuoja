@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Pro, Request } from "../../db/schema";
-import { cleanQuote, offerView, pickProsForOffer } from "./offers";
+import {
+  cleanQuote,
+  offerReminderDue,
+  offerReminderText,
+  offerView,
+  pickProsForOffer,
+} from "./offers";
 
 const pro = (id: string, over: Partial<Pro> = {}) =>
   ({
@@ -99,4 +105,34 @@ test("a fixer's price is tidied, and a bare number gets the euro sign", () => {
   assert.equal(cleanQuote("   "), null);
   assert.equal(cleanQuote(null), null);
   assert.equal(cleanQuote("x".repeat(200))?.length, 60);
+});
+
+test("an unanswered offer is reminded once half an hour later, never at night", () => {
+  const at = (iso: string) => Date.parse(iso);
+  // Winter time: Vilnius is UTC+2.
+  const noon = at("2027-01-04T10:00:00Z");
+  assert.equal(offerReminderDue(noon, noon + 29 * 60_000), false);
+  assert.equal(offerReminderDue(noon, noon + 31 * 60_000), true);
+  assert.equal(offerReminderDue(noon, noon + 25 * 3_600_000), false);
+  // Offered at 20:50: half an hour later it is night, so not yet.
+  const evening = at("2027-01-04T18:50:00Z");
+  assert.equal(offerReminderDue(evening, at("2027-01-04T19:30:00Z")), false);
+  assert.equal(offerReminderDue(evening, at("2027-01-05T06:10:00Z")), true);
+  // Offered at 03:00: the first text waits for 08:00, the reminder for 08:30.
+  const night = at("2027-01-04T01:00:00Z");
+  assert.equal(offerReminderDue(night, at("2027-01-04T06:10:00Z")), false);
+  assert.equal(offerReminderDue(night, at("2027-01-04T06:31:00Z")), true);
+});
+
+test("the reminder fits one plain SMS segment", () => {
+  const link = "https://atvaziuoja.lt/p/abcdefghijklmnopqrstuvwxyz12";
+  const short = offerReminderText("Teka / laša čiaupas", link);
+  assert.match(short, /Teka \/ lasa ciaupas/);
+  assert.match(short, /atvaziuoja\.lt\/p\/abcdefghijklmnopqrstuvwxyz12/);
+  const long = offerReminderText(
+    "Labai ilgas darbo pavadinimas ".repeat(10),
+    link,
+  );
+  assert.ok(long.length <= 160, String(long.length));
+  assert.ok(/^[\x20-\x7e]+$/.test(long));
 });

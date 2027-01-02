@@ -14,6 +14,7 @@ import { answerYesReply, declineByReply } from "@/lib/pro/lead-offers";
 import { readReply, readReplyByRules } from "@/lib/pro/sms-replies";
 import {
   isBalanceWarning,
+  isPersonSender,
   isStopMessage,
   parseFailedSms,
   parseInboundSms,
@@ -105,6 +106,13 @@ async function handle(body: unknown) {
     } catch (error) {
       console.error("[sms inbound] balance alert failed", error);
     }
+    // The operator's own notice: ops were told, nothing more to keep.
+    return NextResponse.json({ ok: true, balance: true });
+  }
+
+  // Codes, parcel notices and other service texts on this phone are private.
+  if (!isPersonSender(sms.sender)) {
+    return NextResponse.json({ ok: true, ignored: "not-a-person" });
   }
 
   await recordSms("in", normalizePhone(sms.sender) || sms.sender, sms.message);

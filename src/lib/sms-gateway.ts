@@ -217,6 +217,19 @@ export function parseInboundSms(body: unknown) {
   return { sender, message: payload.message };
 }
 
+/**
+ * Whether a received text can be from a customer or a fixer at all: only a
+ * full phone number can. Sender names (banks, parcel lockers, login codes)
+ * and short codes are somebody's private post on the same phone, so they
+ * are neither stored nor passed on.
+ */
+export function isPersonSender(sender: string) {
+  const trimmed = sender.trim();
+  if (/[a-z]/i.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 9 && digits.length <= 15;
+}
+
 /** What the app posts when a text of ours could not be sent. */
 export function parseFailedSms(body: unknown) {
   if (!body || typeof body !== "object") return null;

@@ -37,6 +37,7 @@ import {
   resendFixerConfirmation,
 } from "@/lib/admin-service";
 import { statusUrl } from "@/lib/app-url";
+import { attributionLabel } from "@/lib/attribution";
 import { normalizePhone, sendManualSms } from "@/lib/notifications";
 import { setTextsPaused, textsPaused, textsPauseState } from "@/lib/sms-pause";
 import { plainSms, smsParts } from "@/lib/sms-gateway";
@@ -79,6 +80,8 @@ function summary(row: Request, now: number) {
       null,
     customer: { name: row.name, phone: row.phone, language: row.locale },
     createdAt: row.createdAt.toISOString(),
+    // Where the customer came from: utm source, ad click or referrer.
+    source: attributionLabel(row),
     spamLikely: row.aiTriage?.spamLikely ?? undefined,
     aiSummary: row.aiTriage?.summary ?? row.aiSummary ?? undefined,
     nextStep: row.aiTriage?.nextStep ?? undefined,

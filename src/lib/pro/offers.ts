@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import { nanoid } from "nanoid";
 import {
   getCategory,
@@ -21,6 +21,7 @@ import { priorityOf, rankPros } from "@/lib/admin-queue";
 import { fixerIsOn, isClosed, isTestPro } from "@/lib/admin-rules";
 import { getAppUrl } from "@/lib/app-url";
 import { notifyProOffer, sendLeadOfferSms } from "@/lib/notifications";
+import { claimMark, ONCE } from "@/lib/ops-marks";
 import { fixerSmsTime } from "@/lib/pro/customer-offer-texts";
 import { trackPro } from "@/lib/server-analytics";
 
@@ -124,8 +125,7 @@ export function requestIsOpenForOffers(request: Request) {
 }
 
 /**
- * Fixers who hear about the job: same trade and switched on. One who joined
- * by answering a texted offer has no email and is texted instead.
+ * Fixers who hear about the job: same trade and switched on.
  */
 export function pickProsForOffer(
   all: Pro[],
@@ -147,8 +147,8 @@ export function pickProsForOffer(
 }
 
 /**
- * Sends a new request to the best matching signed-up fixers: by email, or
- * by SMS to those without one. A fixer is offered a request once: calling
+ * Sends a new request to the best matching signed-up fixers: by SMS, and by
+ * email too when they gave one. A fixer is offered a request once: calling
  * again reaches the next best fixers who have not heard of it yet.
  */
 export async function offerRequestToPros(request: Request) {
@@ -188,28 +188,115 @@ export async function offerRequestToPros(request: Request) {
         .set({ emailed: true })
         .where(eq(proOffers.id, offer.id));
     }
-    // No email on file: the same one-segment text an unsigned fixer gets,
-    // held until the morning when it is night.
+    // Every fixer is texted as well, with or without an email: texts get
+    // answers where emails often do not. Held until the morning at night.
     let texted = false;
-    if (!pro.email) {
-      try {
-        const { leadSmsText } = await import("@/lib/pro/lead-offers");
-        texted = await sendLeadOfferSms(
-          pro.phone,
-          leadSmsText(view, offerUrl(offer.token)),
-          fixerSmsTime(Date.now()),
-        );
-      } catch (error) {
-        console.error("offer SMS to a fixer without email failed", error);
-      }
+    try {
+      const { leadSmsText } = await import("@/lib/pro/lead-offers");
+      texted = await sendLeadOfferSms(
+        pro.phone,
+        leadSmsText(view, offerUrl(offer.token)),
+        fixerSmsTime(Date.now()),
+      );
+    } catch (error) {
+      console.error("offer SMS to a fixer failed", error);
     }
     trackPro(pro, "offer_sent", {
-      channel: pro.email ? "email" : "sms",
+      channel: emailed && texted ? "email+sms" : emailed ? "email" : "sms",
       delivered: emailed || texted,
       request_id: request.id,
       category: request.category,
     });
     sent.push({ ...offer, emailed });
+  }
+  return sent;
+}
+
+/** A fixer who has not answered an offer is reminded once, this long after. */
+export const OFFER_REMINDER_AFTER_MS = 30 * 60_000;
+/** An offer older than this is left alone: the moment has passed. */
+export const OFFER_REMINDER_MAX_AGE_MS = 24 * 3_600_000;
+
+/** The reminder, one plain SMS segment like the offer itself. */
+export function offerReminderText(job: string, link: string) {
+  const head = "Atvaziuoja.lt: primename, klientas dar laukia (";
+  const tail = `). Imsite ar netinka? ${link.replace(/^https?:\/\//, "")}`;
+  const room = 160 - head.length - tail.length;
+  const plain = job
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7e]/g, "")
+    .trim();
+  const shown =
+    plain.length <= room ? plain : `${plain.slice(0, Math.max(0, room - 2))}..`;
+  return `${head}${shown}${tail}`;
+}
+
+/**
+ * Whether an unanswered offer is due its one reminder now: half an hour
+ * after the fixer really got the first text (a night offer waits for the
+ * morning), never at night, never for an old offer.
+ */
+export function offerReminderDue(createdAt: number, now: number) {
+  const firstTextAt = fixerSmsTime(createdAt)?.getTime() ?? createdAt;
+  return (
+    now - firstTextAt >= OFFER_REMINDER_AFTER_MS &&
+    now - createdAt <= OFFER_REMINDER_MAX_AGE_MS &&
+    fixerSmsTime(now) === undefined
+  );
+}
+
+/**
+ * One reminder text to each signed-up fixer who was offered a job and has
+ * not answered. Skipped once any fixer said yes (the customer has an offer),
+ * when the request is closed or booked, and while texts are paused. Each
+ * offer is reminded at most once, whoever runs this and however often.
+ */
+export async function remindUnansweredOffers(now = Date.now()) {
+  if (process.env.OFFER_REMINDERS?.trim() === "off") return 0;
+  const { textsPaused } = await import("@/lib/sms-pause");
+  if (await textsPaused()) return 0;
+  const rows = await db
+    .select({ offer: proOffers, request: requests, pro: pros })
+    .from(proOffers)
+    .innerJoin(requests, eq(requests.id, proOffers.requestId))
+    .innerJoin(pros, eq(pros.id, proOffers.proId))
+    .where(
+      and(
+        eq(proOffers.status, "sent"),
+        gte(proOffers.createdAt, new Date(now - OFFER_REMINDER_MAX_AGE_MS)),
+      ),
+    );
+  const taken = new Set(
+    (
+      await db
+        .selectDistinct({ requestId: proOffers.requestId })
+        .from(proOffers)
+        .where(eq(proOffers.status, "accepted"))
+    ).map((row) => row.requestId),
+  );
+  let sent = 0;
+  for (const { offer, request, pro } of rows) {
+    if (
+      !offerReminderDue(offer.createdAt.getTime(), now) ||
+      taken.has(request.id) ||
+      request.aiTriage?.spamLikely ||
+      !requestIsOpenForOffers(request) ||
+      !fixerIsOn(pro.status) ||
+      isTestPro(pro)
+    ) {
+      continue;
+    }
+    if (!(await claimMark(`offer-remind:${offer.id}`, ONCE, now))) continue;
+    const view = offerView(request);
+    const texted = await sendLeadOfferSms(
+      pro.phone,
+      offerReminderText(view.problems || view.category, offerUrl(offer.token)),
+    );
+    if (texted) {
+      sent += 1;
+      trackPro(pro, "offer_reminded", { request_id: request.id });
+    }
   }
   return sent;
 }

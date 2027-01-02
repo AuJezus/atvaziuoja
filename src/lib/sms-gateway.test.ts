@@ -5,6 +5,7 @@ import {
   gatewayPhoneHash,
   isStopMessage,
   isYesMessage,
+  isPersonSender,
   parseInboundSms,
   plainSms,
   smsParts,
@@ -131,12 +132,29 @@ test("the gateway report counts states, lists failures and the phone's last cont
   const fakeFetch = (async (url: string | URL | Request) => {
     asked.push(String(url));
     const body = String(url).includes("/devices")
-      ? [{ id: "d1", lastSeen: "2026-12-17T07:10:00Z" }, { id: "d0", lastSeen: "2026-12-01T00:00:00Z" }]
+      ? [
+          { id: "d1", lastSeen: "2026-12-17T07:10:00Z" },
+          { id: "d0", lastSeen: "2026-12-01T00:00:00Z" },
+        ]
       : [
-          { id: "1", state: "Delivered", recipients: [{ phoneNumber: "+37060000001", state: "Delivered" }] },
+          {
+            id: "1",
+            state: "Delivered",
+            recipients: [{ phoneNumber: "+37060000001", state: "Delivered" }],
+          },
           { id: "2", state: "Pending", recipients: [] },
           { id: "3", state: "Pending" },
-          { id: "4", state: "Failed", recipients: [{ phoneNumber: "+37060000004", state: "Failed", error: "No service" }] },
+          {
+            id: "4",
+            state: "Failed",
+            recipients: [
+              {
+                phoneNumber: "+37060000004",
+                state: "Failed",
+                error: "No service",
+              },
+            ],
+          },
         ];
     return new Response(JSON.stringify(body), { status: 200 });
   }) as typeof fetch;
@@ -145,14 +163,22 @@ test("the gateway report counts states, lists failures and the phone's last cont
     new Date("2026-12-16T08:00:00Z"),
     fakeFetch,
   );
-  assert.match(asked[0], /\/messages\?from=2026-12-16T08%3A00%3A00\.000Z&limit=100$/);
+  assert.match(
+    asked[0],
+    /\/messages\?from=2026-12-16T08%3A00%3A00\.000Z&limit=100$/,
+  );
   assert.deepEqual(report.counts, { Delivered: 1, Pending: 2, Failed: 1 });
   assert.equal(report.total, 4);
-  assert.deepEqual(report.failures, [{ id: "4", phone: "+37060000004", error: "No service" }]);
+  assert.deepEqual(report.failures, [
+    { id: "4", phone: "+37060000004", error: "No service" },
+  ]);
   assert.deepEqual(report.ids, ["1", "2", "3", "4"]);
   assert.equal(report.states["4"], "Failed");
   const text = gatewayReportText(report, now, 24);
-  assert.match(text, /SMS per 24 val\.: 4 \(laukia telefono: 2, pristatyta: 1, nepavyko: 1\)/);
+  assert.match(
+    text,
+    /SMS per 24 val\.: 4 \(laukia telefono: 2, pristatyta: 1, nepavyko: 1\)/,
+  );
   assert.match(text, /Telefonas nesijungė 50 min/);
   assert.match(text, /❌ \+37060000004: No service/);
 });
@@ -198,7 +224,11 @@ test("a number is matched to the gateway's shortened hash", () => {
 
 test("a new round keeps a minute clear of texts already queued", () => {
   const now = Date.UTC(2026, 11, 17, 9, 0);
-  const taken = [new Date(now + 70_000), new Date(now + 125_000), new Date(now + 600_000)];
+  const taken = [
+    new Date(now + 70_000),
+    new Date(now + 125_000),
+    new Date(now + 600_000),
+  ];
   const times = spreadTimes(
     4,
     now,
@@ -224,7 +254,12 @@ test("Lithuanian and English texts go out in the plain SMS alphabet", () => {
     "Atvaziuoja: radome meistra jusu uzklausai. Kaina: 250-300 EUR. Patvirtinkite: https://atvaziuoja.lt/u/abc",
   );
   assert.equal(smsParts(text), 1);
-  assert.equal(smsParts("Atvažiuoja: radome meistrą jūsų užklausai. Kaina: 250–300 €. Patvirtinkite"), 2);
+  assert.equal(
+    smsParts(
+      "Atvažiuoja: radome meistrą jūsų užklausai. Kaina: 250–300 €. Patvirtinkite",
+    ),
+    2,
+  );
   const russian = "Atvaziuoja: мы нашли мастера";
   assert.equal(plainSms(russian), russian);
 });
@@ -239,9 +274,16 @@ test("texts to one number are found by number or by its hash", async () => {
           id: "a",
           state: "Failed",
           recipients: [
-            { phoneNumber: gatewayPhoneHash(phone), state: "Failed", error: "balance insufficient" },
+            {
+              phoneNumber: gatewayPhoneHash(phone),
+              state: "Failed",
+              error: "balance insufficient",
+            },
           ],
-          states: { Pending: "2026-12-17T08:41:00Z", Failed: "2026-12-17T08:41:30Z" },
+          states: {
+            Pending: "2026-12-17T08:41:00Z",
+            Failed: "2026-12-17T08:41:30Z",
+          },
         },
         {
           id: "b",
@@ -249,7 +291,11 @@ test("texts to one number are found by number or by its hash", async () => {
           recipients: [{ phoneNumber: phone, state: "Delivered" }],
           states: { Pending: "2026-12-17T09:05:00Z" },
         },
-        { id: "c", state: "Sent", recipients: [{ phoneNumber: "+37060000001" }] },
+        {
+          id: "c",
+          state: "Sent",
+          recipients: [{ phoneNumber: "+37060000001" }],
+        },
       ]),
     )) as unknown as typeof fetch;
   const texts = await gatewayTextsTo(
@@ -268,7 +314,16 @@ test("texts to one number are found by number or by its hash", async () => {
 });
 
 test("a short agreeing reply is recognised, a refusal or a question is not", () => {
-  for (const text of ["gerai", "Gerai.", "Taip, imu", "ok", "OK!", "Tinka", "да", "Хорошо"]) {
+  for (const text of [
+    "gerai",
+    "Gerai.",
+    "Taip, imu",
+    "ok",
+    "OK!",
+    "Tinka",
+    "да",
+    "Хорошо",
+  ]) {
     assert.equal(isYesMessage(text), true, text);
   }
   for (const text of [
@@ -282,5 +337,22 @@ test("a short agreeing reply is recognised, a refusal or a question is not", () 
     "Gerai, bet pirma noriu suzinoti daugiau apie salygas, paskambinkite man rytoj po pietu",
   ]) {
     assert.equal(isYesMessage(text), false, text);
+  }
+});
+
+test("only a full phone number counts as a person writing to us", () => {
+  for (const sender of ["+37061111111", "861111111", "+370 611 11111"]) {
+    assert.equal(isPersonSender(sender), true, sender);
+  }
+  for (const sender of [
+    "Regitra",
+    "Omniva",
+    "EZYS",
+    "Facebook",
+    "+1888",
+    "1685",
+    "+1301",
+  ]) {
+    assert.equal(isPersonSender(sender), false, sender);
   }
 });
