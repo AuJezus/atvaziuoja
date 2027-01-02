@@ -65,8 +65,6 @@ export default defineAgent({
     let caller: string | null = null;
     let problem: string | null = null;
     const actions: CallAction[] = [];
-    let askedToConfirm = false;
-    let pendingPass: { topic: string; text: string } | null = null;
     const passed = new Set<string>();
     let lookedUp = false;
     let timeChangeRefused = false;
@@ -222,18 +220,17 @@ export default defineAgent({
               timeChangeRefused = true;
               return 'Not passed on. A fixer changes the time of his job himself: call send_my_link with that job code (again, if the link was sent earlier) and tell him the SMS link lets him pick the new day and hour, and that the customer has to agree; until then the old time stands. If he also said he is late or cannot come, pass only that part with pass_to_team, without the time change.';
             }
-            if (!caller_confirmed && !askedToConfirm) {
-              askedToConfirm = true;
-              // Kept, and sent when the call ends if it is never confirmed.
-              pendingPass = { topic, text };
-              return 'Not passed on yet. Let the caller finish, then repeat the request back in one short sentence and ask whether it is right. Call pass_to_team again with caller_confirmed true once they confirm or correct it.';
-            }
-            pendingPass = null;
-            askedToConfirm = false;
+            // Sent at once even when not read back yet, so "passed on" is
+            // never said about a message that did not go; a correction after
+            // the read-back goes out as a second message.
             passed.add(text);
-            actions.push({ kind: `perduota: ${topic}`, text });
-            const done = await askSite('action', { caller, test, kind: 'pass', topic, text });
-            console.log('[pass_to_team]', done?.ok ? 'passed' : 'noted only');
+            const label = caller_confirmed ? topic : `${topic} (nepatikslinta)`;
+            actions.push({ kind: `perduota: ${label}`, text });
+            const done = await askSite('action', { caller, test, kind: 'pass', topic: label, text });
+            console.log('[pass_to_team]', done?.ok ? 'passed' : 'noted only', caller_confirmed ? '' : 'unconfirmed');
+            if (!caller_confirmed) {
+              return 'Passed on as the caller said it. Now repeat it back in one short sentence and ask whether it is right. Only if the caller corrects something, call pass_to_team again with the corrected text and caller_confirmed true.';
+            }
             return done?.ok
               ? 'Passed on. Tell the caller the team got it and will answer by SMS.'
               : 'Noted for the team. Tell the caller it will be passed on and answered by SMS.';
@@ -248,7 +245,7 @@ export default defineAgent({
           execute: async () => {
             // A call that sounded like an order but saved nothing: one chance
             // to save it before the line is closed.
-            const nothingDone = !job && !lookedUp && actions.length === 0 && !pendingPass;
+            const nothingDone = !job && !lookedUp && actions.length === 0;
             if (nothingDone && !endWarned && Date.now() - started > 45_000) {
               endWarned = true;
               console.log('[end_call] refused once: nothing saved');
@@ -325,7 +322,7 @@ export default defineAgent({
       if (event.isFinal) {
         if (event.transcript.trim()) {
           lastCallerWords = now;
-          if (GOODBYE.test(event.transcript)) callerSaidBye = now;
+          if (GOODBYE.test(event.transcript)) callerSaidBye ??= now;
           // Only a real new sentence takes a goodbye back, not a "thanks".
           else if (event.transcript.trim().split(/\s+/).length > 3) callerSaidBye = null;
         }
@@ -395,12 +392,6 @@ export default defineAgent({
 
     // Whatever ends the call (caller hangs up, goodbye, failure), ops hear of it.
     ctx.addShutdownCallback(async () => {
-      if (pendingPass) {
-        // Asked to be read back and never confirmed: the team still gets it.
-        const { topic, text } = pendingPass;
-        actions.push({ kind: `perduota (nepatikslinta): ${topic}`, text });
-        await askSite('action', { caller, test, kind: 'pass', topic: `${topic} (nepatikslinta)`, text });
-      }
       await sendReport({
         caller,
         seconds: Math.round((Date.now() - started) / 1000),
