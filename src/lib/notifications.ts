@@ -4,7 +4,11 @@ import { nanoid } from "nanoid";
 import { claimMark } from "@/lib/ops-marks";
 import { recordSms, sentJustNow } from "@/lib/sms-history";
 import { Resend } from "resend";
-import { callSummary, type CallResult } from "@/lib/ai-calls";
+import {
+  callSummary,
+  type CallFollowUp,
+  type CallResult,
+} from "@/lib/ai-calls";
 import twilio from "twilio";
 import { countSentSms } from "@/lib/sms-allowance";
 import {
@@ -765,8 +769,16 @@ export async function notifyOpsSmsStatus(
 }
 
 /** What the AI learned on a call it answered, passed on to ops. */
-export async function notifyOpsAiCall(result: CallResult) {
-  await sendTelegram(callSummary(result));
+export async function notifyOpsAiCall(
+  result: CallResult,
+  followUp: CallFollowUp = null,
+) {
+  await sendTelegram(callSummary(result, followUp));
+}
+
+/** After a call the assistant answered: the caller's link to their form. */
+export function sendCallFollowUpSms(phone: string, text: string) {
+  return sendSms(phone, text, { priority: SMS_PRIORITY_CUSTOMER });
 }
 
 /** Ops note that a request went out to unsigned fixers by SMS. */

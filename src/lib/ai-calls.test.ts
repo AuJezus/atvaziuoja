@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { callSummary, isCallAgent, parseCallResult } from "./ai-calls";
+import {
+  callDraftValues,
+  callFollowUpText,
+  callSummary,
+  isCallAgent,
+  parseCallResult,
+} from "./ai-calls";
 
 test("only the agent holding the secret may report a call", () => {
   const env = { AI_CALL_SECRET: "s3cret" };
@@ -14,7 +20,12 @@ test("a full report becomes a Telegram note with the job and the talk", () => {
   const result = parseCallResult({
     caller: "+37061234567",
     seconds: 94.6,
-    job: { problem: " Laša čiaupas ", address: "Žirmūnų g. 1", when: "rytoj", name: "Ona" },
+    job: {
+      problem: " Laša čiaupas ",
+      address: "Žirmūnų g. 1",
+      when: "rytoj",
+      name: "Ona",
+    },
     transcript: [
       { who: "caller", text: "Laša čiaupas virtuvėje" },
       { who: "ai", text: "Koks adresas?" },
@@ -30,13 +41,58 @@ test("a full report becomes a Telegram note with the job and the talk", () => {
 });
 
 test("a call without a saved job still reaches ops", () => {
-  const result = parseCallResult({ caller: "not a number <b>", seconds: -3, job: { address: "x" } });
-  assert.deepEqual(result, { caller: null, seconds: 0, job: null, transcript: [], problem: null });
+  const result = parseCallResult({
+    caller: "not a number <b>",
+    seconds: -3,
+    job: { address: "x" },
+  });
+  assert.deepEqual(result, {
+    caller: null,
+    seconds: 0,
+    job: null,
+    transcript: [],
+    problem: null,
+  });
   assert.match(callSummary(result!), /Užsakymas neužrašytas/);
   assert.equal(parseCallResult("nope"), null);
 });
 
 test("a failure on our side is flagged in the note", () => {
-  const result = parseCallResult({ caller: "+37061234567", seconds: 4, problem: "Gemini neatsakė" });
+  const result = parseCallResult({
+    caller: "+37061234567",
+    seconds: 4,
+    problem: "Gemini neatsakė",
+  });
   assert.match(callSummary(result!), /⚠️ Gemini neatsakė/);
+});
+
+test("the caller's form starts with what was written down, and the text fits one SMS", () => {
+  const values = callDraftValues(
+    {
+      problem: "Bėga klozetas",
+      address: "Perkūnkiemis",
+      when: "rytoj",
+      name: "Jonas",
+      note: null,
+    },
+    "+37061234567",
+  );
+  assert.equal(values.description, "Bėga klozetas\nLaikas: rytoj");
+  assert.equal(values.phone, "+37061234567");
+  const text = callFollowUpText(
+    "https://atvaziuoja.lt/uzklausa?draft=abcdefgh12345678",
+  );
+  assert.ok(text.length <= 160, String(text.length));
+  assert.match(text, /atvaziuoja\.lt\/uzklausa\?draft=abcdefgh12345678$/);
+  assert.ok(/^[\x20-\x7e]+$/.test(text));
+});
+
+test("the ops note says whether the caller got the link", () => {
+  const result = parseCallResult({
+    caller: "+37061234567",
+    seconds: 40,
+    job: { problem: "Bėga klozetas" },
+  });
+  assert.match(callSummary(result!, "sent"), /išsiųsta SMS su nuoroda/);
+  assert.match(callSummary(result!, "not-sent"), /NEIŠSIŲSTA/);
 });
