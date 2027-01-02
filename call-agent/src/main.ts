@@ -200,6 +200,13 @@ export default defineAgent({
               return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
             }
             ending = true;
+            // The closing is often still being spoken when the model asks to
+            // hang up: let it finish, so the caller hears all of it.
+            const waitUntil = Date.now() + 15_000;
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            while (session.agentState === 'speaking' && Date.now() < waitUntil) {
+              await new Promise((resolve) => setTimeout(resolve, 200));
+            }
             return hangUp.execute(args, options);
           },
         }),
