@@ -20,6 +20,7 @@ import {
   GREETING_INSTRUCTIONS,
   STILL_THERE_INSTRUCTIONS,
   WRAP_UP_INSTRUCTIONS,
+  GOODBYE,
 } from './script.ts';
 
 // Local runs read LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
@@ -38,6 +39,10 @@ const AFTER_CLOSING_MS = 12_000;
 const SILENCE_MS = 20_000;
 /** A greeting that has not started by now is treated as a failed call. */
 const GREETING_WAIT_MS = 12_000;
+/** Both sides said goodbye and the line is quiet for this long: hang up. */
+const AFTER_GOODBYE_MS = 6_000;
+/** No single answer lasts this long: a "speaking" state older than this is stuck. */
+const STUCK_STATE_MS = 40_000;
 /** "We cannot answer right now, you will get a text", recorded in Lithuanian. */
 const SORRY_AUDIO = fileURLToPath(new URL('../assets/sorry-lt.wav', import.meta.url));
 
@@ -297,8 +302,11 @@ export default defineAgent({
     // assistant has already answered it, so a sentence counts as unanswered
     // only when the assistant has not started speaking since it began.
     let turnBegan: number | null = null;
+    let stateSince = Date.now();
+    let callerSaidBye: number | null = null;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
+      stateSince = Date.now();
       if (event.newState === 'speaking') {
         lastSpeechStart = Date.now();
         spoke = true;
@@ -314,7 +322,10 @@ export default defineAgent({
       // Still talking: the wait starts over with every new piece of text.
       if (waitingSince) waitingSince = now;
       if (event.isFinal) {
-        if (event.transcript.trim()) lastCallerWords = now;
+        if (event.transcript.trim()) {
+          lastCallerWords = now;
+          callerSaidBye = GOODBYE.test(event.transcript) ? now : null;
+        }
         const answered = lastSpeechStart >= turnBegan;
         turnBegan = null;
         waitingSince = event.transcript.trim() && !answered ? now : null;
@@ -323,26 +334,31 @@ export default defineAgent({
     const watchdog = setInterval(() => {
       if (gaveUp || ending || !spoke) return;
       const now = Date.now();
+      // A state that never changes is a stuck one; it must not switch the
+      // watchdog off for the rest of the call.
+      const state = now - stateSince > STUCK_STATE_MS ? 'listening' : session.agentState;
+      const quiet = state !== 'speaking' && state !== 'thinking';
       // The order is saved, the closing is said and nobody speaks: the call
       // is over even when the assistant forgets to hang up.
-      if (
-        savedAt &&
-        now - savedAt > 8_000 &&
-        session.agentState !== 'speaking' &&
-        session.agentState !== 'thinking' &&
-        now - lastHeard > AFTER_CLOSING_MS
-      ) {
+      if (savedAt && now - savedAt > 8_000 && quiet && now - lastHeard > AFTER_CLOSING_MS) {
         ending = true;
+        console.log('[auto close] after the closing');
+        return void ctx.deleteRoom();
+      }
+      // The caller said goodbye, the assistant answered it and nobody speaks.
+      if (callerSaidBye && lastSpeechStart > callerSaidBye && quiet && now - lastHeard > AFTER_GOODBYE_MS) {
+        ending = true;
+        console.log('[auto close] after the goodbye');
         return void ctx.deleteRoom();
       }
       // While the assistant talks, nothing is owed: a caller's sentence whose
       // text arrives late must not count as unanswered once the answer ends.
-      if (session.agentState === 'speaking') {
+      if (state === 'speaking') {
         lastHeard = now;
         waitingSince = null;
         return;
       }
-      if (session.agentState === 'thinking') {
+      if (state === 'thinking') {
         lastHeard = now;
         if (waitingSince) waitingSince = now;
         return;

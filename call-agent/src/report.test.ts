@@ -96,3 +96,13 @@ test('only our own dispatch metadata turns a call into a practice call', () => {
     assert.ok(roleOf(JSON.stringify({ test: scenario.role })));
   }
 });
+
+test('a goodbye is recognised in three languages and not inside other words', async () => {
+  const { GOODBYE } = await import('./script.ts');
+  for (const bye of ['Ačiū, viso gero.', 'Gerai, iki!', 'Спасибо, до свидания', 'Thanks, bye']) {
+    assert.ok(GOODBYE.test(bye), bye);
+  }
+  for (const other of ['Tikiu, kad pavyks', 'Reikia sutaisyti čiaupą', 'Покажите заказ']) {
+    assert.ok(!GOODBYE.test(other), other);
+  }
+});
