@@ -42,7 +42,7 @@ export default defineAgent({
             problem: z
               .string()
               .describe("What is broken or what work is needed, in the caller's language"),
-            address: z.string().optional().describe('Street address or district in Vilnius'),
+            address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
             name: z.string().optional().describe("Caller's name"),
             note: z
@@ -52,7 +52,7 @@ export default defineAgent({
           }),
           execute: async (saved) => {
             job = saved;
-            return 'Saved. Tell the caller a person will call back, then say goodbye.';
+            return 'Saved. Tell the caller they will get an SMS to this number, then say goodbye.';
           },
         }),
         // Hangs up for the phone caller too, by closing the room.
