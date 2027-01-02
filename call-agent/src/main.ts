@@ -383,6 +383,15 @@ export default defineAgent({
       if (item.role !== 'assistant' || ending) return;
       const said = item.textContent ?? '';
       lastSaid = said;
+      // Russian said to a caller whose words are Lithuanian (with slang mixed in).
+      if (languageReminders < 2 && languageOf(said) === 'ru' && /[ąčęėįšųūž]/i.test(lastCallerText) && !/[а-яё]/i.test(lastCallerText)) {
+        languageReminders += 1;
+        console.log('[wrong language] reminding the assistant lt');
+        session.generateReply({
+          instructions: 'Ką tik kalbėjai rusiškai, bet skambinantysis kalba lietuviškai (tik įterpia rusiškų žodžių). Trumpai pakartok tą patį lietuviškai ir toliau kalbėk tik lietuviškai.',
+        });
+        return;
+      }
       // Lithuanian said to a caller who speaks English or Russian.
       const theirs = languageOf(lastCallerText);
       if (languageReminders < 2 && (theirs === 'en' || theirs === 'ru') && languageOf(said) === 'lt') {
