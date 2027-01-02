@@ -9,10 +9,14 @@ export type SavedJob = {
 
 export type CallLine = { who: 'caller' | 'ai'; text: string };
 
+/** Something the assistant did for the caller or passed on to the team. */
+export type CallAction = { kind: string; text: string };
+
 export type CallReport = {
   caller: string | null;
   seconds: number;
   job: SavedJob | null;
+  actions: CallAction[];
   transcript: CallLine[];
   problem: string | null;
 };
@@ -74,4 +78,33 @@ export async function sendReport(
     }
   }
   return false;
+}
+
+/**
+ * Asks the site something about the caller or has it act for them. The
+ * caller's number comes from the phone network, never from the conversation.
+ * Returns null when the site cannot be reached, so the call carries on.
+ */
+export async function askSite(
+  path: 'context' | 'action',
+  body: Record<string, unknown>,
+  env: Record<string, string | undefined> = process.env,
+  fetchFn: typeof fetch = fetch,
+): Promise<Record<string, unknown> | null> {
+  const url = env.SITE_URL?.trim().replace(/\/$/, '');
+  const secret = env.AI_CALL_SECRET?.trim();
+  if (!url || !secret) return null;
+  try {
+    const res = await fetchFn(`${url}/api/calls/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${secret}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as Record<string, unknown>;
+  } catch (error) {
+    console.error('[site call failed]', path, error);
+    return null;
+  }
 }

@@ -29,10 +29,14 @@ export type SavedJob = {
 
 export type CallLine = { who: "caller" | "ai"; text: string };
 
+/** Something the assistant did for the caller or passed on during a call. */
+export type CallAction = { kind: string; text: string };
+
 export type CallResult = {
   caller: string | null;
   seconds: number;
   job: SavedJob | null;
+  actions: CallAction[];
   transcript: CallLine[];
   /** Set when the call broke off because something failed on our side. */
   problem: string | null;
@@ -75,7 +79,18 @@ export function parseCallResult(body: unknown): CallResult | null {
       }
     }
   }
+  const actions: CallAction[] = [];
+  if (Array.isArray(report.actions)) {
+    for (const action of report.actions.slice(0, 20)) {
+      if (!action || typeof action !== "object") continue;
+      const { kind, text: what } = action as { kind?: unknown; text?: unknown };
+      const cleanKind = text(kind, 40);
+      if (cleanKind)
+        actions.push({ kind: cleanKind, text: text(what, 600) ?? "" });
+    }
+  }
   return {
+    actions,
     caller: caller && /^\+?[\d\s]{5,20}$/.test(caller) ? caller : null,
     seconds: Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : 0,
     job: parseJob(report.job),
@@ -134,8 +149,13 @@ export function callSummary(result: CallResult, followUp: CallFollowUp = null) {
     );
   } else {
     lines.push(
-      "Užsakymas neužrašytas. Perskambinkite, jei numeris nepažįstamas.",
+      result.actions.length
+        ? "Naujas užsakymas neužrašytas."
+        : "Užsakymas neužrašytas. Perskambinkite, jei numeris nepažįstamas.",
     );
+  }
+  for (const action of result.actions) {
+    lines.push(`➡️ ${action.kind}${action.text ? `: ${action.text}` : ""}`);
   }
   if (result.problem) lines.push(`⚠️ ${result.problem}`);
   if (result.transcript.length) {

@@ -41,6 +41,7 @@ import { attributionLabel } from "@/lib/attribution";
 import { normalizePhone, sendManualSms } from "@/lib/notifications";
 import { setTextsPaused, textsPaused, textsPauseState } from "@/lib/sms-pause";
 import { plainSms, smsParts } from "@/lib/sms-gateway";
+import { recentCalls } from "@/lib/call-assistant";
 import { recentSms } from "@/lib/sms-history";
 import { sendOfferToCustomer } from "@/lib/pro/customer-offers";
 import {
@@ -510,6 +511,19 @@ export const adminTools: Tool[] = [
           }
         : { paused: false };
     },
+  ),
+  tool(
+    "list_calls",
+    "Read the phone calls the AI assistant answered, newest first: time, caller's number, length, the job it wrote down, what it did or passed on, and the whole conversation. With phone, only that caller's calls. Covers calls since 2027-01-02.",
+    {
+      phone: z.string().min(6).max(20).optional(),
+      limit: z.number().int().min(1).max(50).optional(),
+    },
+    async (args) => {
+      const phone = args.phone ? normalizePhone(args.phone) : null;
+      return { calls: await recentCalls(phone, args.limit ?? 10) };
+    },
+    true,
   ),
   tool(
     "list_texts",

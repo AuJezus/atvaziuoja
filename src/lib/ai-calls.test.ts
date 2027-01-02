@@ -50,6 +50,7 @@ test("a call without a saved job still reaches ops", () => {
     caller: null,
     seconds: 0,
     job: null,
+    actions: [],
     transcript: [],
     problem: null,
   });
@@ -95,4 +96,19 @@ test("the ops note says whether the caller got the link", () => {
   });
   assert.match(callSummary(result!, "sent"), /išsiųsta SMS su nuoroda/);
   assert.match(callSummary(result!, "not-sent"), /NEIŠSIŲSTA/);
+});
+
+test("what the assistant did in the call is kept and shown to ops", () => {
+  const result = parseCallResult({
+    caller: "+37061234567",
+    seconds: 50,
+    actions: [
+      { kind: "perduota: atšaukimas", text: "Nori atšaukti rytojaus vizitą" },
+      { nope: 1 },
+    ],
+  });
+  assert.equal(result!.actions.length, 1);
+  const note = callSummary(result!);
+  assert.match(note, /➡️ perduota: atšaukimas: Nori atšaukti/);
+  assert.match(note, /Naujas užsakymas neužrašytas\./);
 });

@@ -638,6 +638,31 @@ export const opsMarks = sqliteTable("ops_marks", {
 
 export type OpsMark = typeof opsMarks.$inferSelect;
 
+/**
+ * Every phone call the AI assistant answered: who called, what was written
+ * down, what the assistant did for them and the whole conversation.
+ */
+export const calls = sqliteTable(
+  "calls",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    caller: text("caller"),
+    seconds: integer("seconds").notNull().default(0),
+    job: text("job", { mode: "json" }).$type<Record<string, unknown> | null>(),
+    actions: text("actions", { mode: "json" })
+      .$type<{ kind: string; text: string }[]>()
+      .notNull(),
+    transcript: text("transcript", { mode: "json" })
+      .$type<{ who: string; text: string }[]>()
+      .notNull(),
+    problem: text("problem"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("calls_created_idx").on(table.createdAt)],
+);
+
 export type Request = typeof requests.$inferSelect;
 export type NewRequest = typeof requests.$inferInsert;
 
