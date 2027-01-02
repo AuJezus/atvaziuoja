@@ -69,6 +69,7 @@ import {
   askOtherTime,
   sendOfferToCustomer,
 } from "@/lib/pro/customer-offers";
+import { answerVisitChange } from "@/lib/pro/visit-changes";
 import { trackPro, trackRequest } from "@/lib/server-analytics";
 
 const STATUS_PAGE_ROUTE = "/[locale]/uzklausa/[code]";
@@ -424,6 +425,24 @@ export async function answerCustomerOfferAction(formData: FormData) {
   }
 
   return answerCustomerOffer(publicCode, offerId, answer === "accepted");
+}
+
+/** The customer's yes or no to the fixer's new visit time. */
+export async function answerVisitChangeAction(formData: FormData) {
+  const answer = formData.get("answer");
+  if (answer !== "agreed" && answer !== "refused") return { error: "notFound" };
+  const budget = await rateLimitAction("cancel", CANCEL_RULES);
+  if (!budget.ok) return { error: "tooManyRequests" };
+  try {
+    return await answerVisitChange(
+      String(formData.get("publicCode") ?? ""),
+      String(formData.get("changeId") ?? ""),
+      answer === "agreed",
+    );
+  } catch (error) {
+    console.error("answerVisitChangeAction failed", error);
+    return { error: "saveFailed" };
+  }
 }
 
 /** The customer's review of a finished job, from their status page. */

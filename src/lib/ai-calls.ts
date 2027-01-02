@@ -25,7 +25,11 @@ export type SavedJob = {
   when: string | null;
   name: string | null;
   note: string | null;
+  /** The language the caller spoke, so texts to them follow it. */
+  language: CallLanguage | null;
 };
+
+export type CallLanguage = "lt" | "en" | "ru";
 
 export type CallLine = { who: "caller" | "ai"; text: string };
 
@@ -59,6 +63,10 @@ function parseJob(value: unknown): SavedJob | null {
     when: text(job.when, 200),
     name: text(job.name, 120),
     note: text(job.note, 600),
+    language:
+      job.language === "lt" || job.language === "en" || job.language === "ru"
+        ? job.language
+        : null,
   };
 }
 
@@ -121,8 +129,13 @@ export function callDraftValues(job: SavedJob, caller: string) {
 }
 
 /** The text a caller gets after the call, with their form's link. */
-export function callFollowUpText(link: string) {
-  return `Atvaziuoja.lt: aciu uz skambuti. Patikrinkite uzsakyma, nurodykite tikslu adresa ir issiuskite: ${link.replace(/^https?:\/\//, "")}`;
+export function callFollowUpText(link: string, language?: CallLanguage | null) {
+  const short = link.replace(/^https?:\/\//, "");
+  if (language === "en")
+    return `Atvaziuoja.lt: thank you for calling. Please check your order, add the exact address and send it: ${short}`;
+  if (language === "ru")
+    return `Atvaziuoja.lt: спасибо за звонок. Проверьте заказ, укажите точный адрес и отправьте: ${short}`;
+  return `Atvaziuoja.lt: aciu uz skambuti. Patikrinkite uzsakyma, nurodykite tikslu adresa ir issiuskite: ${short}`;
 }
 
 /** What became of the text to the caller, for the ops note. */

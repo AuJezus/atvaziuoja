@@ -15,6 +15,7 @@ import {
   proSessions,
   requests,
   reviews,
+  visitChanges,
   smsLog,
   smsMessages,
   type NewPro,
@@ -24,6 +25,7 @@ import {
 /** Empties every table a flow test writes to, children first. */
 export async function clearDb() {
   for (const table of [
+    visitChanges,
     reviews,
     jobCloseouts,
     proDocuments,

@@ -51,6 +51,10 @@ import {
   type CustomerOffer,
 } from "@/lib/pro/customer-offer-texts";
 import { EMAIL_LINK_MINUTES } from "@/lib/pro/auth";
+import {
+  customerVisitChangeMessage,
+  proVisitChangeAnswerSms,
+} from "@/lib/pro/visit-change-texts";
 import { proCloseoutSms, reviewRequestMessage } from "@/lib/closeout/texts";
 
 type TelegramButton = { text: string; url: string };
@@ -1152,5 +1156,66 @@ export async function notifyOpsCustomerReport(
       `Klientas: ${request.name}, ${request.phone}`,
     ].join("\n"),
     [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}#closeout`) }],
+  );
+}
+
+/** Asks the customer to agree to the time the booked fixer proposes. */
+export async function notifyCustomerVisitChange(
+  request: Request,
+  change: { who: string; when: string; was: string | null },
+) {
+  const { customerLink } = requestSummary(request);
+  const message = customerVisitChangeMessage(request, change, customerLink);
+  const [email, sms] = await Promise.all([
+    sendEmail(request.email, message.subject, message.html),
+    sendSms(request.phone, message.sms),
+  ]);
+  return { email, sms };
+}
+
+/** Texts the fixer the customer's answer to their new time. */
+export function notifyProVisitChangeAnswer(
+  pro: Pro,
+  agreed: boolean,
+  code: string,
+  when: string | null,
+) {
+  return sendSms(pro.phone, proVisitChangeAnswerSms(agreed, code, when), {
+    priority: SMS_PRIORITY_JOB,
+    sendAt: fixerSmsTime(Date.now()),
+  });
+}
+
+/** Ops note for each step of a fixer's wish to move a visit. */
+export async function notifyOpsVisitChange(
+  request: Request,
+  fixer: string,
+  step:
+    | { kind: "asked"; when: string; told: { email: boolean; sms: boolean } }
+    | { kind: "agreed"; when: string }
+    | { kind: "refused"; when: string },
+) {
+  const lines =
+    step.kind === "asked"
+      ? [
+          `🕒 ${request.publicCode}: ${fixer} prašo perkelti vizitą`,
+          `Naujas laikas: ${step.when}. Dabar: ${request.arrivalWindow ?? "?"}`,
+          step.told.email || step.told.sms
+            ? `Klientui nusiųsta: ${[step.told.sms ? "SMS" : "", step.told.email ? "el. laiškas" : ""].filter(Boolean).join(", ")}. Laukiame jo atsakymo.`
+            : "⚠️ Klientui NEPRANEŠTA (nei SMS, nei laiškas): susisiekite su juo.",
+        ]
+      : step.kind === "agreed"
+        ? [
+            `✅ ${request.publicCode}: klientas sutiko perkelti vizitą`,
+            `Naujas laikas: ${step.when}. Meistras: ${fixer}`,
+          ]
+        : [
+            `⚠️ ${request.publicCode}: klientas NESUTIKO perkelti vizito`,
+            `${fixer} siūlė: ${step.when}. Vizitas lieka: ${request.arrivalWindow ?? "?"}`,
+            "Jei meistras tuo laiku negali, reikia ieškoti kito arba tartis.",
+          ];
+  await sendTelegram(
+    [...lines, `Klientas: ${request.name}, ${request.phone}`].join("\n"),
+    [{ text: "📋 Užklausa", url: adminUrl(`/${request.id}`) }],
   );
 }

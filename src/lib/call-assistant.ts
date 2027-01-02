@@ -1,11 +1,19 @@
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { calls, fixerLeads, pros, requests, type Request } from "@/db/schema";
+import {
+  calls,
+  fixerLeads,
+  proOffers,
+  pros,
+  requests,
+  type Request,
+} from "@/db/schema";
 import { getCategory, getProblemLabels } from "@/config/catalog";
 import type { CallResult } from "@/lib/ai-calls";
 import { statusUrl } from "@/lib/app-url";
 import { normalizePhone } from "@/lib/notifications-phone";
 import { createLoginLink } from "@/lib/pro/auth";
+import { offerUrl } from "@/lib/pro/offers";
 
 /**
  * What the phone assistant may know and do for a caller. Everything here is
@@ -145,6 +153,30 @@ export async function callerLink(
     .where(and(eq(pros.phone, phone), inArray(pros.status, ["new", "active"])))
     .limit(1);
   if (pro) {
+    // A booked job has its own link, where the fixer can also ask the
+    // customer for another time; it is the same link we texted them before.
+    const wantedJob = code?.trim().toUpperCase();
+    const booked = await db
+      .select({ code: requests.publicCode, token: proOffers.token })
+      .from(requests)
+      .innerJoin(
+        proOffers,
+        and(
+          eq(proOffers.requestId, requests.id),
+          eq(proOffers.proId, requests.proId),
+        ),
+      )
+      .where(and(eq(requests.proId, pro.id), eq(requests.status, "confirmed")))
+      .orderBy(desc(requests.createdAt));
+    const job =
+      booked.find((row) => row.code.toUpperCase() === wantedJob) ??
+      (booked.length === 1 ? booked[0] : undefined);
+    if (job) {
+      return {
+        to: pro.phone,
+        text: `Atvaziuoja.lt: darbas ${job.code}. Laiko keitimas ir detales: ${offerUrl(job.token).replace(/^https?:\/\//, "")}`,
+      };
+    }
     return {
       to: pro.phone,
       text: `Atvaziuoja.lt: nuoroda i jusu darbus ir uzsakymus (galioja 24 val.): ${(await createLoginLink(pro.id, DAY)).replace(/^https?:\/\//, "")}`,
@@ -160,9 +192,18 @@ export async function callerLink(
     own.find((row) => !["done", "cancelled"].includes(row.status)) ??
     own[0];
   if (!request) return null;
+  const link = statusUrl(request.publicCode, request.locale).replace(
+    /^https?:\/\//,
+    "",
+  );
   return {
     to: request.phone,
-    text: `Atvaziuoja.lt: jusu uzsakymas ${request.publicCode}. Busena ir kito laiko prasymas cia: ${statusUrl(request.publicCode, request.locale).replace(/^https?:\/\//, "")}`,
+    text:
+      request.locale === "en"
+        ? `Atvaziuoja.lt: your order ${request.publicCode}. Status and asking for another time: ${link}`
+        : request.locale === "ru"
+          ? `Atvaziuoja.lt: ваш заказ ${request.publicCode}. Статус и просьба о другом времени: ${link}`
+          : `Atvaziuoja.lt: jusu uzsakymas ${request.publicCode}. Busena ir kito laiko prasymas cia: ${link}`,
   };
 }
 

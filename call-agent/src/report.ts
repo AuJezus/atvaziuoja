@@ -5,6 +5,7 @@ export type SavedJob = {
   when?: string | undefined;
   name?: string | undefined;
   note?: string | undefined;
+  language?: 'lt' | 'en' | 'ru' | undefined;
 };
 
 export type CallLine = { who: 'caller' | 'ai'; text: string };

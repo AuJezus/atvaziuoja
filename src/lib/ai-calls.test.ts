@@ -75,6 +75,7 @@ test("the caller's form starts with what was written down, and the text fits one
       when: "rytoj",
       name: "Jonas",
       note: null,
+      language: null,
     },
     "+37061234567",
   );
@@ -86,6 +87,24 @@ test("the caller's form starts with what was written down, and the text fits one
   assert.ok(text.length <= 160, String(text.length));
   assert.match(text, /atvaziuoja\.lt\/uzklausa\?draft=abcdefgh12345678$/);
   assert.ok(/^[\x20-\x7e]+$/.test(text));
+});
+
+test("the after-call text follows the language the caller spoke", () => {
+  const spoke = (language: unknown) =>
+    parseCallResult({
+      caller: "+37061234567",
+      seconds: 30,
+      job: { problem: "x", language },
+    })!.job!.language;
+  assert.equal(spoke("ru"), "ru");
+  assert.equal(spoke("en"), "en");
+  assert.equal(spoke("de"), null);
+  const link = "https://atvaziuoja.lt/en/uzklausa?draft=abcdefgh12345678";
+  const english = callFollowUpText(link, "en");
+  assert.match(english, /thank you for calling/);
+  assert.ok(english.length <= 160 && /^[\x20-\x7e]+$/.test(english));
+  assert.match(callFollowUpText(link, "ru"), /спасибо за звонок/);
+  assert.match(callFollowUpText(link, null), /aciu uz skambuti/);
 });
 
 test("the ops note says whether the caller got the link", () => {

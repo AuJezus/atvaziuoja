@@ -27,6 +27,7 @@ import {
   moveVisit,
 } from "@/lib/closeout/service";
 import { cleanFinalPrice } from "@/lib/closeout/texts";
+import { proposeVisitChange } from "@/lib/pro/visit-changes";
 import {
   cleanQuote,
   loadOfferByToken,
@@ -215,4 +216,29 @@ export async function closeOutFromOfferAction(formData: FormData) {
     await closeOutNotDone({ request, reason: outcome, via: "link" });
   }
   redirect(back);
+}
+
+/**
+ * Before the visit, on the booked fixer's own link: "I cannot come then,
+ * here is another time". The customer is asked to agree.
+ */
+export async function proposeVisitChangeFromOfferAction(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const row = /^[\w-]{20,40}$/.test(token)
+    ? await loadOfferByToken(token)
+    : null;
+  if (!row) redirect("/");
+  const back = `/p/${token}`;
+  const result = await proposeVisitChange({
+    request: row.request,
+    pro: row.pro,
+    day: String(formData.get("day") ?? ""),
+    time: formData.get("time"),
+  });
+  if ("error" in result) {
+    redirect(
+      result.error === "notYours" ? back : `${back}?klaida=laikas#laikas`,
+    );
+  }
+  redirect(`${back}#laikas`);
 }

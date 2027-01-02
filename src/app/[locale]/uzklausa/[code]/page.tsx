@@ -28,6 +28,8 @@ import {
   customerAwaitsNewTime,
   loadCustomerOffers,
 } from "@/lib/pro/customer-offers";
+import { loadCustomerVisitChange } from "@/lib/pro/visit-changes";
+import { VisitChangeCard } from "@/components/status/visit-change-card";
 import { todayKey } from "@/lib/pro/time";
 import { Badge } from "@/components/ui/badge";
 import { localePath } from "@/lib/seo";
@@ -84,6 +86,7 @@ export default async function StatusPage({ params, searchParams }: Props) {
     offers.length === 0 && (await customerAwaitsNewTime(request));
 
   const aftercare = await loadCustomerAftercare(request);
+  const visitChange = await loadCustomerVisitChange(request);
 
   const t = await getTranslations({ locale, namespace: "status" });
   const tHome = await getTranslations({ locale, namespace: "home.reviews" });
@@ -177,6 +180,14 @@ export default async function StatusPage({ params, searchParams }: Props) {
                   </p>
                 )}
               </div>
+            )}
+
+            {visitChange && (
+              <VisitChangeCard
+                publicCode={request.publicCode}
+                change={visitChange}
+                who={request.meistrasName}
+              />
             )}
 
             {request.status === "confirmed" && aftercare.canReport && (

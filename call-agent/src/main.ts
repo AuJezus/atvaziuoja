@@ -53,6 +53,10 @@ export default defineAgent({
             address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
             name: z.string().optional().describe("Caller's name"),
+            language: z
+              .enum(['lt', 'en', 'ru'])
+              .optional()
+              .describe('The language the caller spoke: lt, en or ru. For any other language use en.'),
             note: z
               .string()
               .optional()
