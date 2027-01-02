@@ -44,7 +44,25 @@ export type CallResult = {
   transcript: CallLine[];
   /** Set when the call broke off because something failed on our side. */
   problem: string | null;
+  /**
+   * Set for a practice call made by our own test caller: who it pretended
+   * to be. Such a call is saved for reading and nothing else happens.
+   */
+  test: CallTestRole | null;
 };
+
+export const CALL_TEST_ROLES = [
+  "unknown",
+  "customer",
+  "fixer",
+  "lead",
+] as const;
+export type CallTestRole = (typeof CALL_TEST_ROLES)[number];
+
+/** The practice role in a request from the agent, or null for a real call. */
+export function callTestRole(value: unknown): CallTestRole | null {
+  return CALL_TEST_ROLES.find((role) => role === value) ?? null;
+}
 
 function text(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
@@ -104,6 +122,7 @@ export function parseCallResult(body: unknown): CallResult | null {
     job: parseJob(report.job),
     transcript,
     problem: text(report.problem, 300),
+    test: callTestRole(report.test),
   };
 }
 

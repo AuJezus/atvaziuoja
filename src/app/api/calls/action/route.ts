@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isCallAgent } from "@/lib/ai-calls";
+import { callTestRole, isCallAgent } from "@/lib/ai-calls";
 import { callerLink } from "@/lib/call-assistant";
 import { notifyOpsCallRequest, sendCallFollowUpSms } from "@/lib/notifications";
 
@@ -26,6 +26,17 @@ export async function POST(request: Request) {
   > | null;
   const caller = text(body?.caller, 40) || null;
   const kind = text(body?.kind, 20);
+
+  // A practice call: answer as the real thing would, send nothing.
+  const test = callTestRole(body?.test);
+  if (test) {
+    if (kind === "link") {
+      return test === "customer" || test === "fixer"
+        ? NextResponse.json({ ok: true, reason: null })
+        : NextResponse.json({ ok: false, reason: "nothing-found" });
+    }
+    return NextResponse.json({ ok: kind === "pass" });
+  }
 
   if (kind === "link") {
     const link = await callerLink(caller, text(body?.code, 20) || null);

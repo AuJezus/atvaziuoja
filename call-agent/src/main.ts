@@ -9,6 +9,7 @@ import {
   askSite,
   callerNumber,
   sendReport,
+  testRoleOf,
   transcriptOf,
 } from './report.ts';
 import { CALL_INSTRUCTIONS, GREETING_INSTRUCTIONS, WRAP_UP_INSTRUCTIONS } from './script.ts';
@@ -29,6 +30,9 @@ export default defineAgent({
     let caller: string | null = null;
     let problem: string | null = null;
     const actions: CallAction[] = [];
+    // A practice call by our own test caller: the site answers with made-up
+    // orders and sends nothing.
+    const test = testRoleOf(ctx.job.metadata);
 
     const session = new voice.AgentSession({
       // Gemini Live hears and speaks directly: no separate speech-to-text or voice.
@@ -73,7 +77,7 @@ export default defineAgent({
             "Look up the caller by the number they are calling from. Returns whether they are a customer with orders, a fixer with jobs, a fixer we invited, or unknown, and only their own orders or jobs. Call it as soon as the caller asks about an existing order, a visit time, a job, or says they are a fixer. Never ask the caller for an order code or a phone number to look things up: only this lookup counts.",
           parameters: z.object({}),
           execute: async () => {
-            const found = await askSite('context', { caller });
+            const found = await askSite('context', { caller, test });
             if (!found) return 'The lookup is not working right now. Offer to pass a message on.';
             return JSON.stringify(found);
           },
@@ -86,7 +90,7 @@ export default defineAgent({
             code: z.string().optional().describe('Order code from who_is_calling, e.g. ATV-AB12CD34'),
           }),
           execute: async ({ code }) => {
-            const done = await askSite('action', { caller, kind: 'link', code: code ?? null });
+            const done = await askSite('action', { caller, test, kind: 'link', code: code ?? null });
             if (done?.ok) {
               actions.push({ kind: 'nuoroda išsiųsta SMS', text: code ?? '' });
               return 'Sent. Tell the caller the link is on its way by SMS to the number on the order.';
@@ -110,7 +114,7 @@ export default defineAgent({
           }),
           execute: async ({ topic, text }) => {
             actions.push({ kind: `perduota: ${topic}`, text });
-            const done = await askSite('action', { caller, kind: 'pass', topic, text });
+            const done = await askSite('action', { caller, test, kind: 'pass', topic, text });
             return done?.ok
               ? 'Passed on. Tell the caller the team got it and will answer by SMS.'
               : 'Noted for the team. Tell the caller it will be passed on and answered by SMS.';
@@ -134,6 +138,7 @@ export default defineAgent({
         actions,
         transcript: transcriptOf(session.history.items),
         problem,
+        test,
       });
     });
 

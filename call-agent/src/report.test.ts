@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { type CallReport, askSite, callerNumber, sendReport, transcriptOf } from './report.ts';
+import { testRoleOf as roleOf } from './report.ts';
+import { SCENARIOS } from './test-scenarios.ts';
 
 const report: CallReport = {
   caller: '+37061234567',
@@ -82,4 +84,15 @@ test('the site is asked with the shared secret and an unreachable site gives nul
     null,
   );
   assert.equal(await askSite('context', {}, {}), null);
+});
+
+test('only our own dispatch metadata turns a call into a practice call', () => {
+  assert.equal(roleOf('{"test":"customer"}'), 'customer');
+  assert.equal(roleOf('{"test":"admin"}'), null);
+  assert.equal(roleOf('not json'), null);
+  assert.equal(roleOf(''), null);
+  assert.equal(roleOf(undefined), null);
+  for (const scenario of Object.values(SCENARIOS)) {
+    assert.ok(roleOf(JSON.stringify({ test: scenario.role })));
+  }
 });

@@ -65,6 +65,8 @@ export async function POST(request: Request) {
   if (!result)
     return NextResponse.json({ error: "bad report" }, { status: 400 });
   await saveCall(result);
+  // A practice call is kept for reading; nobody is texted or alerted.
+  if (result.test) return NextResponse.json({ ok: true, followUp: null });
   const texted = await followUp(result);
   await notifyOpsAiCall(result, texted);
   return NextResponse.json({ ok: true, followUp: texted });
