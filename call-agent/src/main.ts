@@ -20,7 +20,9 @@ import {
   GREETING_INSTRUCTIONS,
   STILL_THERE_INSTRUCTIONS,
   WRAP_UP_INSTRUCTIONS,
+  DONE,
   GOODBYE,
+  YES,
 } from './script.ts';
 
 // Local runs read LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
@@ -68,6 +70,10 @@ export default defineAgent({
     const passed = new Set<string>();
     let lookedUp = false;
     let timeChangeRefused = false;
+    let lastCallerText = '';
+    let callerSaidBye: number | null = null;
+    let yesChecked = false;
+    let byeChecked = false;
     let endWarned = false;
     let lookup: Promise<Record<string, unknown> | null> | null = null;
     let lookupAt = 0;
@@ -146,6 +152,13 @@ export default defineAgent({
             // the assistant forgets to come back after the read-back.
             const first = !job;
             job = saved;
+            // "Confirmed" while the caller's last words hold no yes: the
+            // read-back was skipped or not answered yet, so it is asked once.
+            if (caller_confirmed && !yesChecked && !YES.test(lastCallerText)) {
+              yesChecked = true;
+              console.log('[save_job] draft: no yes heard');
+              return 'Kept as a draft, NOT confirmed: the caller has not said yes to a read-back. Repeat the problem, the address and the time in one short sentence and ask whether it is right. Call save_job again with caller_confirmed true after they answer.';
+            }
             console.log('[save_job]', caller_confirmed ? 'confirmed' : first ? 'draft' : 'updated');
             if (caller_confirmed) savedAt = Date.now();
             if (!caller_confirmed && first) {
@@ -247,6 +260,13 @@ export default defineAgent({
               console.log('[end_call] refused once: nothing saved');
               return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
             }
+            // The caller is still in the middle of something: ask before leaving.
+            const callerDone = callerSaidBye || savedAt || DONE.test(lastCallerText) || Date.now() - lastCallerWords > 15_000;
+            if (!callerDone && !byeChecked) {
+              byeChecked = true;
+              console.log('[end_call] refused once: caller not done');
+              return 'NOT ended: the caller has not said goodbye or thanks. Ask in one short sentence whether they need anything else, and call end_call only after they say no or goodbye.';
+            }
             // Already said something after the caller's last words: that was
             // the goodbye, so nothing more may be spoken.
             const saidGoodbye = lastSpeechStart > lastCallerWords || session.agentState === 'speaking' || Date.now() - lastSpeechStart < 4000;
@@ -297,7 +317,6 @@ export default defineAgent({
     // only when the assistant has not started speaking since it began.
     let turnBegan: number | null = null;
     let stateSince = Date.now();
-    let callerSaidBye: number | null = null;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
       stateSince = Date.now();
@@ -311,6 +330,7 @@ export default defineAgent({
     session.on(voice.AgentSessionEventTypes.UserInputTranscribed, (event) => {
       lastHeard = Date.now();
       checks = 0;
+      if (event.transcript.trim()) lastCallerText = event.transcript;
       const now = Date.now();
       turnBegan ??= now;
       // Still talking: the wait starts over with every new piece of text.
@@ -334,6 +354,8 @@ export default defineAgent({
       // watchdog off for the rest of the call.
       const state = now - stateSince > STUCK_STATE_MS ? 'listening' : session.agentState;
       const quiet = state !== 'speaking' && state !== 'thinking';
+      // A long sentence brings no text until it ends; the caller is not silent.
+      if (session.userState === 'speaking') lastHeard = now;
       // The order is saved, the closing is said and nobody speaks: the call
       // is over even when the assistant forgets to hang up.
       if (savedAt && now - savedAt > 8_000 && quiet && now - lastHeard > AFTER_CLOSING_MS) {

@@ -59,3 +59,10 @@ export const STILL_THERE_INSTRUCTIONS =
 /** A caller's goodbye in Lithuanian, Russian or English. */
 export const GOODBYE =
   /(^|[^\p{L}])(viso|iki|sudie|geros dienos|gero vakaro|до свидания|всего доброго|пока|bye|goodbye)([^\p{L}]|$)/iu;
+
+/** The caller agrees with a read-back. */
+export const YES =
+  /(^|[^\p{L}])(taip|teisingai|gerai|tinka|jo|aha|tikrai|да|верно|правильно|хорошо|yes|yeah|correct|right|ok|okay|tak)([^\p{L}]|$)/iu;
+
+/** The caller is done: a goodbye or a thanks. */
+export const DONE = /(^|[^\p{L}])(ačiū|dėkui|dėkoju|спасибо|thanks|thank you|dziękuję)([^\p{L}]|$)/iu;

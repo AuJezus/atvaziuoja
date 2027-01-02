@@ -106,3 +106,11 @@ test('a goodbye is recognised in three languages and not inside other words', as
     assert.ok(!GOODBYE.test(other), other);
   }
 });
+
+test('a yes and a thanks are recognised, ordinary sentences are not', async () => {
+  const { YES, DONE } = await import('./script.ts');
+  for (const yes of ['Taip, viskas teisingai.', 'Да, всё верно', 'Yes, correct', 'Jo jo']) assert.ok(YES.test(yes), yes);
+  for (const no of ['Butas antras, geriausia ryte', 'Ne, 215A', 'Joniškio gatvė']) assert.ok(!YES.test(no), no);
+  assert.ok(DONE.test('Ne, ačiū, tiek'));
+  assert.ok(!DONE.test('Nėra ko čia tikrinti'));
+});
