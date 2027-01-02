@@ -32,6 +32,8 @@ export type LocaleCopy = {
     a1: (price: string | null, job: string) => string;
     q2: string;
     a2: (duration: string | null, label: string, job: string) => string;
+    q4: (job: string) => string;
+    a4: (job: string) => string;
   };
 };
 
@@ -75,6 +77,9 @@ export const en: LocaleCopy = {
       duration
         ? `${label} usually takes ${duration.replace(/\.$/, "")}. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.`
         : `Duration for ${job} depends on the situation. In the request you pick a time window during working hours (7:00–18:00), and the pro will give a clearer estimate on site.`,
+    q4: (job) => `Who can I book for ${job} in Vilnius?`,
+    a4: (job) =>
+      `You can book ${job} in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work.`,
   },
   problemPage: {
     breadcrumbHome: "Home",
@@ -316,6 +321,9 @@ export const ru: LocaleCopy = {
       duration
         ? `«${label}» обычно занимает ${duration.replace(/\.$/, "")}. В заявке вы выбираете окно времени в рабочие часы (7:00–18:00), а не точную минуту — так быстрее найти свободного мастера.`
         : `Длительность для «${job}» зависит от ситуации. В заявке вы выбираете окно времени в рабочие часы (7:00–18:00), а мастер на месте скажет точнее.`,
+    q4: (job) => `Где в Вильнюсе заказать услугу «${job}»?`,
+    a4: (job) =>
+      `Услугу «${job}» в Вильнюсе можно заказать через Atvažiuoja.lt. Заявку вы оставляете онлайн на русском, литовском или английском языке и выбираете окно времени, а мы находим мастера и сообщаем по SMS и электронной почте, кто и когда приедет. Заявка бесплатна, а за работу вы платите мастеру напрямую.`,
   },
   problemPage: {
     breadcrumbHome: "Главная",

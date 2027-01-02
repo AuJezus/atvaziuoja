@@ -26,7 +26,7 @@ import { formatDurationBand, formatPriceBand } from "@/lib/estimates";
 import { categoryHref, problemHref } from "@/lib/service-hrefs";
 import { absoluteUrl, createPageMetadata, localePath } from "@/lib/seo";
 
-const FAQ_KEYS = ["1", "2", "3"] as const;
+const FAQ_KEYS = ["1", "2", "3", "4"] as const;
 
 type Props = {
   params: Promise<{ locale: Locale; category: string; problem: string }>;

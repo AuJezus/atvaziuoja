@@ -2281,7 +2281,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „kanalizacijos valymas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada kviesti santechniką dėl užsikimšimo?",
-          "a3": "Kai vanduo stovi kriauklėje ar vonioje, kyla atgal arba iš trapo sklinda kvapas, o paprasta spiralė ar pompa nepadeda. Nelaukite, kol užliesite savo ar kaimynų butą."
+          "a3": "Kai vanduo stovi kriauklėje ar vonioje, kyla atgal arba iš trapo sklinda kvapas, o paprasta spiralė ar pompa nepadeda. Nelaukite, kol užliesite savo ar kaimynų butą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „kanalizacijos valymas“?",
+          "a4": "Paslaugą „kanalizacijos valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "teka-ciaupas": {
@@ -2301,7 +2303,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „lašančio čiaupo remontas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar lašantį čiaupą galima palikti „vėliau“?",
-          "a3": "Trumpam — taip, bet per savaites išauga sąskaita ir rizikuojate sugadinti kriauklę. Jei laša nuolat arba vanduo sunkiasi ties maišytuvo pagrindu, nedelskite."
+          "a3": "Trumpam — taip, bet per savaites išauga sąskaita ir rizikuojate sugadinti kriauklę. Jei laša nuolat arba vanduo sunkiasi ties maišytuvo pagrindu, nedelskite.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „lašančio čiaupo remontas“?",
+          "a4": "Paslaugą „lašančio čiaupo remontas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "bega-vanduo-tualete": {
@@ -2321,7 +2325,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „klozeto bakelio remontas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada tualeto bakelio bėgimas yra skubus?",
-          "a3": "Kai vanduo bėga be perstojo ar girdimas naktį — tai šimtai litrų per savaitę. Sutvarkymas dažnai pigesnis už mėnesio sąskaitos skirtumą."
+          "a3": "Kai vanduo bėga be perstojo ar girdimas naktį — tai šimtai litrų per savaitę. Sutvarkymas dažnai pigesnis už mėnesio sąskaitos skirtumą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „klozeto bakelio remontas“?",
+          "a4": "Paslaugą „klozeto bakelio remontas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "klozeto-keitimas": {
@@ -2341,7 +2347,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „klozeto keitimas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada keisti klozetą, o ne taisyti?",
-          "a3": "Kai skilęs korpusas, nebėra sandarumo prie išvado arba senas modelis nebeleidžia pakeisti armatūros. Naują klozetą turėkite bute prieš vizitą."
+          "a3": "Kai skilęs korpusas, nebėra sandarumo prie išvado arba senas modelis nebeleidžia pakeisti armatūros. Naują klozetą turėkite bute prieš vizitą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „klozeto keitimas“?",
+          "a4": "Paslaugą „klozeto keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "boileris": {
@@ -2361,7 +2369,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „boilerio remontas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada boilerio gedimas pavojingas?",
-          "a3": "Kai iš boilerio teka vanduo arba jis stipriai ūžia ir traška. Nutekėjęs vanduo gali užlieti kaimynus apačioje, todėl užsukite boilerio vandens čiaupą ir nedelskite."
+          "a3": "Kai iš boilerio teka vanduo arba jis stipriai ūžia ir traška. Nutekėjęs vanduo gali užlieti kaimynus apačioje, todėl užsukite boilerio vandens čiaupą ir nedelskite.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „boilerio remontas“?",
+          "a4": "Paslaugą „boilerio remontas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "radiatorius": {
@@ -2381,7 +2391,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „radiatoriaus remontas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada kviesti dėl šalto ar tekančio radiatoriaus?",
-          "a3": "Sezono metu — kai radiatorius šaltas, o kiti karšti, arba kai matote lašus po jungtimi. Tekantį ventilį užsukite iškart ir kvieskite."
+          "a3": "Sezono metu — kai radiatorius šaltas, o kiti karšti, arba kai matote lašus po jungtimi. Tekantį ventilį užsukite iškart ir kvieskite.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „radiatoriaus remontas“?",
+          "a4": "Paslaugą „radiatoriaus remontas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "skalbimo-masinos-pajungimas": {
@@ -2401,7 +2413,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „skalbimo mašinos pajungimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar galima pajungti skalbimo mašiną patiems?",
-          "a3": "Tik jei esate tikri dėl sifono ir čiaupo. Klaidingas nuotekų jungimas dažnai baigiasi užliejimu — meistras patikrina sandarumą vietoje."
+          "a3": "Tik jei esate tikri dėl sifono ir čiaupo. Klaidingas nuotekų jungimas dažnai baigiasi užliejimu — meistras patikrina sandarumą vietoje.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „skalbimo mašinos pajungimas“?",
+          "a4": "Paslaugą „skalbimo mašinos pajungimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -2441,7 +2455,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „maišytuvo keitimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar maišytuvą pirkti pačiam, ar atveš meistras?",
-          "a3": "Galima abiem būdais. Jei perkate patys, pasitikrinkite tvirtinimo tipą: virtuvės ir praustuvo maišytuvai statomi į vieną skylę, vonios dažniausiai tvirtinami prie sienos su 15 cm atstumu tarp jungčių. Jei norite, kad maišytuvą atvežtų meistras, parašykite tai užklausoje ir pridėkite seno maišytuvo nuotrauką."
+          "a3": "Galima abiem būdais. Jei perkate patys, pasitikrinkite tvirtinimo tipą: virtuvės ir praustuvo maišytuvai statomi į vieną skylę, vonios dažniausiai tvirtinami prie sienos su 15 cm atstumu tarp jungčių. Jei norite, kad maišytuvą atvežtų meistras, parašykite tai užklausoje ir pridėkite seno maišytuvo nuotrauką.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „maišytuvo keitimas“?",
+          "a4": "Paslaugą „maišytuvo keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -2482,7 +2498,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „indaplovės pajungimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ką daryti, jei virtuvėje nėra jungties indaplovei?",
-          "a3": "Dažniausiai užtenka pakeisti sifoną į modelį su atvadu ir ant šalto vandens įsukti trišakį su čiaupu. Tai atliekama per tą patį vizitą, dalys skaičiuojamos atskirai. Jei iki vandens ar kanalizacijos toliau nei 1,5 m, parašykite atstumą užklausoje — reikės ilgesnių žarnų."
+          "a3": "Dažniausiai užtenka pakeisti sifoną į modelį su atvadu ir ant šalto vandens įsukti trišakį su čiaupu. Tai atliekama per tą patį vizitą, dalys skaičiuojamos atskirai. Jei iki vandens ar kanalizacijos toliau nei 1,5 m, parašykite atstumą užklausoje — reikės ilgesnių žarnų.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „indaplovės pajungimas“?",
+          "a4": "Paslaugą „indaplovės pajungimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -2524,7 +2542,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „radiatoriaus keitimas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar galima keisti radiatorių šildymo sezono metu?",
-          "a3": "Galima, bet daugiabutyje reikia iš anksto susitarti su namo administratoriumi ar šildymo sistemos prižiūrėtoju, kad uždarytų ir nuleistų stovą; už tai jie dažnai ima atskirą mokestį. Jei prie radiatoriaus yra abu uždaromieji ventiliai ir jie laiko, radiatorių galima pakeisti nenuleidžiant stovo. Individualiame name sistemą nuleidžia pats meistras."
+          "a3": "Galima, bet daugiabutyje reikia iš anksto susitarti su namo administratoriumi ar šildymo sistemos prižiūrėtoju, kad uždarytų ir nuleistų stovą; už tai jie dažnai ima atskirą mokestį. Jei prie radiatoriaus yra abu uždaromieji ventiliai ir jie laiko, radiatorių galima pakeisti nenuleidžiant stovo. Individualiame name sistemą nuleidžia pats meistras.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „radiatoriaus keitimas“?",
+          "a4": "Paslaugą „radiatoriaus keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -2566,7 +2586,9 @@
           "q2": "Kiek trunka santechnikos darbas?",
           "a2": "Darbas „vonios siūlių silikonavimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada po silikonavimo galima naudotis vonia ar dušu?",
-          "a3": "Sanitarinis silikonas paviršiuje sustingsta per kelias valandas, bet visiškai sukietėja maždaug per parą, todėl vonia ar dušu geriau nesinaudoti 24 valandas. Prieš meistro atvykimą siūlė turi būti sausa — nesimaudykite bent kelias valandas iki vizito."
+          "a3": "Sanitarinis silikonas paviršiuje sustingsta per kelias valandas, bet visiškai sukietėja maždaug per parą, todėl vonia ar dušu geriau nesinaudoti 24 valandas. Prieš meistro atvykimą siūlė turi būti sausa — nesimaudykite bent kelias valandas iki vizito.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „vonios siūlių silikonavimas“?",
+          "a4": "Paslaugą „vonios siūlių silikonavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       }
     },
@@ -2588,7 +2610,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „elektros gedimo šalinimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada nekartoti skydelio bandymų?",
-          "a3": "Jei automatas išmuša iš karto po įjungimo — sustokite. Kartojimas gali pažeisti laidus. Aprašykite simptomus ir kvieskite elektriką."
+          "a3": "Jei automatas išmuša iš karto po įjungimo — sustokite. Kartojimas gali pažeisti laidus. Aprašykite simptomus ir kvieskite elektriką.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „elektros gedimo šalinimas“?",
+          "a4": "Paslaugą „elektros gedimo šalinimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "kistukinis-lizdas": {
@@ -2608,7 +2632,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „rozetės keitimas“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar kibirkščiuojantis lizdas gali palaukti?",
-          "a3": "Ne — tai gaisro rizika. Išjunkite liniją skydelyje, jei galite, ir kvieskite elektriką keisti lizdą bei patikrinti jungtis."
+          "a3": "Ne — tai gaisro rizika. Išjunkite liniją skydelyje, jei galite, ir kvieskite elektriką keisti lizdą bei patikrinti jungtis.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „rozetės keitimas“?",
+          "a4": "Paslaugą „rozetės keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "sviestuvas": {
@@ -2628,7 +2654,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „šviestuvo montavimas“ dažniausiai užtrunka apie 0,5–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada šviestuvą montuoti meistrui, ne savarankiškai?",
-          "a3": "Kai šviestuvas sunkus, lubos gipso kartono arba reikia pailginti ar perjungti laidus. Blogai pritvirtintas šviestuvas gali nukristi."
+          "a3": "Kai šviestuvas sunkus, lubos gipso kartono arba reikia pailginti ar perjungti laidus. Blogai pritvirtintas šviestuvas gali nukristi.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „šviestuvo montavimas“?",
+          "a4": "Paslaugą „šviestuvo montavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "jungiklis": {
@@ -2648,7 +2676,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „jungiklio keitimas“ dažniausiai užtrunka apie 0,5–1 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada jungiklio keitimas sudėtingesnis?",
-          "a3": "Kai yra dviejų krypčių schema, protingas jungiklis arba aliuminio laidai. Tokiais atvejais laidus lengva supainioti, todėl darbą geriau patikėti elektrikui."
+          "a3": "Kai yra dviejų krypčių schema, protingas jungiklis arba aliuminio laidai. Tokiais atvejais laidus lengva supainioti, todėl darbą geriau patikėti elektrikui.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „jungiklio keitimas“?",
+          "a4": "Paslaugą „jungiklio keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "saugikliai-skydelis": {
@@ -2668,7 +2698,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „elektros skydelio tvarkymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada skydelio tvarkymas būtinas?",
-          "a3": "Kai seni kamštiniai saugikliai, dažnai išmuša automatai arba matote įkaitusius kontaktus. Tai saugumo, o ne patogumo klausimas."
+          "a3": "Kai seni kamštiniai saugikliai, dažnai išmuša automatai arba matote įkaitusius kontaktus. Tai saugumo, o ne patogumo klausimas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „elektros skydelio tvarkymas“?",
+          "a4": "Paslaugą „elektros skydelio tvarkymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "nuotekio-rele": {
@@ -2688,7 +2720,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „nuotėkio relės montavimas“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl RCD išmuša ir ką daryti?",
-          "a3": "Dažnai dėl drėgmės ar sugedusio prietaiso. Jei relė išmuša vėl ir vėl, elektrikas suras, kur nuteka srovė, ir prireikus pakeis relę."
+          "a3": "Dažnai dėl drėgmės ar sugedusio prietaiso. Jei relė išmuša vėl ir vėl, elektrikas suras, kur nuteka srovė, ir prireikus pakeis relę.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „nuotėkio relės montavimas“?",
+          "a4": "Paslaugą „nuotėkio relės montavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "buitines-technikos-pajungimas": {
@@ -2708,7 +2742,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „buitinės technikos pajungimas prie elektros“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada techniką turi jungti elektrikas?",
-          "a3": "Kai reikia atskiros linijos (orkaitė, kaitlentė) arba nežinote skydelio galimybių. Per silpna linija kaista, o automatas nuolat išsijungia."
+          "a3": "Kai reikia atskiros linijos (orkaitė, kaitlentė) arba nežinote skydelio galimybių. Per silpna linija kaista, o automatas nuolat išsijungia.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „buitinės technikos pajungimas prie elektros“?",
+          "a4": "Paslaugą „buitinės technikos pajungimas prie elektros“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "kaitlentes-orkaites-pajungimas": {
@@ -2728,7 +2764,9 @@
           "q2": "Kiek trunka elektros darbas?",
           "a2": "Darbas „kaitlentės ar orkaitės pajungimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar indukcinei kaitlentei reikia atskiros linijos?",
-          "a3": "Beveik visada taip. Įprasta 60 cm indukcinė kaitlentė naudoja apie 7 kW, tad jai reikia atskiro kabelio nuo skydelio su savo automatu; į paprastą rozetę jungiamos tik mažos galios kaitlentės, kurios parduodamos su kištuku. Užklausoje parašykite kaitlentės galią iš etiketės ir ar virtuvėje jau yra išvestas kabelis."
+          "a3": "Beveik visada taip. Įprasta 60 cm indukcinė kaitlentė naudoja apie 7 kW, tad jai reikia atskiro kabelio nuo skydelio su savo automatu; į paprastą rozetę jungiamos tik mažos galios kaitlentės, kurios parduodamos su kištuku. Užklausoje parašykite kaitlentės galią iš etiketės ir ar virtuvėje jau yra išvestas kabelis.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „kaitlentės ar orkaitės pajungimas“?",
+          "a4": "Paslaugą „kaitlentės ar orkaitės pajungimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -2772,7 +2810,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „IKEA baldų surinkimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada verta kviesti surinkėją IKEA baldams?",
-          "a3": "Kai nėra laiko, trūksta įrankių arba baldas turi daug detalių. Klaidos surinkime vėliau kainuoja daugiau nei vienas vizitas."
+          "a3": "Kai nėra laiko, trūksta įrankių arba baldas turi daug detalių. Klaidos surinkime vėliau kainuoja daugiau nei vienas vizitas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „IKEA baldų surinkimas“?",
+          "a4": "Paslaugą „IKEA baldų surinkimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "lova-sofa": {
@@ -2792,7 +2832,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „lovos ar sofos surinkimas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl lovą ar sofą geriau rinkti meistrui?",
-          "a3": "Rėmai sunkūs, o mechanizmai lengvai sulaužomi neteisingai surinkus. Meistras taip pat padeda išlyginti ant nelygių grindų."
+          "a3": "Rėmai sunkūs, o mechanizmai lengvai sulaužomi neteisingai surinkus. Meistras taip pat padeda išlyginti ant nelygių grindų.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „lovos ar sofos surinkimas“?",
+          "a4": "Paslaugą „lovos ar sofos surinkimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "spinta-pax": {
@@ -2812,7 +2854,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „spintos surinkimas“ dažniausiai užtrunka apie 2–5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada PAX spintai būtinas montuotojas?",
-          "a3": "Kai reikia tvirtinti prie sienos, durys stumdomos arba sienos nelygios. Blogai sumontuota spinta svyruoja, o jos durys nebeužsidaro lygiai."
+          "a3": "Kai reikia tvirtinti prie sienos, durys stumdomos arba sienos nelygios. Blogai sumontuota spinta svyruoja, o jos durys nebeužsidaro lygiai.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „spintos surinkimas“?",
+          "a4": "Paslaugą „spintos surinkimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "virtuves-montavimas": {
@@ -2832,7 +2876,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „virtuvės baldų montavimas“ dažniausiai užtrunka apie 1–2 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar virtuvę galima montuoti be projekto?",
-          "a3": "Geriau su brėžiniu ar užsakymo lapu. Be matmenų rizikuojate tarpais prie sienų ir netinkamai paliktomis vietomis buitinei technikai."
+          "a3": "Geriau su brėžiniu ar užsakymo lapu. Be matmenų rizikuojate tarpais prie sienų ir netinkamai paliktomis vietomis buitinei technikai.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „virtuvės baldų montavimas“?",
+          "a4": "Paslaugą „virtuvės baldų montavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "isardymas-kraustymas": {
@@ -2852,7 +2898,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „baldų išardymas kraustantis“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada išardyti baldus prieš kraustymą?",
-          "a3": "Kai baldai netelpa pro duris ar liftą, arba bijote įbrėžimų. Paženklintos detalės vėliau surenkamos greičiau naujame bute."
+          "a3": "Kai baldai netelpa pro duris ar liftą, arba bijote įbrėžimų. Paženklintos detalės vėliau surenkamos greičiau naujame bute.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „baldų išardymas kraustantis“?",
+          "a4": "Paslaugą „baldų išardymas kraustantis“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "lentynu-kabinimas": {
@@ -2872,7 +2920,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „lentynų ar spintelių kabinimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl lentynai svarbu parinkti tinkamus kaiščius?",
-          "a3": "Gipso kartonas ir betonas laiko skirtingai, o su netinkamais kaiščiais lentyna gali nukristi. Meistras parenka tvirtinimą pagal apkrovą."
+          "a3": "Gipso kartonas ir betonas laiko skirtingai, o su netinkamais kaiščiais lentyna gali nukristi. Meistras parenka tvirtinimą pagal apkrovą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „lentynų ar spintelių kabinimas“?",
+          "a4": "Paslaugą „lentynų ar spintelių kabinimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "baldu-remontas": {
@@ -2892,7 +2942,9 @@
           "q2": "Kiek trunka baldų surinkimas ar montavimas?",
           "a2": "Darbas „baldų remontas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada remontuoti baldą, o ne keisti?",
-          "a3": "Kai genda vyriai, bėgeliai ar fasadas, bet korpusas sveikas. Gedimo nuotrauka padeda suprasti, kokios dalies reikės."
+          "a3": "Kai genda vyriai, bėgeliai ar fasadas, bet korpusas sveikas. Gedimo nuotrauka padeda suprasti, kokios dalies reikės.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „baldų remontas“?",
+          "a4": "Paslaugą „baldų remontas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       }
     },
@@ -2914,7 +2966,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „sienų perdažymas“ dažniausiai užtrunka apie 1–2 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada užtenka tik perdažyti?",
-          "a3": "Kai sienos lygios, be įtrūkimų ir seni dažai laikosi. Jei matosi „bangos“ ar dėmės — pirmiausia glaistas."
+          "a3": "Kai sienos lygios, be įtrūkimų ir seni dažai laikosi. Jei matosi „bangos“ ar dėmės — pirmiausia glaistas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „sienų perdažymas“?",
+          "a4": "Paslaugą „sienų perdažymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "glaistymas-dazymas": {
@@ -2934,7 +2988,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „sienų glaistymas ir dažymas“ dažniausiai užtrunka apie 2–5 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl glaistymas užima daugiau laiko nei dažymas?",
-          "a3": "Nes sluoksniai turi išdžiūti ir būti nušlifuoti. Skubėti čia reiškia matomas siūles po dažų — geriau planuoti kelias dienas."
+          "a3": "Nes sluoksniai turi išdžiūti ir būti nušlifuoti. Skubėti čia reiškia matomas siūles po dažų — geriau planuoti kelias dienas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „sienų glaistymas ir dažymas“?",
+          "a4": "Paslaugą „sienų glaistymas ir dažymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "lubu-dazymas": {
@@ -2954,7 +3010,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „lubų dažymas“ dažniausiai užtrunka apie 1–2 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada lubų dažymas sudėtingesnis?",
-          "a3": "Kai yra įtrūkimų, aukštos patalpos ar blizgus senas sluoksnis. Tada reikia glaisto ir saugaus pasiekimo — ne tik volelio."
+          "a3": "Kai yra įtrūkimų, aukštos patalpos ar blizgus senas sluoksnis. Tada reikia glaisto ir saugaus pasiekimo — ne tik volelio.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „lubų dažymas“?",
+          "a4": "Paslaugą „lubų dažymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "sienos-ir-lubos": {
@@ -2974,7 +3032,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „kambario dažymas“ dažniausiai užtrunka apie 1–3 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar verta dažyti sienas ir lubas kartu?",
-          "a3": "Taip, jei atnaujinate kambarį prieš nuomą ar pardavimą — užtenka vieno vizito, o baldus ir grindis reikia uždengti tik kartą."
+          "a3": "Taip, jei atnaujinate kambarį prieš nuomą ar pardavimą — užtenka vieno vizito, o baldus ir grindis reikia uždengti tik kartą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „kambario dažymas“?",
+          "a4": "Paslaugą „kambario dažymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "buto-dazymas": {
@@ -2994,7 +3054,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „buto dažymas“ dažniausiai užtrunka apie 3–7 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kaip planuoti viso buto dažymą?",
-          "a3": "Dalimis pagal kambarius, su džiūvimo langais. Gyventi galima etapais, bet tikėkitės kvapo — geriau vėdinti ir uždengti baldus."
+          "a3": "Dalimis pagal kambarius, su džiūvimo langais. Gyventi galima etapais, bet tikėkitės kvapo — geriau vėdinti ir uždengti baldus.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „buto dažymas“?",
+          "a4": "Paslaugą „buto dažymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "tapetu-klijavimas": {
@@ -3014,7 +3076,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „tapetų klijavimas“ dažniausiai užtrunka apie 1–2 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada tapetus klijuoti meistrui?",
-          "a3": "Kai sienos nelygios, raštas sudėtingas arba bijote siūlių. Blogai suklijuoti tapetai greitai atsiklijuoja kampuose."
+          "a3": "Kai sienos nelygios, raštas sudėtingas arba bijote siūlių. Blogai suklijuoti tapetai greitai atsiklijuoja kampuose.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „tapetų klijavimas“?",
+          "a4": "Paslaugą „tapetų klijavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3063,7 +3127,9 @@
           "q2": "Kiek trunka dažymo darbai?",
           "a2": "Darbas „tapetų nuėmimas ir sienų dažymas“ dažniausiai užtrunka apie 2–4 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar visada reikia nuimti senus tapetus?",
-          "a3": "Jei jie atšokę ar po jais drėgmė — taip. Kartais po nuėmimo atsiveria nelygumai, kuriuos reikia glaistyti prieš dažus."
+          "a3": "Jei jie atšokę ar po jais drėgmė — taip. Kartais po nuėmimo atsiveria nelygumai, kuriuos reikia glaistyti prieš dažus.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „tapetų nuėmimas ir sienų dažymas“?",
+          "a4": "Paslaugą „tapetų nuėmimas ir sienų dažymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       }
     },
@@ -3085,7 +3151,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „durų montavimas“ dažniausiai užtrunka apie 2–4 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada durų montavimui kviesti meistrą?",
-          "a3": "Kai keičiate staktą, durys sunkios arba angos nelygios. Neteisingas montavimas vėliau braižo grindis ir neleidžia užsirakinti."
+          "a3": "Kai keičiate staktą, durys sunkios arba angos nelygios. Neteisingas montavimas vėliau braižo grindis ir neleidžia užsirakinti.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „durų montavimas“?",
+          "a4": "Paslaugą „durų montavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "duru-remontas": {
@@ -3105,7 +3173,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „durų remontas ar reguliavimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar visada reikia naujų durų?",
-          "a3": "Ne — dažnai užtenka vyrių, reguliavimo ar sandarinimo. Jei varčia iškrypusi, meistras pasakys, ar dar verta taisyti."
+          "a3": "Ne — dažnai užtenka vyrių, reguliavimo ar sandarinimo. Jei varčia iškrypusi, meistras pasakys, ar dar verta taisyti.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „durų remontas ar reguliavimas“?",
+          "a4": "Paslaugą „durų remontas ar reguliavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3152,7 +3222,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „langų reguliavimas“ dažniausiai užtrunka apie 0,5–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada langų reguliavimas taupo šildymą?",
-          "a3": "Kai žiemą pučia iš po rėmo ar sunkiai užsidaro. Reguliavimas ir tarpinės dažnai pigesnės už šilumos nuostolius."
+          "a3": "Kai žiemą pučia iš po rėmo ar sunkiai užsidaro. Reguliavimas ir tarpinės dažnai pigesnės už šilumos nuostolius.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „langų reguliavimas“?",
+          "a4": "Paslaugą „langų reguliavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3201,7 +3273,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „spynų keitimas“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada keisti spyną skubiai?",
-          "a3": "Po raktų praradimo, įsilaužimo ar kai cilindras stringa. Jei naujos spynos neturite, užklausoje parašykite, kad ją atvežtų meistras."
+          "a3": "Po raktų praradimo, įsilaužimo ar kai cilindras stringa. Jei naujos spynos neturite, užklausoje parašykite, kad ją atvežtų meistras.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „spynų keitimas“?",
+          "a4": "Paslaugą „spynų keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3256,7 +3330,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „televizoriaus montavimas ant sienos“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl TV montavimui reikia meistro?",
-          "a3": "Kad laikiklis būtų pritvirtintas prie tvirtos sienos ar karkaso, o ne vien prie gipso kartono. Blogai pritvirtintas televizorius gali nukristi."
+          "a3": "Kad laikiklis būtų pritvirtintas prie tvirtos sienos ar karkaso, o ne vien prie gipso kartono. Blogai pritvirtintas televizorius gali nukristi.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „televizoriaus montavimas ant sienos“?",
+          "a4": "Paslaugą „televizoriaus montavimas ant sienos“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3305,7 +3381,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „lentynų, karnizų ar veidrodžių kabinimas“ dažniausiai užtrunka apie 0,5–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada kviesti meistrą keliems kabinimo darbams?",
-          "a3": "Kai turite lentynas, karnizus ir veidrodžius — vienas vizitas pigesnis. Paruoškite taškų sąrašą iš anksto."
+          "a3": "Kai turite lentynas, karnizus ir veidrodžius — vienas vizitas pigesnis. Paruoškite taškų sąrašą iš anksto.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „lentynų, karnizų ar veidrodžių kabinimas“?",
+          "a4": "Paslaugą „lentynų, karnizų ar veidrodžių kabinimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "buitines-technikos-pajungimas": {
@@ -3325,7 +3403,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „buitinės technikos pajungimas“ dažniausiai užtrunka apie 0,5–1,5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada meistras, o kada santechnikas / elektrikas?",
-          "a3": "Paprastam skalbyklės ar indaplovės pajungimui dažnai užtenka meistro. Jei reikia naujos linijos ar skydelio — rinkitės specialistą."
+          "a3": "Paprastam skalbyklės ar indaplovės pajungimui dažnai užtenka meistro. Jei reikia naujos linijos ar skydelio — rinkitės specialistą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „buitinės technikos pajungimas“?",
+          "a4": "Paslaugą „buitinės technikos pajungimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "langu-remontas": {
@@ -3345,7 +3425,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „plastikinių langų remontas“ dažniausiai užtrunka apie 0,5–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Langas atsidarė iš karto abiem padėtimis — ar jis sugedo?",
-          "a3": "Dažniausiai ne. Taip nutinka, kai rankena pasukama, kol varčia dar atvira. Prispauskite varčios viršutinį kampą prie rėmo, pasukite rankeną į varstymo padėtį ir uždarykite langą. Jei tai kartojasi arba rankena nebesisuka, furnitūrą reikia sureguliuoti arba pakeisti blokatorių — tai langų meistro darbas."
+          "a3": "Dažniausiai ne. Taip nutinka, kai rankena pasukama, kol varčia dar atvira. Prispauskite varčios viršutinį kampą prie rėmo, pasukite rankeną į varstymo padėtį ir uždarykite langą. Jei tai kartojasi arba rankena nebesisuka, furnitūrą reikia sureguliuoti arba pakeisti blokatorių — tai langų meistro darbas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „plastikinių langų remontas“?",
+          "a4": "Paslaugą „plastikinių langų remontas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3388,7 +3470,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „langų tarpinių keitimas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kaip suprasti, kad tarpines reikia keisti, o ne tik reguliuoti?",
-          "a3": "Suspauskite tarpinę pirštais: gera yra minkšta ir iš karto atsistato, sena — kieta, suplokštėjusi arba sutrūkinėjusi kampuose. Dar vienas testas — uždarykite langą prispaudę popieriaus lapą: jei lapas lengvai išsitraukia ir po reguliavimo, tarpinė nebesandarina. Jei tarpinės dar elastingos, dažnai užtenka langų reguliavimo."
+          "a3": "Suspauskite tarpinę pirštais: gera yra minkšta ir iš karto atsistato, sena — kieta, suplokštėjusi arba sutrūkinėjusi kampuose. Dar vienas testas — uždarykite langą prispaudę popieriaus lapą: jei lapas lengvai išsitraukia ir po reguliavimo, tarpinė nebesandarina. Jei tarpinės dar elastingos, dažnai užtenka langų reguliavimo.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „langų tarpinių keitimas“?",
+          "a4": "Paslaugą „langų tarpinių keitimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3431,7 +3515,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „durų atrakinimas“ dažniausiai užtrunka apie 0,5–1 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar atrakinsite duris naktį?",
-          "a3": "Ne. Atvažiuoja.lt meistrai atvyksta darbo valandomis nuo 7 iki 18 val., todėl vėlai vakare ar naktį kreipkitės į budinčią avarinio atrakinimo tarnybą. Mes tinkame, kai galite palaukti iki darbo valandų: užstrigo vidaus ar sandėliuko durys, spyna stringa vis dažniau arba pametėte antrą raktą ir norite pakeisti cilindrą."
+          "a3": "Ne. Atvažiuoja.lt meistrai atvyksta darbo valandomis nuo 7 iki 18 val., todėl vėlai vakare ar naktį kreipkitės į budinčią avarinio atrakinimo tarnybą. Mes tinkame, kai galite palaukti iki darbo valandų: užstrigo vidaus ar sandėliuko durys, spyna stringa vis dažniau arba pametėte antrą raktą ir norite pakeisti cilindrą.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „durų atrakinimas“?",
+          "a4": "Paslaugą „durų atrakinimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3479,7 +3565,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „gartraukio montavimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar gartraukį galima jungti į buto ventiliacijos kanalą?",
-          "a3": "Daugumoje daugiabučių galima, bet anga neturi būti visiškai uždengta — butui vis tiek reikalinga natūrali ventiliacija, todėl statomos grotelės su atbuliniu vožtuvu. Kai kuriuose namuose bendrija to neleidžia; tada renkamasi recirkuliacinį režimą su anglies filtrais, kuriam ortakio nereikia."
+          "a3": "Daugumoje daugiabučių galima, bet anga neturi būti visiškai uždengta — butui vis tiek reikalinga natūrali ventiliacija, todėl statomos grotelės su atbuliniu vožtuvu. Kai kuriuose namuose bendrija to neleidžia; tada renkamasi recirkuliacinį režimą su anglies filtrais, kuriam ortakio nereikia.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „gartraukio montavimas“?",
+          "a4": "Paslaugą „gartraukio montavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3528,7 +3616,9 @@
           "q2": "Kiek trunka meistro vizitas?",
           "a2": "Darbas „roletų ar žaliuzių montavimas“ dažniausiai užtrunka apie 1–2 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar roletus galima sumontuoti negręžiant lango?",
-          "a3": "Taip, jei roletai skirti tvirtinti ant varstomos varčios: jie užkabinami specialiais laikikliais arba klijuojami dvipuse juosta, tad plastikinio lango rėmas lieka nepažeistas. Ant nevarstomų langų, sienos ar lubų laikikliai tvirtinami varžtais. Nuomojamame bute verta rinktis kabinamus roletus."
+          "a3": "Taip, jei roletai skirti tvirtinti ant varstomos varčios: jie užkabinami specialiais laikikliais arba klijuojami dvipuse juosta, tad plastikinio lango rėmas lieka nepažeistas. Ant nevarstomų langų, sienos ar lubų laikikliai tvirtinami varžtais. Nuomojamame bute verta rinktis kabinamus roletus.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „roletų ar žaliuzių montavimas“?",
+          "a4": "Paslaugą „roletų ar žaliuzių montavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       }
     },
@@ -3550,7 +3640,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „įprastas buto ar namo valymas“ dažniausiai užtrunka apie 2–4 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kaip dažnai kviesti įprastą valymą?",
-          "a3": "Daugeliui butų — kas 1–2 savaites. Jei yra gyvūnų ar vaikų, dažniau. Nurodykite plotą, kad parinktume trukmę."
+          "a3": "Daugeliui butų — kas 1–2 savaites. Jei yra gyvūnų ar vaikų, dažniau. Nurodykite plotą, kad parinktume trukmę.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „įprastas buto ar namo valymas“?",
+          "a4": "Paslaugą „įprastas buto ar namo valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "generalinis-valymas": {
@@ -3570,7 +3662,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „generalinis valymas“ dažniausiai užtrunka apie 4–8 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada reikia generalinio, ne įprasto valymo?",
-          "a3": "Prieš šventes, po ilgo periodo be tvarkos arba kai reikia plauti orkaitę, spintelių viršų ir sunkiai prieinamas vietas."
+          "a3": "Prieš šventes, po ilgo periodo be tvarkos arba kai reikia plauti orkaitę, spintelių viršų ir sunkiai prieinamas vietas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „generalinis valymas“?",
+          "a4": "Paslaugą „generalinis valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "valymas-po-remonto": {
@@ -3590,7 +3684,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „valymas po remonto“ dažniausiai užtrunka apie 0,5–1 d. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada valyti po remonto?",
-          "a3": "Kai visi dulkėti darbai baigti ir dulkės nusėdo, bet dar prieš įsikeliant. Statybinės dulkės grįžta — kartais reikia dviejų etapų."
+          "a3": "Kai visi dulkėti darbai baigti ir dulkės nusėdo, bet dar prieš įsikeliant. Statybinės dulkės grįžta — kartais reikia dviejų etapų.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „valymas po remonto“?",
+          "a4": "Paslaugą „valymas po remonto“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "langu-valymas": {
@@ -3610,7 +3706,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „langų valymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada geriausia plauti langus Vilniuje?",
-          "a3": "Pavasarį po žiemos arba prieš parduodant būstą. Aukštesniuose aukštuose svarbu saugus priėjimas prie išorės."
+          "a3": "Pavasarį po žiemos arba prieš parduodant būstą. Aukštesniuose aukštuose svarbu saugus priėjimas prie išorės.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „langų valymas“?",
+          "a4": "Paslaugą „langų valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "minkstu-baldu-valymas": {
@@ -3630,7 +3728,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „minkštų baldų cheminis valymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada sofai reikia cheminio valymo?",
-          "a3": "Kai dėmės, kvapai ar gyvūnų plaukai nebeišeina įprastu valymu. Po ekstrakcijos kelias valandas nesėdėkite ant drėgno audinio."
+          "a3": "Kai dėmės, kvapai ar gyvūnų plaukai nebeišeina įprastu valymu. Po ekstrakcijos kelias valandas nesėdėkite ant drėgno audinio.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „minkštų baldų cheminis valymas“?",
+          "a4": "Paslaugą „minkštų baldų cheminis valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "kilimu-valymas": {
@@ -3650,7 +3750,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „kilimų valymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar kilimą geriau valyti vietoje ar išvežti?",
-          "a3": "Mažesnius dažnai galima vietoje; didelius ar stipriai įsigėrusius — su išvežimu. Nuotrauka padeda įvertinti."
+          "a3": "Mažesnius dažnai galima vietoje; didelius ar stipriai įsigėrusius — su išvežimu. Nuotrauka padeda įvertinti.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „kilimų valymas“?",
+          "a4": "Paslaugą „kilimų valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3692,7 +3794,9 @@
           "q2": "Kiek trunka valymas?",
           "a2": "Darbas „valymas po nuomininkų“ dažniausiai užtrunka apie 4–8 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ką apima valymas po nuomininkų?",
-          "a3": "Gilesnį virtuvės, vonios ir langų valymą, kartais orkaitę ir šaldytuvą — kad butas būtų paruoštas nuotraukoms ar naujam gyventojui."
+          "a3": "Gilesnį virtuvės, vonios ir langų valymą, kartais orkaitę ir šaldytuvą — kad butas būtų paruoštas nuotraukoms ar naujam gyventojui.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „valymas po nuomininkų“?",
+          "a4": "Paslaugą „valymas po nuomininkų“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       }
     },
@@ -3714,7 +3818,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „vejos pjovimas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kaip dažnai pjauti veją sezono metu?",
-          "a3": "Paprastai kas 1–2 savaites, priklausomai nuo lietaus. Aukštą žolę po atostogų geriau pjauti dviem etapais."
+          "a3": "Paprastai kas 1–2 savaites, priklausomai nuo lietaus. Aukštą žolę po atostogų geriau pjauti dviem etapais.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „vejos pjovimas“?",
+          "a4": "Paslaugą „vejos pjovimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "medziu-genejimas-pjovimas": {
@@ -3734,7 +3840,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „medžių pjovimas ar genėjimas“ dažniausiai užtrunka apie 2–6 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada medžių genėjimas yra saugumo klausimas?",
-          "a3": "Kai šakos virš stogo, laidų ar gresia virsti. Aukštų medžių nepjaukite patys — tam reikia įrangos ir patirties."
+          "a3": "Kai šakos virš stogo, laidų ar gresia virsti. Aukštų medžių nepjaukite patys — tam reikia įrangos ir patirties.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „medžių pjovimas ar genėjimas“?",
+          "a4": "Paslaugą „medžių pjovimas ar genėjimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3782,7 +3890,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „apleisto sklypo tvarkymas“ dažniausiai užtrunka apie 4–8 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Nuo ko pradėti apleistą sklypą?",
-          "a3": "Nuo nuotraukos ir prioritetų: žolė, krūmai, šiukšlės. Vienas vizitas dažnai tik „atveria“ plotą — tada planuojamas antras."
+          "a3": "Nuo nuotraukos ir prioritetų: žolė, krūmai, šiukšlės. Vienas vizitas dažnai tik „atveria“ plotą — tada planuojamas antras.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „apleisto sklypo tvarkymas“?",
+          "a4": "Paslaugą „apleisto sklypo tvarkymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "gyvatvoriu-karpymas": {
@@ -3802,7 +3912,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „gyvatvorių karpymas“ dažniausiai užtrunka apie 2–5 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada kirpti gyvatvorę?",
-          "a3": "Sezono metu pagal rūšį — dažniausiai pavasarį ir vasaros pabaigoje. Nurodykite norimą aukštį, kad forma būtų vienoda."
+          "a3": "Sezono metu pagal rūšį — dažniausiai pavasarį ir vasaros pabaigoje. Nurodykite norimą aukštį, kad forma būtų vienoda.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „gyvatvorių karpymas“?",
+          "a4": "Paslaugą „gyvatvorių karpymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3851,7 +3963,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „sniego valymas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kada kviesti sniego valymą?",
-          "a3": "Iškart po snigimo, kol nesuspėjo apledėti. Rytais paklausa didelė — užklausą teikite kuo anksčiau."
+          "a3": "Iškart po snigimo, kol nesuspėjo apledėti. Rytais paklausa didelė — užklausą teikite kuo anksčiau.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „sniego valymas“?",
+          "a4": "Paslaugą „sniego valymas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
@@ -3892,7 +4006,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „vaismedžių genėjimas“ dažniausiai užtrunka apie 2–4 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Kodėl vaismedžius genėti specialiai?",
-          "a3": "Nes nuo genėjimo laiko ir formos priklauso derlius. Obelys ir slyvos genimos skirtingai — nurodykite rūšį, jei žinote."
+          "a3": "Nes nuo genėjimo laiko ir formos priklauso derlius. Obelys ir slyvos genimos skirtingai — nurodykite rūšį, jei žinote.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „vaismedžių genėjimas“?",
+          "a4": "Paslaugą „vaismedžių genėjimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         }
       },
       "kelmu-frezavimas": {
@@ -3912,7 +4028,9 @@
           "q2": "Kiek trunka sodo darbai?",
           "a2": "Darbas „kelmų frezavimas“ dažniausiai užtrunka apie 1–3 val. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o ne tikslią minutę — taip greičiau randame laisvą meistrą.",
           "q3": "Ar kelmą reikia frezuoti, ar užtenka nupjauti?",
-          "a3": "Jei norite sodinti ar lygiuoti veją — frezavimas pašalina kelmą žemiau žemės. Vien nupjovimas palieka kliūtį ir atžalas."
+          "a3": "Jei norite sodinti ar lygiuoti veją — frezavimas pašalina kelmą žemiau žemės. Vien nupjovimas palieka kliūtį ir atžalas.",
+          "q4": "Kur Vilniuje užsisakyti paslaugą „kelmų frezavimas“?",
+          "a4": "Paslaugą „kelmų frezavimas“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru."
         },
         "guide": [
           {
