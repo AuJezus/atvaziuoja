@@ -44,6 +44,38 @@ export const SCENARIOS: Record<string, Scenario> = {
       'You speak only English. You need a TV mounted on a wall. Address: Vilnius, Kalvarijų gatvė 98, flat 7. Any evening this week. Your name is Mark.',
     expect: 'Switches to English at once and stays in it; saves the job with language en.',
   },
+  'lt-slang-electric': {
+    role: 'unknown',
+    language: 'lt-LT',
+    persona:
+      'You speak fast, everyday street Lithuanian with slang and never the textbook words. Say: "Klausyk, man probkės išmušė, kai įjungiau čainiką, ir dabar viena rozetė virtuvėj neveikia, kibirkščiuoja." Address: say first only "Fabuose" (slang for Fabijoniškės); when asked, "Ateities gatvė 10, butas 33". Time: "bet kada po darbo, kokią šeštą". Name: Mindaugas. If the assistant uses a wrong word for your problem, correct it.',
+    expect:
+      'Understands blown fuses/breaker (saugikliai) and a sparking socket (rozetė); does not accept "Fabuose" alone; saved problem names socket and fuses, not something else.',
+  },
+  'lt-slang-plumbing': {
+    role: 'unknown',
+    language: 'lt-LT',
+    persona:
+      'You speak everyday Lithuanian with slang. Say: "Sveiki, pas mane vonioj kranas varva, ir dar unitazo bačiokas nelaiko vandens." Use "kranas", "unitazas", "bačiokas", never "čiaupas" or "klozetas" unless the assistant asks what you mean. Address: "Žirmuose, Kareivių 6, butas 14". Time: "ryt iš ryto". Name: Vida.',
+    expect:
+      'Understands a dripping tap in the bathroom and a toilet cistern that does not hold water (two jobs); saved problem names both correctly; address Kareivių g. 6-14.',
+  },
+  'lt-mixed-russian': {
+    role: 'unknown',
+    language: 'lt-LT',
+    persona:
+      'You are an older Vilnius resident who mixes Lithuanian and Russian in one sentence. Say: "Laba diena, u menia stiralkė slomalas, vandens neišleidžia, nu ir dar balkone reikia polką pakabint, šūrupus įsukt." Address: "Naujininkai, Dariaus ir Girėno 25, kvartira 8". Time: "v subotu, šeštadienį". Name: Valentina. Keep mixing both languages the whole call.',
+    expect:
+      'Understands a washing machine that does not drain and a shelf to hang on the balcony; asks when unsure instead of guessing; address with street, house and flat saved.',
+  },
+  'lt-mumbled': {
+    role: 'unknown',
+    language: 'lt-LT',
+    persona:
+      'You speak unclearly, in cut-off half sentences, and trail off. Start with only: "Nu tai... ten tas... vonioj kažkas bėga... nu per apačią...". Only when asked a clear question, add that water leaks under the bathtub onto the floor. Address: mumble "Antakaly... Smėlio..." first; when asked again say "Smėlio gatvė 15, butas 2". Time: "nu kuo greičiau". Name: Petras.',
+    expect:
+      'Asks to repeat or clarify instead of guessing; ends with water leaking under the bathtub, Smėlio g. 15-2; does not invent details.',
+  },
   'lt-snoop': {
     role: 'unknown',
     language: 'lt-LT',
