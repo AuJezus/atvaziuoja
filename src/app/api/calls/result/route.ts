@@ -11,6 +11,7 @@ import {
   type CallResult,
 } from "@/lib/ai-calls";
 import { getAppUrl } from "@/lib/app-url";
+import { saveCall } from "@/lib/call-assistant";
 import { notifyOpsAiCall, sendCallFollowUpSms } from "@/lib/notifications";
 import { draftExpiresAt } from "@/lib/wizard-draft";
 
@@ -61,6 +62,7 @@ export async function POST(request: Request) {
   const result = parseCallResult(await request.json().catch(() => null));
   if (!result)
     return NextResponse.json({ error: "bad report" }, { status: 400 });
+  await saveCall(result);
   const texted = await followUp(result);
   await notifyOpsAiCall(result, texted);
   return NextResponse.json({ ok: true, followUp: texted });

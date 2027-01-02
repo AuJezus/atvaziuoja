@@ -776,6 +776,17 @@ export async function notifyOpsAiCall(
   await sendTelegram(callSummary(result, followUp));
 }
 
+/** A caller asked the assistant for something only a person may decide. */
+export async function notifyOpsCallRequest(
+  caller: string | null,
+  topic: string,
+  message: string,
+) {
+  await sendTelegram(
+    `📞➡️ Skambinusiojo prašymas (${topic})${caller ? ` nuo ${caller}` : ""}:\n${message}`,
+  );
+}
+
 /** After a call the assistant answered: the caller's link to their form. */
 export function sendCallFollowUpSms(phone: string, text: string) {
   return sendSms(phone, text, { priority: SMS_PRIORITY_CUSTOMER });

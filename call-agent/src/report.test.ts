@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type CallReport, callerNumber, sendReport, transcriptOf } from './report.ts';
+import { type CallReport, askSite, callerNumber, sendReport, transcriptOf } from './report.ts';
 
 const report: CallReport = {
   caller: '+37061234567',
   seconds: 90,
   job: { problem: 'Laša čiaupas' },
+  actions: [],
   transcript: [],
   problem: null,
 };
@@ -63,4 +64,22 @@ test('a server error is retried once, a refusal is not, and nothing throws', asy
     false,
   );
   assert.equal(await sendReport(report, {}), false);
+});
+
+test('the site is asked with the shared secret and an unreachable site gives null', async () => {
+  const env = { SITE_URL: 'https://atvaziuoja.lt', AI_CALL_SECRET: 's' };
+  let seen = '';
+  const answer = await askSite('context', { caller: '+37061234567' }, env, (async (url: string) => {
+    seen = url;
+    return { ok: true, json: async () => ({ role: 'unknown' }) };
+  }) as unknown as typeof fetch);
+  assert.equal(seen, 'https://atvaziuoja.lt/api/calls/context');
+  assert.deepEqual(answer, { role: 'unknown' });
+  assert.equal(
+    await askSite('action', {}, env, (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch),
+    null,
+  );
+  assert.equal(await askSite('context', {}, {}), null);
 });
