@@ -258,7 +258,7 @@ export default defineAgent({
             if (nothingDone && !endWarned && Date.now() - started > 45_000) {
               endWarned = true;
               console.log('[end_call] refused once: nothing saved');
-              return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
+              return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again at once, without saying anything more.';
             }
             // The caller is still in the middle of something: ask before leaving.
             const callerDone = callerSaidBye || savedAt || DONE.test(lastCallerText) || Date.now() - lastCallerWords > 15_000;
@@ -317,8 +317,16 @@ export default defineAgent({
     // only when the assistant has not started speaking since it began.
     let turnBegan: number | null = null;
     let stateSince = Date.now();
+    let lastHeardAnswer = 0;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
+      // An answer cut off as it began (a noise taken for speech) is no
+      // answer: the caller's sentence is owed one again.
+      if (event.oldState === 'speaking' && event.newState === 'listening' && Date.now() - stateSince < 1200 && lastCallerWords > lastHeardAnswer) {
+        waitingSince = Date.now();
+      } else if (event.oldState === 'speaking') {
+        lastHeardAnswer = Date.now();
+      }
       stateSince = Date.now();
       if (event.newState === 'speaking') {
         lastSpeechStart = Date.now();
