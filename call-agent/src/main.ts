@@ -59,7 +59,7 @@ export default defineAgent({
     const session = new voice.AgentSession({
       // Gemini Live hears and speaks directly: no separate speech-to-text or voice.
       llm: new google.realtime.RealtimeModel({
-        model: testModelOf(ctx.job.metadata) || process.env.GEMINI_LIVE_MODEL || 'gemini-live-1',
+        model: testModelOf(ctx.job.metadata) || process.env.GEMINI_LIVE_MODEL || 'gemini-4-live',
         voice: process.env.GEMINI_LIVE_VOICE || 'Kore',
         language: 'lt-LT',
       }),
@@ -79,6 +79,11 @@ export default defineAgent({
             address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
             name: z.string().optional().describe("Caller's name"),
+            caller_confirmed: z
+              .boolean()
+              .describe(
+                'True only after you read the problem, address and time back to the caller in one sentence and they said it is right (or corrected it).',
+              ),
             language: z
               .enum(['lt', 'en', 'ru'])
               .optional()
@@ -88,9 +93,12 @@ export default defineAgent({
               .optional()
               .describe('Anything else to pass on, or the message if this is not a repair job'),
           }),
-          execute: async (saved) => {
+          execute: async ({ caller_confirmed, ...saved }) => {
+            if (!caller_confirmed && !job) {
+              return 'Not saved yet. First repeat the problem, the address and the time to the caller in one short sentence and ask whether it is right. Call save_job again with caller_confirmed true once they confirm or correct it.';
+            }
             job = saved;
-            return 'Saved. Tell the caller they will get an SMS to this number, then say goodbye.';
+            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye and call end_call. Do not repeat the closing.';
           },
         }),
         tool({
@@ -193,7 +201,14 @@ export default defineAgent({
     const watchdog = setInterval(() => {
       if (gaveUp || !spoke) return;
       const now = Date.now();
-      if (session.agentState === 'speaking' || session.agentState === 'thinking') {
+      // While the assistant talks, nothing is owed: a caller's sentence whose
+      // text arrives late must not count as unanswered once the answer ends.
+      if (session.agentState === 'speaking') {
+        lastHeard = now;
+        waitingSince = null;
+        return;
+      }
+      if (session.agentState === 'thinking') {
         lastHeard = now;
         if (waitingSince) waitingSince = now;
         return;
