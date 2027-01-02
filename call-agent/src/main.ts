@@ -52,6 +52,10 @@ export default defineAgent({
     let problem: string | null = null;
     const actions: CallAction[] = [];
     let askedToConfirm = false;
+    let pendingPass: { topic: string; text: string } | null = null;
+    const passed = new Set<string>();
+    let lookedUp = false;
+    let endWarned = false;
     let ending = false;
 
     // A practice call by our own test caller: the site answers with made-up
@@ -66,6 +70,16 @@ export default defineAgent({
         language: 'lt-LT',
       }),
     });
+
+    // The library's hang-up (waits for the last words, then closes the room
+    // for the phone caller too), called through our own end_call below.
+    const hangUp = (
+      beta.createEndCallTool({
+        deleteRoom: true,
+        endInstructions:
+          'The call is ending. If you have not said goodbye yet, say one short goodbye now. If you already did, say nothing more.',
+      }) as unknown as { tools: { execute: (args: unknown, options: unknown) => Promise<unknown> }[] }
+    ).tools[0]!;
 
     const agent = voice.Agent.create({
       instructions: CALL_INSTRUCTIONS,
@@ -96,10 +110,13 @@ export default defineAgent({
               .describe('Anything else to pass on, or the message if this is not a repair job'),
           }),
           execute: async ({ caller_confirmed, ...saved }) => {
-            if (!caller_confirmed && !job) {
-              return 'Not saved yet. First repeat the problem, the address and the time to the caller in one short sentence and ask whether it is right. Call save_job again with caller_confirmed true once they confirm or correct it.';
-            }
+            // Kept from the first attempt on, so an order is never lost when
+            // the assistant forgets to come back after the read-back.
+            const first = !job;
             job = saved;
+            if (!caller_confirmed && first) {
+              return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
+            }
             return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye. Call end_call only after you have finished speaking the closing. Do not repeat the closing.';
           },
         }),
@@ -109,6 +126,7 @@ export default defineAgent({
             "Look up the caller by the number they are calling from. Returns whether they are a customer with orders, a fixer with jobs, a fixer we invited, or unknown, and only their own orders or jobs. Call it as soon as the caller asks about an existing order, a visit time, a job, or says they are a fixer. Never ask the caller for an order code or a phone number to look things up: only this lookup counts.",
           parameters: z.object({}),
           execute: async () => {
+            lookedUp = true;
             const found = await askSite('context', { caller, test });
             if (!found) return 'The lookup is not working right now. Offer to pass a message on.';
             return JSON.stringify(found);
@@ -150,10 +168,16 @@ export default defineAgent({
               ),
           }),
           execute: async ({ topic, text, caller_confirmed }) => {
+            if (passed.has(text)) return 'Already passed on. Do not pass it again.';
             if (!caller_confirmed && !askedToConfirm) {
               askedToConfirm = true;
+              // Kept, and sent when the call ends if it is never confirmed.
+              pendingPass = { topic, text };
               return 'Not passed on yet. Let the caller finish, then repeat the request back in one short sentence and ask whether it is right. Call pass_to_team again with caller_confirmed true once they confirm or correct it.';
             }
+            pendingPass = null;
+            askedToConfirm = false;
+            passed.add(text);
             actions.push({ kind: `perduota: ${topic}`, text });
             const done = await askSite('action', { caller, test, kind: 'pass', topic, text });
             return done?.ok
@@ -162,10 +186,21 @@ export default defineAgent({
           },
         }),
         // Hangs up for the phone caller too, by closing the room.
-        beta.createEndCallTool({
-          deleteRoom: true,
-          onToolCalled: () => {
+        tool({
+          name: 'end_call',
+          description:
+            'Ends the call and hangs up. Call it only after the caller is done, everything they asked for has been saved with save_job or passed on with pass_to_team, and you have spoken the closing. Once called, nothing more can be said.',
+          parameters: z.object({}),
+          execute: async (args, options) => {
+            // A call that sounded like an order but saved nothing: one chance
+            // to save it before the line is closed.
+            const nothingDone = !job && !lookedUp && actions.length === 0 && !pendingPass;
+            if (nothingDone && !endWarned && Date.now() - started > 45_000) {
+              endWarned = true;
+              return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
+            }
             ending = true;
+            return hangUp.execute(args, options);
           },
         }),
       ],
@@ -272,6 +307,12 @@ export default defineAgent({
 
     // Whatever ends the call (caller hangs up, goodbye, failure), ops hear of it.
     ctx.addShutdownCallback(async () => {
+      if (pendingPass) {
+        // Asked to be read back and never confirmed: the team still gets it.
+        const { topic, text } = pendingPass;
+        actions.push({ kind: `perduota (nepatikslinta): ${topic}`, text });
+        await askSite('action', { caller, test, kind: 'pass', topic: `${topic} (nepatikslinta)`, text });
+      }
       await sendReport({
         caller,
         seconds: Math.round((Date.now() - started) / 1000),
