@@ -25,6 +25,9 @@ import { closeoutSummary } from "@/lib/closeout/service";
 import { formatEuro, serverNow, todayKey } from "@/lib/pro/time";
 import { ArrivalSelect } from "./arrival-select";
 import { CloseoutForm } from "./closeout-form";
+import { VisitChangeForm } from "./visit-change-form";
+import { pendingVisitChange } from "@/lib/pro/visit-changes";
+import { visitChangeWhen } from "@/lib/pro/visit-change-texts";
 import { LeadOffer } from "./lead-offer";
 import { OfferDetails } from "./offer-details";
 
@@ -69,6 +72,10 @@ export default async function OfferPage({ params, searchParams }: Props) {
   // The question appears once the visit has started, not before.
   const visitStarted =
     after !== null && (after.visitAt === null || serverNow() >= after.visitAt);
+  const asked =
+    mine && request.status === "confirmed"
+      ? await pendingVisitChange(request)
+      : null;
   const offeredPrice = offer.quote?.match(/^(\d+(?:[.,]\d{1,2})?)\s*€?$/)?.[1];
   await trackOfferView(() =>
     trackPro(pro, "offer_viewed", {
@@ -143,6 +150,17 @@ export default async function OfferPage({ params, searchParams }: Props) {
               </SubmitButton>
             </form>
           </section>
+          {request.status === "confirmed" && !visitStarted && (
+            <VisitChangeForm
+              token={token}
+              today={todayKey()}
+              agreed={request.arrivalWindow}
+              asked={
+                asked ? visitChangeWhen(asked.day, asked.time, "lt") : null
+              }
+              error={klaida === "laikas"}
+            />
+          )}
           {visitStarted && (
             <CloseoutForm
               token={token}

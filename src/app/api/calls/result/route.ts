@@ -11,6 +11,7 @@ import {
   type CallResult,
 } from "@/lib/ai-calls";
 import { getAppUrl } from "@/lib/app-url";
+import { getPathname } from "@/i18n/navigation";
 import { saveCall } from "@/lib/call-assistant";
 import { notifyOpsAiCall, sendCallFollowUpSms } from "@/lib/notifications";
 import { draftExpiresAt } from "@/lib/wizard-draft";
@@ -38,10 +39,11 @@ async function followUp(result: CallResult): Promise<CallFollowUp> {
       updatedAt: now,
       expiresAt: draftExpiresAt(now),
     });
-    const link = `${getAppUrl()}/uzklausa?draft=${id}`;
+    const language = result.job.language ?? "lt";
+    const link = `${getAppUrl()}${getPathname({ locale: language, href: "/uzklausa" })}?draft=${id}`;
     const sent = await sendCallFollowUpSms(
       result.caller,
-      callFollowUpText(link),
+      callFollowUpText(link, language),
     );
     return sent ? "sent" : "not-sent";
   } catch (error) {

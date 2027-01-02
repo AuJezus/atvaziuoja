@@ -464,8 +464,33 @@ export async function moveVisit(input: { request: Request; day: string }) {
   ) {
     return null;
   }
+  const updated = await setVisitTime(request, day, null);
+  trackRequest(updated, "visit_moved_by_fixer", {});
+  try {
+    await notifyOpsJobNotDone(updated, request.meistrasName ?? "Meistras", {
+      kind: "moved",
+      day,
+    });
+  } catch (error) {
+    console.error("notifyOpsJobNotDone failed", error);
+  }
+  refreshPages(request.id);
+  return updated;
+}
+
+/**
+ * Puts a confirmed visit on another day, at `time` or at the hour it had:
+ * the customer's page, the fixer's calendar and the "is it done?" question
+ * all follow.
+ */
+export async function setVisitTime(
+  request: Request,
+  day: string,
+  time: string | null,
+) {
   const job = await jobOf(request.id);
   const at =
+    time ??
     arrivalTimeOf(request.arrivalWindow) ??
     (job?.startsAt ? timeValue(job.startsAt.getTime()) : null);
   const moved = { ...request, preferredDate: day };
@@ -489,16 +514,6 @@ export async function moveVisit(input: { request: Request; day: string }) {
   }
   await syncRequestJob(updated);
   await saveCloseout(updated, { askedAt: null, askCount: 0 });
-  trackRequest(updated, "visit_moved_by_fixer", {});
-  try {
-    await notifyOpsJobNotDone(updated, request.meistrasName ?? "Meistras", {
-      kind: "moved",
-      day,
-    });
-  } catch (error) {
-    console.error("notifyOpsJobNotDone failed", error);
-  }
-  refreshPages(request.id);
   return updated;
 }
 

@@ -705,6 +705,40 @@ export const jobCloseouts = sqliteTable("job_closeouts", {
 
 export type JobCloseout = typeof jobCloseouts.$inferSelect;
 
+export type VisitChangeStatus = "asked" | "agreed" | "refused" | "replaced";
+
+/**
+ * The booked fixer's wish to move a confirmed visit to another time. The
+ * customer agrees or refuses on their status page; until they agree the
+ * visit stays where it was.
+ */
+export const visitChanges = sqliteTable(
+  "visit_changes",
+  {
+    id: text("id").primaryKey(),
+    requestId: text("request_id")
+      .notNull()
+      .references(() => requests.id),
+    proId: text("pro_id")
+      .notNull()
+      .references(() => pros.id),
+    /** The new day (YYYY-MM-DD) and arrival hour (HH:MM), Vilnius time. */
+    day: text("day").notNull(),
+    time: text("time").notNull(),
+    status: text("status")
+      .$type<VisitChangeStatus>()
+      .notNull()
+      .default("asked"),
+    answeredAt: integer("answered_at", { mode: "timestamp_ms" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("visit_changes_request_idx").on(table.requestId)],
+);
+
+export type VisitChange = typeof visitChanges.$inferSelect;
+
 /**
  * A customer's review of a finished job. Only the customer of a request that
  * was closed as done can write one, once, so every review on the site is

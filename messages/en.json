@@ -575,6 +575,11 @@
     "otherTimeSend": "Ask the pro",
     "otherTimeBack": "Back",
     "otherTimeAsked": "We asked the pro for another time. You will get a new offer by SMS and email as soon as they pick an hour.",
+    "visitChangeKicker": "Your pro asks to move the visit",
+    "visitChangeText": "{who} cannot come at the agreed time and proposes a new one:",
+    "visitChangeHint": "Until you agree, the visit stays at the agreed time. If the new time does not suit you, refuse it and we will get in touch.",
+    "visitChangeAgree": "That works, move it",
+    "visitChangeRefuse": "Does not suit me",
     "offerErrors": {
       "badTime": "Please pick a day and a part of the day.",
       "notFound": "We could not find this offer. Please reload the page.",

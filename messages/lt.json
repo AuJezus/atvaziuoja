@@ -575,6 +575,11 @@
     "otherTimeSend": "Paklausti meistro",
     "otherTimeBack": "Atgal",
     "otherTimeAsked": "Paprašėme meistro kito laiko. Kai tik jis pasirinks valandą, naują pasiūlymą gausite SMS žinute ir el. paštu.",
+    "visitChangeKicker": "Meistras prašo perkelti vizitą",
+    "visitChangeText": "Meistras {who} sutartu laiku atvykti negali ir siūlo naują laiką:",
+    "visitChangeHint": "Kol nesutiksite, vizitas lieka sutartu laiku. Jei naujas laikas netinka, atsisakykite ir mes su jumis susisieksime.",
+    "visitChangeAgree": "Tinka, perkelkite",
+    "visitChangeRefuse": "Netinka",
     "offerErrors": {
       "badTime": "Pasirinkite dieną ir dienos metą.",
       "notFound": "Pasiūlymo neradome. Perkraukite puslapį.",
