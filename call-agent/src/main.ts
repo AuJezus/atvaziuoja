@@ -249,7 +249,7 @@ export default defineAgent({
             }
             // Already said something after the caller's last words: that was
             // the goodbye, so nothing more may be spoken.
-            const saidGoodbye = lastSpeechStart > lastCallerWords;
+            const saidGoodbye = lastSpeechStart > lastCallerWords || session.agentState === 'speaking' || Date.now() - lastSpeechStart < 4000;
             if (!ending) {
               ending = true;
               void hangUpSoon(saidGoodbye);
