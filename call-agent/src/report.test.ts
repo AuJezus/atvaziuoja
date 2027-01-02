@@ -114,3 +114,11 @@ test('a yes and a thanks are recognised, ordinary sentences are not', async () =
   assert.ok(DONE.test('Ne, ačiū, tiek'));
   assert.ok(!DONE.test('Nėra ko čia tikrinti'));
 });
+
+test('a promised link is noticed in three languages', async () => {
+  const { LINK_PROMISE } = await import('./script.ts');
+  for (const said of ['Siunčiu jums nuorodą, kurioje galėsite pasirinkti laiką.', "I'll send you a link now.", 'Отправляю вам ссылку.']) {
+    assert.ok(LINK_PROMISE.test(said), said);
+  }
+  assert.ok(!LINK_PROMISE.test('Adresą rasite nuorodoje, kurią gavote.'));
+});

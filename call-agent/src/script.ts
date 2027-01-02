@@ -67,3 +67,7 @@ export const YES =
 
 /** The caller is done: a goodbye or a thanks. */
 export const DONE = /(^|[^\p{L}])(ačiū|dėkui|dėkoju|спасибо|thanks|thank you|dziękuję)([^\p{L}]|$)/iu;
+
+/** The assistant says a link is on its way. */
+export const LINK_PROMISE =
+  /(siunčiu|išsiunčiau|išsiųsiu|atsiųsiu|sending|i(['’]ll| will) send|sent you|отправляю|отправила|отправлю|пришлю)[^.?!]{0,80}(nuorod|link|ссылк)/iu;

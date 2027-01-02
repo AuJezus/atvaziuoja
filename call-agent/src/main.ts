@@ -22,6 +22,7 @@ import {
   WRAP_UP_INSTRUCTIONS,
   DONE,
   GOODBYE,
+  LINK_PROMISE,
   YES,
 } from './script.ts';
 
@@ -181,7 +182,7 @@ export default defineAgent({
             console.log('[lookup]', lookupSummary(found));
             lookupRole = found ? String(found.role) : null;
             if (!found) return 'The lookup is not working right now. Say so, do not say that nothing was found, and offer to pass a message on.';
-            return `LOOKUP RESULT for the calling number. This is the only truth about this caller; if you said anything different before it arrived, correct yourself now. ${JSON.stringify(found)}`;
+            return `LOOKUP RESULT for the calling number. This is the only truth about this caller; if you said anything different before it arrived, correct yourself now. Keep speaking the language the caller speaks (English to an English speaker, Russian to a Russian speaker), whatever language this data is in. ${JSON.stringify(found)}`;
           },
         }),
         tool({
@@ -197,7 +198,7 @@ export default defineAgent({
             console.log('[send_my_link]', done?.ok ? 'sent' : (done?.reason ?? 'failed'));
             if (done?.ok) {
               actions.push({ kind: 'nuoroda išsiųsta SMS', text: code ?? '' });
-              return 'Sent. Tell the caller the link is on its way by SMS to the number on the order.';
+              return 'Sent. Tell the caller, in the language they speak, that the link is on its way by SMS to the number on the order.';
             }
             return done?.reason === 'nothing-found'
               ? 'This number has no order or account. Do not send anything; offer to take a new order or pass a message on.'
@@ -207,7 +208,7 @@ export default defineAgent({
         tool({
           name: 'pass_to_team',
           description:
-            'Hand something to the Atvažiuoja.lt team that you must not settle yourself: a cancellation, a complaint, anything about money or payment, a fixer who cannot come or wants another time, or anything you are not sure about. The team gets it at once.',
+            'Hand something to the Atvažiuoja.lt team that you must not settle yourself: a cancellation, a complaint, anything about money or payment, a fixer who cannot come or is running late, or anything you are not sure about. The team gets it at once.',
           parameters: z.object({
             topic: z
               .string()
@@ -254,7 +255,7 @@ export default defineAgent({
           execute: async () => {
             // A call that sounded like an order but saved nothing: one chance
             // to save it before the line is closed.
-            const nothingDone = !job && !lookedUp && actions.length === 0;
+            const nothingDone = !job && !lookedUp && actions.length === 0 && !callerSaidBye;
             if (nothingDone && !endWarned && Date.now() - started > 45_000) {
               endWarned = true;
               console.log('[end_call] refused once: nothing saved');
@@ -354,6 +355,23 @@ export default defineAgent({
         turnBegan = null;
         waitingSince = event.transcript.trim() && !answered ? now : null;
       }
+    });
+    // A link that is announced must really go out: the assistant is sent
+    // back to the tool when it only talked about it.
+    let linkReminded = false;
+    session.on(voice.AgentSessionEventTypes.ConversationItemAdded, (event) => {
+      const item = event.item as { role?: string; textContent?: string };
+      if (item.role !== 'assistant' || linkReminded || sentToLink || savedAt || ending) return;
+      if (!LINK_PROMISE.test(item.textContent ?? '')) return;
+      linkReminded = true;
+      setTimeout(() => {
+        if (sentToLink || ending) return;
+        console.log('[link promised, not sent] reminding the assistant');
+        session.generateReply({
+          instructions:
+            'You told the caller a link is being sent, but you did not call send_my_link, so nothing was sent. Call send_my_link now, with the order code if the caller has several, and say nothing until it answers.',
+        });
+      }, 2500);
     });
     const watchdog = setInterval(() => {
       if (gaveUp || ending || !spoke) return;
