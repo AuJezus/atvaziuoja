@@ -54,3 +54,30 @@ lk agent logs
 pnpm typecheck
 pnpm test
 ```
+
+## Practice calls
+
+`src/test-caller.ts` is an AI that plays a customer or a fixer and talks to the
+deployed assistant by voice inside a LiveKit room, with no phone line. The
+scenarios are in `src/test-scenarios.ts` (`node src/test-caller.ts list`).
+
+A practice call is an explicit dispatch of the assistant with metadata
+`{"test":"<role>"}`. With it the site answers lookups with made-up orders,
+sends no SMS and no Telegram note, and saves the call marked `BANDOMASIS`, so it
+can be read with the admin tool `list_calls`. Phone calls never carry that
+metadata.
+
+One call, with the `lk` CLI linked to the project:
+
+1. `ROLE=$(node src/test-caller.ts role lt-new-order)` and a fresh room name,
+   e.g. `ROOM=practice-$(date +%s)`.
+2. Dispatch the assistant into the room:
+   `lk dispatch create --new-room --room "$ROOM" --agent-name atvaziuoja-calls --metadata "{\"test\":\"$ROLE\"}"`
+3. Make a join token for the caller (identity `practice-caller`, a normal
+   participant, a few minutes valid) with `lk token create --join --room "$ROOM" --identity practice-caller`.
+4. `LIVEKIT_URL=wss://<subdomain>.livekit.cloud LIVEKIT_TOKEN=<token> node src/test-caller.ts call lt-new-order`
+   (`GOOGLE_API_KEY` is read from `.env.secrets`). It prints what the caller
+   side heard and said when the call ends.
+
+Both sides use Gemini Live, so every practice call counts twice against the
+key's limits.

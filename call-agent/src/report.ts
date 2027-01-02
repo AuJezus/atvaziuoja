@@ -20,7 +20,26 @@ export type CallReport = {
   actions: CallAction[];
   transcript: CallLine[];
   problem: string | null;
+  /** Set for a practice call by our own test caller: who it pretends to be. */
+  test: TestRole | null;
 };
+
+export const TEST_ROLES = ['unknown', 'customer', 'fixer', 'lead'] as const;
+export type TestRole = (typeof TEST_ROLES)[number];
+
+/**
+ * A practice call is started by us with dispatch metadata {"test":"<role>"}.
+ * Phone calls never carry it, so a real caller cannot switch this on.
+ */
+export function testRoleOf(metadata: string | undefined): TestRole | null {
+  if (!metadata) return null;
+  try {
+    const role = (JSON.parse(metadata) as { test?: unknown }).test;
+    return TEST_ROLES.find((known) => known === role) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /** A phone caller's number comes from the SIP participant's attributes. */
 export function callerNumber(attributes: Record<string, string> | undefined): string | null {

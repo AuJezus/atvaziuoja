@@ -53,6 +53,7 @@ test("a call without a saved job still reaches ops", () => {
     actions: [],
     transcript: [],
     problem: null,
+    test: null,
   });
   assert.match(callSummary(result!), /Užsakymas neužrašytas/);
   assert.equal(parseCallResult("nope"), null);
@@ -130,4 +131,13 @@ test("what the assistant did in the call is kept and shown to ops", () => {
   const note = callSummary(result!);
   assert.match(note, /➡️ perduota: atšaukimas: Nori atšaukti/);
   assert.match(note, /Naujas užsakymas neužrašytas\./);
+});
+
+test("a practice call is marked, and only for a known role", () => {
+  const practice = (test: unknown) =>
+    parseCallResult({ caller: "+37060000000", seconds: 20, test })!.test;
+  assert.equal(practice("fixer"), "fixer");
+  assert.equal(practice("admin"), null);
+  assert.equal(practice(true), null);
+  assert.equal(practice(undefined), null);
 });

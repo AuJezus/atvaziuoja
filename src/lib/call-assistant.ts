@@ -9,7 +9,7 @@ import {
   type Request,
 } from "@/db/schema";
 import { getCategory, getProblemLabels } from "@/config/catalog";
-import type { CallResult } from "@/lib/ai-calls";
+import type { CallResult, CallTestRole } from "@/lib/ai-calls";
 import { statusUrl } from "@/lib/app-url";
 import { normalizePhone } from "@/lib/notifications-phone";
 import { createLoginLink } from "@/lib/pro/auth";
@@ -207,6 +207,45 @@ export async function callerLink(
   };
 }
 
+/**
+ * What a practice call is told about its pretended caller: made-up orders
+ * and jobs, so our own test calls never read or touch real ones.
+ */
+export function testCallerContext(role: CallTestRole): CallerContext {
+  const visitTime = "pirmadienis, sausio 11 d., apie 10:00";
+  if (role === "customer") {
+    return {
+      role: "customer",
+      orders: [
+        {
+          code: "ATV-TESTAS01",
+          what: "Santechnikas: teka čiaupas",
+          status: STATUS.confirmed,
+          wishedTime: "2027-01-11 rytas",
+          visitTime,
+          fixerFirstName: "Tomas",
+        },
+      ],
+    };
+  }
+  if (role === "fixer") {
+    return {
+      role: "fixer",
+      name: "Tomas Testas",
+      jobs: [
+        { code: "ATV-TESTAS01", what: "Santechnikas: teka čiaupas", visitTime },
+        {
+          code: "ATV-TESTAS02",
+          what: "Santechnikas: užsikimšo kriauklė",
+          visitTime: "trečiadienis, sausio 13 d., apie 15:30",
+        },
+      ],
+    };
+  }
+  if (role === "lead") return { role: "lead", name: "Petras Testas" };
+  return { role: "unknown" };
+}
+
 /** Keeps a finished call. Never throws: the ops note must still go out. */
 export async function saveCall(result: CallResult) {
   try {
@@ -216,7 +255,9 @@ export async function saveCall(result: CallResult) {
       job: result.job,
       actions: result.actions,
       transcript: result.transcript,
-      problem: result.problem,
+      problem: result.test
+        ? `BANDOMASIS (${result.test})${result.problem ? `: ${result.problem}` : ""}`
+        : result.problem,
     });
   } catch (error) {
     console.error("[call not saved]", error);
