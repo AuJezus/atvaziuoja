@@ -71,3 +71,10 @@ export const DONE = /(^|[^\p{L}])(ačiū|dėkui|dėkoju|спасибо|thanks|th
 /** The assistant says a link is on its way. */
 export const LINK_PROMISE =
   /(siunčiu|išsiunčiau|išsiųsiu|atsiųsiu|sending|i(['’]ll| will) send|sent you|отправляю|отправила|отправлю|пришлю)[^.?!]{0,80}(nuorod|link|ссылк)/iu;
+
+/** The assistant says an order is taken or a text is coming. */
+export const SAVE_PROMISE =
+  /(užregistravau|užsakymas užregistruotas|užsakymą užrašiau|gausite sms|получите sms|получите смс|записала ваш заказ|you will get an sms|you'll get an sms|i have registered)/iu;
+
+export const NO_ANSWER_INSTRUCTIONS =
+  'Skambinantysis nieko neatsako. Vienu trumpu sakiniu pasakyk, kad jo negirdi ir kad jis gali paskambinti dar kartą, ir atsisveikink. Daugiau nieko neklausk.';

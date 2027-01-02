@@ -23,6 +23,8 @@ import {
   DONE,
   GOODBYE,
   LINK_PROMISE,
+  NO_ANSWER_INSTRUCTIONS,
+  SAVE_PROMISE,
   YES,
 } from './script.ts';
 
@@ -140,7 +142,7 @@ export default defineAgent({
                 'True only after you read the problem, address and time back to the caller in one sentence and they said it is right (or corrected it).',
               ),
             language: z
-              .enum(['lt', 'en', 'ru'])
+              .string()
               .optional()
               .describe('The language the caller spoke: lt, en or ru. For any other language use en.'),
             note: z
@@ -148,7 +150,12 @@ export default defineAgent({
               .optional()
               .describe('Anything else to pass on, or the message if this is not a repair job'),
           }),
-          execute: async ({ caller_confirmed, ...saved }) => {
+          execute: async ({ caller_confirmed, language, ...rest }) => {
+            // Any other language gets the English text; an unknown code must
+            // never cost the caller their order.
+            const code = language?.trim().toLowerCase().slice(0, 2);
+            const lang: 'lt' | 'ru' | 'en' | undefined = code === 'lt' || code === 'ru' ? code : code ? 'en' : undefined;
+            const saved = { ...rest, language: lang };
             // Kept from the first attempt on, so an order is never lost when
             // the assistant forgets to come back after the read-back.
             const first = !job;
@@ -165,7 +172,7 @@ export default defineAgent({
             if (!caller_confirmed && first) {
               return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
             }
-            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Say it in the language the caller speaks, then say goodbye. Call end_call only after you have finished speaking the closing. Never say the closing a second time, in any language.';
+            return 'Saved. Now say ONE short closing, once, in the language the caller speaks (not Lithuanian unless they speak it): they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Say it in the language the caller speaks, then say goodbye. Call end_call only after you have finished speaking the closing. Never say the closing a second time, in any language.';
           },
         }),
         tool({
@@ -198,7 +205,7 @@ export default defineAgent({
             console.log('[send_my_link]', done?.ok ? 'sent' : (done?.reason ?? 'failed'));
             if (done?.ok) {
               actions.push({ kind: 'nuoroda išsiųsta SMS', text: code ?? '' });
-              return 'Sent. Tell the caller, in the language they speak, that the link is on its way by SMS to the number on the order.';
+              return 'Sent. Tell the caller, in the language they speak, that the link is on its way by SMS to the number on the order. Nothing is changed yet: they pick the new time in the link and the other side has to agree, so do not say the time is changed or set.';
             }
             return done?.reason === 'nothing-found'
               ? 'This number has no order or account. Do not send anything; offer to take a new order or pass a message on.'
@@ -318,6 +325,8 @@ export default defineAgent({
     // only when the assistant has not started speaking since it began.
     let turnBegan: number | null = null;
     let stateSince = Date.now();
+    // Times the assistant began to speak since the caller last said a word.
+    let unanswered = 0;
     let lastHeardAnswer = 0;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
@@ -330,6 +339,7 @@ export default defineAgent({
       }
       stateSince = Date.now();
       if (event.newState === 'speaking') {
+        unanswered += 1;
         lastSpeechStart = Date.now();
         spoke = true;
         waitingSince = null;
@@ -339,7 +349,10 @@ export default defineAgent({
     session.on(voice.AgentSessionEventTypes.UserInputTranscribed, (event) => {
       lastHeard = Date.now();
       checks = 0;
-      if (event.transcript.trim()) lastCallerText = event.transcript;
+      if (event.transcript.trim()) {
+        lastCallerText = event.transcript;
+        unanswered = 0;
+      }
       const now = Date.now();
       turnBegan ??= now;
       // Still talking: the wait starts over with every new piece of text.
@@ -359,10 +372,25 @@ export default defineAgent({
     // A link that is announced must really go out: the assistant is sent
     // back to the tool when it only talked about it.
     let linkReminded = false;
+    let saveReminded = false;
     session.on(voice.AgentSessionEventTypes.ConversationItemAdded, (event) => {
       const item = event.item as { role?: string; textContent?: string };
-      if (item.role !== 'assistant' || linkReminded || sentToLink || savedAt || ending) return;
-      if (!LINK_PROMISE.test(item.textContent ?? '')) return;
+      if (item.role !== 'assistant' || ending) return;
+      const said = item.textContent ?? '';
+      if (!job && !saveReminded && lookupRole !== 'customer' && lookupRole !== 'fixer' && SAVE_PROMISE.test(said)) {
+        saveReminded = true;
+        setTimeout(() => {
+          if (job || ending) return;
+          console.log('[order announced, not saved] reminding the assistant');
+          session.generateReply({
+            instructions:
+              'You told the caller the order is registered or that an SMS is coming, but you did not call save_job, so nothing is saved. Call save_job now with what the caller confirmed, and say nothing until it answers.',
+          });
+        }, 2500);
+        return;
+      }
+      if (linkReminded || sentToLink || savedAt) return;
+      if (!LINK_PROMISE.test(said)) return;
       linkReminded = true;
       setTimeout(() => {
         if (sentToLink || ending) return;
@@ -380,6 +408,14 @@ export default defineAgent({
       // watchdog off for the rest of the call.
       const state = now - stateSince > STUCK_STATE_MS ? 'listening' : session.agentState;
       const quiet = state !== 'speaking' && state !== 'thinking';
+      // The assistant keeps talking to a line where nobody says a word.
+      if (unanswered >= 6 && quiet && !savedAt) {
+        ending = true;
+        problem ??= 'Skambinantysis nieko nesakė: skambutis baigtas';
+        console.log('[auto close] nobody answers');
+        session.generateReply({ instructions: NO_ANSWER_INSTRUCTIONS });
+        return void hangUpSoon(false);
+      }
       // A long sentence brings no text until it ends; the caller is not silent.
       if (session.userState === 'speaking') lastHeard = now;
       // The order is saved, the closing is said and nobody speaks: the call
