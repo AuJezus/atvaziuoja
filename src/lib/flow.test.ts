@@ -39,7 +39,7 @@ import {
 import { offerRequestToPros, remindUnansweredOffers } from "@/lib/pro/offers";
 import { setTextsPaused } from "@/lib/sms-pause";
 import { gatewayReport, smsGatewayConfig } from "@/lib/sms-gateway";
-import { recordSms } from "@/lib/sms-history";
+import { isKnownNumber, recordSms } from "@/lib/sms-history";
 import { clearDb, makeLeads, makePro, makeRequest } from "./testing/fixtures";
 
 /**
@@ -581,4 +581,18 @@ test("nothing ticked on the join page keeps the trades from the fixer's ad", asy
   const { pro } = await joinLead(lead, { name: "", trades: [] });
   assert.equal(pro.name, lead.name);
   assert.deepEqual(pro.trades, ["elektrikas"]);
+});
+
+test("only numbers the site has dealt with count as known", async () => {
+  const request = await makeRequest(NOON, { phone: "+370 (622) 26 000" });
+  const fixer = await makePro();
+  const [lead] = await makeLeads(1);
+  assert.equal(await isKnownNumber("+37062226000"), true, request.phone);
+  assert.equal(await isKnownNumber(fixer.phone), true);
+  assert.equal(await isKnownNumber(lead.phone), true);
+  assert.equal(await isKnownNumber("+37069999123"), false);
+  // Someone we texted by hand is known from then on.
+  await recordSms("out", "+37069999123", "Sveiki");
+  assert.equal(await isKnownNumber("+37069999123"), true);
+  assert.equal(await isKnownNumber("Regitra"), false);
 });

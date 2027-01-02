@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { smsMessages } from "@/db/schema";
+import { fixerLeads, pros, requests, smsMessages } from "@/db/schema";
+import { normalizePhone } from "@/lib/notifications-phone";
 
 /**
  * Keeps one sent or received text. Never throws: a text that went out must
@@ -17,6 +18,31 @@ export async function recordSms(
   } catch (error) {
     console.error("[sms history] not saved", error);
   }
+}
+
+/**
+ * Whether a number belongs to someone the site knows: a customer, a signed-up
+ * fixer, a fixer lead, or anyone the site has texted. Texts from any other
+ * number are somebody's private post on the same phone and are not kept.
+ */
+export async function isKnownNumber(phone: string) {
+  const wanted = normalizePhone(phone);
+  if (!wanted) return false;
+  const [texted] = await db
+    .select({ id: smsMessages.id })
+    .from(smsMessages)
+    .where(and(eq(smsMessages.direction, "out"), eq(smsMessages.phone, wanted)))
+    .limit(1);
+  if (texted) return true;
+  // People type numbers in many shapes, so compare them normalised.
+  const lists = await Promise.all([
+    db.selectDistinct({ phone: pros.phone }).from(pros),
+    db.selectDistinct({ phone: fixerLeads.phone }).from(fixerLeads),
+    db.selectDistinct({ phone: requests.phone }).from(requests),
+  ]);
+  return lists.some((rows) =>
+    rows.some((row) => normalizePhone(row.phone) === wanted),
+  );
 }
 
 /** Recent texts, newest first; with a phone, only that conversation. */
