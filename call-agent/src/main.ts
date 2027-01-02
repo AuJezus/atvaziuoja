@@ -109,7 +109,7 @@ export default defineAgent({
           parameters: z.object({
             problem: z
               .string()
-              .describe("What is broken or what work is needed, in the caller's language"),
+              .describe("What is broken or what work is needed, in the caller's language. Must mean the same as what the caller confirmed: no cause or part they did not name."),
             address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
             name: z.string().optional().describe("Caller's name"),
@@ -137,7 +137,7 @@ export default defineAgent({
             if (!caller_confirmed && first) {
               return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
             }
-            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye. Call end_call only after you have finished speaking the closing. Do not repeat the closing.';
+            return "Saved. If you have not said the closing yet, say ONE short closing now, in the caller's language: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye. If you already said the closing, say nothing more, in any language. Call end_call only after you have finished speaking.";
           },
         }),
         tool({
@@ -178,7 +178,7 @@ export default defineAgent({
         tool({
           name: 'pass_to_team',
           description:
-            'Hand something to the Atvažiuoja.lt team that you must not settle yourself: a cancellation, a complaint, anything about money or payment, a fixer who cannot come or wants another time, or anything you are not sure about. The team gets it at once.',
+            'Hand something to the Atvažiuoja.lt team that you must not settle yourself: a cancellation, a complaint, anything about money or payment, a fixer who cannot come or is running late, or anything you are not sure about. The team gets it at once. Not for moving a visit to another time, by a customer or a fixer: that is done only with send_my_link.',
           parameters: z.object({
             topic: z
               .string()
