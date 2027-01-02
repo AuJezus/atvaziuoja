@@ -49,6 +49,8 @@ export type CallResult = {
    * to be. Such a call is saved for reading and nothing else happens.
    */
   test: CallTestRole | null;
+  /** The assistant could not talk: the caller heard the recorded message. */
+  failed: boolean;
 };
 
 export const CALL_TEST_ROLES = [
@@ -123,6 +125,7 @@ export function parseCallResult(body: unknown): CallResult | null {
     transcript,
     problem: text(report.problem, 300),
     test: callTestRole(report.test),
+    failed: report.failed === true,
   };
 }
 
@@ -157,6 +160,11 @@ export function callFollowUpText(link: string, language?: CallLanguage | null) {
   return `Atvaziuoja.lt: aciu uz skambuti. Patikrinkite uzsakyma, nurodykite tikslu adresa ir issiuskite: ${short}`;
 }
 
+/** The text a caller gets when the assistant could not answer them. */
+export function callSorryText(link: string) {
+  return `Atvaziuoja.lt: atsiprasome, siuo metu negalejome atsiliepti. Uzsakyma pateikite cia per 1 min., meistra surasime ir parasysime SMS: ${link.replace(/^https?:\/\//, "")}`;
+}
+
 /** What became of the text to the caller, for the ops note. */
 export type CallFollowUp = "sent" | "not-sent" | null;
 
@@ -164,8 +172,19 @@ export type CallFollowUp = "sent" | "not-sent" | null;
 export function callSummary(result: CallResult, followUp: CallFollowUp = null) {
   const { job } = result;
   const lines = [
-    `📞 AI atsiliepė į skambutį${result.caller ? ` nuo ${result.caller}` : ""} (${result.seconds} s)`,
+    result.failed
+      ? `🚨 AI NEGALĖJO atsiliepti į skambutį${result.caller ? ` nuo ${result.caller}` : ""} (${result.seconds} s)`
+      : `📞 AI atsiliepė į skambutį${result.caller ? ` nuo ${result.caller}` : ""} (${result.seconds} s)`,
   ];
+  if (result.failed) {
+    lines.push(
+      followUp === "sent"
+        ? "Skambinusysis išgirdo įrašytą atsiprašymą ir gavo SMS su užklausos nuoroda."
+        : "Skambinusysis išgirdo įrašytą atsiprašymą. SMS NEIŠSIŲSTA: perskambinkite.",
+    );
+    if (result.problem) lines.push(`⚠️ ${result.problem}`);
+    return lines.join("\n");
+  }
   if (job) {
     lines.push(`🔧 ${job.problem}`);
     if (job.address) lines.push(`📍 ${job.address}`);

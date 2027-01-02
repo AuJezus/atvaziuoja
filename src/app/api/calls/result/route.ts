@@ -5,6 +5,7 @@ import { wizardDrafts } from "@/db/schema";
 import {
   callDraftValues,
   callFollowUpText,
+  callSorryText,
   isCallAgent,
   parseCallResult,
   type CallFollowUp,
@@ -24,6 +25,19 @@ export const dynamic = "force-dynamic";
  * exact address and send it; only then does it become a request.
  */
 async function followUp(result: CallResult): Promise<CallFollowUp> {
+  if (result.failed) {
+    if (!result.caller) return "not-sent";
+    try {
+      const sent = await sendCallFollowUpSms(
+        result.caller,
+        callSorryText(`${getAppUrl()}/uzklausa`),
+      );
+      return sent ? "sent" : "not-sent";
+    } catch (error) {
+      console.error("[call sorry text failed]", error);
+      return "not-sent";
+    }
+  }
   if (!result.job || !result.caller) return null;
   try {
     const id = nanoid(16);
