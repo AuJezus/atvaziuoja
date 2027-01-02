@@ -1,4 +1,4 @@
-import { ServerOptions, beta, cli, defineAgent, tool, voice } from '@livekit/agents';
+import { ServerOptions, cli, defineAgent, tool, voice } from '@livekit/agents';
 import * as google from '@livekit/agents-plugin-google';
 import dotenv from 'dotenv';
 import { existsSync } from 'node:fs';
@@ -31,13 +31,22 @@ dotenv.config({ path: '.env.local' });
 const WRAP_UP_MS = 4 * 60_000;
 const HARD_STOP_MS = 5 * 60_000;
 /** The caller finished a sentence and the assistant has not started to answer. */
-const ANSWER_WAIT_MS = 7_000;
+const ANSWER_WAIT_MS = 10_000;
+/** Quiet for this long after a saved order and its closing: hang up. */
+const AFTER_CLOSING_MS = 12_000;
 /** Nobody has said anything for this long. */
 const SILENCE_MS = 20_000;
 /** A greeting that has not started by now is treated as a failed call. */
 const GREETING_WAIT_MS = 12_000;
 /** "We cannot answer right now, you will get a text", recorded in Lithuanian. */
 const SORRY_AUDIO = fileURLToPath(new URL('../assets/sorry-lt.wav', import.meta.url));
+
+/** What a lookup returned, for the log: role and counts only, no personal data. */
+function lookupSummary(found: Record<string, unknown> | null) {
+  if (!found) return 'no answer';
+  const count = (key: string) => (Array.isArray(found[key]) ? (found[key] as unknown[]).length : 0);
+  return `role=${String(found.role)} orders=${count('orders')} jobs=${count('jobs')}`;
+}
 
 function errorText(error: unknown) {
   const text = error instanceof Error ? error.message : String(error);
@@ -51,6 +60,20 @@ export default defineAgent({
     let caller: string | null = null;
     let problem: string | null = null;
     const actions: CallAction[] = [];
+    let askedToConfirm = false;
+    let pendingPass: { topic: string; text: string } | null = null;
+    const passed = new Set<string>();
+    let lookedUp = false;
+    let endWarned = false;
+    let lookup: Promise<Record<string, unknown> | null> | null = null;
+    let lookupAt = 0;
+    const startLookup = () => {
+      lookupAt = Date.now();
+      lookup = askSite('context', { caller, test });
+    };
+    /** When the confirmed order was saved: after it only the closing is left. */
+    let savedAt: number | null = null;
+    let ending = false;
 
     // A practice call by our own test caller: the site answers with made-up
     // orders and sends nothing.
@@ -59,11 +82,22 @@ export default defineAgent({
     const session = new voice.AgentSession({
       // Gemini Live hears and speaks directly: no separate speech-to-text or voice.
       llm: new google.realtime.RealtimeModel({
-        model: testModelOf(ctx.job.metadata) || process.env.GEMINI_LIVE_MODEL || 'gemini-live-1',
+        model: testModelOf(ctx.job.metadata) || process.env.GEMINI_LIVE_MODEL || 'gemini-4-live',
         voice: process.env.GEMINI_LIVE_VOICE || 'Kore',
         language: 'lt-LT',
       }),
     });
+
+    // Hanging up: let the last words finish, then close the room, which
+    // disconnects the phone caller too and sends the report.
+    const hangUpSoon = async () => {
+      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      await pause(1500);
+      const waitUntil = Date.now() + 20_000;
+      while (session.agentState === 'speaking' && Date.now() < waitUntil) await pause(200);
+      await pause(800);
+      await ctx.deleteRoom().catch(() => {});
+    };
 
     const agent = voice.Agent.create({
       instructions: CALL_INSTRUCTIONS,
@@ -79,6 +113,11 @@ export default defineAgent({
             address: z.string().optional().describe('Street, house number and flat number in Vilnius; only a district when the caller would not give the address'),
             when: z.string().optional().describe('When a visit would suit the caller'),
             name: z.string().optional().describe("Caller's name"),
+            caller_confirmed: z
+              .boolean()
+              .describe(
+                'True only after you read the problem, address and time back to the caller in one sentence and they said it is right (or corrected it).',
+              ),
             language: z
               .enum(['lt', 'en', 'ru'])
               .optional()
@@ -88,9 +127,17 @@ export default defineAgent({
               .optional()
               .describe('Anything else to pass on, or the message if this is not a repair job'),
           }),
-          execute: async (saved) => {
+          execute: async ({ caller_confirmed, ...saved }) => {
+            // Kept from the first attempt on, so an order is never lost when
+            // the assistant forgets to come back after the read-back.
+            const first = !job;
             job = saved;
-            return 'Saved. Tell the caller they will get an SMS to this number, then say goodbye.';
+            console.log('[save_job]', caller_confirmed ? 'confirmed' : first ? 'draft' : 'updated');
+            if (caller_confirmed) savedAt = Date.now();
+            if (!caller_confirmed && first) {
+              return 'Kept as a draft. Now repeat the problem (in the caller\'s own words), the address and the time to the caller in one short sentence and ask whether it is right. Then call save_job again with caller_confirmed true and any corrections.';
+            }
+            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye. Call end_call only after you have finished speaking the closing. Do not repeat the closing.';
           },
         }),
         tool({
@@ -99,9 +146,14 @@ export default defineAgent({
             "Look up the caller by the number they are calling from. Returns whether they are a customer with orders, a fixer with jobs, a fixer we invited, or unknown, and only their own orders or jobs. Call it as soon as the caller asks about an existing order, a visit time, a job, or says they are a fixer. Never ask the caller for an order code or a phone number to look things up: only this lookup counts.",
           parameters: z.object({}),
           execute: async () => {
-            const found = await askSite('context', { caller, test });
-            if (!found) return 'The lookup is not working right now. Offer to pass a message on.';
-            return JSON.stringify(found);
+            lookedUp = true;
+            // Asked for when the call began, so the answer is there at once;
+            // asked again when the caller wants a re-check.
+            if (!lookup || Date.now() - lookupAt > 20_000) startLookup();
+            const found = await lookup;
+            console.log('[lookup]', lookupSummary(found));
+            if (!found) return 'The lookup is not working right now. Say so, do not say that nothing was found, and offer to pass a message on.';
+            return `LOOKUP RESULT for the calling number. This is the only truth about this caller; if you said anything different before it arrived, correct yourself now. ${JSON.stringify(found)}`;
           },
         }),
         tool({
@@ -113,6 +165,7 @@ export default defineAgent({
           }),
           execute: async ({ code }) => {
             const done = await askSite('action', { caller, test, kind: 'link', code: code ?? null });
+            console.log('[send_my_link]', done?.ok ? 'sent' : (done?.reason ?? 'failed'));
             if (done?.ok) {
               actions.push({ kind: 'nuoroda išsiųsta SMS', text: code ?? '' });
               return 'Sent. Tell the caller the link is on its way by SMS to the number on the order.';
@@ -133,8 +186,23 @@ export default defineAgent({
             text: z
               .string()
               .describe('What exactly the caller asked for, in their words, with the order code if known'),
+            caller_confirmed: z
+              .boolean()
+              .describe(
+                'True only after you repeated the request back to the caller in one sentence (which job, which day and hour, how late) and they said it is right or corrected it.',
+              ),
           }),
-          execute: async ({ topic, text }) => {
+          execute: async ({ topic, text, caller_confirmed }) => {
+            if (passed.has(text)) return 'Already passed on. Do not pass it again.';
+            if (!caller_confirmed && !askedToConfirm) {
+              askedToConfirm = true;
+              // Kept, and sent when the call ends if it is never confirmed.
+              pendingPass = { topic, text };
+              return 'Not passed on yet. Let the caller finish, then repeat the request back in one short sentence and ask whether it is right. Call pass_to_team again with caller_confirmed true once they confirm or correct it.';
+            }
+            pendingPass = null;
+            askedToConfirm = false;
+            passed.add(text);
             actions.push({ kind: `perduota: ${topic}`, text });
             const done = await askSite('action', { caller, test, kind: 'pass', topic, text });
             return done?.ok
@@ -143,7 +211,27 @@ export default defineAgent({
           },
         }),
         // Hangs up for the phone caller too, by closing the room.
-        beta.createEndCallTool({ deleteRoom: true }),
+        tool({
+          name: 'end_call',
+          description:
+            'Ends the call and hangs up. Call it only after the caller is done, everything they asked for has been saved with save_job or passed on with pass_to_team, and you have spoken the closing. Once called, nothing more can be said.',
+          parameters: z.object({}),
+          execute: async () => {
+            // A call that sounded like an order but saved nothing: one chance
+            // to save it before the line is closed.
+            const nothingDone = !job && !lookedUp && actions.length === 0 && !pendingPass;
+            if (nothingDone && !endWarned && Date.now() - started > 45_000) {
+              endWarned = true;
+              console.log('[end_call] refused once: nothing saved');
+              return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again.';
+            }
+            if (!ending) {
+              ending = true;
+              void hangUpSoon();
+            }
+            return 'The call is ending. If you have not said goodbye yet, say one short goodbye now. If you already did, say nothing more.';
+          },
+        }),
       ],
     });
 
@@ -177,9 +265,15 @@ export default defineAgent({
     let waitingSince: number | null = null;
     let nudges = 0;
     let checks = 0;
+    // Gemini may deliver the final text of a caller's sentence only after the
+    // assistant has already answered it, so a sentence counts as unanswered
+    // only when the assistant has not started speaking since it began.
+    let turnBegan: number | null = null;
+    let lastSpeechStart = 0;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
       if (event.newState === 'speaking') {
+        lastSpeechStart = Date.now();
         spoke = true;
         waitingSince = null;
         nudges = 0;
@@ -188,12 +282,39 @@ export default defineAgent({
     session.on(voice.AgentSessionEventTypes.UserInputTranscribed, (event) => {
       lastHeard = Date.now();
       checks = 0;
-      if (event.isFinal && event.transcript.trim()) waitingSince = Date.now();
+      const now = Date.now();
+      turnBegan ??= now;
+      // Still talking: the wait starts over with every new piece of text.
+      if (waitingSince) waitingSince = now;
+      if (event.isFinal) {
+        const answered = lastSpeechStart >= turnBegan;
+        turnBegan = null;
+        waitingSince = event.transcript.trim() && !answered ? now : null;
+      }
     });
     const watchdog = setInterval(() => {
-      if (gaveUp || !spoke) return;
+      if (gaveUp || ending || !spoke) return;
       const now = Date.now();
-      if (session.agentState === 'speaking' || session.agentState === 'thinking') {
+      // The order is saved, the closing is said and nobody speaks: the call
+      // is over even when the assistant forgets to hang up.
+      if (
+        savedAt &&
+        now - savedAt > 8_000 &&
+        session.agentState !== 'speaking' &&
+        session.agentState !== 'thinking' &&
+        now - lastHeard > AFTER_CLOSING_MS
+      ) {
+        ending = true;
+        return void ctx.deleteRoom();
+      }
+      // While the assistant talks, nothing is owed: a caller's sentence whose
+      // text arrives late must not count as unanswered once the answer ends.
+      if (session.agentState === 'speaking') {
+        lastHeard = now;
+        waitingSince = null;
+        return;
+      }
+      if (session.agentState === 'thinking') {
         lastHeard = now;
         if (waitingSince) waitingSince = now;
         return;
@@ -227,6 +348,12 @@ export default defineAgent({
 
     // Whatever ends the call (caller hangs up, goodbye, failure), ops hear of it.
     ctx.addShutdownCallback(async () => {
+      if (pendingPass) {
+        // Asked to be read back and never confirmed: the team still gets it.
+        const { topic, text } = pendingPass;
+        actions.push({ kind: `perduota (nepatikslinta): ${topic}`, text });
+        await askSite('action', { caller, test, kind: 'pass', topic: `${topic} (nepatikslinta)`, text });
+      }
       await sendReport({
         caller,
         seconds: Math.round((Date.now() - started) / 1000),
@@ -252,6 +379,8 @@ export default defineAgent({
 
     const participant = await ctx.waitForParticipant();
     caller = callerNumber(participant.attributes);
+    // Who is calling is usually asked seconds into the call: have it ready.
+    startLookup();
 
     if (startError) {
       await giveUp(`AI asistentas nepasileido: ${errorText(startError)}`);
