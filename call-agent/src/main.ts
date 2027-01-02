@@ -233,7 +233,8 @@ export default defineAgent({
             if (passed.has(text)) return 'Already passed on. Do not pass it again.';
             // A fixer moves his own job through the job link, where the
             // customer is asked to agree; the team is not the way.
-            if (lookupRole === 'fixer' && !timeChangeRefused && /laik|perkel|kit[aą] dien/i.test(`${topic} ${text}`)) {
+            // Only a pure time change; a delay or a no-show always goes through.
+            if (lookupRole === 'fixer' && !timeChangeRefused && /perkel|kit[aąu] (laik|dien)|pakeisti laik/i.test(text) && !/vėl|negal\S* atvykti|neatvyk/i.test(text)) {
               timeChangeRefused = true;
               return 'Not passed on. A fixer changes the time of his job himself: call send_my_link with that job code (again, if the link was sent earlier) and tell him the SMS link lets him pick the new day and hour, and that the customer has to agree; until then the old time stands. If he also said he is late or cannot come, pass only that part with pass_to_team, without the time change.';
             }
@@ -351,7 +352,8 @@ export default defineAgent({
       checks = 0;
       if (event.transcript.trim()) {
         lastCallerText = event.transcript;
-        unanswered = 0;
+        // A real word, not a cough or a "mhm" taken for speech.
+        if (/\p{L}*[aeiouyąęėįųūаеёиоуыэюя]\p{L}*/iu.test(event.transcript) && /\p{L}{3,}/u.test(event.transcript)) unanswered = 0;
       }
       const now = Date.now();
       turnBegan ??= now;
@@ -409,7 +411,7 @@ export default defineAgent({
       const state = now - stateSince > STUCK_STATE_MS ? 'listening' : session.agentState;
       const quiet = state !== 'speaking' && state !== 'thinking';
       // The assistant keeps talking to a line where nobody says a word.
-      if (unanswered >= 6 && quiet && !savedAt) {
+      if (unanswered >= 5 && quiet && !savedAt) {
         ending = true;
         problem ??= 'Skambinantysis nieko nesakė: skambutis baigtas';
         console.log('[auto close] nobody answers');
