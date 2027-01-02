@@ -51,7 +51,7 @@ initializeLogger({ pretty: true, level: 'warn' });
 const room = new Room();
 const session = new voice.AgentSession({
   llm: new google.realtime.RealtimeModel({
-    model: process.env.GEMINI_LIVE_MODEL || 'gemini-live-1',
+    model: process.env.GEMINI_LIVE_MODEL || 'gemini-4-live',
     voice: 'Puck',
     language: scenario.language,
   }),
