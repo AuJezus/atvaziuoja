@@ -96,7 +96,17 @@ type ProblemPage = {
   intro: string;
   metaDescription: string;
   whatWeDo: string[];
-  faq: { q1: string; a1: string; q2: string; a2: string; q3: string; a3: string };
+  faq: {
+    q1: string;
+    a1: string;
+    q2: string;
+    a2: string;
+    q3: string;
+    a3: string;
+    /** "Where can I book this in Vilnius?": names the service in a quotable sentence. */
+    q4: string;
+    a4: string;
+  };
   /** Optional long-form sections (high-demand pages only). */
   guide?: GuideSection[];
 };
@@ -177,6 +187,8 @@ function buildProblemPage(
       a2: copy.faq.a2(duration, label, job),
       q3: q3.q,
       a3: q3.a,
+      q4: copy.faq.q4(job),
+      a4: copy.faq.a4(job),
     },
   };
 }
@@ -281,6 +293,8 @@ function buildLtProblemPage(
         : `Trukmė darbui „${job}“ priklauso nuo situacijos. Užklausoje pasirenkate laiko langą darbo valandomis (7:00–18:00), o meistras vietoje pasakys tikslesnį laiką.`,
       q3: q3.q,
       a3: q3.a,
+      q4: `Kur Vilniuje užsisakyti paslaugą „${job}“?`,
+      a4: `Paslaugą „${job}“ Vilniuje galite užsisakyti per Atvažiuoja.lt. Užklausą pateikiate internetu lietuvių, anglų arba rusų kalba ir pasirenkate laiko langą, o mes surandame meistrą ir SMS žinute bei el. paštu pranešame, kas ir kada atvyks. Užklausa nemokama, o už darbą atsiskaitote tiesiogiai su meistru.`,
     },
     ...(problemGuidesLt[key] ? { guide: problemGuidesLt[key] } : {}),
   };

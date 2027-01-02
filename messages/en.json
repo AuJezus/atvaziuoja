@@ -2281,7 +2281,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Clogged drain cleaning usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should I call a plumber for a clog?",
-          "a3": "When water stands in the sink or bath, smells rise from the drain, or sewage backs up — especially if a cheap auger failed. Do not wait until you flood your flat or a neighbour’s."
+          "a3": "When water stands in the sink or bath, smells rise from the drain, or sewage backs up — especially if a cheap auger failed. Do not wait until you flood your flat or a neighbour’s.",
+          "q4": "Who can I book for unclogging a drain in Vilnius?",
+          "a4": "You can book unclogging a drain in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "teka-ciaupas": {
@@ -2301,7 +2303,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Leaking tap repair usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can I leave a dripping tap for later?",
-          "a3": "For a day or two, yes — but weeks of drips raise the bill and can stain the sink. If it drips constantly or the body feels warm, book sooner."
+          "a3": "For a day or two, yes — but weeks of drips raise the bill and can stain the sink. If it drips constantly or the body feels warm, book sooner.",
+          "q4": "Who can I book for leaking tap repair in Vilnius?",
+          "a4": "You can book leaking tap repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "bega-vanduo-tualete": {
@@ -2321,7 +2325,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Running toilet repair usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is a running cistern urgent?",
-          "a3": "When water runs non-stop or you hear it at night — that is hundreds of litres a week. The fix is often cheaper than the bill difference."
+          "a3": "When water runs non-stop or you hear it at night — that is hundreds of litres a week. The fix is often cheaper than the bill difference.",
+          "q4": "Who can I book for running toilet repair in Vilnius?",
+          "a4": "You can book running toilet repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "klozeto-keitimas": {
@@ -2341,7 +2347,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Toilet replacement usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When replace a toilet instead of repairing?",
-          "a3": "When the bowl is cracked, the soil connection will not seal, or the old fittings cannot be replaced. Have the new toilet on site before the visit."
+          "a3": "When the bowl is cracked, the soil connection will not seal, or the old fittings cannot be replaced. Have the new toilet on site before the visit.",
+          "q4": "Who can I book for toilet replacement in Vilnius?",
+          "a4": "You can book toilet replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "boileris": {
@@ -2361,7 +2369,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Boiler and water heater repair usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is a water-heater fault risky?",
-          "a3": "When it leaks, makes loud noise, or there is no hot water for long. A leak can damage the ceiling below — do not delay."
+          "a3": "When it leaks, makes loud noise, or there is no hot water for long. A leak can damage the ceiling below — do not delay.",
+          "q4": "Who can I book for boiler repair in Vilnius?",
+          "a4": "You can book boiler repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "radiatorius": {
@@ -2381,7 +2391,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Radiator repair and bleeding usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When to call about a cold or leaking radiator?",
-          "a3": "In heating season — when one radiator is cold while others are hot, or you see drips under a joint. Shut the valve on a leak and call."
+          "a3": "In heating season — when one radiator is cold while others are hot, or you see drips under a joint. Shut the valve on a leak and call.",
+          "q4": "Who can I book for radiator repair in Vilnius?",
+          "a4": "You can book radiator repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "skalbimo-masinos-pajungimas": {
@@ -2401,7 +2413,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Washing machine hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can I hook up a washing machine myself?",
-          "a3": "Only if you are sure about the trap and stopcock. A wrong drain connection often ends in a flood — a pro pressure-checks on site."
+          "a3": "Only if you are sure about the trap and stopcock. A wrong drain connection often ends in a flood — a pro pressure-checks on site.",
+          "q4": "Who can I book for washing machine hookup in Vilnius?",
+          "a4": "You can book washing machine hookup in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "maisytuvo-keitimas": {
@@ -2421,7 +2435,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Tap and mixer replacement usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Should I buy the tap myself or can the plumber bring one?",
-          "a3": "Either works. If you buy it yourself, check the fixing type: kitchen and basin taps sit in a single hole, bath mixers are usually wall-mounted with 15 cm between the connections. If you want the plumber to bring a tap, say so in the request and add a photo of the old one."
+          "a3": "Either works. If you buy it yourself, check the fixing type: kitchen and basin taps sit in a single hole, bath mixers are usually wall-mounted with 15 cm between the connections. If you want the plumber to bring a tap, say so in the request and add a photo of the old one.",
+          "q4": "Who can I book for tap replacement in Vilnius?",
+          "a4": "You can book tap replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "indaploves-pajungimas": {
@@ -2441,7 +2457,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Dishwasher installation and hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "What if the kitchen has no dishwasher connection?",
-          "a3": "Usually it is enough to swap the sink trap for one with a spigot and add a tee with a valve on the cold supply. That is done in the same visit; parts are billed separately. If water or drainage is more than 1.5 m away, give the distance in the request because longer hoses will be needed."
+          "a3": "Usually it is enough to swap the sink trap for one with a spigot and add a tee with a valve on the cold supply. That is done in the same visit; parts are billed separately. If water or drainage is more than 1.5 m away, give the distance in the request because longer hoses will be needed.",
+          "q4": "Who can I book for dishwasher installation in Vilnius?",
+          "a4": "You can book dishwasher installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "radiatoriaus-keitimas": {
@@ -2461,7 +2479,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Radiator replacement and installation usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can a radiator be replaced during the heating season?",
-          "a3": "Yes, but in an apartment block you need to arrange in advance for the building administrator or heating maintenance company to shut and drain the riser, and they often charge a separate fee. If the radiator has both isolating valves and they hold, it can be swapped without draining the riser. In a private house the plumber drains the system himself."
+          "a3": "Yes, but in an apartment block you need to arrange in advance for the building administrator or heating maintenance company to shut and drain the riser, and they often charge a separate fee. If the radiator has both isolating valves and they hold, it can be swapped without draining the riser. In a private house the plumber drains the system himself.",
+          "q4": "Who can I book for radiator replacement in Vilnius?",
+          "a4": "You can book radiator replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "vonios-silikonavimas": {
@@ -2481,7 +2501,9 @@
           "q2": "How long does the plumbing job take?",
           "a2": "Bathroom silicone resealing usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When can I use the bath or shower after resealing?",
-          "a3": "Sanitary silicone skins over within a few hours but takes about a day to cure fully, so it is best not to use the bath or shower for 24 hours. The joint has to be dry before the pro arrives, so avoid showering for at least a few hours before the visit."
+          "a3": "Sanitary silicone skins over within a few hours but takes about a day to cure fully, so it is best not to use the bath or shower for 24 hours. The joint has to be dry before the pro arrives, so avoid showering for at least a few hours before the visit.",
+          "q4": "Who can I book for bathroom resealing in Vilnius?",
+          "a4": "You can book bathroom resealing in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     },
@@ -2503,7 +2525,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Power outage and electrical fault repair usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should I stop flipping breakers?",
-          "a3": "If the breaker trips the moment you reset it — stop. Repeated attempts can damage wiring. Describe the symptoms and call an electrician."
+          "a3": "If the breaker trips the moment you reset it — stop. Repeated attempts can damage wiring. Describe the symptoms and call an electrician.",
+          "q4": "Who can I book for electrical fault repair in Vilnius?",
+          "a4": "You can book electrical fault repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "kistukinis-lizdas": {
@@ -2523,7 +2547,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Socket replacement and installation usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can a sparking socket wait?",
-          "a3": "No — fire risk. Switch off that circuit at the board if you can, and call an electrician to replace the socket and check joints."
+          "a3": "No — fire risk. Switch off that circuit at the board if you can, and call an electrician to replace the socket and check joints.",
+          "q4": "Who can I book for socket replacement in Vilnius?",
+          "a4": "You can book socket replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "sviestuvas": {
@@ -2543,7 +2569,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Light fixture installation usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should a pro fit a light fixture?",
-          "a3": "When the ceiling type is unclear, the fixture is heavy, or wiring must change. A bad fixing can fall."
+          "a3": "When the ceiling type is unclear, the fixture is heavy, or wiring must change. A bad fixing can fall.",
+          "q4": "Who can I book for light fixture installation in Vilnius?",
+          "a4": "You can book light fixture installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "jungiklis": {
@@ -2563,7 +2591,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Light switch replacement usually takes about 0.5–1 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is switch replacement more complex?",
-          "a3": "Two-way circuits, smart switches or aluminium wiring. An electrician avoids the “wrong lamp responds” problem."
+          "a3": "Two-way circuits, smart switches or aluminium wiring. An electrician avoids the “wrong lamp responds” problem.",
+          "q4": "Who can I book for light switch replacement in Vilnius?",
+          "a4": "You can book light switch replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "saugikliai-skydelis": {
@@ -2583,7 +2613,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Fuse box and breaker replacement usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is fuse-box work essential?",
-          "a3": "Old fuse wire, frequent trips or warm contacts. This is a safety job, not a convenience upgrade."
+          "a3": "Old fuse wire, frequent trips or warm contacts. This is a safety job, not a convenience upgrade.",
+          "q4": "Who can I book for fuse box work in Vilnius?",
+          "a4": "You can book fuse box work in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "nuotekio-rele": {
@@ -2603,7 +2635,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "RCD installation usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why does the RCD trip and what next?",
-          "a3": "Often bathroom moisture or a faulty appliance. Do not keep resetting endlessly — an electrician finds the leak and fits the right device."
+          "a3": "Often bathroom moisture or a faulty appliance. Do not keep resetting endlessly — an electrician finds the leak and fits the right device.",
+          "q4": "Who can I book for RCD installation in Vilnius?",
+          "a4": "You can book RCD installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "buitines-technikos-pajungimas": {
@@ -2623,7 +2657,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Appliance electrical hookup usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When must an electrician connect appliances?",
-          "a3": "When a dedicated circuit is needed (oven, hob) or you do not know the board capacity. Wrong rating damages both breaker and appliance."
+          "a3": "When a dedicated circuit is needed (oven, hob) or you do not know the board capacity. Wrong rating damages both breaker and appliance.",
+          "q4": "Who can I book for appliance electrical hookup in Vilnius?",
+          "a4": "You can book appliance electrical hookup in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "kaitlentes-orkaites-pajungimas": {
@@ -2643,7 +2679,9 @@
           "q2": "How long does the electrical job take?",
           "a2": "Hob and oven installation usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Does an induction hob need its own circuit?",
-          "a3": "Almost always. A standard 60 cm induction hob draws about 7 kW, so it needs a dedicated cable from the consumer unit with its own breaker; only low-power hobs sold with a plug go into an ordinary socket. In the request give the hob's power from the rating label and say whether a cable is already in place in the kitchen."
+          "a3": "Almost always. A standard 60 cm induction hob draws about 7 kW, so it needs a dedicated cable from the consumer unit with its own breaker; only low-power hobs sold with a plug go into an ordinary socket. In the request give the hob's power from the rating label and say whether a cable is already in place in the kitchen.",
+          "q4": "Who can I book for hob or oven installation in Vilnius?",
+          "a4": "You can book hob or oven installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     },
@@ -2665,7 +2703,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "IKEA and flat-pack furniture assembly usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is an assembler worth it for IKEA?",
-          "a3": "When you lack time or tools, or the pack has many parts. Assembly mistakes later cost more than one visit."
+          "a3": "When you lack time or tools, or the pack has many parts. Assembly mistakes later cost more than one visit.",
+          "q4": "Who can I book for IKEA furniture assembly in Vilnius?",
+          "a4": "You can book IKEA furniture assembly in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "lova-sofa": {
@@ -2685,7 +2725,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "Bed and sofa assembly usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why assemble a bed or sofa with a pro?",
-          "a3": "Frames are heavy and mechanisms break easily if assembled wrong. A pro also levels on uneven floors."
+          "a3": "Frames are heavy and mechanisms break easily if assembled wrong. A pro also levels on uneven floors.",
+          "q4": "Who can I book for bed or sofa assembly in Vilnius?",
+          "a4": "You can book bed or sofa assembly in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "spinta-pax": {
@@ -2705,7 +2747,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "Wardrobe assembly (PAX etc.) usually takes about 2–5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When does a PAX wardrobe need a fitter?",
-          "a3": "Wall fixing, sliding doors or uneven walls. A poorly fitted wardrobe drifts and scratches floors."
+          "a3": "Wall fixing, sliding doors or uneven walls. A poorly fitted wardrobe drifts and scratches floors.",
+          "q4": "Who can I book for wardrobe assembly in Vilnius?",
+          "a4": "You can book wardrobe assembly in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "virtuves-montavimas": {
@@ -2725,7 +2769,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "Kitchen furniture installation usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can a kitchen be fitted without a plan?",
-          "a3": "Better with a drawing or order sheet. Without dimensions you risk gaps and wrong appliance cut-outs."
+          "a3": "Better with a drawing or order sheet. Without dimensions you risk gaps and wrong appliance cut-outs.",
+          "q4": "Who can I book for kitchen furniture installation in Vilnius?",
+          "a4": "You can book kitchen furniture installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "isardymas-kraustymas": {
@@ -2745,7 +2791,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "Furniture dismantling for moving usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When dismantle furniture before a move?",
-          "a3": "When pieces will not fit through doors or the lift, or you fear scratches. Labelled parts reassemble faster in the new home."
+          "a3": "When pieces will not fit through doors or the lift, or you fear scratches. Labelled parts reassemble faster in the new home.",
+          "q4": "Who can I book for furniture dismantling in Vilnius?",
+          "a4": "You can book furniture dismantling in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "lentynu-kabinimas": {
@@ -2765,7 +2813,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "Shelf and cabinet hanging usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why not just two plugs for shelves?",
-          "a3": "Plasterboard and concrete hold differently. Wrong plugs mean a fallen shelf. A pro matches fixings to the load."
+          "a3": "Plasterboard and concrete hold differently. Wrong plugs mean a fallen shelf. A pro matches fixings to the load.",
+          "q4": "Who can I book for shelf or cabinet hanging in Vilnius?",
+          "a4": "You can book shelf or cabinet hanging in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "baldu-remontas": {
@@ -2785,7 +2835,9 @@
           "q2": "How long does furniture assembly or install take?",
           "a2": "Furniture repair (hinges, fronts) usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When repair furniture instead of replacing?",
-          "a3": "When hinges, runners or fronts fail but the carcass is sound. A photo helps know if parts are in stock."
+          "a3": "When hinges, runners or fronts fail but the carcass is sound. A photo helps know if parts are in stock.",
+          "q4": "Who can I book for furniture repair in Vilnius?",
+          "a4": "You can book furniture repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     },
@@ -2807,7 +2859,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Wall repainting usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is a simple repaint enough?",
-          "a3": "When walls are flat, crack-free and old paint sticks. Waves or stains mean filler first."
+          "a3": "When walls are flat, crack-free and old paint sticks. Waves or stains mean filler first.",
+          "q4": "Who can I book for wall repainting in Vilnius?",
+          "a4": "You can book wall repainting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "glaistymas-dazymas": {
@@ -2827,7 +2881,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Wall plastering and painting usually takes about 2–5 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why does filling take longer than painting?",
-          "a3": "Coats must dry and be sanded. Rushing leaves visible joints under paint — plan a few days."
+          "a3": "Coats must dry and be sanded. Rushing leaves visible joints under paint — plan a few days.",
+          "q4": "Who can I book for wall plastering and painting in Vilnius?",
+          "a4": "You can book wall plastering and painting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "lubu-dazymas": {
@@ -2847,7 +2903,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Ceiling painting usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is ceiling painting harder?",
-          "a3": "Cracks, high rooms or glossy old paint. Then you need filler and safe access — not just a roller."
+          "a3": "Cracks, high rooms or glossy old paint. Then you need filler and safe access — not just a roller.",
+          "q4": "Who can I book for ceiling painting in Vilnius?",
+          "a4": "You can book ceiling painting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "sienos-ir-lubos": {
@@ -2867,7 +2925,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Room painting (walls and ceiling) usually takes about 1–3 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Is painting walls and ceiling together worth it?",
-          "a3": "Yes when refreshing a room before rent or sale — one visit, one set of dust sheets, fewer mess cycles."
+          "a3": "Yes when refreshing a room before rent or sale — one visit, one set of dust sheets, fewer mess cycles.",
+          "q4": "Who can I book for room painting in Vilnius?",
+          "a4": "You can book room painting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "buto-dazymas": {
@@ -2887,7 +2947,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Apartment painting usually takes about 3–7 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "How to plan whole-flat painting?",
-          "a3": "Room by room with drying windows. You can live there in stages, but expect smell — ventilate and cover furniture."
+          "a3": "Room by room with drying windows. You can live there in stages, but expect smell — ventilate and cover furniture.",
+          "q4": "Who can I book for apartment painting in Vilnius?",
+          "a4": "You can book apartment painting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "tapetu-klijavimas": {
@@ -2907,7 +2969,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Wallpaper hanging usually takes about 1–2 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When should a pro hang wallpaper?",
-          "a3": "Uneven walls, complex patterns or fear of open seams. Poor hanging peels at the corners quickly."
+          "a3": "Uneven walls, complex patterns or fear of open seams. Poor hanging peels at the corners quickly.",
+          "q4": "Who can I book for wallpaper hanging in Vilnius?",
+          "a4": "You can book wallpaper hanging in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "tapetu-nuemimas-dazymas": {
@@ -2927,7 +2991,9 @@
           "q2": "How long does the painting job take?",
           "a2": "Wallpaper removal and painting usually takes about 2–4 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Do old wallpapers always need stripping?",
-          "a3": "If they peel or hide damp — yes. Stripping often reveals uneven walls that need filler before paint."
+          "a3": "If they peel or hide damp — yes. Stripping often reveals uneven walls that need filler before paint.",
+          "q4": "Who can I book for wallpaper removal and painting in Vilnius?",
+          "a4": "You can book wallpaper removal and painting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     },
@@ -2949,7 +3015,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Door installation usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When call a pro for door install?",
-          "a3": "New frames, heavy leaves or out-of-square openings. Bad fitting scrapes floors and prevents locking."
+          "a3": "New frames, heavy leaves or out-of-square openings. Bad fitting scrapes floors and prevents locking.",
+          "q4": "Who can I book for door installation in Vilnius?",
+          "a4": "You can book door installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "duru-remontas": {
@@ -2969,7 +3037,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Door repair and adjustment usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Do I always need new doors?",
-          "a3": "Often hinges, adjustment or seals are enough. If the leaf is warped, the pro will say whether repair still pays."
+          "a3": "Often hinges, adjustment or seals are enough. If the leaf is warped, the pro will say whether repair still pays.",
+          "q4": "Who can I book for door repair or adjustment in Vilnius?",
+          "a4": "You can book door repair or adjustment in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "langu-reguliavimas": {
@@ -2989,7 +3059,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Window adjustment (winter and summer mode) usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When does window adjustment save heat?",
-          "a3": "When winter draughts come under the frame or the sash will not close. Adjustment and gaskets beat heat loss."
+          "a3": "When winter draughts come under the frame or the sash will not close. Adjustment and gaskets beat heat loss.",
+          "q4": "Who can I book for window adjustment in Vilnius?",
+          "a4": "You can book window adjustment in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "spynu-keitimas": {
@@ -3009,7 +3081,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Lock replacement usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is lock replacement urgent?",
-          "a3": "After lost keys, a break-in or a sticking cylinder. If you do not have a new lock, say in the request that the pro should bring one."
+          "a3": "After lost keys, a break-in or a sticking cylinder. If you do not have a new lock, say in the request that the pro should bring one.",
+          "q4": "Who can I book for lock replacement in Vilnius?",
+          "a4": "You can book lock replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "tv-montavimas": {
@@ -3029,7 +3103,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "TV wall mounting usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why use a pro for TV mounting?",
-          "a3": "So the bracket hits solid wall or a stud, not only plasterboard. Bad fixing means a dropped screen."
+          "a3": "So the bracket hits solid wall or a stud, not only plasterboard. Bad fixing means a dropped screen.",
+          "q4": "Who can I book for TV wall mounting in Vilnius?",
+          "a4": "You can book TV wall mounting in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "lentynu-kabinimas": {
@@ -3049,7 +3125,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Shelf, curtain rail and mirror hanging usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When bundle hanging jobs with a handyman?",
-          "a3": "Shelves, rails and mirrors in one visit cost less. Prepare the list of points in advance."
+          "a3": "Shelves, rails and mirrors in one visit cost less. Prepare the list of points in advance.",
+          "q4": "Who can I book for hanging shelves, curtain rails or mirrors in Vilnius?",
+          "a4": "You can book hanging shelves, curtain rails or mirrors in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "buitines-technikos-pajungimas": {
@@ -3069,7 +3147,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Appliance hookup usually takes about 0.5–1.5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Handyman or plumber/electrician?",
-          "a3": "Simple washer or dishwasher hookup is often a handyman job. New circuits or board work need a specialist."
+          "a3": "Simple washer or dishwasher hookup is often a handyman job. New circuits or board work need a specialist.",
+          "q4": "Who can I book for appliance hookup in Vilnius?",
+          "a4": "You can book appliance hookup in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "langu-remontas": {
@@ -3089,7 +3169,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Window repair usually takes about 0.5–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "The window opened in tilt and turn at once. Is it broken?",
-          "a3": "Usually not. It happens when the handle is turned while the sash is still open. Press the top corner of the sash against the frame, turn the handle to the turn position and close the window. If it keeps happening or the handle will not move, the hardware needs adjusting or the handle lock replacing, which is a job for a window fitter."
+          "a3": "Usually not. It happens when the handle is turned while the sash is still open. Press the top corner of the sash against the frame, turn the handle to the turn position and close the window. If it keeps happening or the handle will not move, the hardware needs adjusting or the handle lock replacing, which is a job for a window fitter.",
+          "q4": "Who can I book for window repair in Vilnius?",
+          "a4": "You can book window repair in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "langu-tarpiniu-keitimas": {
@@ -3109,7 +3191,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Window seal and gasket replacement usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "How do I know the seals need replacing, not just adjusting?",
-          "a3": "Squeeze the gasket between your fingers: a good one is soft and springs back, an old one is hard, flattened or cracked at the corners. Another test is to shut the window on a sheet of paper: if the paper still slides out easily after adjustment, the gasket no longer seals. If the gaskets are still elastic, a window adjustment is often enough."
+          "a3": "Squeeze the gasket between your fingers: a good one is soft and springs back, an old one is hard, flattened or cracked at the corners. Another test is to shut the window on a sheet of paper: if the paper still slides out easily after adjustment, the gasket no longer seals. If the gaskets are still elastic, a window adjustment is often enough.",
+          "q4": "Who can I book for window seal replacement in Vilnius?",
+          "a4": "You can book window seal replacement in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "duru-atrakinimas": {
@@ -3129,7 +3213,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Door unlocking and lockout help usually takes about 0.5–1 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Do you open doors at night?",
-          "a3": "No. Atvažiuoja.lt pros come during working hours, 7:00 to 18:00, so late in the evening or at night call a 24-hour emergency locksmith. We are the right choice when you can wait for working hours: an interior or storage door is stuck, the lock jams more and more often, or you lost the spare key and want the cylinder changed."
+          "a3": "No. Atvažiuoja.lt pros come during working hours, 7:00 to 18:00, so late in the evening or at night call a 24-hour emergency locksmith. We are the right choice when you can wait for working hours: an interior or storage door is stuck, the lock jams more and more often, or you lost the spare key and want the cylinder changed.",
+          "q4": "Who can I book for door unlocking in Vilnius?",
+          "a4": "You can book door unlocking in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "gartraukio-montavimas": {
@@ -3149,7 +3235,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Cooker hood installation usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can the hood be ducted into the flat's ventilation shaft?",
-          "a3": "In most apartment blocks yes, but the outlet must not be fully blocked, because the flat still needs natural ventilation, so a grille with a non-return flap is fitted. In some buildings the homeowners' association does not allow it; then the hood runs in recirculation mode with carbon filters and needs no duct."
+          "a3": "In most apartment blocks yes, but the outlet must not be fully blocked, because the flat still needs natural ventilation, so a grille with a non-return flap is fitted. In some buildings the homeowners' association does not allow it; then the hood runs in recirculation mode with carbon filters and needs no duct.",
+          "q4": "Who can I book for cooker hood installation in Vilnius?",
+          "a4": "You can book cooker hood installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "zaliuziu-roletu-montavimas": {
@@ -3169,7 +3257,9 @@
           "q2": "How long does a handyman visit take?",
           "a2": "Blinds and roller blind installation usually takes about 1–2 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Can roller blinds be fitted without drilling the window?",
-          "a3": "Yes, if the blinds are made for opening sashes: they hook on with special brackets or stick on with double-sided tape, so the PVC frame stays intact. On fixed windows, walls or ceilings the brackets are screwed in. In a rented flat, hook-on blinds are the safer choice."
+          "a3": "Yes, if the blinds are made for opening sashes: they hook on with special brackets or stick on with double-sided tape, so the PVC frame stays intact. On fixed windows, walls or ceilings the brackets are screwed in. In a rented flat, hook-on blinds are the safer choice.",
+          "q4": "Who can I book for blinds installation in Vilnius?",
+          "a4": "You can book blinds installation in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     },
@@ -3191,7 +3281,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Apartment and house cleaning usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "How often for regular cleaning?",
-          "a3": "For most flats every 1–2 weeks. Pets or kids may need more. Give the area so we size the visit."
+          "a3": "For most flats every 1–2 weeks. Pets or kids may need more. Give the area so we size the visit.",
+          "q4": "Who can I book for regular home cleaning in Vilnius?",
+          "a4": "You can book regular home cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "generalinis-valymas": {
@@ -3211,7 +3303,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Deep cleaning usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is deep cleaning needed?",
-          "a3": "Before holidays, after a long stretch without a thorough clean, or when the oven and cabinet tops must be washed."
+          "a3": "Before holidays, after a long stretch without a thorough clean, or when the oven and cabinet tops must be washed.",
+          "q4": "Who can I book for deep cleaning in Vilnius?",
+          "a4": "You can book deep cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "valymas-po-remonto": {
@@ -3231,7 +3325,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Post-renovation cleaning usually takes about 0.5–1 days. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When to clean after renovation?",
-          "a3": "When dust has stopped falling dry, but before you move in. Construction dust returns — sometimes two stages."
+          "a3": "When dust has stopped falling dry, but before you move in. Construction dust returns — sometimes two stages.",
+          "q4": "Who can I book for post-renovation cleaning in Vilnius?",
+          "a4": "You can book post-renovation cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "langu-valymas": {
@@ -3251,7 +3347,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Window cleaning usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Best time for window cleaning in Vilnius?",
-          "a3": "Spring after winter or before selling. Higher floors need safe outside access."
+          "a3": "Spring after winter or before selling. Higher floors need safe outside access.",
+          "q4": "Who can I book for window cleaning in Vilnius?",
+          "a4": "You can book window cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "minkstu-baldu-valymas": {
@@ -3271,7 +3369,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Upholstery cleaning usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When clean a sofa professionally?",
-          "a3": "When stains, odours or pet hair will not come out with normal cleaning. After extraction, avoid sitting while damp."
+          "a3": "When stains, odours or pet hair will not come out with normal cleaning. After extraction, avoid sitting while damp.",
+          "q4": "Who can I book for upholstery cleaning in Vilnius?",
+          "a4": "You can book upholstery cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "kilimu-valymas": {
@@ -3291,7 +3391,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Carpet cleaning usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Clean carpets on site or collect?",
-          "a3": "Smaller ones often on site; large or heavily soiled ones may need collection. A photo helps estimate."
+          "a3": "Smaller ones often on site; large or heavily soiled ones may need collection. A photo helps estimate.",
+          "q4": "Who can I book for carpet cleaning in Vilnius?",
+          "a4": "You can book carpet cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "valymas-po-nuomininku": {
@@ -3311,7 +3413,9 @@
           "q2": "How long does the cleaning take?",
           "a2": "Move-out and end-of-tenancy cleaning usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "What does a move-out clean cover?",
-          "a3": "Deeper kitchen, bathroom and windows, sometimes oven and fridge — so the flat is ready for photos or a new tenant."
+          "a3": "Deeper kitchen, bathroom and windows, sometimes oven and fridge — so the flat is ready for photos or a new tenant.",
+          "q4": "Who can I book for move-out cleaning in Vilnius?",
+          "a4": "You can book move-out cleaning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     },
@@ -3333,7 +3437,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Lawn mowing usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "How often to mow in season?",
-          "a3": "Usually every 1–2 weeks depending on rain. Tall holiday grass is better cut in two passes."
+          "a3": "Usually every 1–2 weeks depending on rain. Tall holiday grass is better cut in two passes.",
+          "q4": "Who can I book for lawn mowing in Vilnius?",
+          "a4": "You can book lawn mowing in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "medziu-genejimas-pjovimas": {
@@ -3353,7 +3459,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Tree felling and pruning usually takes about 2–6 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When is tree work a safety issue?",
-          "a3": "Branches over the roof, cables or a risk of falling. Tall trees are not DIY without support and gear."
+          "a3": "Branches over the roof, cables or a risk of falling. Tall trees are not DIY without support and gear.",
+          "q4": "Who can I book for tree felling or pruning in Vilnius?",
+          "a4": "You can book tree felling or pruning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "apleisto-sklypo-tvarkymas": {
@@ -3373,7 +3481,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Overgrown plot cleanup usually takes about 4–8 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Where to start an overgrown plot?",
-          "a3": "Photo and priorities: grass, shrubs, rubbish. One visit often only opens the space — then a second is planned."
+          "a3": "Photo and priorities: grass, shrubs, rubbish. One visit often only opens the space — then a second is planned.",
+          "q4": "Who can I book for overgrown plot cleanup in Vilnius?",
+          "a4": "You can book overgrown plot cleanup in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "gyvatvoriu-karpymas": {
@@ -3393,7 +3503,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Hedge trimming usually takes about 2–5 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When to trim hedges?",
-          "a3": "In season by species — often spring and late summer. State the target height for an even shape."
+          "a3": "In season by species — often spring and late summer. State the target height for an even shape.",
+          "q4": "Who can I book for hedge trimming in Vilnius?",
+          "a4": "You can book hedge trimming in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "sniego-valymas": {
@@ -3413,7 +3525,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Snow clearing usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "When to book snow clearing?",
-          "a3": "Right after snowfall, before it ices over. Morning demand is high — submit the request early."
+          "a3": "Right after snowfall, before it ices over. Morning demand is high — submit the request early.",
+          "q4": "Who can I book for snow clearing in Vilnius?",
+          "a4": "You can book snow clearing in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "vaismedziu-genejimas": {
@@ -3433,7 +3547,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Fruit tree pruning usually takes about 2–4 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Why prune fruit trees specially?",
-          "a3": "Timing and shape affect yield. Apple and plum differ — name the species if you know it."
+          "a3": "Timing and shape affect yield. Apple and plum differ — name the species if you know it.",
+          "q4": "Who can I book for fruit tree pruning in Vilnius?",
+          "a4": "You can book fruit tree pruning in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       },
       "kelmu-frezavimas": {
@@ -3453,7 +3569,9 @@
           "q2": "How long does the garden work take?",
           "a2": "Stump grinding usually takes about 1–3 h. In the request you pick a time window during working hours (7:00–18:00), not an exact minute — that helps us find an available pro faster.",
           "q3": "Grind the stump or just cut it?",
-          "a3": "If you want to replant or level the lawn — grinding takes the stump below grade. Cutting alone leaves a trip hazard and sprouts."
+          "a3": "If you want to replant or level the lawn — grinding takes the stump below grade. Cutting alone leaves a trip hazard and sprouts.",
+          "q4": "Who can I book for stump grinding in Vilnius?",
+          "a4": "You can book stump grinding in Vilnius through Atvažiuoja.lt. You send the request online in English, Lithuanian or Russian and pick a time window; we find the professional and confirm by SMS and email who is coming and when. Sending a request is free, and you pay the professional directly for the work."
         }
       }
     }
