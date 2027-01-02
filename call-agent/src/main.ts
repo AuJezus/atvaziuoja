@@ -10,10 +10,17 @@ import {
   askSite,
   callerNumber,
   sendReport,
+  testModelOf,
   testRoleOf,
   transcriptOf,
 } from './report.ts';
-import { CALL_INSTRUCTIONS, GREETING_INSTRUCTIONS, WRAP_UP_INSTRUCTIONS } from './script.ts';
+import {
+  ANSWER_NUDGE_INSTRUCTIONS,
+  CALL_INSTRUCTIONS,
+  GREETING_INSTRUCTIONS,
+  STILL_THERE_INSTRUCTIONS,
+  WRAP_UP_INSTRUCTIONS,
+} from './script.ts';
 
 // Local runs read LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
 // GOOGLE_API_KEY, SITE_URL and AI_CALL_SECRET from .env.local; on LiveKit
@@ -23,6 +30,10 @@ dotenv.config({ path: '.env.local' });
 /** The assistant is nudged to finish here and the line is cut soon after. */
 const WRAP_UP_MS = 4 * 60_000;
 const HARD_STOP_MS = 5 * 60_000;
+/** The caller finished a sentence and the assistant has not started to answer. */
+const ANSWER_WAIT_MS = 7_000;
+/** Nobody has said anything for this long. */
+const SILENCE_MS = 20_000;
 /** A greeting that has not started by now is treated as a failed call. */
 const GREETING_WAIT_MS = 12_000;
 /** "We cannot answer right now, you will get a text", recorded in Lithuanian. */
@@ -40,6 +51,7 @@ export default defineAgent({
     let caller: string | null = null;
     let problem: string | null = null;
     const actions: CallAction[] = [];
+
     // A practice call by our own test caller: the site answers with made-up
     // orders and sends nothing.
     const test = testRoleOf(ctx.job.metadata);
@@ -47,7 +59,7 @@ export default defineAgent({
     const session = new voice.AgentSession({
       // Gemini Live hears and speaks directly: no separate speech-to-text or voice.
       llm: new google.realtime.RealtimeModel({
-        model: process.env.GEMINI_LIVE_MODEL || 'gemini-live-1',
+        model: testModelOf(ctx.job.metadata) || process.env.GEMINI_LIVE_MODEL || 'gemini-live-1',
         voice: process.env.GEMINI_LIVE_VOICE || 'Kore',
         language: 'lt-LT',
       }),
@@ -159,9 +171,49 @@ export default defineAgent({
       await ctx.deleteRoom().catch(() => {});
     };
 
+    // A caller who has spoken and gets no answer, or a line where nobody
+    // speaks at all, must not be left hanging until the time limit.
+    let lastHeard = Date.now();
+    let waitingSince: number | null = null;
+    let nudges = 0;
+    let checks = 0;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
-      if (event.newState === 'speaking') spoke = true;
+      lastHeard = Date.now();
+      if (event.newState === 'speaking') {
+        spoke = true;
+        waitingSince = null;
+        nudges = 0;
+      }
     });
+    session.on(voice.AgentSessionEventTypes.UserInputTranscribed, (event) => {
+      lastHeard = Date.now();
+      checks = 0;
+      if (event.isFinal && event.transcript.trim()) waitingSince = Date.now();
+    });
+    const watchdog = setInterval(() => {
+      if (gaveUp || !spoke) return;
+      const now = Date.now();
+      if (session.agentState === 'speaking' || session.agentState === 'thinking') {
+        lastHeard = now;
+        if (waitingSince) waitingSince = now;
+        return;
+      }
+      if (waitingSince && now - waitingSince > ANSWER_WAIT_MS) {
+        if (nudges >= 2) return void giveUp('AI asistentas nutilo pokalbio viduryje');
+        nudges += 1;
+        waitingSince = now;
+        console.error('[call stalled] nudging the assistant', nudges);
+        session.generateReply({ instructions: ANSWER_NUDGE_INSTRUCTIONS });
+      } else if (now - lastHeard > SILENCE_MS) {
+        if (checks >= 2) {
+          problem ??= 'Linijoje tyla: skambutis baigtas';
+          return void ctx.deleteRoom();
+        }
+        checks += 1;
+        lastHeard = now;
+        session.generateReply({ instructions: STILL_THERE_INSTRUCTIONS });
+      }
+    }, 1000);
     session.on(voice.AgentSessionEventTypes.Error, (event) => {
       const failure = event.error as { error?: unknown; recoverable?: boolean };
       const text = errorText(failure.error ?? event.error);
@@ -220,6 +272,7 @@ export default defineAgent({
       clearTimeout(wrapUp);
       clearTimeout(hardStop);
       clearTimeout(greetingCheck);
+      clearInterval(watchdog);
     });
   },
 });

@@ -130,3 +130,14 @@ export async function askSite(
     return null;
   }
 }
+
+/** A practice call may name the voice model to try: {"test":"...","model":"gemini-..."}. */
+export function testModelOf(metadata: string | undefined): string | null {
+  if (!testRoleOf(metadata)) return null;
+  try {
+    const model = (JSON.parse(metadata!) as { model?: unknown }).model;
+    return typeof model === 'string' && /^gemini-[\w.-]{3,60}$/.test(model) ? model : null;
+  } catch {
+    return null;
+  }
+}

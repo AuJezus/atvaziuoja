@@ -81,3 +81,8 @@ One call, with the `lk` CLI linked to the project:
 
 Both sides use Gemini Live, so every practice call counts twice against the
 key's limits.
+
+To try another voice model on a practice call only, add it to the dispatch
+metadata: `{"test":"<role>","model":"gemini-4-live"}` (and set
+`GEMINI_LIVE_MODEL` for the caller side if it should use it too). Real calls
+use `GEMINI_LIVE_MODEL` or the default in `src/main.ts`.
