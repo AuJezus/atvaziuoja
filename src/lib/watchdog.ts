@@ -25,7 +25,11 @@ import {
   vilniusHour,
   withinSmsHours,
 } from "@/lib/pro/lead-offers";
-import { offerRequestToPros, offerView } from "@/lib/pro/offers";
+import {
+  offerRequestToPros,
+  offerView,
+  remindUnansweredOffers,
+} from "@/lib/pro/offers";
 import { isDayKey, isTimeValue, vilniusToMs } from "@/lib/pro/time";
 import {
   ensureEventWebhooks,
@@ -672,6 +676,7 @@ const partNames: Record<string, string> = {
   sms: "SMS telefono patikra (SMS Gateway neatsako arba atmetė prisijungimą)",
   rounds: "pasiūlymų siuntimas kitiems meistrams",
   jobs: "užklausų be meistro patikra",
+  reminders: "priminimai meistrams, neatsakiusiems į pasiūlymą",
   hooks: "telefono pranešimų (webhook) registracija",
   prune: "senų žymų valymas",
 };
@@ -685,6 +690,7 @@ export async function runWatchdog(now = Date.now()) {
     ["sms", () => checkSms(now)],
     ["rounds", () => sendFallbackRounds(now)],
     ["jobs", () => checkJobs(now)],
+    ["reminders", () => remindUnansweredOffers(now)],
     ["hooks", () => ensureHooks(now)],
     ["prune", () => pruneMarks(now)],
   ];

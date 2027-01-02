@@ -20,7 +20,8 @@ import { isTestPro } from "@/lib/admin-rules";
  *                             has_photos, ai_done, ai_answers, price_from, price_to }
  *   request_status_changed  { status, from, by: "admin" | "customer", abandoned? }
  *   visit_confirmed         { with_signed_up_fixer, hours_since_created }
- *   offer_sent              { channel: "email" | "sms", delivered, request_id, category }
+ *   offer_sent              { channel: "email" | "sms" | "email+sms", delivered, request_id, category }
+ *   offer_reminded          { request_id }
  *   offer_viewed            { kind: "pro" | "lead", status, request_id }  (bots skipped)
  *   offer_answered          { kind, answer: "accepted" | "declined" | "stop",
  *                             request_id, minutes_to_answer }

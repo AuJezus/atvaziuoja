@@ -36,9 +36,10 @@ import {
   loadLeadByKey,
   sendLeadInvites,
 } from "@/lib/pro/lead-invites";
-import { offerRequestToPros } from "@/lib/pro/offers";
+import { offerRequestToPros, remindUnansweredOffers } from "@/lib/pro/offers";
+import { setTextsPaused } from "@/lib/sms-pause";
 import { gatewayReport, smsGatewayConfig } from "@/lib/sms-gateway";
-import { recordSms } from "@/lib/sms-history";
+import { isKnownNumber, recordSms } from "@/lib/sms-history";
 import { clearDb, makeLeads, makePro, makeRequest } from "./testing/fixtures";
 
 /**
@@ -93,12 +94,16 @@ test("request to booked visit: everyone is told once", async () => {
   assert.equal(outbox.emails.filter((m) => m.to === request.email).length, 1);
   assert.equal(outbox.texts.filter((t) => t.to === request.phone).length, 1);
 
-  // 2. Fixers hear about it: the signed-up one by email, leads by text.
+  // 2. Fixers hear about it: the signed-up one by email and text, leads
+  // by text.
   await offerRequestToPros(request);
   assert.equal(outbox.emails.filter((m) => m.to === emailed.email).length, 1);
   assert.equal(await offerRequestToLeads(request, NOON), 3);
-  const offers = outbox.texts.filter((t) => t.text.includes("/p/"));
-  assert.equal(offers.length, 3);
+  const offerTexts = outbox.texts.filter((t) => t.text.includes("/p/"));
+  assert.equal(offerTexts.length, 4);
+  // The signed-up fixer's text goes at once; the leads' round is spaced.
+  assert.equal(offerTexts.filter((t) => t.to === emailed.phone).length, 1);
+  const offers = offerTexts.filter((t) => t.to !== emailed.phone);
   for (const text of offers) {
     assert.ok(text.text.length <= 160, "one SMS part");
     assert.ok(/^[\x20-\x7e]+$/.test(text.text), "plain alphabet");
@@ -159,10 +164,51 @@ test("a request is offered to each fixer once, however often it is run", async (
   await offerRequestToPros(request);
   await offerRequestToLeads(request, NOON);
   const before = outbox.texts.length + outbox.emails.length;
-  assert.equal(before, 3);
+  // The signed-up fixer's email and text, and a text to each lead.
+  assert.equal(before, 4);
   assert.deepEqual(await offerRequestToPros(request), []);
   assert.equal(await offerRequestToLeads(request, NOON), 0);
   assert.equal(outbox.texts.length + outbox.emails.length, before);
+});
+
+test("a fixer who does not answer an offer is reminded once", async () => {
+  const request = await makeRequest(NOON);
+  const fixer = await makePro();
+  await offerRequestToPros(request);
+  await db
+    .update(proOffers)
+    .set({ createdAt: new Date(NOON) })
+    .where(eq(proOffers.requestId, request.id));
+  const toFixer = () => outbox.texts.filter((t) => t.to === fixer.phone).length;
+  assert.equal(toFixer(), 1);
+
+  assert.equal(await remindUnansweredOffers(NOON + 10 * 60_000), 0);
+  assert.equal(await remindUnansweredOffers(NOON + 31 * 60_000), 1);
+  assert.equal(toFixer(), 2);
+  assert.match(outbox.texts.at(-1)!.text, /primename/);
+  assert.ok(outbox.texts.at(-1)!.text.length <= 160);
+  // Never twice, however often the check runs.
+  assert.equal(await remindUnansweredOffers(NOON + 45 * 60_000), 0);
+  assert.equal(toFixer(), 2);
+});
+
+test("no reminder once the fixer answered or while texts are paused", async () => {
+  const request = await makeRequest(NOON);
+  const fixer = await makePro();
+  await offerRequestToPros(request);
+  await db
+    .update(proOffers)
+    .set({ createdAt: new Date(NOON) })
+    .where(eq(proOffers.requestId, request.id));
+  await setTextsPaused(true);
+  assert.equal(await remindUnansweredOffers(NOON + 31 * 60_000), 0);
+  await setTextsPaused(false);
+  await db
+    .update(proOffers)
+    .set({ status: "declined" })
+    .where(eq(proOffers.requestId, request.id));
+  assert.equal(await remindUnansweredOffers(NOON + 32 * 60_000), 0);
+  assert.equal(outbox.texts.filter((t) => t.to === fixer.phone).length, 1);
 });
 
 test("nobody is texted at night; a booked fixer's text waits for 08:00", async () => {
@@ -535,4 +581,18 @@ test("nothing ticked on the join page keeps the trades from the fixer's ad", asy
   const { pro } = await joinLead(lead, { name: "", trades: [] });
   assert.equal(pro.name, lead.name);
   assert.deepEqual(pro.trades, ["elektrikas"]);
+});
+
+test("only numbers the site has dealt with count as known", async () => {
+  const request = await makeRequest(NOON, { phone: "+370 (622) 26 000" });
+  const fixer = await makePro();
+  const [lead] = await makeLeads(1);
+  assert.equal(await isKnownNumber("+37062226000"), true, request.phone);
+  assert.equal(await isKnownNumber(fixer.phone), true);
+  assert.equal(await isKnownNumber(lead.phone), true);
+  assert.equal(await isKnownNumber("+37069999123"), false);
+  // Someone we texted by hand is known from then on.
+  await recordSms("out", "+37069999123", "Sveiki");
+  assert.equal(await isKnownNumber("+37069999123"), true);
+  assert.equal(await isKnownNumber("Regitra"), false);
 });

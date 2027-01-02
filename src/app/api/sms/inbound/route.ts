@@ -7,13 +7,14 @@ import {
 } from "@/lib/notifications";
 import { claimMark, clearMark, ONCE, setMark } from "@/lib/ops-marks";
 import { reportFailedTexts, tickIfDue } from "@/lib/watchdog";
-import { recordSms } from "@/lib/sms-history";
+import { isKnownNumber, recordSms } from "@/lib/sms-history";
 import { handleCloseoutReply } from "@/lib/closeout/service";
 import { leadNameByPhone, stopLeadByPhone } from "@/lib/pro/lead-invites";
 import { answerYesReply, declineByReply } from "@/lib/pro/lead-offers";
 import { readReply, readReplyByRules } from "@/lib/pro/sms-replies";
 import {
   isBalanceWarning,
+  isPersonSender,
   isStopMessage,
   parseFailedSms,
   parseInboundSms,
@@ -105,6 +106,33 @@ async function handle(body: unknown) {
     } catch (error) {
       console.error("[sms inbound] balance alert failed", error);
     }
+    // The operator's own notice: ops were told, nothing more to keep.
+    return NextResponse.json({ ok: true, balance: true });
+  }
+
+  // Codes, parcel notices and other service texts on this phone are private.
+  if (!isPersonSender(sms.sender)) {
+    return NextResponse.json({ ok: true, ignored: "not-a-person" });
+  }
+
+  // A number the site has never dealt with: most likely a private text on
+  // the same phone. It is not stored and not read; ops still see it once on
+  // Telegram, in case a new customer wrote to the number from the site.
+  let knownNumber = true;
+  try {
+    knownNumber = await isKnownNumber(sms.sender);
+  } catch (error) {
+    // Better to keep a stranger's text than to lose a fixer's answer.
+    console.error("[sms inbound] number lookup failed", error);
+  }
+  if (!knownNumber) {
+    await notifyOpsInboundSms(
+      sms.sender,
+      sms.message,
+      "nežinomas numeris, SMS svetainėje neišsaugota",
+      false,
+    );
+    return NextResponse.json({ ok: true, ignored: "unknown-number" });
   }
 
   await recordSms("in", normalizePhone(sms.sender) || sms.sender, sms.message);
