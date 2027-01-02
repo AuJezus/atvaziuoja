@@ -26,6 +26,7 @@ import {
   NO_ANSWER_INSTRUCTIONS,
   SAVE_PROMISE,
   YES,
+  languageOf,
 } from './script.ts';
 
 // Local runs read LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET,
@@ -263,11 +264,11 @@ export default defineAgent({
           execute: async () => {
             // A call that sounded like an order but saved nothing: one chance
             // to save it before the line is closed.
-            const nothingDone = !job && !lookedUp && actions.length === 0 && !callerSaidBye;
+            const nothingDone = !job && !lookedUp && actions.length === 0;
             if (nothingDone && !endWarned && Date.now() - started > 45_000) {
               endWarned = true;
               console.log('[end_call] refused once: nothing saved');
-              return 'NOT ended: nothing has been saved in this call. If the caller asked for a repair or left a message, call save_job now with what they told you, then call end_call again. If there really is nothing to save, call end_call again at once, without saying anything more.';
+              return 'NOT ended: nothing has been saved in this call. If the caller described a repair or left a message, call save_job now with what they told you (caller_confirmed true if they agreed to your read-back), and only then end_call. If the caller only asked questions and left nothing, call end_call again at once and say nothing at all.';
             }
             // The caller is still in the middle of something: ask before leaving.
             const callerDone = callerSaidBye || savedAt || DONE.test(lastCallerText) || Date.now() - lastCallerWords > 15_000;
@@ -375,10 +376,23 @@ export default defineAgent({
     // back to the tool when it only talked about it.
     let linkReminded = false;
     let saveReminded = false;
+    let languageReminders = 0;
+    let lastSaid = '';
     session.on(voice.AgentSessionEventTypes.ConversationItemAdded, (event) => {
       const item = event.item as { role?: string; textContent?: string };
       if (item.role !== 'assistant' || ending) return;
       const said = item.textContent ?? '';
+      lastSaid = said;
+      // Lithuanian said to a caller who speaks English or Russian.
+      const theirs = languageOf(lastCallerText);
+      if (languageReminders < 2 && (theirs === 'en' || theirs === 'ru') && languageOf(said) === 'lt') {
+        languageReminders += 1;
+        console.log('[wrong language] reminding the assistant', theirs);
+        session.generateReply({
+          instructions: `You just spoke Lithuanian, but the caller speaks ${theirs === 'en' ? 'English' : 'Russian'}. Say the same thing again in ${theirs === 'en' ? 'English' : 'Russian'}, shortly, and stay in that language until the call ends.`,
+        });
+        return;
+      }
       if (!job && !saveReminded && lookupRole !== 'customer' && lookupRole !== 'fixer' && SAVE_PROMISE.test(said)) {
         saveReminded = true;
         setTimeout(() => {
@@ -428,7 +442,9 @@ export default defineAgent({
         return void ctx.deleteRoom();
       }
       // The caller said goodbye, the assistant answered it and nobody speaks.
-      if (callerSaidBye && lastSpeechStart > callerSaidBye && quiet && now - lastHeard > AFTER_GOODBYE_MS) {
+      // Not while a question or an unconfirmed order hangs in the air.
+      const open = lastSaid.trim().endsWith('?') || (job && !savedAt);
+      if (callerSaidBye && lastSpeechStart > callerSaidBye && quiet && !open && now - lastHeard > AFTER_GOODBYE_MS) {
         ending = true;
         console.log('[auto close] after the goodbye');
         return void ctx.deleteRoom();

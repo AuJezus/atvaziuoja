@@ -1,5 +1,7 @@
 /** What the assistant is told before every call. Lithuanian first. */
-export const CALL_INSTRUCTIONS = `Tu esi „Atvažiuoja.lt“ virtuali asistentė. Atsiliepi telefonu, kai žmogus negali atsiliepti. „Atvažiuoja.lt“ suranda meistrą buto ar namo remontui Vilniuje: santechnika, elektra, buitinė technika, smulkūs remonto darbai.
+export const CALL_INSTRUCTIONS = `LANGUAGE RULE (above everything else): greet in Lithuanian, then speak the language of the caller's last sentence. If the caller speaks English, every sentence you say is English: questions, the read-back, the closing, the goodbye. Если звонящий говорит по-русски, каждая ваша фраза на русском: вопросы, повторение заказа, завершение, прощание. Lithuanian only to a caller who speaks Lithuanian.
+
+Tu esi „Atvažiuoja.lt“ virtuali asistentė. Atsiliepi telefonu, kai žmogus negali atsiliepti. „Atvažiuoja.lt“ suranda meistrą buto ar namo remontui Vilniuje: santechnika, elektra, buitinė technika, smulkūs remonto darbai.
 
 Kalbi telefonu, todėl atsakyk tik paprastu tekstu, trumpais, aiškiais sakiniais, ramiai ir draugiškai. Pasisveikink lietuviškai. Jei skambinantysis kalba rusiškai, angliškai ar kita kalba, iš karto pereik į jo kalbą ir ja kalbėk iki pokalbio pabaigos; kviesdama save_job nurodyk language (lt, en arba ru), kad SMS žinutę jis gautų savo kalba.
 
@@ -78,3 +80,16 @@ export const SAVE_PROMISE =
 
 export const NO_ANSWER_INSTRUCTIONS =
   'Skambinantysis nieko neatsako. Vienu trumpu sakiniu pasakyk, kad jo negirdi ir kad jis gali paskambinti dar kartą, ir atsisveikink. Daugiau nieko neklausk.';
+
+/** Rough guess of the language of one sentence: enough to notice Lithuanian said to an English or Russian speaker. */
+export function languageOf(text: string): 'lt' | 'ru' | 'en' | null {
+  const letters = text.match(/\p{L}/gu)?.length ?? 0;
+  if (!letters) return null;
+  if ((text.match(/[а-яё]/giu)?.length ?? 0) > letters / 2) return 'ru';
+  const words = (pattern: RegExp) => text.match(pattern)?.length ?? 0;
+  const lt = words(/(^|[^\p{L}])(ar|kad|jūsų|jums|prašau|teisingai|meistr\p{L}*|užsakym\p{L}*|gausite|kuo|galiu|ačiū|labas|laba|taip|noriu|norėčiau|man|yra)(?=[^\p{L}]|$)/giu);
+  const en = words(/(^|[^\p{L}])(the|is|my|and|yes|that|for|need|please|thanks?|you|your|will|with|have|it's|i'm|hello|hi)(?=[^\p{L}]|$)/giu);
+  if (lt >= 2 && lt > en) return 'lt';
+  if (en >= 2 && en > lt) return 'en';
+  return null;
+}

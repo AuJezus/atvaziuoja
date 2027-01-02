@@ -122,3 +122,12 @@ test('a promised link is noticed in three languages', async () => {
   }
   assert.ok(!LINK_PROMISE.test('Adresą rasite nuorodoje, kurią gavote.'));
 });
+
+test('the language of a sentence is guessed well enough to catch a wrong one', async () => {
+  const { languageOf } = await import('./script.ts');
+  assert.equal(languageOf("Yes, that's correct. Looking forward to hearing from you."), 'en');
+  assert.equal(languageOf("It's Kalvarijų gatvė 98, flat 7, and my name is Mark."), 'en');
+  assert.equal(languageOf('Да, всё верно. Спасибо.'), 'ru');
+  assert.equal(languageOf('Norėtumėte, kad meistras pakabintų televizorių, ar teisingai?'), 'lt');
+  assert.equal(languageOf('Kalvarijų gatvė 98'), null);
+});
