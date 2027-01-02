@@ -31,7 +31,7 @@ dotenv.config({ path: '.env.local' });
 const WRAP_UP_MS = 4 * 60_000;
 const HARD_STOP_MS = 5 * 60_000;
 /** The caller finished a sentence and the assistant has not started to answer. */
-const ANSWER_WAIT_MS = 7_000;
+const ANSWER_WAIT_MS = 10_000;
 /** Nobody has said anything for this long. */
 const SILENCE_MS = 20_000;
 /** A greeting that has not started by now is treated as a failed call. */
@@ -51,6 +51,8 @@ export default defineAgent({
     let caller: string | null = null;
     let problem: string | null = null;
     const actions: CallAction[] = [];
+    let askedToConfirm = false;
+    let ending = false;
 
     // A practice call by our own test caller: the site answers with made-up
     // orders and sends nothing.
@@ -98,7 +100,7 @@ export default defineAgent({
               return 'Not saved yet. First repeat the problem, the address and the time to the caller in one short sentence and ask whether it is right. Call save_job again with caller_confirmed true once they confirm or correct it.';
             }
             job = saved;
-            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye and call end_call. Do not repeat the closing.';
+            return 'Saved. Now say ONE short closing, once: they will get an SMS to this number with a link to check the order and send it. Do not promise a visit time, a fixer or a price. Then say goodbye. Call end_call only after you have finished speaking the closing. Do not repeat the closing.';
           },
         }),
         tool({
@@ -141,8 +143,17 @@ export default defineAgent({
             text: z
               .string()
               .describe('What exactly the caller asked for, in their words, with the order code if known'),
+            caller_confirmed: z
+              .boolean()
+              .describe(
+                'True only after you repeated the request back to the caller in one sentence (which job, which day and hour, how late) and they said it is right or corrected it.',
+              ),
           }),
-          execute: async ({ topic, text }) => {
+          execute: async ({ topic, text, caller_confirmed }) => {
+            if (!caller_confirmed && !askedToConfirm) {
+              askedToConfirm = true;
+              return 'Not passed on yet. Let the caller finish, then repeat the request back in one short sentence and ask whether it is right. Call pass_to_team again with caller_confirmed true once they confirm or correct it.';
+            }
             actions.push({ kind: `perduota: ${topic}`, text });
             const done = await askSite('action', { caller, test, kind: 'pass', topic, text });
             return done?.ok
@@ -151,7 +162,12 @@ export default defineAgent({
           },
         }),
         // Hangs up for the phone caller too, by closing the room.
-        beta.createEndCallTool({ deleteRoom: true }),
+        beta.createEndCallTool({
+          deleteRoom: true,
+          onToolCalled: () => {
+            ending = true;
+          },
+        }),
       ],
     });
 
@@ -185,9 +201,15 @@ export default defineAgent({
     let waitingSince: number | null = null;
     let nudges = 0;
     let checks = 0;
+    // Gemini may deliver the final text of a caller's sentence only after the
+    // assistant has already answered it, so a sentence counts as unanswered
+    // only when the assistant has not started speaking since it began.
+    let turnBegan: number | null = null;
+    let lastSpeechStart = 0;
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (event) => {
       lastHeard = Date.now();
       if (event.newState === 'speaking') {
+        lastSpeechStart = Date.now();
         spoke = true;
         waitingSince = null;
         nudges = 0;
@@ -196,10 +218,18 @@ export default defineAgent({
     session.on(voice.AgentSessionEventTypes.UserInputTranscribed, (event) => {
       lastHeard = Date.now();
       checks = 0;
-      if (event.isFinal && event.transcript.trim()) waitingSince = Date.now();
+      const now = Date.now();
+      turnBegan ??= now;
+      // Still talking: the wait starts over with every new piece of text.
+      if (waitingSince) waitingSince = now;
+      if (event.isFinal) {
+        const answered = lastSpeechStart >= turnBegan;
+        turnBegan = null;
+        waitingSince = event.transcript.trim() && !answered ? now : null;
+      }
     });
     const watchdog = setInterval(() => {
-      if (gaveUp || !spoke) return;
+      if (gaveUp || ending || !spoke) return;
       const now = Date.now();
       // While the assistant talks, nothing is owed: a caller's sentence whose
       // text arrives late must not count as unanswered once the answer ends.
